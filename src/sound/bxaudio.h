@@ -12,6 +12,94 @@
 #include "sound/bankmanager.h"
 #include "math/vector.h"
 
+// Descriptive names: the sound banks. MAIN to SWAP are the words of data/config/banks.inf (TRACK is its "BANK").
+enum tSoundBank {
+    SOUND_BANK_FRONT_END = 0,
+    SOUND_BANK_MAIN = 1,
+    SOUND_BANK_TRACK = 2,
+    SOUND_BANK_CROWD = 3,
+    SOUND_BANK_SWAP = 4, // one of the course's ambience banks at a time
+    SOUND_BANK_LOADING = SOUND_BANK_SWAP,
+    SOUND_BANK_CHARACTER = 5, // the riders' voices in the menus, the lesson's rider in the lessons
+    SOUND_BANK_MUSIC = 6, // the beats of the song
+    SOUND_BANK_COUNT = 7
+};
+
+// Descriptive names: the streams, and the two speech channels, which play on the first and the last.
+enum tSoundStream {
+    SOUND_STREAM_NARRATOR = 0,
+    SOUND_STREAM_AMBIENCE = 2,
+    SOUND_STREAM_CHARACTER = 3,
+    SOUND_STREAM_COUNT = 4
+};
+enum tSpeechChannel { SPEECH_NARRATOR = 0, SPEECH_CHARACTER = 1 };
+
+// Descriptive names, after what plays them: the sounds of the main bank besides the board's (tBoardSound).
+enum tRaceBankSound {
+    kRaceSound_Chatter = 0x0,
+    kRaceSound_TurboPress = 0x48, // the first of three, in the order of TurboHigh and on
+    kRaceSound_PointsCount = 0x4D,
+    kRaceSound_CountdownBeep = 0x4E,
+    kRaceSound_WallHit = 0x51,
+    kRaceSound_RiderHit = 0x52,
+    kRaceSound_Punch = 0x5B,
+    kRaceSound_TrickGoal = 0x5F,
+    kRaceSound_BoostSectionFull = 0x69,
+    kRaceSound_MaxPower = 0x6B, // the boost bar is full
+    kRaceSound_TurboDeny = 0x6C,
+    kRaceSound_Finish = 0x6D,
+    kRaceSound_FlipWindUp = 0x6E,
+    kRaceSound_SpinWindUp = 0x6F,
+    kRaceSound_Wind = 0x70,
+    kRaceSound_TimeBonus = 0x71,
+    kRaceSound_TimeBonus5 = 0x72, // from 5 seconds
+    kRaceSound_TimeBonus10 = 0x73, // from 10 seconds
+    kRaceSound_TrickBoost = 0x72,
+    kRaceSound_SpeedBoost = 0x73,
+    kRaceSound_Multiplier = 0x74,
+    kRaceSound_Multiplier3 = 0x75, // from 3
+    kRaceSound_Multiplier5 = 0x76, // from 5
+    kRaceSound_TurboHigh = 0x78, // by how full the boost bar is
+    kRaceSound_TurboMiddle = 0x79,
+    kRaceSound_TurboLow = 0x7A,
+    kRaceSound_Reset = 0x7B,
+    kRaceSound_Menu = 0x7C,
+    kRaceSound_ReplayPanelMove = 0x7D,
+    kRaceSound_Pause = 0x7E,
+    kRaceSound_ReplayCameraChange = 0x7F
+};
+
+// SSX 3's enum: what cBXAudio::Update has to do.
+enum eUpdateState {
+    DEFAULT_UPDATE = 0,
+    FE_UPDATE = 1,
+    MUSIC_UPDATE = 2, // until the ambience's first tracks are nearly over
+    PREGAME_UPDATE = 3, // the announcer's introduction
+    PRERACE_UPDATE = 4, // the same, while the riders are at the gate
+    PRECOUNT_UPDATE = 5, // the ambience has got its last track
+    INGAME_UPDATE = 6
+};
+
+// Descriptive names: the volume settings, by their items in the menus. The first item is the preset.
+enum tVolumeSetting {
+    kVolume_Preset = 1,
+    kVolume_Master = 2,
+    kVolume_Speech = 3,
+    kVolume_SFX = 4,
+    kVolume_Music = 5
+};
+
+// Descriptive names, after what each leaves on: the presets of SetPreset.
+enum tSoundPreset {
+    kSoundPreset_All = 0,
+    kSoundPreset_NoSpeech = 1,
+    kSoundPreset_NoMusic = 2,
+    kSoundPreset_SFXOnly = 3,
+    kSoundPreset_MusicOnly = 4,
+    kSoundPreset_NoSound = 5,
+    kSoundPreset_Count = 6
+};
+
 // Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
 enum tBoardSound {
     kBoardSound_PlayerLand = 1,
@@ -201,7 +289,7 @@ public:
     void PlayTimeBonusSound(float value);
     void PlayPointsCount();
     void SayTurboDeny(); // in sound/bxspeech
-    void SayLift(cBoarder* rider); // in sound/bxspeech
+    void SayHugeAir(cBoarder* rider); // in sound/bxspeech
     void FreeBoardPrograms(); // an inline (descriptive name)
     void OnAnimStarted(int event); // empty
     void Tweak(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
@@ -211,7 +299,7 @@ public:
     void FillBankNames(char* names);
     void SayRoundIntro(); // in sound/bxspeech
     void SayTrackIntro(); // in sound/bxspeech
-    void SayFrontEndLine(int value, int channel); // in sound/bxspeech
+    void SayFrontEndLine(int list, int line); // in sound/bxspeech
     void SayCombo();
     void SayRepeatedTrick();
     void SayPunch(cBoarder* rider);
@@ -222,12 +310,12 @@ public:
     void InGameInit(); // starts a course's sound
     void SayRiderWipeout(cBoarder* rider);
     int PlayEmitterSound(tAudioEmitter* emitter);
-    void SayRankingChange(cBoarder* rider, int surface, int kind); // in sound/bxspeech, as the next five
+    void SayRankingChange(cBoarder* rider, int previous, int ranking); // in sound/bxspeech, as the next five
     void SayCheckpoint();
     void SayResultsScreen();
-    void SayCelebration(cBoarder* rider);
-    void SayHurt(cBoarder* rider);
-    void SayLessonLine(int speaker);
+    void SaySuccessfulTrick(cBoarder* rider);
+    void SayPostWipeout(cBoarder* rider);
+    void SayLessonLine(int line);
     void SayPathRemark(int kind); // in _Unknown/tu_001F2AB0
 
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)

@@ -81,26 +81,14 @@ int func_001F0AD0(int* p0, int* p1);
 #include "main/gametable.h"
 extern cGameData gGameData;
 
-// A list the game keeps (unnamed): SayResultsScreen sends an event for each kind in it.
-struct tSpeechUnknown27E9A8 {
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ unsigned int Unknown04; // the kind
-    /* 0x8 */ int Unknown08;
-};
-extern tSpeechUnknown27E9A8 gNews[];
-extern int gNumNews; // how many entries gNews has
-
-// What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
-struct tSpeechRiderInfo {
-    /* 0x00 */ char Unknown00[0x4C];
-    /* 0x4C */ unsigned char Unknown4C; // which character the rider is
-};
+#include "main/news.h"
+#include "ui/overlays.h"
 
 extern "C" {
-void SetRoundBits(int* flags, int place, int track, int mode);
-void SetRoundResultBits(int* flags, int place, int track, int mode);
-void SetTrackBits(int* flags, int track);
-void SetRankingBits(int* flags, int surface, int kind);
+void SetRoundBits(int* bits, int round, int track, int mode);
+void SetRoundResultBits(int* bits, int round, int track, int mode);
+void SetTrackBits(int* bits, int track);
+void SetRankingBits(int* bits, int previous, int ranking);
 int getSpeakerRiderBit(cBoarder* rider);
 int func_001F28D0(int value);
 int func_001F2978(int value);
@@ -112,15 +100,15 @@ static inline int getSpeechLanguage()
 {
     int id;
     switch (gApplication.Language) {
-    case 0:
-    case 2:
-    case 3:
+    case kLanguageAmerican:
+    case kLanguageGerman:
+    case kLanguageFrench:
         id = 1;
         break;
     default:
         id = 1;
         break;
-    case 1:
+    case kLanguageBritish:
         id = 4;
         break;
     }
@@ -158,11 +146,11 @@ INCLUDE_ASM("sound/bxspeech", getSpeechLanguageId__Fv);
 short getSpeechLanguageId()
 {
     switch (gApplication.Language) {
-    case 0:
+    case kLanguageAmerican:
         return 1;
-    case 2:
+    case kLanguageGerman:
         return 1;
-    case 3:
+    case kLanguageFrench:
         return 4;
     }
     return 1;
@@ -171,18 +159,19 @@ short getSpeechLanguageId()
 
 INCLUDE_ASM("sound/bxspeech", SayFrontEndLine__8cBXAudioii);
 #ifdef SKIP_ASM
-// Sends event 0 with a value, a channel as a bit and the language, then plays what the speech library chose.
-void cBXAudio::SayFrontEndLine(int value, int channel)
+// The narrator of the menus: a line of one of the lists of bank fe, in the game's language.
+void cBXAudio::SayFrontEndLine(int list, int line)
 {
-    int mask = 1 << channel;
+    int lines = 1 << line;
     int language = getSpeechLanguageId();
-    addFrontEndLineEvent(&value, &mask, &language);
+    addFrontEndLineEvent(&list, &lines, &language);
     SPEECH_Update();
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", sayDifficultyLine__FP8cBXAudioi);
 #ifdef SKIP_ASM
+// The menu narrator's line for a difficulty.
 void sayDifficultyLine(cBXAudio* unused, int line)
 {
     gpBXAudio->SayFrontEndLine(0x100, line);
@@ -191,6 +180,7 @@ void sayDifficultyLine(cBXAudio* unused, int line)
 
 INCLUDE_ASM("sound/bxspeech", sayModeLine__FP8cBXAudioi);
 #ifdef SKIP_ASM
+// The menu narrator's line for a mode.
 void sayModeLine(cBXAudio* unused, int line)
 {
     gpBXAudio->SayFrontEndLine(0x200, line);
@@ -199,6 +189,7 @@ void sayModeLine(cBXAudio* unused, int line)
 
 INCLUDE_ASM("sound/bxspeech", func_001EF960__Fv);
 #ifdef SKIP_ASM
+// Empty.
 void func_001EF960()
 {
 }
@@ -1480,125 +1471,130 @@ void cBXAudio::SayTrick(const tTrickNameDef* trick, int points)
 
 INCLUDE_ASM("sound/bxspeech", SetRoundBits);
 #ifdef SKIP_ASM
-extern "C" void SetRoundBits(int* flags, int place, int track, int mode)
+// The bits for the round of an event: the heat of a race, or a showoff. Aloha Ice Jam's final and Pipedream's showoff
+// have bits of their own.
+extern "C" void SetRoundBits(int* bits, int round, int track, int mode)
 {
     switch (mode) {
-    case 2:
-    case 4:
-        switch (place) {
-        case 1:
-            *flags = 2;
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+        switch (round) {
+        case kRoundQuarterFinal:
+            *bits = kSpeechRound_QuarterFinal;
             break;
-        case 2:
-            *flags = 4;
+        case kRoundSemiFinal:
+            *bits = kSpeechRound_SemiFinal;
             break;
-        case 3:
-            if (track == 6) {
-                *flags = 0x10;
+        case kRoundFinal:
+            if (track == kVenueAlohaIceJam) {
+                *bits = kSpeechRound_AlohaFinal;
             } else {
-                *flags = 8;
+                *bits = kSpeechRound_Final;
             }
             break;
         default:
-            *flags = 0;
+            *bits = 0;
             break;
         }
-        if (mode == 4) {
-            *flags |= 0x200;
+        if (mode == kGameModeCircuitRace) {
+            *bits |= kSpeechRound_CircuitRace;
         }
         break;
-    case 3:
-    case 5:
-        if (track == 3) {
-            *flags = 0x40;
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
+        if (track == kVenuePipedream) {
+            *bits = kSpeechRound_PipedreamShowoff;
         } else {
-            *flags = 0x20;
+            *bits = kSpeechRound_Showoff;
         }
-        if (mode == 5) {
-            *flags |= 0x400;
+        if (mode == kGameModeCircuitShowoff) {
+            *bits |= kSpeechRound_CircuitShowoff;
         }
         break;
     default:
-        *flags = 0;
+        *bits = 0;
         break;
     }
-    *flags |= 1;
+    *bits |= kSpeechRound_Any;
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SetRoundResultBits);
 #ifdef SKIP_ASM
-extern "C" void SetRoundResultBits(int* flags, int place, int track, int mode)
+// The bits for what winning a circuit round leads to, by the round that was won. Aloha Ice Jam's final and
+// Pipedream's showoff only get the common one.
+extern "C" void SetRoundResultBits(int* bits, int round, int track, int mode)
 {
     switch (mode) {
-    case 4:
-        switch (place) {
-        case 1:
-            *flags = 0x84;
+    case kGameModeCircuitRace:
+        switch (round) {
+        case kRoundQuarterFinal:
+            *bits = kSpeechAdvance_Heat | kSpeechAdvance_QuarterFinal;
             break;
-        case 2:
-            *flags = 0x88;
+        case kRoundSemiFinal:
+            *bits = kSpeechAdvance_Heat | kSpeechAdvance_SemiFinal;
             break;
-        case 3:
-            *flags = 0;
-            if (track == 4) {
-                *flags = 0x10;
-            } else if (track != 6) {
-                *flags = 0x100;
+        case kRoundFinal:
+            *bits = 0;
+            if (track == kVenueTokyoMegaplex) {
+                *bits = kSpeechAdvance_TokyoFinal;
+            } else if (track != kVenueAlohaIceJam) {
+                *bits = kSpeechAdvance_Course;
             }
             break;
         default:
-            *flags = 0;
+            *bits = 0;
             break;
         }
         break;
-    case 5:
-        *flags = 0;
-        if (track == 4) {
-            *flags = 0x40;
-        } else if (track != 3) {
-            *flags = 0x120;
+    case kGameModeCircuitShowoff:
+        *bits = 0;
+        if (track == kVenueTokyoMegaplex) {
+            *bits = kSpeechAdvance_TokyoShowoff;
+        } else if (track != kVenuePipedream) {
+            *bits = kSpeechAdvance_Course | kSpeechAdvance_Showoff;
         }
         break;
     default:
-        *flags = 0;
+        *bits = 0;
         return;
     }
-    *flags |= 0x400;
+    *bits |= kSpeechAdvance_Any;
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SetTrackBits);
 #ifdef SKIP_ASM
-extern "C" void SetTrackBits(int* flags, int track)
+// The bit for a course.
+extern "C" void SetTrackBits(int* bits, int track)
 {
     switch (track) {
-    case 0:
-        *flags = 1;
+    case kVenueSnowdream:
+        *bits = kSpeechVenue_Snowdream;
         break;
-    case 1:
-        *flags = 4;
+    case kVenueMesablanca:
+        *bits = kSpeechVenue_Mesablanca;
         break;
-    case 3:
-        *flags = 0x40;
+    case kVenuePipedream:
+        *bits = kSpeechVenue_Pipedream;
         break;
-    case 4:
-        *flags = 0x10;
+    case kVenueTokyoMegaplex:
+        *bits = kSpeechVenue_TokyoMegaplex;
         break;
-    case 5:
-        *flags = 2;
+    case kVenueElysiumAlps:
+        *bits = kSpeechVenue_ElysiumAlps;
         break;
-    case 6:
-        *flags = 0x20;
+    case kVenueAlohaIceJam:
+        *bits = kSpeechVenue_AlohaIceJam;
         break;
-    case 8:
-        *flags = 8;
+    case kVenueMerquryCity:
+        *bits = kSpeechVenue_MerquryCity;
         break;
-    case 9:
-        *flags = 0x80;
+    case kVenueUntracked:
+        *bits = kSpeechVenue_Untracked;
         break;
     default:
-        *flags = 0;
+        *bits = 0;
         break;
     }
 }
@@ -1606,23 +1602,25 @@ extern "C" void SetTrackBits(int* flags, int track)
 
 INCLUDE_ASM("sound/bxspeech", SayCombo__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer names a combo, which the speech treats as one more grab.
 void cBXAudio::SayCombo()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        int a = 0;
-        int b = 0;
-        int c = 0;
-        int d = 0;
-        int e = 0;
-        int f = 0;
-        addTrickNameEvent(&a, &b, &c, &d, &e, 0x1E, -1, &f);
+        int spins = 0;
+        int starts = 0;
+        int flips = 0;
+        int rodeos = 0;
+        int reps = 0;
+        int orients = 0;
+        addTrickNameEvent(&spins, &starts, &flips, &rodeos, &reps, kSpeechGrab_Combo, -1, &orients);
     }
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SayRepeatedTrick__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer on a trick that is a repeat.
 void cBXAudio::SayRepeatedTrick()
 {
     cReplay* replay = getReplay();
@@ -1635,72 +1633,73 @@ void cBXAudio::SayRepeatedTrick()
 
 INCLUDE_ASM("sound/bxspeech", SayEventStart__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer when the race starts: the venue in a quarter-final, else the round.
 void cBXAudio::SayEventStart()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        int flags;
-        int modeFlags;
-        int trackFlags;
-        int extra;
+        int roundBits;
+        int kindBits;
+        int venueBits;
+        int modeBits;
         switch (gGameData.Roster.Mode) {
-        case 2:
-            modeFlags = 2;
-            extra = 1;
+        case kGameModePracticeRace:
+            kindBits = kSpeechKind_Single;
+            modeBits = kSpeechMode_Race;
             break;
-        case 3:
-            modeFlags = 2;
-            extra = 2;
+        case kGameModePracticeShowoff:
+            kindBits = kSpeechKind_Single;
+            modeBits = kSpeechMode_Showoff;
             break;
-        case 4:
-            modeFlags = 4;
-            extra = 1;
+        case kGameModeCircuitRace:
+            kindBits = kSpeechKind_Circuit;
+            modeBits = kSpeechMode_Race;
             break;
-        case 5:
-            modeFlags = 4;
-            extra = 2;
+        case kGameModeCircuitShowoff:
+            kindBits = kSpeechKind_Circuit;
+            modeBits = kSpeechMode_Showoff;
             break;
         default:
-            modeFlags = 0;
-            extra = 0;
+            kindBits = 0;
+            modeBits = 0;
             break;
         }
-        modeFlags |= 1;
+        kindBits |= kSpeechKind_Any;
         switch (gGameData.Roster.Track) {
-        case 0:
-            trackFlags = 1;
+        case kVenueSnowdream:
+            venueBits = kSpeechVenue_Snowdream;
             break;
-        case 5:
-            trackFlags = 2;
+        case kVenueElysiumAlps:
+            venueBits = kSpeechVenue_ElysiumAlps;
             break;
-        case 1:
-            trackFlags = 4;
+        case kVenueMesablanca:
+            venueBits = kSpeechVenue_Mesablanca;
             break;
-        case 8:
-            trackFlags = 8;
+        case kVenueMerquryCity:
+            venueBits = kSpeechVenue_MerquryCity;
             break;
-        case 4:
-            trackFlags = 0x10;
+        case kVenueTokyoMegaplex:
+            venueBits = kSpeechVenue_TokyoMegaplex;
             break;
-        case 6:
-            trackFlags = 0x20;
+        case kVenueAlohaIceJam:
+            venueBits = kSpeechVenue_AlohaIceJam;
             break;
-        case 3:
-            trackFlags = 0x40;
+        case kVenuePipedream:
+            venueBits = kSpeechVenue_Pipedream;
             break;
-        case 9:
-            trackFlags = 0x80;
+        case kVenueUntracked:
+            venueBits = kSpeechVenue_Untracked;
             break;
         default:
-            trackFlags = 0;
+            venueBits = 0;
             break;
         }
-        int place = getCircuitRound(&gGameData);
-        SetRoundBits(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
-        if (flags & 2) {
-            addVenueIntroEvent(&modeFlags, &trackFlags, &extra);
+        int round = getCircuitRound(&gGameData);
+        SetRoundBits(&roundBits, round, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
+        if (roundBits & kSpeechRound_QuarterFinal) {
+            addVenueIntroEvent(&kindBits, &venueBits, &modeBits);
         } else {
-            addRoundEvent(&modeFlags, &extra, &flags);
+            addRoundEvent(&kindBits, &modeBits, &roundBits);
         }
     }
 }
@@ -1708,41 +1707,43 @@ void cBXAudio::SayEventStart()
 
 INCLUDE_ASM("sound/bxspeech", SetRankingBits);
 #ifdef SKIP_ASM
-extern "C" void SetRankingBits(int* flags, int surface, int kind)
+// The bits for a place, 0 for the first, and for the place before it: first to last, last to first and first to
+// second have bits of their own.
+extern "C" void SetRankingBits(int* bits, int previous, int ranking)
 {
-    int next = surface + 1;
-    switch (kind) {
+    int before = previous + 1;
+    switch (ranking) {
     case 0:
-        *flags = 1;
-        if (next == 6) {
-            *flags = 0x101;
+        *bits = kSpeechPlace_First;
+        if (before == 6) {
+            *bits = kSpeechPlace_First | kSpeechPlace_LastToFirst;
         }
-        *flags |= 0x400000;
+        *bits |= kSpeechPlace_Medal;
         break;
     case 1:
-        *flags = 2;
-        if (next == 1) {
-            *flags = 0x22;
+        *bits = kSpeechPlace_Second;
+        if (before == 1) {
+            *bits = kSpeechPlace_Second | kSpeechPlace_FirstToSecond;
         }
-        *flags |= 0x400000;
+        *bits |= kSpeechPlace_Medal;
         break;
     case 2:
-        *flags = 0x400004;
+        *bits = kSpeechPlace_Third | kSpeechPlace_Medal;
         break;
     case 3:
-        *flags = 8;
+        *bits = kSpeechPlace_Fourth;
         break;
     case 4:
-        *flags = 0x2000;
+        *bits = kSpeechPlace_Fifth;
         break;
     case 5:
-        *flags = 0x4010;
-        if (next == 1) {
-            *flags = 0x4090;
+        *bits = kSpeechPlace_Sixth | kSpeechPlace_Last;
+        if (before == 1) {
+            *bits = kSpeechPlace_Sixth | kSpeechPlace_Last | kSpeechPlace_FirstToLast;
         }
         break;
     default:
-        *flags = 0;
+        *bits = 0;
         break;
     }
 }
@@ -1765,14 +1766,15 @@ static inline cBoarder* getViewedRider(int view)
     ASSERT(game);
     return rider;
 }
-void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
+// The announcer on a player who has changed places; with two views the event also says which player.
+void cBXAudio::SayRankingChange(cBoarder* rider, int previous, int ranking)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
         cGame* game = gApplication.getGame();
         if (game->AI->getNumRiders() >= 2 && rider->Driver == kDriver_Player) {
             // The two terms matter: the join of their branches makes the compiler look the game up again.
             ASSERT(rider && rider->Driver);
-            int flags;
+            int places;
             int player = 0;
             if (getNumViews() >= 2) {
                 if (getViewedRider(0) == rider) {
@@ -1781,8 +1783,8 @@ void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
                     player = 2;
                 }
             }
-            SetRankingBits(&flags, surface, kind);
-            addPositionEvent(&flags, &player);
+            SetRankingBits(&places, previous, ranking);
+            addPositionEvent(&places, &player);
         }
     }
 }
@@ -1790,6 +1792,7 @@ void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 
 INCLUDE_ASM("sound/bxspeech", SayPunch__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// The announcer when the focused player throws a punch. The bank is rideclose: riders side by side.
 void cBXAudio::SayPunch(cBoarder* rider)
 {
     cReplay* replay = getReplay();
@@ -1804,6 +1807,7 @@ void cBXAudio::SayPunch(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", func_001F1AF8__Fv);
 #ifdef SKIP_ASM
+// The running game's replay. Nothing calls it.
 cReplay* func_001F1AF8()
 {
     return gApplication.Game->Replay;
@@ -1812,6 +1816,7 @@ cReplay* func_001F1AF8()
 
 INCLUDE_ASM("sound/bxspeech", SayWipeout__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// The announcer when the focused player falls.
 void cBXAudio::SayWipeout(cBoarder* rider)
 {
     cReplay* replay = getReplay();
@@ -1826,40 +1831,43 @@ void cBXAudio::SayWipeout(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayTurboUse__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// The announcer tells the player to use the boost.
 void cBXAudio::SayTurboUse(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        int value = 1;
-        addTurboUseEvent(&value);
+        int line = kSpeechTurbo_Use;
+        addTurboUseEvent(&line);
     }
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SayTurboDeny__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer when a player asks for the boost and has none.
 void cBXAudio::SayTurboDeny()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        int value = 2;
-        addTurboDenyEvent(&value);
+        int line = kSpeechTurbo_Deny;
+        addTurboDenyEvent(&line);
     }
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SaySpeedBoost__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player gets a speed boost: its sound and the announcer's line.
 void cBXAudio::SaySpeedBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == kDriver_Player) {
-            SFX_Begin(1, 0x73);
+            SFX_Begin(SOUND_BANK_MAIN, kRaceSound_SpeedBoost);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
-            int value = 2;
-            addSpeedBoostEvent(&value);
+            int line = kSpeechBoost_Speed;
+            addSpeedBoostEvent(&line);
         }
     }
 }
@@ -1867,16 +1875,17 @@ void cBXAudio::SaySpeedBoost(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayTrickBoost__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// A player gets a trick boost: its sound and the announcer's line.
 void cBXAudio::SayTrickBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == kDriver_Player) {
-            SFX_Begin(1, 0x72);
+            SFX_Begin(SOUND_BANK_MAIN, kRaceSound_TrickBoost);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
-            int value = 1;
-            addTrickBoostEvent(&value);
+            int line = kSpeechBoost_Trick;
+            addTrickBoostEvent(&line);
         }
     }
 }
@@ -1884,6 +1893,7 @@ void cBXAudio::SayTrickBoost(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayCheckpoint__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer at a checkpoint, in a showoff only.
 void cBXAudio::SayCheckpoint()
 {
     cReplay* replay = getReplay();
@@ -1898,6 +1908,7 @@ void cBXAudio::SayCheckpoint()
 
 INCLUDE_ASM("sound/bxspeech", SayTenSecondsLeft__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer as the time runs out.
 void cBXAudio::SayTenSecondsLeft()
 {
     cReplay* replay = getReplay();
@@ -1909,6 +1920,7 @@ void cBXAudio::SayTenSecondsLeft()
 
 INCLUDE_ASM("sound/bxspeech", SayTimeUp__8cBXAudio);
 #ifdef SKIP_ASM
+// The announcer when the time has run out.
 void cBXAudio::SayTimeUp()
 {
     cReplay* replay = getReplay();
@@ -1920,6 +1932,7 @@ void cBXAudio::SayTimeUp()
 
 INCLUDE_ASM("sound/bxspeech", func_001F2108__Fv);
 #ifdef SKIP_ASM
+// Another copy of func_001F1AF8, not called either.
 cReplay* func_001F2108()
 {
     return gApplication.Game->Replay;
@@ -1928,6 +1941,7 @@ cReplay* func_001F2108()
 
 INCLUDE_ASM("sound/bxspeech", func_001F2118__Fv);
 #ifdef SKIP_ASM
+// Another copy of func_001F1AF8, not called either.
 cReplay* func_001F2118()
 {
     return gApplication.Game->Replay;
@@ -1936,6 +1950,7 @@ cReplay* func_001F2118()
 
 INCLUDE_ASM("sound/bxspeech", func_001F2128__Fv);
 #ifdef SKIP_ASM
+// Another copy of func_001F1AF8, not called either.
 cReplay* func_001F2128()
 {
     return gApplication.Game->Replay;
@@ -1944,15 +1959,15 @@ cReplay* func_001F2128()
 
 INCLUDE_ASM("sound/bxspeech", getAnnouncerLanguageId__Fv);
 #ifdef SKIP_ASM
-// The speech library's number for the game's language in the announcer's events (2 for the fourth, else 1).
+// The number of the game's language in the announcer's events: 2 for French, else 1.
 int getAnnouncerLanguageId()
 {
     switch (gApplication.Language) {
-    case 0:
+    case kLanguageAmerican:
         return 1;
-    case 2:
+    case kLanguageGerman:
         return 1;
-    case 3:
+    case kLanguageFrench:
         return 2;
     }
     return 1;
@@ -1967,6 +1982,8 @@ static inline tRaceRoster& getCourse(cGameData& data)
     return data.Roster;
 }
 
+// The announcer on the results of a circuit round. After a last round: the medal and what was opened, each kind once.
+// Then whether the player goes on.
 void cBXAudio::SayResultsScreen()
 {
     cReplay* replay = getReplay();
@@ -1974,92 +1991,94 @@ void cBXAudio::SayResultsScreen()
         int language = getAnnouncerLanguageId();
         int mode = getCourse(gGameData).getMode();
         switch (mode) {
-        case 4:
-        case 5: {
-            int surface = GetFocusRider()->RaceRanking;
-            if (mode == 5) {
+        case kGameModeCircuitRace:
+        case kGameModeCircuitShowoff: {
+            int ranking = GetFocusRider()->RaceRanking;
+            if (mode == kGameModeCircuitShowoff) {
                 if (GetFocusRider()->FinishTime > 0.0f) {
                     switch (getShowoffMedal(gGameData.getResults()->Records[0].Score, getCourse(gGameData).getTrack())) {
-                    case 0:
-                        surface = 0;
+                    case kMedalGold:
+                        ranking = 0;
                         break;
-                    case 1:
-                        surface = 1;
+                    case kMedalSilver:
+                        ranking = 1;
                         break;
-                    case 2:
-                        surface = 2;
+                    case kMedalBronze:
+                        ranking = 2;
                         break;
                     default:
-                        surface = 5;
+                        ranking = 5;
                         break;
                     }
                 } else {
-                    surface = 5;
+                    ranking = 5;
                 }
             }
-            int surfaceFlags;
-            int flags;
-            int otherFlags;
-            SetRankingBits(&surfaceFlags, surface, surface);
-            SetRoundBits(&flags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+            int placeBits;
+            int roundBits;
+            int advanceBits;
+            SetRankingBits(&placeBits, ranking, ranking);
+            SetRoundBits(&roundBits, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
                          getCourse(gGameData).getMode());
-            SetRoundResultBits(&otherFlags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+            SetRoundResultBits(&advanceBits, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
                                getCourse(gGameData).getMode());
-            if (flags & 0x78) {
-                addMedalRewardEvent(&surfaceFlags, &language);
-                SPEECH_Play(0);
-                tSpeechUnknown27E9A8* news = gNews;
+            const int kLastRounds = kSpeechRound_Final | kSpeechRound_AlohaFinal | kSpeechRound_Showoff |
+                                    kSpeechRound_PipedreamShowoff;
+            if (roundBits & kLastRounds) {
+                addMedalRewardEvent(&placeBits, &language);
+                SPEECH_Play(SPEECH_NARRATOR);
+                tNews* news = gNews;
                 int count = gNumNews;
                 for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {
-                        unsigned int kind = (news + i)->Unknown04;
-                        unsigned int other = news[j].Unknown04;
+                        unsigned int kind = (news + i)->Type;
+                        unsigned int other = news[j].Type;
                         if (kind == other) {
                             found = 1;
                         }
-                        if (kind < 3 && other < 3) {
+                        if (kind <= kNewsCourseOpen && other <= kNewsCourseOpen) {
                             found = 1;
                         }
                     }
                     if (!found) {
-                        int event;
-                        switch (news[i].Unknown04) {
-                        case 0:
-                        case 1:
-                        case 2:
-                            event = 8;
-                            addUnlockEvent(&event, &language);
-                            int trackFlags;
-                            SetTrackBits(&trackFlags, news[i].Unknown08);
-                            addNextVenueEvent(&trackFlags, &language);
+                        int kindBits;
+                        switch (news[i].Type) {
+                        case kNewsShowoffOpen:
+                        case kNewsRaceOpen:
+                        case kNewsCourseOpen:
+                            kindBits = kSpeechUnlock_Venue;
+                            addUnlockEvent(&kindBits, &language);
+                            int venueBits;
+                            SetTrackBits(&venueBits, news[i].Value);
+                            addNextVenueEvent(&venueBits, &language);
                             break;
-                        case 3:
-                            event = 0x10;
-                            addUnlockEvent(&event, &language);
+                        case kNewsRiderOpen:
+                            kindBits = kSpeechUnlock_Rider;
+                            addUnlockEvent(&kindBits, &language);
                             break;
-                        case 4:
-                            event = 2;
-                            addUnlockEvent(&event, &language);
+                        case kNewsBoardOpen:
+                            kindBits = kSpeechUnlock_Board;
+                            addUnlockEvent(&kindBits, &language);
                             break;
-                        case 5:
-                            event = 4;
-                            addUnlockEvent(&event, &language);
+                        case kNewsOutfitOpen:
+                            kindBits = kSpeechUnlock_Outfit;
+                            addUnlockEvent(&kindBits, &language);
                             break;
-                        case 6:
-                        case 7:
+                        case kNewsBoardAffordable:
+                        case kNewsLevel:
                             break;
                         }
-                        SPEECH_Play(0);
+                        SPEECH_Play(SPEECH_NARRATOR);
                     }
                 }
             }
-            if (surface >= 3) {
-                addLoseEvent(&flags, &language);
+            if (ranking >= 3) {
+                addLoseEvent(&roundBits, &language);
             } else {
-                addAdvanceEvent(&otherFlags, &surfaceFlags, &language);
+                addAdvanceEvent(&advanceBits, &placeBits, &language);
             }
-            SPEECH_Play(0);
+            SPEECH_Play(SPEECH_NARRATOR);
             break;
         }
         }
@@ -2069,71 +2088,75 @@ void cBXAudio::SayResultsScreen()
 
 INCLUDE_ASM("sound/bxspeech", getSpeakerRiderBit);
 #ifdef SKIP_ASM
+// The bit of the rider's voice; riders without one share the last.
 extern "C" int getSpeakerRiderBit(cBoarder* rider)
 {
-    switch (reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C) {
-    case 5:
-        return 0x10;
-    case 2:
-        return 0x20;
-    case 8:
-        return 0x40;
-    case 7:
-        return 1;
-    case 1:
-        return 2;
-    case 4:
-        return 8;
-    case 3:
-        return 0x80;
-    case 6:
-        return 4;
+    switch (rider->Entry->Speaker) {
+    case kSpeaker_Hiro:
+        return kSpeakerBit_Hiro;
+    case kSpeaker_Kaori:
+        return kSpeakerBit_Kaori;
+    case kSpeaker_Jurgen:
+        return kSpeakerBit_Jurgen;
+    case kSpeaker_Mac:
+        return kSpeakerBit_Mac;
+    case kSpeaker_Moby:
+        return kSpeakerBit_Moby;
+    case kSpeaker_Zoe:
+        return kSpeakerBit_Zoe;
+    case kSpeaker_JP:
+        return kSpeakerBit_JP;
+    case kSpeaker_Elise:
+        return kSpeakerBit_Elise;
     }
-    return 0x100;
+    return kSpeakerBit_None;
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", SayBumped__8cBXAudioP8cBoarderf);
 #ifdef SKIP_ASM
+// A rider who was hit speaks, if he is still racing, the channel is free and a camera is near.
 void cBXAudio::SayBumped(cBoarder* rider, float force)
 {
-    if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
+    if (rider->FinishTime < 0 && SPEECH_IsReady(SPEECH_CHARACTER)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
             bxLogPrint("Boarder: %d in range. force = %f\n", who, force);
-            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(SPEECH_CHARACTER, static_cast<const t4vect*>(&rider->Position));
             addBumpedEvent(&who);
-            SPEECH_Play(1);
+            SPEECH_Play(SPEECH_CHARACTER);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", SayLift__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayHugeAir__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::SayLift(cBoarder* rider)
+// The same for a rider who takes off for a long jump.
+void cBXAudio::SayHugeAir(cBoarder* rider)
 {
-    if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
+    if (rider->FinishTime < 0 && SPEECH_IsReady(SPEECH_CHARACTER)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(SPEECH_CHARACTER, static_cast<const t4vect*>(&rider->Position));
             addHugeAirEvent(&who);
-            SPEECH_Play(1);
+            SPEECH_Play(SPEECH_CHARACTER);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", SayCelebration__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SaySuccessfulTrick__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::SayCelebration(cBoarder* rider)
+// The same for a rider who landed a trick.
+void cBXAudio::SaySuccessfulTrick(cBoarder* rider)
 {
-    if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
+    if (rider->FinishTime < 0 && SPEECH_IsReady(SPEECH_CHARACTER)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(SPEECH_CHARACTER, static_cast<const t4vect*>(&rider->Position));
             addSuccessfulTrickEvent(&who);
-            SPEECH_Play(1);
+            SPEECH_Play(SPEECH_CHARACTER);
         }
     }
 }
@@ -2141,29 +2164,31 @@ void cBXAudio::SayCelebration(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayCollision__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
+// The same for a rider who hit an object.
 void cBXAudio::SayCollision(cBoarder* rider)
 {
-    if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
+    if (rider->FinishTime < 0 && SPEECH_IsReady(SPEECH_CHARACTER)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 20.0f)) {
-            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(SPEECH_CHARACTER, static_cast<const t4vect*>(&rider->Position));
             addObjectCollisionEvent(&who);
-            SPEECH_Play(1);
+            SPEECH_Play(SPEECH_CHARACTER);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", SayHurt__8cBXAudioP8cBoarder);
+INCLUDE_ASM("sound/bxspeech", SayPostWipeout__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
-void cBXAudio::SayHurt(cBoarder* rider)
+// The same after a fall; a camera has to be nearer than for the others.
+void cBXAudio::SayPostWipeout(cBoarder* rider)
 {
-    if (rider->FinishTime < 0 && SPEECH_IsReady(1)) {
+    if (rider->FinishTime < 0 && SPEECH_IsReady(SPEECH_CHARACTER)) {
         int who = getSpeakerRiderBit(rider);
         if (CameraInRange(rider->Position, 8.0f)) {
-            SPEECH_SetPosition(1, static_cast<const t4vect*>(&rider->Position));
+            SPEECH_SetPosition(SPEECH_CHARACTER, static_cast<const t4vect*>(&rider->Position));
             addPostWipeoutEvent(&who);
-            SPEECH_Play(1);
+            SPEECH_Play(SPEECH_CHARACTER);
         }
     }
 }
@@ -2171,18 +2196,20 @@ void cBXAudio::SayHurt(cBoarder* rider)
 
 INCLUDE_ASM("sound/bxspeech", SayLessonLine__8cBXAudioi);
 #ifdef SKIP_ASM
-void cBXAudio::SayLessonLine(int speaker)
+// The rider of the lessons says one of his lines, from no place in particular.
+void cBXAudio::SayLessonLine(int line)
 {
     int language = getSpeechLanguage();
     ASSERT(this);
-    SPEECH_SetPosition(1, 0);
-    addWarmUpEvent(speaker, &language);
-    SPEECH_Play(1);
+    SPEECH_SetPosition(SPEECH_CHARACTER, 0);
+    addWarmUpEvent(line, &language);
+    SPEECH_Play(SPEECH_CHARACTER);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F28D0);
 #ifdef SKIP_ASM
+// The bit for a number; what the numbers are isn't known. Nothing calls it.
 extern "C" int func_001F28D0(int value)
 {
     switch (value) {
@@ -2202,6 +2229,7 @@ extern "C" int func_001F28D0(int value)
 
 INCLUDE_ASM("sound/bxspeech", func_001F2978);
 #ifdef SKIP_ASM
+// The bit for a number, with another bit for 3. Nothing calls it.
 extern "C" int func_001F2978(int value)
 {
     switch (value) {

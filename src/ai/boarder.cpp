@@ -1803,7 +1803,7 @@ void cBoarder::startWipeout(const tCollideInfo* frame)
     setControlState(CS_Wipeout);
     setMotionState(MS_Wipeout);
     gpBXAudio->SayRiderWipeout(this);
-    gpBXAudio->SayHurt(this);
+    gpBXAudio->SayPostWipeout(this);
 }
 #endif
 

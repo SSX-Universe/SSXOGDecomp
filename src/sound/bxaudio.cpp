@@ -1728,7 +1728,7 @@ INCLUDE_ASM("sound/bxaudio", Lift__8cBXAudioP8cBoarder);
 void cBXAudio::Lift(cBoarder* rider)
 {
     if (rider->AirPredictor.getTotalAirTime() > 2.0f) {
-        SayLift(rider);
+        SayHugeAir(rider);
     }
     if (rider->Driver != kDriver_Player) {
         return;

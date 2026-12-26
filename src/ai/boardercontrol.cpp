@@ -399,7 +399,7 @@ void cBoarder::playCheer()
                 RiderAnim->play(0x44, 0, 5);
                 RiderAnim->GraftingMask = 0xFFFFFFFF;
                 ExtraAnim = kExtraAnim_Cheer;
-                gpBXAudio->SayCelebration(this);
+                gpBXAudio->SaySuccessfulTrick(this);
             }
         }
     }
