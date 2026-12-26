@@ -1,15 +1,6 @@
 /* Names the C++ uses that no object defines and only a linker can: read by scripts/link_cpp.py (as part of its link
  * script) and by scripts/check_link.py. One "name = value;" a line. */
 
-/* Addresses in VU1 micro memory: constants, not places in the program. */
-D_0 = 0;
-D_00000000 = 0;
-D_00000580 = 0x580;
-D_00001878 = 0x1878;
-D_000018B8 = 0x18B8;
-D_00001A70 = 0x1A70;
-D_00001C70 = 0x1C70;
-
 /* mem/meminit's "end of the program": retail's distance past the end of .bss. */
 end = main_BSS_END + 0x8FB;
 

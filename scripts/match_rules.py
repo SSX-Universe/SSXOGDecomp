@@ -102,6 +102,15 @@ def _symbol_address(name):
                         known.setdefault(m.group(1), int(m.group(2), 16))
             except OSError:
                 pass
+        # the entry points of the vector units' programs, as scripts/vuasm.py writes them for the build
+        try:
+            root = os.path.dirname(cfg)
+            for line in open(os.path.join(root, "obj", "target", "data", "vutext.o.s")):
+                m = re.match(r"(\w+) = (0x[0-9A-F]+)$", line)
+                if m:
+                    known.setdefault(m.group(1), int(m.group(2), 16))
+        except OSError:
+            pass
         _sym_addrs = known
     addr = _sym_addrs.get(name)
     if addr is None:

@@ -10,31 +10,40 @@
 #ifdef SKIP_ASM
 // Descriptive names: the entry points of the four patch microprograms, by their byte address in VU1 memory. Each
 // program has its own labels: retail loads the address again for every table, where it is the same.
-extern int Patch4x4_0[] asm("D_0"), Patch4x4_28[] asm("D_28"), Patch4x4_50[] asm("D_50");
-extern int Patch4x4_68[] asm("D_68"), Patch4x4_80[] asm("D_80"), Patch4x4_E0[] asm("D_E0");
-extern int Patch6x6_0[] asm("D_0"), Patch6x6_28[] asm("D_28"), Patch6x6_50[] asm("D_50");
-extern int Patch6x6_68[] asm("D_68"), Patch6x6_80[] asm("D_80"), Patch6x6_E0[] asm("D_E0");
-extern int Patch8x8_0[] asm("D_0"), Patch8x8_28[] asm("D_28"), Patch8x8_50[] asm("D_50");
-extern int Patch8x8_68[] asm("D_68"), Patch8x8_80[] asm("D_80"), Patch8x8_E0[] asm("D_E0");
-extern int PatchMixed_0[] asm("D_0"), PatchMixed_28[] asm("D_28"), PatchMixed_50[] asm("D_50");
-extern int PatchMixed_68[] asm("D_68"), PatchMixed_80[] asm("D_80"), PatchMixed_180[] asm("D_180");
+extern int Vu1Patch4x4Draw[], Vu1Patch4x4DrawClipped[], Vu1Patch4x4DrawTexture[];
+extern int Vu1Patch4x4DrawTextureClipped[], Vu1Patch4x4Project[], Vu1Patch4x4ProjectClipped[];
+extern int Vu1Patch6x6Draw[], Vu1Patch6x6DrawClipped[], Vu1Patch6x6DrawTexture[];
+extern int Vu1Patch6x6DrawTextureClipped[], Vu1Patch6x6Project[], Vu1Patch6x6ProjectClipped[];
+extern int Vu1Patch8x8Draw[], Vu1Patch8x8DrawClipped[], Vu1Patch8x8DrawTexture[];
+extern int Vu1Patch8x8DrawTextureClipped[], Vu1Patch8x8Project[], Vu1Patch8x8ProjectClipped[];
+extern int Vu1PatchMixedDraw[], Vu1PatchMixedDrawClipped[], Vu1PatchMixedDrawTexture[];
+extern int Vu1PatchMixedDrawTextureClipped[], Vu1PatchMixedProject[], Vu1PatchMixedProjectClipped[];
 #define VU1_ADDRESS(label) (reinterpret_cast<unsigned int>(label) >> 3)
-// The entry points as MSCAL takes them, one table for each list.
+// The entry points as MSCAL takes them, one table for each list, by the entry's Flag (3 for a patch that is clipped) plus
+// 0 (the texture alone, not used), 1 (texture and light map) or 2 (a projected texture over the patch drawn last).
 static unsigned int kPatch4x4Programs[6] = {
-    VU1_ADDRESS(Patch4x4_50), VU1_ADDRESS(Patch4x4_0), VU1_ADDRESS(Patch4x4_80),
-    VU1_ADDRESS(Patch4x4_68), VU1_ADDRESS(Patch4x4_28), VU1_ADDRESS(Patch4x4_E0)
+    VU1_ADDRESS(Vu1Patch4x4DrawTexture), VU1_ADDRESS(Vu1Patch4x4Draw),
+    VU1_ADDRESS(Vu1Patch4x4Project),
+    VU1_ADDRESS(Vu1Patch4x4DrawTextureClipped), VU1_ADDRESS(Vu1Patch4x4DrawClipped),
+    VU1_ADDRESS(Vu1Patch4x4ProjectClipped)
 };
 static unsigned int kPatch6x6Programs[6] = {
-    VU1_ADDRESS(Patch6x6_50), VU1_ADDRESS(Patch6x6_0), VU1_ADDRESS(Patch6x6_80),
-    VU1_ADDRESS(Patch6x6_68), VU1_ADDRESS(Patch6x6_28), VU1_ADDRESS(Patch6x6_E0)
+    VU1_ADDRESS(Vu1Patch6x6DrawTexture), VU1_ADDRESS(Vu1Patch6x6Draw),
+    VU1_ADDRESS(Vu1Patch6x6Project),
+    VU1_ADDRESS(Vu1Patch6x6DrawTextureClipped), VU1_ADDRESS(Vu1Patch6x6DrawClipped),
+    VU1_ADDRESS(Vu1Patch6x6ProjectClipped)
 };
 static unsigned int kPatch8x8Programs[6] = {
-    VU1_ADDRESS(Patch8x8_50), VU1_ADDRESS(Patch8x8_0), VU1_ADDRESS(Patch8x8_80),
-    VU1_ADDRESS(Patch8x8_68), VU1_ADDRESS(Patch8x8_28), VU1_ADDRESS(Patch8x8_E0)
+    VU1_ADDRESS(Vu1Patch8x8DrawTexture), VU1_ADDRESS(Vu1Patch8x8Draw),
+    VU1_ADDRESS(Vu1Patch8x8Project),
+    VU1_ADDRESS(Vu1Patch8x8DrawTextureClipped), VU1_ADDRESS(Vu1Patch8x8DrawClipped),
+    VU1_ADDRESS(Vu1Patch8x8ProjectClipped)
 };
 static unsigned int kPatchMixedPrograms[6] = {
-    VU1_ADDRESS(PatchMixed_50), VU1_ADDRESS(PatchMixed_0), VU1_ADDRESS(PatchMixed_80),
-    VU1_ADDRESS(PatchMixed_68), VU1_ADDRESS(PatchMixed_28), VU1_ADDRESS(PatchMixed_180)
+    VU1_ADDRESS(Vu1PatchMixedDrawTexture), VU1_ADDRESS(Vu1PatchMixedDraw),
+    VU1_ADDRESS(Vu1PatchMixedProject),
+    VU1_ADDRESS(Vu1PatchMixedDrawTextureClipped), VU1_ADDRESS(Vu1PatchMixedDrawClipped),
+    VU1_ADDRESS(Vu1PatchMixedProjectClipped)
 };
 
 // Descriptive name: the packet that starts a patch's program: a reference to the patch's data (0x15 quads), the light

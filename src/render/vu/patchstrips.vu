@@ -1,0 +1,314 @@
+; The patch programs' triangle strips, shared by all four (patchgrid.vu has the memory rows; GRID as there).
+
+    ; Tests a triangle that has a corner outside the guard band: the ones that need no clipping go on at \back. The clip flags
+    ; of the three corners are 6 bits each, the newest lowest: +x, -x, +y, -y, +z, -z from bit 0 up.
+    .macro  drop_or_clip back
+    .if     GRID == 4
+    nop                                          fcand       vi1, 0x10410                ; any with z > w?
+    .else
+    nop                                          fcor        vi1, 0xFEFBEF               ; all three with z > w?
+    .endif
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          fcor        vi1, 0xFDF7DF               ; z < -w
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          fcor        vi1, 0xFF7DF7               ; y < -w
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          fcor        vi1, 0xFFBEFB               ; y > w
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          fcor        vi1, 0xFFDF7D               ; x < -w
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          fcor        vi1, 0xFFEFBE               ; x > w
+    nop                                          ibne        vi1, vi0, \back
+    nop                                          nop
+    .endm
+
+    ; The triangle behind the vertex just finished: corners p0 and p2 from this vertex's row, p1 from the other. next: the
+    ; clip position whose 1 / w was being worked out and has to be again.
+    .macro  clip_grid_triangle this_points, this_uvs, other_points, other_uvs, next, back
+    nop                                          mfir.w      screen_fixed, no_draw
+    drop_or_clip \back
+    nop                                          lq.xyzw     p0, -3(\this_points)
+    nop                                          lq.xyzw     p0_uv, -3(\this_uvs)
+    nop                                          lq.xyzw     p1, -2(\other_points)
+    nop                                          lq.xyzw     p1_uv, -2(\other_uvs)
+    mulax.xyzw  acc, clip_x, p0.x                lq.xyzw     p2, -2(\this_points)
+    madday.xyzw acc, clip_y, p0.y                lq.xyzw     p2_uv, -2(\this_uvs)
+    maddaz.xyzw acc, clip_z, p0.z                nop
+    maddw.xyzw  p0_clip, clip_w, p0.w            mfir.x      saved, no_draw
+    mulax.xyzw  acc, clip_x, p1.x                mfir.y      saved, vi15
+    madday.xyzw acc, clip_y, p1.y                mfir.z      saved, packet
+    maddaz.xyzw acc, clip_z, p1.z                iaddiu      vi10, vi0, POLYGON_A
+    maddw.xyzw  p1_clip, clip_w, p1.w            iaddiu      vi15, vi0, 9
+    itof0.xyzw  colour_float, colour             nop
+    mulax.xyzw  acc, clip_x, p2.x                nop
+    madday.xyzw acc, clip_y, p2.y                sq.xyzw     p0_clip, 0(vi10)
+    maddaz.xyzw acc, clip_z, p2.z                sq.xyzw     p0_uv, 1(vi10)
+    maddw.xyzw  p2_clip, clip_w, p2.w            sq.xyzw     colour_float, 2(vi10)
+    nop                                          sq.xyzw     p1_clip, 3(vi10)
+    nop                                          sq.xyzw     p1_uv, 4(vi10)
+    nop                                          sq.xyzw     colour_float, 5(vi10)
+    nop                                          sq.xyzw     p2_clip, 6(vi10)
+    nop                                          sq.xyzw     p2_uv, 7(vi10)
+    nop                                          sq.xyzw     colour_float, 8(vi10)
+    nop                                          b           clip_triangle
+    nop                                          iaddiu      vi14, vi0, clipped_\@/8
+clipped_\@:
+    nop                                          div         q, vf0w, \next.w
+    clipw.xyz   p1_clip, p1_clip.w               nop                                     ; the last two flags again
+    clipw.xyz   p2_clip, p2_clip.w               mtir        no_draw, saved.x
+    nop                                          mtir        vi15, saved.y
+    nop                                          mtir        packet, saved.z
+    nop                                          b           \back
+    nop                                          nop
+    .endm
+
+    .reg    clip_x, vf1                  ; the clip matrix's rows
+    .reg    clip_y, vf2
+    .reg    clip_z, vf3
+    .reg    clip_w, vf4
+    .reg    scale, vf5
+    .reg    offset, vf6
+    .reg    upper_point, vf7
+    .reg    lower_point, vf8
+    .reg    upper_uv, vf9
+    .reg    lower_uv, vf10
+    .reg    upper_clip, vf11
+    .reg    lower_clip, vf12
+    .reg    screen, vf13
+    .reg    upper_st, vf14
+    .reg    lower_st, vf15
+    .reg    screen_fixed, vf16
+    .reg    colour, vf17
+    .reg    ones, vf18
+    .reg    saved, vf19                  ; three vi registers, while a triangle is clipped
+    .reg    p0, vf20
+    .reg    p1, vf21
+    .reg    p2, vf22
+    .reg    p0_uv, vf23
+    .reg    p1_uv, vf24
+    .reg    p2_uv, vf25
+    .reg    colour_float, vf26
+    .reg    p0_clip, vf29
+    .reg    p1_clip, vf30
+    .reg    p2_clip, vf31
+    .reg    upper_points, vi2
+    .reg    lower_points, vi3
+    .reg    upper_uvs, vi4
+    .reg    lower_uvs, vi5
+    .reg    out, vi6
+    .reg    strips_left, vi7
+    .reg    pairs_left, vi8
+    .reg    no_draw, vi9                 ; -1: bit 15 of an xyz's w is the GS's "no drawing kick"
+    .reg    packet, vi12
+
+    ; Subroutine: strips between neighbouring rows of the grid.
+    ; In: clip_x to clip_w, scale, offset; vi2 and vi3 = the points of the first row and the one after it; vi4 and vi5 = their
+    ; texture coordinates (UVS or COORDS); vi6 = where the vertices go; vi7 = the number of strips; vi12 = the packet (kept);
+    ; returns to vi15. A strip's vertices are upper 0, lower 0, upper 1, lower 1 ... with 2 * GRID of them.
+draw_strips:
+    nop                                          lqi.xyzw    upper_point, (upper_points++)
+    nop                                          lqi.xyzw    lower_point, (lower_points++)
+    nop                                          lqi.xyzw    upper_uv, (upper_uvs++)
+    nop                                          lqi.xyzw    lower_uv, (lower_uvs++)
+    mulax.xyzw  acc, clip_x, upper_point.x       lq.xyzw     colour, COLOUR(vi0)
+    madday.xyzw acc, clip_y, upper_point.y       iaddi       no_draw, vi0, -1
+    maddaz.xyzw acc, clip_z, upper_point.z       nop
+    maddw.xyzw  upper_clip, clip_w, upper_point.w nop
+    mulax.xyzw  acc, clip_x, lower_point.x       nop
+    madday.xyzw acc, clip_y, lower_point.y       nop
+    maddaz.xyzw acc, clip_z, lower_point.z       nop
+    maddw.xyzw  lower_clip, clip_w, lower_point.w div         q, vf0w, upper_clip.w
+    sub.xyzw    ones, ones, ones                 nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    addw.xyzw   ones, ones, vf0w                 nop
+    nop                                          nop
+    ; A strip: its first two vertices, which don't draw
+strip_loop:
+    mulq.xyzw   screen, upper_clip, q            lqi.xyzw    upper_point, (upper_points++)
+    mulq.xyzw   upper_st, upper_uv, q            nop
+    clipw.xyz   upper_clip, upper_clip.w         div         q, vf0w, lower_clip.w
+    mula.xyzw   acc, ones, offset                nop
+    madd.xyzw   screen, screen, scale            nop
+    mulax.xyzw  acc, clip_x, upper_point.x       nop
+    madday.xyzw acc, clip_y, upper_point.y       lqi.xyzw    upper_uv, (upper_uvs++)
+    maddaz.xyzw acc, clip_z, upper_point.z       nop
+    ftoi4.xyz   screen_fixed, screen             nop
+    maddw.xyzw  upper_clip, clip_w, upper_point.w mfir.w      screen_fixed, no_draw
+    mulq.xyzw   screen, lower_clip, q            lqi.xyzw    lower_point, (lower_points++)
+    mulq.xyzw   lower_st, lower_uv, q            sqi.xyzw    upper_st, (out++)
+    clipw.xyz   lower_clip, lower_clip.w         sqi.xyzw    colour, (out++)
+    mula.xyzw   acc, ones, offset                div         q, vf0w, upper_clip.w
+    madd.xyzw   screen, screen, scale            sqi.xyzw    screen_fixed, (out++)
+    mulax.xyzw  acc, clip_x, lower_point.x       sqi.xyzw    lower_st, (out++)
+    madday.xyzw acc, clip_y, lower_point.y       lqi.xyzw    lower_uv, (lower_uvs++)
+    maddaz.xyzw acc, clip_z, lower_point.z       sqi.xyzw    colour, (out++)
+    ftoi4.xyz   screen_fixed, screen             nop
+    maddw.xyzw  lower_clip, clip_w, lower_point.w nop
+    nop                                          isubiu      strips_left, strips_left, 1
+    nop                                          iaddi       pairs_left, vi0, GRID - 1
+    nop                                          sqi.xyzw    screen_fixed, (out++)
+    ; The others: screen_fixed's w is scale.w + offset.w, which is 0, so they draw, unless a corner is outside
+pair_loop:
+    mulq.xyzw   screen, upper_clip, q            lqi.xyzw    upper_point, (upper_points++)
+    mulq.xyzw   upper_st, upper_uv, q            nop
+    clipw.xyz   upper_clip, upper_clip.w         div         q, vf0w, lower_clip.w
+    mula.xyzw   acc, ones, offset                nop
+    madd.xyzw   screen, screen, scale            nop
+    mulax.xyzw  acc, clip_x, upper_point.x       isubiu      pairs_left, pairs_left, 1
+    madday.xyzw acc, clip_y, upper_point.y       lqi.xyzw    upper_uv, (upper_uvs++)
+    maddaz.xyzw acc, clip_z, upper_point.z       fcand       vi1, 0x3FFFF                ; any of the three outside?
+    ftoi4.xyzw  screen_fixed, screen             ibne        vi1, vi0, upper_outside
+    maddw.xyzw  upper_clip, clip_w, upper_point.w nop
+lower_vertex:
+    mulq.xyzw   screen, lower_clip, q            lqi.xyzw    lower_point, (lower_points++)
+    mulq.xyzw   lower_st, lower_uv, q            sqi.xyzw    upper_st, (out++)
+    clipw.xyz   lower_clip, lower_clip.w         div         q, vf0w, upper_clip.w
+    mula.xyzw   acc, ones, offset                sqi.xyzw    colour, (out++)
+    madd.xyzw   screen, screen, scale            sqi.xyzw    screen_fixed, (out++)
+    mulax.xyzw  acc, clip_x, lower_point.x       sqi.xyzw    lower_st, (out++)
+    madday.xyzw acc, clip_y, lower_point.y       lqi.xyzw    lower_uv, (lower_uvs++)
+    maddaz.xyzw acc, clip_z, lower_point.z       fcand       vi1, 0x3FFFF
+    ftoi4.xyzw  screen_fixed, screen             ibne        vi1, vi0, lower_outside
+    maddw.xyzw  lower_clip, clip_w, lower_point.w nop
+pair_end:
+    nop                                          sqi.xyzw    colour, (out++)
+    nop                                          ibgtz       pairs_left, pair_loop
+    nop                                          sqi.xyzw    screen_fixed, (out++)
+    nop                                          ibgtz       strips_left, strip_loop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+    .if     MIXED == 1
+    .endmpg
+    .mpg
+    .endif
+upper_outside:
+    clip_grid_triangle upper_points, upper_uvs, lower_points, lower_uvs, lower_clip, lower_vertex
+    .if     MIXED == 0
+    .endmpg
+    .mpg
+    .endif
+lower_outside:
+    clip_grid_triangle lower_points, lower_uvs, upper_points, upper_uvs, upper_clip, pair_end
+
+    ; Subroutine: gives a packet of draw_strips other texture coordinates; everything else in it stays.
+    ; In: vi2 = 3 * its vertices, vi3 = its first st, vi4 and vi5 = the upper and the lower row's coordinates; returns to vi15.
+    ; st.xy = coordinates.xy * (1 / w), which is the old st's w.
+    ; upper, lower: the pair to write, new_upper and new_lower: the registers for the pair that is loaded, at row \next.
+    .macro  next_pair upper, lower, new_upper, new_lower, next
+    mulw.xy     vf20, \upper, \upper.w           lqi.xy      \new_upper, (vi4++)
+    mulw.xy     vf21, \lower, \lower.w           lq.w        \new_upper, \next(vi3)
+    nop                                          lqi.xy      \new_lower, (vi5++)
+    nop                                          lq.w        \new_lower, \next + 3(vi3)
+    nop                                          sq.xy       vf20, \next - 0xC(vi3)
+    nop                                          sq.xy       vf21, \next - 9(vi3)
+    .endm
+    .macro  next_pair2 upper, lower, new_upper, new_lower, next
+    mulw.xy     vf22, \upper, \upper.w           lqi.xy      \new_upper, (vi4++)
+    mulw.xy     vf23, \lower, \lower.w           lq.w        \new_upper, \next(vi3)
+    nop                                          lqi.xy      \new_lower, (vi5++)
+    nop                                          lq.w        \new_lower, \next + 3(vi3)
+    nop                                          sq.xy       vf22, \next - 0xC(vi3)
+    nop                                          sq.xy       vf23, \next - 9(vi3)
+    .endm
+replace_coords:
+    nop                                          lqi.xy      vf7, (vi4++)
+    nop                                          lq.w        vf7, 0(vi3)
+    nop                                          lqi.xy      vf8, (vi5++)
+    nop                                          lq.w        vf8, 3(vi3)
+    nop                                          lqi.xy      vf9, (vi4++)
+    nop                                          lq.w        vf9, 6(vi3)
+    nop                                          lqi.xy      vf10, (vi5++)
+    nop                                          lq.w        vf10, 9(vi3)
+    nop                                          iadd        vi2, vi2, vi3
+replace_coords_loop:
+    next_pair vf7, vf8, vf11, vf12, 0xC
+    next_pair2 vf9, vf10, vf13, vf14, 0x12
+    .if     GRID == 4
+    .reg    last_upper, vf11
+    .reg    last_lower, vf12
+    .reg    last_upper2, vf13
+    .reg    last_lower2, vf14
+    .endif
+    .if     GRID > 4
+    next_pair vf11, vf12, vf15, vf16, 0x18
+    next_pair2 vf13, vf14, vf11, vf12, 0x1E
+    .reg    last_upper, vf15
+    .reg    last_lower, vf16
+    .reg    last_upper2, vf11
+    .reg    last_lower2, vf12
+    .endif
+    .if     GRID > 6
+    next_pair vf15, vf16, vf13, vf14, 0x24
+    next_pair2 vf11, vf12, vf15, vf16, 0x2A
+    .reg    last_upper, vf13
+    .reg    last_lower, vf14
+    .reg    last_upper2, vf15
+    .reg    last_lower2, vf16
+    .endif
+    nop                                          iaddiu      vi3, vi3, 6*GRID
+    next_pair last_upper, last_lower, vf7, vf8, 0
+    mulw.xy     vf22, last_upper2, last_upper2.w lqi.xy      vf9, (vi4++)
+    mulw.xy     vf23, last_lower2, last_lower2.w lq.w        vf9, 6(vi3)
+    nop                                          lqi.xy      vf10, (vi5++)
+    nop                                          lq.w        vf10, 9(vi3)
+    nop                                          sq.xy       vf22, -6(vi3)
+    nop                                          ibne        vi3, vi2, replace_coords_loop
+    nop                                          sq.xy       vf23, -3(vi3)
+    nop                                          jr          vi15
+    nop                                          nop
+
+    ; Subroutine: coordinates = point * matrix, GRID of them at a time.
+    ; In: vf1 to vf4 = the matrix's rows, vi2 = the number of points, vi3 = the points, vi4 = where the coordinates go;
+    ; returns to vi15.
+    ; point: the one to turn, next: the register for the one that is loaded, turned: its result, done: the one before's.
+    .macro  turn_first point, next, turned
+    mulax.xyzw  acc, vf1, \point.x               lqi.xyzw    \next, (vi3++)
+    madday.xyzw acc, vf2, \point.y               nop
+    maddaz.xyzw acc, vf3, \point.z               nop
+    maddw.xyzw  \turned, vf4, \point.w           nop
+    .endm
+    .macro  turn point, next, turned, done
+    mulax.xyzw  acc, vf1, \point.x               lqi.xyzw    \next, (vi3++)
+    madday.xyzw acc, vf2, \point.y               nop
+    maddaz.xyzw acc, vf3, \point.z               nop
+    maddw.xyzw  \turned, vf4, \point.w           sqi.xyzw    \done, (vi4++)
+    .endm
+project_points:
+    nop                                          lqi.xyzw    vf5, (vi3++)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+project_points_loop:
+    .if     GRID == 4
+    turn_first vf5, vf6, vf10
+    turn vf6, vf7, vf11, vf10
+    turn vf7, vf8, vf12, vf11
+    turn vf8, vf5, vf13, vf12
+    .reg    last_turned, vf13
+    .endif
+    .if     GRID > 4
+    turn_first vf5, vf6, vf13
+    turn vf6, vf7, vf14, vf13
+    turn vf7, vf8, vf15, vf14
+    turn vf8, vf9, vf16, vf15
+    turn vf9, vf10, vf17, vf16
+    .endif
+    .if     GRID == 6
+    turn vf10, vf5, vf18, vf17
+    .reg    last_turned, vf18
+    .endif
+    .if     GRID == 8
+    turn vf10, vf11, vf18, vf17
+    turn vf11, vf12, vf19, vf18
+    turn vf12, vf5, vf20, vf19
+    .reg    last_turned, vf20
+    .endif
+    nop                                          isubiu      vi2, vi2, GRID
+    nop                                          nop
+    nop                                          ibgtz       vi2, project_points_loop
+    nop                                          sqi.xyzw    last_turned, (vi4++)
+    nop                                          jr          vi15
+    nop                                          nop

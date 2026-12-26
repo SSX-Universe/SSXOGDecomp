@@ -2188,7 +2188,7 @@ INCLUDE_ASM("render/bxps2tex", WriteVu1ProgramSetup__16cPS2DrawStateManiiiRPUl);
 #ifdef SKIP_ASM
 // The patch shaders' VU1 programs (DMA chains).
 extern char gVu1Shader3Program[], gVu1Shader2Program[], gVu1Shader1Program[], gVu1Shader4Program[];
-extern char gVu1Shader5Program[], D_00276830[], gVu1Shader6Program[], gVu1Shader8Program[];
+extern char gVu1Shader5Program[], gVu1Shader6Program[], gVu1Shader7Program[], gVu1Shader8Program[];
 
 // Descriptive name. Adds count vectors to the packet, two doublewords each.
 static inline void addVectors(unsigned long*& packet, const void* vectors, int count)
@@ -2546,7 +2546,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(D_00276830)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader6Program)) << 32) | 0x50000000;
             float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0x10000008;
@@ -2594,7 +2594,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
         switch (stage) {
         case 0: {
             unsigned long* p = packet;
-            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader6Program)) << 32) | 0x50000000;
+            *p++ = (static_cast<unsigned long>(reinterpret_cast<unsigned int>(gVu1Shader7Program)) << 32) | 0x50000000;
             float x = view.ProjMatrix.M[0][0];
             p[0] = 0;
             p[1] = 0x10000008;
