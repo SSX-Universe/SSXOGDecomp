@@ -66,8 +66,8 @@ struct tSplineRecord {
     /* 0x00 */ t3Vector BoundMin; // descriptive names; the box around the spline
     /* 0x0C */ t3Vector BoundMax;
     /* 0x18 */ char Unknown18[0xC];
-    /* 0x24 */ unsigned short Unknown24; // flags; bit 0: the rail is on
-    /* 0x26 */ unsigned short Unknown26;
+    /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
+    /* 0x26 */ unsigned short SavedFlags; // what a rail node puts back when it goes (tRailResource)
     /* 0x28 */ int NumSegments;
     /* 0x2C */ int Segment; // a reference to the first segment
 };
@@ -75,15 +75,15 @@ struct tSplineRecord {
 struct cSplineSegment {
     void getPos(float distance, t4vect* position, t4vect* direction) const; // the point at a distance
     int isVisible() const; // is its box in view?
-    int isLast() const { return Unknown5A & 1; } // descriptive names
-    int isFirst() const { return (Unknown5A >> 1) & 1; }
+    int isLast() const { return SegmentFlags & 1; } // descriptive names
+    int isFirst() const { return (SegmentFlags >> 1) & 1; }
 
     /* 0x00 */ t4Matrix Curve; // descriptive name: the point at t is this * (t^3, t^2, t, 1)
-    /* 0x40 */ t4vect Unknown40; // a cubic from the distance into the segment to the curve's parameter
-    /* 0x50 */ int Unknown50; // a reference to the segment before
-    /* 0x54 */ int Unknown54; // a reference to the segment after
+    /* 0x40 */ t4vect DistanceToT; // a cubic from the distance into the segment to the curve's parameter
+    /* 0x50 */ int Previous; // a reference to the segment before
+    /* 0x54 */ int Next; // a reference to the segment after
     /* 0x58 */ unsigned short Unknown58;
-    /* 0x5A */ unsigned short Unknown5A; // flags; the walks forward and back stop at bits 0 and 1
+    /* 0x5A */ unsigned short SegmentFlags; // flags; the walks forward and back stop at bits 0 and 1
     /* 0x5C */ t3Vector BoundMin; // descriptive names, from here on; the box around the segment
     /* 0x68 */ t3Vector BoundMax;
     /* 0x74 */ float Length;
@@ -136,8 +136,8 @@ class cCourseRefMan {
 public:
     /* 0x00 */ void* Table; // the texture groups
     /* 0x04 */ void* Header; // the rest of the course
-    /* 0x08 */ void** Unknown08; // filled by func_00254E58 from the entries of the header at 0x54
-    /* 0x0C */ void** Unknown0C; // filled by func_00254E98 from the entries of the header at 0x64
+    /* 0x08 */ void** Unknown08; // the course resolver fills it from the entries of the header at 0x54
+    /* 0x0C */ void** Unknown0C; // the same, from the entries at 0x64
 };
 
 #endif /* AI_AIREFMAN_H */

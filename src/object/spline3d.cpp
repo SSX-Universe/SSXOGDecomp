@@ -16,7 +16,7 @@ INCLUDE_ASM("object/spline3d", getPos__C14cSplineSegmentfP6t4vectT2);
 void cSplineSegment::getPos(float distance, t4vect* position, t4vect* direction) const
 {
     float x = distance - Start;
-    float t = ((Unknown40.Vector.X * x + Unknown40.Vector.Y) * x + Unknown40.Vector.Z) * x + Unknown40.Vector.W;
+    float t = ((DistanceToT.Vector.X * x + DistanceToT.Vector.Y) * x + DistanceToT.Vector.Z) * x + DistanceToT.Vector.W;
     t4Vector powers;
     powers.Vector.W = 1.0f;
     powers.Vector.Z = t;
@@ -41,7 +41,7 @@ INCLUDE_ASM("object/spline3d", init__13cSplineCursori);
 void cSplineCursor::init(int index)
 {
     Index = index;
-    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, index)->Unknown24;
+    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, index)->Flags;
     Length = calcLength();
     Segment = getFirstSegment();
 }
@@ -68,7 +68,7 @@ cSplineSegment* cSplineCursor::findSegmentForward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Unknown54);
+        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Next);
     } while (!Segment->isLast());
     return Segment;
 }
@@ -83,7 +83,7 @@ cSplineSegment* cSplineCursor::findSegmentBackward(float distance)
         if (Segment->Start <= distance && distance < Segment->Start + Segment->Length) {
             return Segment;
         }
-        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Unknown50);
+        Segment = getSegment(&gCourseData.Resolver.RefMan, &Segment->Previous);
     } while (!Segment->isFirst());
     return Segment;
 }
@@ -149,7 +149,7 @@ void cSplineCursor::draw(const tARGB* colour)
             }
             gGraphicsMan.RenderLineStrip(10, vertices, 0);
         }
-        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
+        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Next);
     }
 }
 #endif
@@ -164,7 +164,7 @@ float cSplineCursor::calcLength()
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
     for (int i = 0; i < numSegments; i++) {
         length += segment->Length;
-        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
+        segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Next);
     }
     return length;
 }
@@ -194,7 +194,7 @@ void cSplineCursor::readFromReplayFrame(cBxReplayFrame* data)
     ASSERT(StateSize == 0xC);
     data->read(reinterpret_cast<char*>(&offset), sizeof(offset));
     Segment = reinterpret_cast<cSplineSegment*>(reinterpret_cast<int>(gCourseData.Resolver.RefMan.Header) + offset);
-    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, Index)->Unknown24;
+    SplineFlags = getSpline(&gCourseData.Resolver.RefMan, Index)->Flags;
     Length = calcLength();
 }
 #endif
