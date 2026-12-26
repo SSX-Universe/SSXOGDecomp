@@ -700,7 +700,7 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
         if (!lightGroup) {
             continue;
         }
-        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Unknown14)[refs[j].Index];
+        const tCourseLight* light = &reinterpret_cast<const tCourseLight*>(lightGroup->Lights)[refs[j].Index];
         switch (light->Type) {
         case 2: {
             t4Vector direction = t4Vector(light->Position, 1.0f) - point;

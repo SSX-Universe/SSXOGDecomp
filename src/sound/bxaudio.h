@@ -212,7 +212,7 @@ public:
     void SayRoundIntro(); // in sound/bxspeech
     void SayTrackIntro(); // in sound/bxspeech
     void SayFrontEndLine(int value, int channel); // in sound/bxspeech
-    void func_001F1698();
+    void SayCombo();
     void SayRepeatedTrick();
     void SayPunch(cBoarder* rider);
     void SayWipeout(cBoarder* rider);

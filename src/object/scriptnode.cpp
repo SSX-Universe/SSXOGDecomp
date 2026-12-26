@@ -454,7 +454,7 @@ void cScriptNode::writeToReplayFrame(cBxReplayFrame* data)
         rider = -1;
     }
     data->write(reinterpret_cast<const char*>(&rider), sizeof(rider));
-    writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+    writeReplayInstance(data, Instance, data);
 }
 #endif
 

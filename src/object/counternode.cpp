@@ -19,9 +19,9 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
 void startScript(int script, void* unknown);
 
 // Read an instance's reference from the replay and write it (the replay code's).
-class cAIUnknownRefItem;
-cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
-void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRefItem* item, cBxReplayFrame* data);
+struct tInstanceRecord;
+tInstanceRecord* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cBxReplayFrame* data);
+void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, tInstanceRecord* item, cBxReplayFrame* data);
 #endif
 
 INCLUDE_ASM("object/counternode", __15cControllerNodeiiP15tInstanceRecord);
@@ -208,7 +208,7 @@ INCLUDE_ASM("object/counternode", writeToReplayFrame__15cControllerNodeP14cBxRep
 void cControllerNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxSortObjNode::writeToReplayFrame(data);
-    writeReplayInstance(data, this, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+    writeReplayInstance(data, this, Instance, data);
 }
 #endif
 

@@ -1569,9 +1569,9 @@ extern "C" void SetTrackBits(int* flags, int track)
 }
 #endif
 
-INCLUDE_ASM("sound/bxspeech", func_001F1698__8cBXAudio);
+INCLUDE_ASM("sound/bxspeech", SayCombo__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::func_001F1698()
+void cBXAudio::SayCombo()
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
@@ -1734,7 +1734,7 @@ void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
         cGame* game = gApplication.getGame();
-        if (game->AI->getNumRiders() >= 2 && rider->Driver == 1) {
+        if (game->AI->getNumRiders() >= 2 && rider->Driver == kDriver_Player) {
             // The two terms matter: the join of their branches makes the compiler look the game up again.
             ASSERT(rider && rider->Driver);
             int flags;
@@ -1761,7 +1761,7 @@ void cBXAudio::SayPunch(cBoarder* rider)
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (rider->Driver == 1 && rider == GetFocusRider()) {
+    if (rider->Driver == kDriver_Player && rider == GetFocusRider()) {
         addPunchEvent();
     }
 }
@@ -1783,7 +1783,7 @@ void cBXAudio::SayWipeout(cBoarder* rider)
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (rider->Driver == 1 && rider == GetFocusRider()) {
+    if (rider->Driver == kDriver_Player && rider == GetFocusRider()) {
         addWipeoutEvent();
     }
 }
@@ -1819,7 +1819,7 @@ void cBXAudio::SaySpeedBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        if (rider->Driver == 1) {
+        if (rider->Driver == kDriver_Player) {
             SFX_Begin(1, 0x73);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
@@ -1836,7 +1836,7 @@ void cBXAudio::SayTrickBoost(cBoarder* rider)
 {
     cReplay* replay = getReplay();
     if (replay == 0 || replay->AutoReplay == 0) {
-        if (rider->Driver == 1) {
+        if (rider->Driver == kDriver_Player) {
             SFX_Begin(1, 0x72);
             OPTS_VolControl(&SFXVolume);
             SFX_End();
@@ -1855,7 +1855,7 @@ void cBXAudio::SayCheckpoint()
     if (replay != 0 && replay->AutoReplay != 0) {
         return;
     }
-    if (gGameData.Roster.Mode == 3 || gGameData.Roster.Mode == 5) {
+    if (gGameData.Roster.Mode == kGameModePracticeShowoff || gGameData.Roster.Mode == kGameModeCircuitShowoff) {
         addCheckpointEvent();
     }
 }

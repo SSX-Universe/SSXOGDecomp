@@ -13,7 +13,7 @@ INCLUDE_ASM("ai/control/lessonwaitcontrol", gainFocus__18cLessonWaitControli);
 void cLessonWaitControl::gainFocus(int previous)
 {
     RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
-    cLessonWaitControlState::Unknown08 = 0;
+    cLessonWaitControlState::IdleSec = 0;
 }
 #endif
 
@@ -23,9 +23,9 @@ INCLUDE_ASM("ai/control/lessonwaitcontrol", update__18cLessonWaitControlRC11tCon
 void cLessonWaitControl::update(const tControlCmd& cmd)
 {
     if (RiderAnim->CurrentAnimID == kAID_StartGateBreatheCycle) {
-        cLessonWaitControlState::Unknown08 += 1.0f / 60.0f;
-        if (cLessonWaitControlState::Unknown08 > 1.0f) {
-            cLessonWaitControlState::Unknown08 = 0.0f;
+        cLessonWaitControlState::IdleSec += 1.0f / 60.0f;
+        if (cLessonWaitControlState::IdleSec > 1.0f) {
+            cLessonWaitControlState::IdleSec = 0.0f;
             switch (_AIrand() % 15) {
             case 0:
                 RiderAnim->play(kAID_StartGateAdjustBinding, 0, 5);

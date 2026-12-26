@@ -9,6 +9,7 @@
 // info is written at the end of object/railmannode (#pragma implementation there).
 #pragma interface
 
+#include "_Unknown/tu_00257DC0.h"
 #include "replay/recordheader.h"
 #include "math/vector2.h"
 #include "render/particle.h"
@@ -154,12 +155,6 @@ extern tMaterialRecord D_0031D4B8[16];
 extern int D_0031D370;
 
 // What hits a node (SSX 3's, with the PSP names).
-struct tCollideInfo {
-    /* 0x00 */ t4Vector Pos;
-    /* 0x10 */ t4Vector Direct;
-    /* 0x20 */ t4Vector Reflect;
-    /* 0x30 */ float Vel;
-};
 
 void addDirection(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
 tquat multiplyQuats(const tquat& a, const tquat& b); // this file's copy of the quaternion product

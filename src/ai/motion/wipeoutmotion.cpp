@@ -26,35 +26,6 @@ t4Vector func_00128A18(const t4Vector& direction, const t4Vector& other);
 tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__14cWipeOutMotioni (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cWipeOutMotion::gainFocus(int previous)
-{
-    setupBody();
-    Unknown1B4 = Unknown464->Unknown40 && Unknown420 == 2;
-    float heading = Unknown1B4 ? 3.1415927f : 0.0f;
-    Unknown46C0.setHeadingOffset(heading);
-    Unknown46C0.setUnknown014(Unknown1B4);
-    Unknown46C0.func_0015F050();
-    cWipeoutMotionState::Unknown08 = 0.0f;
-    cWipeoutMotionState::Unknown0C = 0.0f;
-    cWipeoutMotionState::Unknown10 = 0.0f;
-    Unknown310 = Unknown290;
-    Unknown290 = 10;
-    Unknown1DC = kRSM_None;
-    playFallAnim();
-    cBoarder* rider = this;
-    rider->Unknown208.RateSlide(0.0f, 2.0f);
-    rider->Unknown1FC.RateSlide(0.0f, 2.0f);
-    rider->Unknown214.RateSlide(0.0f, 2.0f);
-    rider->Unknown268.RateSlide(0.0f, 2.0f);
-    rider->Unknown244.RateSlide(0.0f, 2.0f);
-    rider->Unknown1F0.RateSlide(0.0f, 2.0f);
-    D_00343050->func_00218318(rider);
-}
-#endif
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -127,9 +98,9 @@ struct tWipeOutHit {
 // The part of the rider's model object that the body's centre is worked out from (descriptive name).
 struct tRiderRootView {
     char Unknown0000[0x472C];
-    t3Vector Unknown472C;
+    t3Vector BodyPos;
     char Unknown4738[4];
-    float Unknown473C;
+    float BodyScale;
 };
 #endif
 
@@ -184,10 +155,10 @@ void cWipeOutMotion::resolve()
         Speed = ~Velocity;
         if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
             RiderAnim->play(kAID_F_FALLINGCYCLE, 0, 5);
-            WipeOut.Unknown00 = Position;
-            WipeOut.Unknown10 = GroundNormal;
-            WipeOut.Velocity = GroundNormal;
-            WipeOut.Unknown30 = Speed;
+            WipeOut.Pos = Position;
+            WipeOut.Direct = GroundNormal;
+            WipeOut.Reflect = GroundNormal;
+            WipeOut.Vel = Speed;
             setupBody();
         }
         t4Vector side = GroundNormal % Forward;
@@ -230,12 +201,12 @@ void cWipeOutMotion::resolve()
         }
         bool grounded = findGround();
         HitType = info.HitType;
-        if (info.HitType != static_cast<tUnknown2E0>(3)) {
+        if (info.HitType != static_cast<eHitType>(3)) {
             if (!grounded || info.Inorm.Vector.Z > GroundNormal.Vector.Z) {
                 GroundNormal = info.Inorm;
             }
             ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
-            if (info.HitType == static_cast<tUnknown2E0>(0) || info.HitType == static_cast<tUnknown2E0>(2)) {
+            if (info.HitType == static_cast<eHitType>(0) || info.HitType == static_cast<eHitType>(2)) {
                 SurfaceType = info.Stype;
             } else {
                 SurfaceType = eST_Rock_WipeOut;
@@ -255,7 +226,7 @@ void cWipeOutMotion::resolve()
                 } else {
                     AirPredictor.updateTimes();
                 }
-                if (AirPredictor.getUnknown08() > 0.1f && isSafeSurface(AirPredictor.getUnknown40())) {
+                if (AirPredictor.getAirTimeLeft() > 0.1f && isSafeSurface(AirPredictor.getGuessLandSurface())) {
                     cAirPredictor& predictor = AirPredictor;
                     const t4Vector& landing = predictor.GuessLandVelocity;
                     const t4Vector& normal = predictor.GuessLandNormal;
@@ -286,7 +257,7 @@ void cWipeOutMotion::resolve()
             } else if (!grounded) {
                 cWipeoutMotionState::OnGroundSec = 0.0f;
             } else {
-                HitType = static_cast<tUnknown2E0>(0);
+                HitType = static_cast<eHitType>(0);
                 cWipeoutMotionState::OnGroundSec += time;
             }
             cWipeoutMotionState::InAirSec += time;
@@ -345,20 +316,6 @@ void cWipeOutMotion::resolve()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's loseFocus__14cWipeOutMotioni (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cWipeOutMotion::loseFocus(int next)
-{
-    D_00343050->WipeoutSlideEnd(this);
-    if (next != MS_WipeoutRecover) {
-        D_00343050->func_00218B68(this);
-    }
-    func_0010DB80();
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/motion/wipeoutmotion", loseFocus__14cWipeOutMotioni);
 #ifdef SKIP_ASM
 void cWipeOutMotion::loseFocus(int next)
@@ -399,10 +356,10 @@ void cWipeOutMotion::setupBody()
     Body.Pose = pose;
     Body.setV(Velocity);
     Body.setW(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-    WipeOut.Velocity *= -1.0f;
-    LastImpactNormal = WipeOut.Velocity;
-    if (Body.pointVelocity(WipeOut.Unknown00) * WipeOut.Velocity < 0.0f) {
-        Body.rigidImpact(WipeOut.Unknown00, WipeOut.Velocity, 0.15f, 0.0f);
+    WipeOut.Reflect *= -1.0f;
+    LastImpactNormal = WipeOut.Reflect;
+    if (Body.pointVelocity(WipeOut.Pos) * WipeOut.Reflect < 0.0f) {
+        Body.rigidImpact(WipeOut.Pos, WipeOut.Reflect, 0.15f, 0.0f);
     }
 }
 #endif
@@ -440,7 +397,7 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolveBody__14cWipeOutMotionfP14tInterse
 void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 {
     SphereTree.setSphMask(kLyingSphereMask);
-    result->HitType = static_cast<tUnknown2E0>(3);
+    result->HitType = static_cast<eHitType>(3);
     tWipeOutContact info;
     cWorldBoarder world(&SphereTree, false);
     float depth = terrainIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
@@ -464,7 +421,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
             *reinterpret_cast<tWipeOutContact*>(result) = info;
         }
         t4Vector normal = info.Inorm;
-        world.setUnknown2E0(normal);
+        world.ignoreNormal(normal);
         depth = terrainIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info), 0);
         if (depth > 0.0f) {
             float along = info.Inorm * normal;
@@ -490,7 +447,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
             }
         }
     }
-    world.setUnknown2F0(1);
+    world.testFrontOnly(1);
     depth = staticObjectIntersect(&gCourseData, &world, reinterpret_cast<tIntersectInfo*>(&info));
     if (depth > 0.0f) {
         info.Inorm = !(info.Inorm - info.Inorm * GroundNormal * GroundNormal);
@@ -535,11 +492,6 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 INCLUDE_ASM("ai/motion/wipeoutmotion", hitRider__14cWipeOutMotionP8cBoarder);
 #ifdef SKIP_ASM
 void cWipeOutMotion::hitRider(cBoarder* other)
-{
-}
-#endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cWipeOutMotion::hitRider(cBoarder* rider)
 {
 }
 #endif
@@ -603,7 +555,7 @@ void cWipeOutMotion::playGetUpAnim()
 {
     const float limit = 0.70710677f;
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(root->Unknown473C * root->Unknown472C, 0.0f);
+    t4Vector pivot(root->BodyScale * root->BodyPos, 0.0f);
     t4Vector before = Rotation.xform(pivot);
     t4Vector ahead = !(IntersectPos - Position);
     float side = Up * ahead;
@@ -676,7 +628,7 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
-    setMotionState(6);
+    setMotionState(MS_WipeoutRecover);
     setControlState(CS_WipeoutRecover);
 }
 #endif
@@ -772,14 +724,14 @@ bool cWipeOutMotion::findGround()
     tIntersectInfo info;
     t4Vector reach = 400.0f * GroundNormal;
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector offset = Rotation.xform(t4Vector(root->Unknown473C * root->Unknown472C, 0.0f));
+    t4Vector offset = Rotation.xform(t4Vector(root->BodyScale * root->BodyPos, 0.0f));
     t4Vector centre = Position + offset - offset * GroundNormal * GroundNormal;
     cWorldLine line(centre - reach, centre + reach, 0.5f, kIntPrecision_Med);
     if (terrainIntersect(&gCourseData, &line, &info, 0) < 0.0f) {
         GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
         SlipDir = !(Up - Up * GroundNormal * GroundNormal);
         DownHill = Up;
-        HitType = static_cast<tUnknown2E0>(3);
+        HitType = static_cast<eHitType>(3);
         return false;
     } else {
         ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
@@ -910,22 +862,6 @@ void cRigidBody::addMomentum(const t4Vector& offset)
     addDirection(Pose.P, offset);
 }
 #endif
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-void cRigidBody::addMomentum(const t4Vector& offset)
-{
-    func_001108D0(Pose.P, offset);
-}
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00110838__15cBroadPhasePairP14cBroadPhaseBox (_Unknown/tu_0010C198): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBroadPhasePair::func_00110838(cBroadPhaseBox* box)
-{
-    return Boxes[1] == box;
-}
-#endif
-#endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", getPairBoxIndex);
 #ifdef SKIP_ASM
@@ -938,10 +874,10 @@ extern "C" int getPairBoxIndex(cBroadPhasePair* pair, cBroadPhaseBox* box)
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C40);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionSetQuat);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line: sets the four parts.
-extern "C" tquat& func_00145C40(tquat& q, float w, float x, float y, float z)
+extern "C" tquat& wipeOutMotionSetQuat(tquat& q, float w, float x, float y, float z)
 {
     q.W = w;
     q.X = x;
@@ -962,10 +898,10 @@ extern "C" void* func_00145C58(void* self)
 #endif
 
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C60);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionScaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
-extern "C" t4Vector func_00145C60(const t4Vector& a, float scale)
+extern "C" t4Vector wipeOutMotionScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
@@ -982,13 +918,9 @@ extern "C" void* func_00145C90(void* self)
 #endif
 
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001108D8__FR8t4VectorRC8t4Vector (_Unknown/tu_0010C198): no function of this game is paired with it
-#endif
-
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C98);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionAddVector);
 #ifdef SKIP_ASM
-extern "C" void func_00145C98(t4Vector& a, const t4Vector& b)
+extern "C" void wipeOutMotionAddVector(t4Vector& a, const t4Vector& b)
 {
     ASSERT(b.w() == 0.0f);
     railmanNodeAddVector(a, b);

@@ -26,29 +26,10 @@ extern cCourseData gCourseData;
 
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);
-extern "C" float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
-// What this file reads of a rider's entry.
-struct tUnitEntry {
-    char Unknown00[0x12];
-    unsigned char Unknown12;
-    char Unknown13[0x15];
-    int Unknown28;
-    char Unknown2C[0x1C];
-    float Unknown48;
-};
+extern "C" float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe);
 // The tick of the race, from the AI manager (the game asked with its check).
-static inline int getTick() { return reinterpret_cast<const int*>(gApplication.getGame()->AI)[0x18 / 4]; }
-// The part of the settings object that the mode is in (gGameData + 0x1278).
-struct tUnitSettings {
-    char Unknown000[0x278];
-    int Mode;
-};
-extern tUnitSettings gRoster;
-// What the rider keeps about a blow (boarder.cpp's copy goes to the handler).
-struct tRiderFrame {
-    t4vect Rows[3];
-    float Unknown30;
-};
+static inline int getTick() { return gApplication.getGame()->AI->Tick; }
+extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 // What this file reads of an object of the course, and of the node that moves it.
 struct tUnitNode {
     char Unknown00[8];
@@ -94,16 +75,6 @@ public:
     void startRolling(cBoarder* rider);
 };
 void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
-// The value of the handler's control at 0x610 that the stumble sets.
-struct tStumbleValue {
-    char Unknown00[8];
-    float Unknown08;
-    float Unknown0C;
-};
-static inline tStumbleValue* stumbleOf(cBoarderHandler* handler)
-{
-    return reinterpret_cast<tStumbleValue*>(reinterpret_cast<char*>(handler) + 0x610);
-}
 static inline float clampTurn(float value, float low, float high)
 {
     return value < low ? low : (high < value ? high : value);
@@ -209,7 +180,7 @@ void cBoarder::checkOpponentCollisions()
         if (static_cast<unsigned int>(ExtraAnim - 2) >= 2) {
             continue;
         }
-        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < theirs->XYDist) {
+        if (Entry->Scale * 158.32506f < theirs->XYDist) {
             continue;
         }
         if (150.0f < EA::Math::fAbs(Position.Vector.Z - other->Position.Vector.Z)) {
@@ -233,13 +204,13 @@ void cBoarder::checkOpponentCollisions()
         otherMass = other->getMass();
         normal = !(other->Position - Position);
         float reach = 108.58082f;
-        if (gRoster.Mode == 0) {
+        if (gRoster.Mode == kGameModePracticeKnockdown) {
             reach = 249.59549f;
         }
         t4Vector push = 7.1016445f * normal;
         impulse = reach + push * (other->Velocity - Velocity) * mass / (mass + otherMass);
         if (impulse > 0.0f) {
-            float strength = lerpByte(0.54663557f, 1.28656757f, reinterpret_cast<const tUnitEntry*>(Entry)->Unknown12);
+            float strength = lerpByte(0.54663557f, 1.28656757f, Entry->Stats[kAbility_Collision]);
             if (other->doOpponentCollision(this, theirs, normal, impulse * strength)) {
                 awardKnockdown();
                 other->recordWipeout();
@@ -271,7 +242,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
         LaunchAmount = 1.0f;
         applyJumpPop(0.0f);
         setMotionState(MS_Air);
-        setControlState(0xD);
+        setControlState(CS_NaturalAir);
         return 0;
     }
     t4Vector push;
@@ -289,13 +260,13 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     if (MotionState == MS_Air && into > 0.0f) {
         hardness = 0.0f;
     }
-    float limit = gRoster.Mode == 0 ? 530.50287f : 721.13147f;
+    float limit = gRoster.Mode == kGameModePracticeKnockdown ? 530.50287f : 721.13147f;
     if (limit < hardness || MotionState == MS_Railslide) {
-        tRiderFrame hit;
-        hit.Rows[0] = Position + direction * slot->XYDist;
-        hit.Rows[1] = !Velocity;
-        hit.Rows[2] = direction;
-        hit.Unknown30 = impulse;
+        tCollideInfo hit;
+        hit.Pos = Position + direction * slot->XYDist;
+        hit.Direct = !Velocity;
+        hit.Reflect = direction;
+        hit.Vel = impulse;
         startWipeout(&hit);
         return 1;
     }
@@ -312,14 +283,14 @@ INCLUDE_ASM("ai/boardercollide", doBump__8cBoarderRC8t4Vectori);
 // Plays the stumble that fits the side the blow came from.
 void cBoarder::doBump(const t4Vector& normal, int flag)
 {
-    if (ControlState != 2 && !flag) {
+    if (ControlState != CS_Bump && !flag) {
         flagEventBoostPowerUp(-0.0150390398f);
     }
-    if (ControlState == 3 || ControlState == 0xE) {
+    if (ControlState == CS_Cruise || ControlState == CS_Prewind) {
         if (Forward * normal > 0.70710701f) {
-            RiderAnim->play(0x74, 0, 5);
+            RiderAnim->play(kAID_B_FWD, 0, 5);
         } else if (Forward * normal < -0.70710701f) {
-            RiderAnim->play(0x73, 0, 5);
+            RiderAnim->play(kAID_B_BWD, 0, 5);
         } else {
             float side = Side * normal;
             int isSlow = 0;
@@ -331,27 +302,23 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
             }
             if (side < 0.0f) {
                 if (isSlow) {
-                    if (BoardKind == 2) {
+                    if (BoardKind == kBoard_Alpine) {
                         float height = kBumpSpins[_AIrand() % 5];
-                        tStumbleValue* value = stumbleOf(Handler);
-                        value->Unknown08 = height;
-                        value->Unknown0C = 0.0f;
+                        Handler->setSpin(height, 0.0f);
                     }
-                    RiderAnim->play(0x78, 0, 5);
+                    RiderAnim->play(kAID_B_TS2, 0, 5);
                 } else {
-                    RiderAnim->play(0x76, 0, 5);
+                    RiderAnim->play(kAID_B_TS, 0, 5);
                 }
             } else if (isSlow) {
                 float height = kBumpSpins[_AIrand() % 5];
-                tStumbleValue* value = stumbleOf(Handler);
-                value->Unknown08 = height;
-                value->Unknown0C = 0.0f;
-                RiderAnim->play(0x77, 0, 5);
+                Handler->setSpin(height, 0.0f);
+                RiderAnim->play(kAID_B_HS2, 0, 5);
             } else {
-                RiderAnim->play(0x75, 0, 5);
+                RiderAnim->play(kAID_B_HS, 0, 5);
             }
         }
-        setControlState(2);
+        setControlState(CS_Bump);
     }
 }
 #endif
@@ -375,7 +342,7 @@ void cBoarder::checkObjectCollisions()
     {
         tIntersectInfo info;
         cWorldBoarder test(&SphereTree, true);
-        test.setUnknown2F0(1);
+        test.testFrontOnly(1);
         float depth = staticObjectIntersect(&gCourseData, &test, &info);
         if (depth >= 0.0f) {
             if (MotionState == MS_Ground) {
@@ -383,11 +350,11 @@ void cBoarder::checkObjectCollisions()
             }
             float speed = -info.Inorm * Velocity;
             tInstanceRecord* inst = findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst));
-            tRiderFrame hit;
-            hit.Rows[0] = info.Ipos;
-            hit.Rows[1] = !Velocity;
-            hit.Rows[2] = info.Inorm;
-            hit.Unknown30 = speed;
+            tCollideInfo hit;
+            hit.Pos = info.Ipos;
+            hit.Direct = !Velocity;
+            hit.Reflect = info.Inorm;
+            hit.Vel = speed;
             onInstanceCollide(inst, reinterpret_cast<tScriptRider*>(this), reinterpret_cast<tScriptPose*>(&hit),
                           reinterpret_cast<tScriptPose*>(&info));
             if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
@@ -407,22 +374,22 @@ void cBoarder::checkObjectCollisions()
             if (reinterpret_cast<bxSphereTree*>(reinterpret_cast<char*>(node) + 0x150)
                     ->IsRiderTreeCollision(&SphereTree, normal, point)) {
                 cRigidBody* body = reinterpret_cast<cRigidBody*>(reinterpret_cast<char*>(node) + 0x30);
-                tRiderFrame hit;
-                hit.Rows[0] = point;
-                hit.Rows[1] = !Velocity;
-                hit.Rows[2] = !normal;
-                hit.Unknown30 = reinterpret_cast<t4Vector&>(hit.Rows[2]) * (Velocity - pointVelocity(body, point));
-                float speed = reinterpret_cast<t4Vector&>(hit.Rows[2]) * Velocity;
+                tCollideInfo hit;
+                hit.Pos = point;
+                hit.Direct = !Velocity;
+                hit.Reflect = !normal;
+                hit.Vel = hit.Reflect * (Velocity - pointVelocity(body, point));
+                float speed = hit.Reflect * Velocity;
                 if (speed > 0.0f) {
-                    reactToCollision(hit, reinterpret_cast<t4Vector&>(hit.Rows[2]), speed);
+                    reactToCollision(hit, hit.Reflect, speed);
                 }
-                if (hit.Unknown30 < 0.0f) {
-                    float closing = hit.Unknown30 * 1.3f;
+                if (hit.Vel < 0.0f) {
+                    float closing = hit.Vel * 1.3f;
                     t4Vector arm = point - body->Pose.P;
                     float one = 1.0f;
                     float impulse =
-                        closing / (dot3(asVector3(reinterpret_cast<t4Vector&>(hit.Rows[2])), body->InvMOI * asVector3(arm % reinterpret_cast<t4Vector&>(hit.Rows[2])) % asVector3(arm)) + body->getInvM() + one / getMass());
-                    body->applyImpulse(arm, impulse * reinterpret_cast<t4Vector&>(hit.Rows[2]));
+                        closing / (dot3(asVector3(hit.Reflect), body->InvMOI * asVector3(arm % hit.Reflect) % asVector3(arm)) + body->getInvM() + one / getMass());
+                    body->applyImpulse(arm, impulse * hit.Reflect);
                     reinterpret_cast<cRollerNode*>(node)->startRolling(this);
                 }
             }
@@ -438,11 +405,11 @@ void cBoarder::checkObjectCollisions()
                 cWorldBoarder test(&SphereTree, true);
                 float depth = reinterpret_cast<cControllerNode*>(node)->intersectInstance(&test, &info);
                 if (depth > 0.0f) {
-                    tRiderFrame hit;
-                    hit.Rows[0] = info.Ipos;
-                    hit.Rows[1] = !Velocity;
-                    hit.Rows[2] = info.Inorm;
-                    hit.Unknown30 = reinterpret_cast<t4Vector&>(hit.Rows[2]) * Velocity;
+                    tCollideInfo hit;
+                    hit.Pos = info.Ipos;
+                    hit.Direct = !Velocity;
+                    hit.Reflect = info.Inorm;
+                    hit.Vel = hit.Reflect * Velocity;
                     onInstanceCollide(inst, reinterpret_cast<tScriptRider*>(this), reinterpret_cast<tScriptPose*>(&hit),
                                   reinterpret_cast<tScriptPose*>(&info));
                     if (reinterpret_cast<const tUnitInstance*>(inst)->Unknown0E8 & 0x80) {
@@ -476,12 +443,12 @@ void cBoarder::turnFromCollision(const tIntersectInfo& info)
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", doObjectCollision__8cBoarderP15tInstanceRecordRC11tRiderFrameRC14tIntersectInfof);
+INCLUDE_ASM("ai/boardercollide", doObjectCollision__8cBoarderP15tInstanceRecordRC12tCollideInfoRC14tIntersectInfof);
 #ifdef SKIP_ASM
 // The rider against an object of the course: pushed out of a fixed one, or sharing the speed with one that moves.
-void cBoarder::doObjectCollision(tInstanceRecord* inst, const tRiderFrame& hit, const tIntersectInfo& info, float depth)
+void cBoarder::doObjectCollision(tInstanceRecord* inst, const tCollideInfo& hit, const tIntersectInfo& info, float depth)
 {
-    if (ControlState == 0x17) {
+    if (ControlState == CS_ResetWait) {
         return;
     }
     const tUnitInstance* object = reinterpret_cast<const tUnitInstance*>(inst);
@@ -547,8 +514,8 @@ void cBoarder::catchRail()
         info.Inorm *= -1.0f;
     }
     t4Vector side = copyXAxis(BoardMatrix);
-    if (BoardKind == 2) {
-        if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28) {
+    if (BoardKind == kBoard_Alpine) {
+        if (Entry->Goofy) {
             side = -side;
         }
     } else if (MotionState == MS_Air && IsRidingFakie) {
@@ -607,10 +574,10 @@ void cBoarder::catchRail()
         if (catches) {
             int flip = 0;
             if (MotionState == MS_Air && type == 2) {
-                flip = BoardKind != 2 || IsRidingFakie == reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28;
+                flip = BoardKind != kBoard_Alpine || IsRidingFakie == Entry->Goofy;
             } else if (MotionState == MS_Ground && !isNew) {
                 flip = 0;
-                if (BoardKind == 2 ? IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28
+                if (BoardKind == kBoard_Alpine ? IsRidingFakie != Entry->Goofy
                                    : IsRidingFakie != 0) {
                     flip = 1;
                 }
@@ -623,7 +590,7 @@ void cBoarder::catchRail()
                 }
                 RiderAnim->setHeadingOffset(heading);
                 rotateOrientation(Up, 3.1415927f);
-                if (BoardKind == 2) {
+                if (BoardKind == kBoard_Alpine) {
                     RiderAnim->changeHeadingOffset(-3.1415927f);
                 } else {
                     RiderAnim->IsFlipped = IsRidingFakie ? kTrue : kFalse;
@@ -632,8 +599,8 @@ void cBoarder::catchRail()
             RailslideMode = static_cast<eRailslideMode>(type);
             SurfaceType = info.Stype;
             flagEventBoostPowerUp(evLand(getScoring(), type, IsRidingFakie, 0));
-            setMotionState(3);
-            setControlState(0xF);
+            setMotionState(MS_Railslide);
+            setControlState(CS_Railslide);
             return;
         }
         if (!(25.0f < height) || !(EA::Math::fAbs(aside) < 25.0f)) {
@@ -641,11 +608,11 @@ void cBoarder::catchRail()
         }
     }
     SurfaceType = info.Stype;
-    tRiderFrame hit;
-    hit.Rows[0] = info.Ipos;
-    hit.Rows[1] = !Velocity;
-    hit.Rows[2] = hit.Rows[1];
-    hit.Unknown30 = Speed;
+    tCollideInfo hit;
+    hit.Pos = info.Ipos;
+    hit.Direct = !Velocity;
+    hit.Reflect = hit.Direct;
+    hit.Vel = Speed;
     startWipeout(&hit);
     flagEventBoostPowerUp(getScoring()->evWipeout(false));
 }
@@ -659,7 +626,7 @@ int cBoarder::checkTerrainCollision()
 {
     tIntersectInfo info;
     cWorldBoarder test(&SphereTree, true);
-    test.setUnknown2E0(GroundNormal);
+    test.ignoreNormal(GroundNormal);
     float depth = terrainIntersect(&gCourseData, &test, &info, 0);
     if (depth > 0.0f) {
         float along = GroundNormal * info.Inorm;
@@ -683,11 +650,11 @@ int cBoarder::checkTerrainCollision()
         if (MotionState == MS_Ground) {
             turnFromCollision(info);
         }
-        tRiderFrame hit;
-        hit.Rows[0] = info.Ipos;
-        hit.Rows[1] = !Velocity;
-        hit.Rows[2] = info.Inorm;
-        hit.Unknown30 = speed;
+        tCollideInfo hit;
+        hit.Pos = info.Ipos;
+        hit.Direct = !Velocity;
+        hit.Reflect = info.Inorm;
+        hit.Vel = speed;
         reactToCollision(hit, info.Inorm, bounce);
         long instance = reinterpret_cast<const unsigned int&>(info.Inst);
         if (instance != 0xFFFFFFFFL) {
@@ -700,10 +667,10 @@ int cBoarder::checkTerrainCollision()
 }
 #endif
 
-INCLUDE_ASM("ai/boardercollide", reactToCollision__8cBoarderRC11tRiderFrameRC8t4Vectorf);
+INCLUDE_ASM("ai/boardercollide", reactToCollision__8cBoarderRC12tCollideInfoRC8t4Vectorf);
 #ifdef SKIP_ASM
 // A blow against a surface: counts it, and by how hard it is knocks the rider off or turns him along it.
-void cBoarder::reactToCollision(const tRiderFrame& hit, const t4Vector& normal, float speed)
+void cBoarder::reactToCollision(const tCollideInfo& hit, const t4Vector& normal, float speed)
 {
     float facing = Up * normal;
     float limit = facing * 833.33331f;
@@ -740,7 +707,7 @@ void cBoarder::moveFromCollision(const t4Vector& offset)
 {
     ASSERT(offset.w() == 0.0f);
     t4Vector move = offset;
-    if (MotionState == 2) {
+    if (MotionState == MS_Ground) {
         float dot = offset * GroundNormal;
         if (dot < 0.0f) {
             move = offset + dot * GroundNormal;

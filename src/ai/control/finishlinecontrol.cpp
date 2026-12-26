@@ -13,18 +13,6 @@
 #endif
 
 #ifdef SKIP_ASM
-// This game's offsets of the rider members the controls here use (src/ai/boarder.h still has Tricky's layout).
-struct tFinishRiderView {
-    /* 0x0000 */ char Unknown0[0x24];
-    /* 0x0024 */ int Unknown24;
-    /* 0x0028 */ char Unknown28[0xE0 - 0x28];
-    /* 0x00E0 */ float Speed;
-    /* 0x00E4 */ char UnknownE4[0x370 - 0xE4];
-    /* 0x0370 */ float Unknown370;
-    /* 0x0374 */ float Unknown374;
-    /* 0x0378 */ char Unknown378[0x6CF4 - 0x378];
-    /* 0x6CF4 */ cRiderAnim* RiderAnim;
-};
 extern cGameData gGameData;
 extern int gReplayCameraRider;
 extern int gReplayCamera[];
@@ -43,13 +31,12 @@ static inline cReplay* getReplay()
     return replay;
 }
 static inline bool isPlayback(const cReplay* replay) { return replay->State && replay->State < 0xA; }
-int func_0013D320(cFinishLineControl& control, int rider);
-int func_0013D3C0(cFinishLineControl& control, int rider);
+int playGoodFinishClip(cFinishLineControl& control, int rider);
+int playBadFinishClip(cFinishLineControl& control, int rider);
 extern int kFinishClips[];
 extern int kRiderFinishClipMasks[];
 
 unsigned int _AIrand();
-static inline tFinishRiderView* riderView(cBoarder* rider) { return reinterpret_cast<tFinishRiderView*>(rider); }
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isFinishWaitOver__18cFinishLineControl);
@@ -73,7 +60,7 @@ INCLUDE_ASM("ai/control/finishlinecontrol", gainFocus__18cFinishLineControli);
 void cFinishLineControl::gainFocus(int previous)
 {
     ASSERT(previous != 3);
-    if (riderView(this)->Speed > 277.77777f) {
+    if (Speed > 277.77777f) {
         cFinishLineControlState::FinishState = 0;
     } else {
         cFinishLineControlState::FinishState = 1;
@@ -117,17 +104,17 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
-                if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getRaceStats()) + 0x70),
+                if (getShowoffMedal(getRaceStats().Score,
                                   race.Track) == 3) {
-                    func_0013D3C0(*this, Entry->TrickSet);
+                    playBadFinishClip(*this, Entry->TrickSet);
                 } else {
-                    func_0013D320(*this, Entry->TrickSet);
+                    playGoodFinishClip(*this, Entry->TrickSet);
                 }
             } else {
-                if (RaceRanking < (*reinterpret_cast<int*>(&getRace(gGameData)) + 1) / 2) {
-                    func_0013D320(*this, Entry->TrickSet);
+                if (RaceRanking < (getRace(gGameData).NumPlayers + 1) / 2) {
+                    playGoodFinishClip(*this, Entry->TrickSet);
                 } else {
-                    func_0013D3C0(*this, Entry->TrickSet);
+                    playBadFinishClip(*this, Entry->TrickSet);
                 }
             }
             setMotionState(MS_Static);
@@ -146,58 +133,58 @@ void cFinishLineControl::update(const tControlCmd& cmd)
 }
 #endif
 
-INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D320__FR18cFinishLineControli);
+INCLUDE_ASM("ai/control/finishlinecontrol", playGoodFinishClip__FR18cFinishLineControli);
 #ifdef SKIP_ASM
-// Whether the rider has the line.
-static inline int riderHasLine(int rider, int line)
+// Whether the rider has the clip.
+static inline int riderHasClip(int rider, int line)
 {
     ASSERT(line >= 0);
     return (kRiderFinishClipMasks[rider] >> line) & 1;
 }
 
-// Says one of the lines the rider has, picked at random.
-int func_0013D320(cFinishLineControl& control, int rider)
+// Plays one of the clips the rider has, picked at random: the seven for a good result: a medal, or a place in the first half.
+int playGoodFinishClip(cFinishLineControl& control, int rider)
 {
-    int line = _AIrand() % 7;
-    while (!riderHasLine(rider, line)) {
-        line++;
-        if (line == 7) {
-            line = 0;
+    int clip = _AIrand() % 7;
+    while (!riderHasClip(rider, clip)) {
+        clip++;
+        if (clip == 7) {
+            clip = 0;
         }
     }
-    return riderView(&static_cast<cBoarder&>(control))->RiderAnim->play(kFinishClips[line], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D3C0__FR18cFinishLineControli);
+INCLUDE_ASM("ai/control/finishlinecontrol", playBadFinishClip__FR18cFinishLineControli);
 #ifdef SKIP_ASM
-// Says one of the lines the rider has, picked at random.
-int func_0013D3C0(cFinishLineControl& control, int rider)
+// Plays one of the clips the rider has, picked at random: the ones after the seven, for a bad result.
+int playBadFinishClip(cFinishLineControl& control, int rider)
 {
-    int line = _AIrand() % 9 + 7;
-    while (!riderHasLine(rider, line)) {
-        line++;
-        if (line == 9) {
-            line = 7;
+    int clip = _AIrand() % 9 + 7;
+    while (!riderHasClip(rider, clip)) {
+        clip++;
+        if (clip == 9) {
+            clip = 7;
         }
     }
-    return riderView(&static_cast<cBoarder&>(control))->RiderAnim->play(kFinishClips[line], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
 }
 #endif
 
-INCLUDE_ASM("ai/control/finishlinecontrol", func_0013D468__FR18cFinishLineControli);
+INCLUDE_ASM("ai/control/finishlinecontrol", playBadFinishClip2__FR18cFinishLineControli);
 #ifdef SKIP_ASM
-// Says one of the lines the rider has, picked at random.
-int func_0013D468(cFinishLineControl& control, int rider)
+// Plays one of the clips the rider has, picked at random: four of the bad result's; nothing calls it.
+int playBadFinishClip2(cFinishLineControl& control, int rider)
 {
-    int line = (_AIrand() & 3) + 9;
-    while (!riderHasLine(rider, line)) {
-        line++;
-        if (line == 4) {
-            line = 9;
+    int clip = (_AIrand() & 3) + 9;
+    while (!riderHasClip(rider, clip)) {
+        clip++;
+        if (clip == 4) {
+            clip = 9;
         }
     }
-    return riderView(&static_cast<cBoarder&>(control))->RiderAnim->play(kFinishClips[line], 0, 5);
+    return control.RiderAnim->play(kFinishClips[clip], 0, 5);
 }
 #endif
 
@@ -302,11 +289,10 @@ INCLUDE_ASM("ai/control/finishlinecontrol", loseFocus__17cResetWaitControli);
 #ifdef SKIP_ASM
 void cResetWaitControl::loseFocus(int next)
 {
-    tFinishRiderView* rider = riderView(this);
-    rider->Unknown370 = 1.0f;
-    rider->Unknown374 = 0.0f;
-    if (rider->Unknown24 >= 0) {
-        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayBlackFade, rider->Unknown24);
+    Opacity = 1.0f;
+    FadeAlpha = 0.0f;
+    if (ViewIndex >= 0) {
+        gApplication.getGame()->OverlayMan->hideOverlay(kOverlayBlackFade, ViewIndex);
     }
 }
 #endif

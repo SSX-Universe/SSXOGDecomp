@@ -739,7 +739,7 @@ int cGame::getLeader()
     if (gRoster.Mode == kGameModeCircuitShowoff || gRoster.Mode == kGameModePracticeShowoff) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float score = reinterpret_cast<tRiderResult*>(getView(i)->Boarder->getScoring()->Unknown60)->Score;
+            float score = reinterpret_cast<tRiderResult*>(&getView(i)->Boarder->getScoring()->SpinDegs)->Score;
             if (best < score || leader == -1) {
                 best = score;
                 leader = i;

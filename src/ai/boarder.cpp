@@ -3,6 +3,7 @@
 #ifdef SKIP_ASM
 #pragma implementation "boarder.h"
 #endif
+#include "world/coursedata.h" // ahead of the headers that bring in object/objunknown346488.h
 #include "ai/ai.h"
 #include "ai/boarderanim.h"
 
@@ -19,7 +20,6 @@ inline void* operator new(unsigned int, void* place) { return place; }
 #include "main/lessonman.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "intersect/worldline.h"
-#include "object/objunknown346488.h"
 
 #ifdef SKIP_ASM
 #include "bx/appman.h"
@@ -31,70 +31,12 @@ extern cPathSys gPaths;
 #include "path/pathsys.h"
 extern cPathSys gPaths;
 
-// The part of the game's settings object (gGameData + 0x1278, gRoster by its own symbol) that the mode is in.
-struct tBoarderSettings {
-    /* 0x000 */ char Unknown000[0x274];
-    /* 0x274 */ int Track;
-    /* 0x278 */ int Mode;
-};
-extern tBoarderSettings gRoster;
+extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 static inline int getMode() { return gRoster.Mode; }
 
-// The part of the table of settings and records (gGameData) read here.
-struct tBoarderTable {
-    /* 0x0000 */ char Unknown0000[0x14EC];
-    /* 0x14EC */ int Track;
-};
-extern tBoarderTable gGameData;
-struct tBoarderCoursePart {
-    /* 0x00 */ char Unknown00[0x74];
-    /* 0x74 */ int Unknown74;
-};
-// cGameData::getRecords (main/gametable.h, which cannot be included beside main/gamedata.h): under its
-// mangled name until the two declarations of the class are one.
-extern "C" tBoarderCoursePart* getRecords__9cGameDataii(void* table, int type, int course);
+extern cGameData gGameData;
 cBxCamera* getCamera(int index);
 
-// What this unit reads of a rider's entry, of the course data (gCourseData) and of the AI manager (descriptive names).
-struct tBoarderEntry {
-    /* 0x00 */ char Unknown00[0x12];
-    /* 0x12 */ unsigned char Unknown12;
-    /* 0x13 */ char Unknown13[0xA];
-    /* 0x1D */ unsigned char Unknown1D;
-    /* 0x1E */ char Unknown1E[2];
-    /* 0x20 */ unsigned char Unknown20;
-    /* 0x21 */ char Unknown21[7];
-    /* 0x28 */ tBool Unknown28;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ char Unknown30[0x14];
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ float Unknown48;
-    /* 0x4C */ char Unknown4C[9];
-    /* 0x55 */ signed char Unknown55;
-    /* 0x56 */ char Unknown56[6];
-    /* 0x5C */ float Unknown5C;
-};
-struct tBoarderCourseHeader {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ float Unknown10;
-    /* 0x14 */ char Unknown14[0x10];
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ int Unknown28;
-};
-struct tBoarderCourseData {
-    /* 0x000 */ tBoarderCourseHeader* Header;
-    /* 0x004 */ char Unknown004[0xAE0];
-    /* 0xAE4 */ int Unknown0AE4;
-};
-
-struct tBoarderAI {
-    /* 0x00 */ char Unknown00[0x14];
-    /* 0x14 */ float Unknown14;
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ char Unknown1C[0x70];
-    /* 0x8C */ int Unknown8C;
-};
 void debug_printf(const char* format, ...);
 
 #include "ui/overlaytextcolours.h"
@@ -110,30 +52,6 @@ struct tRiderModelPart : public tRiderModelPartBase {
     char Unknown8[0xC];
 };
 
-// The members of a roster entry that are read here.
-struct tRiderEntryView {
-    char Unknown00[0x1B];
-    unsigned char Unknown1B;
-    char Unknown1C[0x28 - 0x1C];
-    tBool Unknown28;
-    tBoardKind Unknown2C;
-};
-
-// The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
-struct tRiderRace {
-    int Count;
-    char Unknown004[0x270];
-    int Track;
-    int Mode;
-};
-struct tRiderSettingsView {
-    char Unknown0000[0x1278];
-    tRiderRace Race;
-};
-static inline tRiderRace& riderRace(tBoarderTable& table) { return reinterpret_cast<tRiderSettingsView&>(table).Race; }
-
-// Unnamed functions this file calls; the anim player ones take the player alone.
-
 // The replay, through an inline that asserts the game after the load.
 static inline cReplay* getRiderReplay()
 {
@@ -143,50 +61,6 @@ static inline cReplay* getRiderReplay()
     return replay;
 }
 
-// The members of the handler's reset-wait control (at 0x850) that the rider sets.
-struct tRiderResetWait {
-    char Unknown00[0xC];
-    float Unknown0C;
-    float Unknown10;
-};
-
-// What the rider passes to its handler for the rail (startWipeout), kept at the handler's 0x510.
-struct tRiderFrame {
-    t4vect Rows[3];
-    float Unknown30;
-};
-
-static inline const tBoarderEntry* entryOf(const tRosterEntry* entry)
-{
-    return reinterpret_cast<const tBoarderEntry*>(entry);
-}
-// The object at 0x354 as this game's reset clears it.
-struct tRiderCell {
-    void clear()
-    {
-        Unknown00 = 0;
-        Unknown04 = 0;
-        Unknown06 = 0;
-        Unknown08 = 0xFFFF;
-        Unknown0A = 0xFFFF;
-        Unknown10 = 0;
-        Unknown0C = 0xFFFF;
-        Unknown14 = 0;
-    }
-    void* Unknown00;
-    short Unknown04;
-    short Unknown06;
-    unsigned short Unknown08;
-    unsigned short Unknown0A;
-    unsigned short Unknown0C;
-    int Unknown10;
-    int Unknown14;
-};
-// The member of the scoring state the rider sets itself.
-struct tRiderScoring {
-    char Unknown000[0x1A0];
-    cBoarder* Rider;
-};
 
 // Descriptive name: the sixteen elements written column by column.
 static inline void setIdentity(t4Matrix& m)
@@ -208,26 +82,6 @@ static inline void setIdentity(t4Matrix& m)
     m.Rows[2].Vector.W = 0.0f;
     m.Rows[3].Vector.W = 1.0f;
 }
-// The parts of the handler the placing clears.
-struct tRiderRing {
-    void clear()
-    {
-        Unknown1C4 = 0;
-        Unknown1C0 = 0;
-    }
-    char Unknown000[0x1C0];
-    int Unknown1C0;
-    int Unknown1C4;
-    char Unknown1C8[0x18];
-};
-struct tRiderHandlerClear {
-    char Unknown000[0x20];
-    tRiderRing Unknown020;
-    tRiderRing Unknown200;
-    char Unknown3E0[0x71C - 0x3E0];
-    // A pointer of Handler's own type: only then is Handler read again after the store, as retail does.
-    cBoarderHandler* Unknown71C;
-};
 
 struct tRiderMatrix {
     t4Vector zAxis() const
@@ -243,21 +97,11 @@ static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surfac
 }
 
 extern "C" void restartView(cBxCamera* camera);
-struct tPatchRecord;
-tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch);
 extern int kTrickInputs[][3][15];
 unsigned int _AIrand();
 extern "C" void startNearbyEmitters(cBoarder* rider);
 #endif
 
-// An unnamed table: three groups of 15 records of four words for each of the entries' Unknown5C.
-extern int D_00333098[][3][60];
-bool func_00196858(cAIPath* arg, float value);
-
-void* func_00260CB8(cCourseRefMan* man, int group, int node, int patch);
-// Unnamed functions of the rider's controls and handlers: they write and read what they keep at the address
-// they are given to a replay frame.
-// The controls' own functions the handler dispatches to by state, with the control object they work on.
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -311,48 +155,9 @@ cBoarder::~cBoarder()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A18__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A18(int flag)
-{
-    Unknown79C.func_002070A8();
-    if (flag) {
-        getUnknown46C0().func_0015EE30();
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A68__8cBoarderiP12tRosterEntry (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A68(int count, tRosterEntry* entry)
-{
-    Unknown460 = count;
-    Unknown420 = entry->Unknown44;
-    Unknown464 = entry;
-    Unknown1B8 = entry->Unknown40;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00116A88__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00116A88(int flag)
-{
-    if (flag) {
-        Unknown79C.func_00123060(0x50910, 0x1388);
-    } else {
-        Unknown79C.func_00123060(0x927C0, 0x4E20);
-    }
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", dropModel__8cBoarder);
 #ifdef SKIP_ASM
+// Lets go of the rider's model and its animation players, once the drawing thread is idle.
 void cBoarder::dropModel()
 {
     while (!gApplication.LoadModule && !gPS2GraphicsMan.isRenderThreadIdle()) {
@@ -384,8 +189,8 @@ void cBoarder::setEntry(int index, tRosterEntry* entry)
     Model.Pool = index;
     AIIndex = index;
     Entry = entry;
-    BoardKind = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
-    IsGoofyStance = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
+    BoardKind = entry->BoardKind;
+    IsGoofyStance = entry->Goofy;
     setPartsIndex(&Model, index);
 }
 #endif
@@ -409,8 +214,8 @@ void cBoarder::initAlways()
     for (int i = 0; i < 50; i++) {
         setIdentity(DefaultBones[i]);
     }
-    SphereTree.init(entryOf(Entry)->Unknown48);
-    reinterpret_cast<tRiderCell*>(&GroundHint)->clear();
+    SphereTree.init(Entry->Scale);
+    GroundHint.Clear();
 
     t4Vector direction = AIPath->getPathHeading(0.0f);
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
@@ -431,26 +236,26 @@ void cBoarder::initAlways()
         Slots[i].Unknown0C = 0;
     }
     MotionState = MS_None;
-    setMotionState(4);
-    ControlState = 0;
-    setControlState(1);
+    setMotionState(MS_Static);
+    ControlState = CS_None;
+    setControlState(CS_Void);
 
-    SurfaceType = 1;
+    SurfaceType = eST_Snow_Packed;
     ChatterMag = 0.0f;
     GridCell = -1;
     PrevGridCell = -1;
     cGame* game = gApplication.getGame();
-    const tSurfData* surface = &game->SnowCache->SurfData[1];
+    const tSurfData* surface = &game->SnowCache->SurfData[eST_Snow_Packed];
     ASSERT(game);
     PowderDepth1G = surface->PowderDepth1G;
     ASSERT(game);
     PowderDepth3G = surface->PowderDepth3G;
-    tRiderRace& settings = riderRace(gGameData);
+    tRaceRoster& settings = *gGameData.getRoster();
     SurfacePos = Position;
     TimeWarp = 1.0f;
     BoostWarp = 0.0f;
     StartPos = t3Vector(Position.Vector.X, Position.Vector.Y, Position.Vector.Z);
-    IsRidingFakie = entryOf(Entry)->Unknown28;
+    IsRidingFakie = Entry->Goofy;
     SpeedBoostSec = 0.0f;
     TrickBoostSec = 0.0f;
     RideHeight = 0.0f;
@@ -466,10 +271,10 @@ void cBoarder::initAlways()
     PathPos = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     IntersectPos = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
     LapDistanceLeft = 0.0f;
-    if (settings.Track == 4) {
+    if (settings.Track == kVenueTokyoMegaplex) {
         for (int i = 0; i < gPaths.NumTrackPaths; i++) {
             cEventPath* path = &gPaths.TrackPaths[i];
-            tPathEventNode* event = path->findEvent(tPathEventType_Lap);
+            tPathEventNode* event = path->findEvent(PE_Lap);
             if (event) {
                 LapDistanceLeft = path->BaseDistanceLeft - event->ParamStart;
                 break;
@@ -481,16 +286,16 @@ void cBoarder::initAlways()
     }
     updateTrackPath();
     TotalPathDistance = DistanceLeft;
-    if (settings.Track == 4) {
+    if (settings.Track == kVenueTokyoMegaplex) {
         TotalPathDistance += gPaths.getMainPath()->BaseDistanceLeft * 3.0f;
     }
     NumCheckpoints = 0;
-    BoostPowerBar = entryOf(Entry)->Unknown5C;
+    BoostPowerBar = Entry->StartBoost;
     AirPredictor.reset();
     cRiderMetrix* scoring = getScoring();
     scoring->evReset();
     scoring->reset();
-    reinterpret_cast<tRiderScoring*>(scoring)->Rider = this;
+    scoring->Rider = this;
     ExtraAnim = kExtraAnim_None;
     RailslideMode = kRSM_None;
 }
@@ -498,6 +303,7 @@ void cBoarder::initAlways()
 
 INCLUDE_ASM("ai/boarder", getDistanceLeft__8cBoarder);
 #ifdef SKIP_ASM
+// How far it is to the end of the race, the laps still to come with it.
 float cBoarder::getDistanceLeft()
 {
     if (LapsLeft == 0) {
@@ -514,46 +320,6 @@ float cBoarder::getDistanceLeft()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117170__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117170()
-{
-    cBoarderAnim* object = &getUnknown46C0();
-    object->Unknown24 = this;
-    object->func_0015EE30();
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117180__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117180()
-{
-    getUnknown46C0().func_0015F390(1.0f);
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00117190__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00117190()
-{
-    getUnknown46C0().startReplayCamera();
-}
-#endif
-
-// The matrix's third row (a member of t4Matrix in SSX 3).
-static inline t4Vector getZAxis(const t4Matrix& matrix)
-{
-    t4Vector axis;
-    axis.quad() = matrix.Rows[2].quad();
-    return axis;
-}
-#endif
-
 #ifdef SKIP_ASM
 #endif
 
@@ -567,21 +333,21 @@ extern "C" void initAnimation(cBoarder* rider)
         return;
     }
     ASSERT(!rider->HairAnim);
-    if (rider->BoardKind == 2) {
+    if (rider->BoardKind == kBoard_Alpine) {
         rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimBoard2;
     } else {
         rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
     }
-    rider->RiderAnim->setRider(reinterpret_cast<cAnimatedRider*>(rider));
+    rider->RiderAnim->setRider(rider);
 
     int kind = rider->Entry->HeadModelId;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
         cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->HeadModelId);
         cSkelSequenceList* list = &hair->List;
-        list->Rider = reinterpret_cast<cAnimatedRider*>(rider);
+        list->Rider = rider;
         list->Player = hair;
         rider->HairAnim = hair;
-        hair->Rider = reinterpret_cast<cAnimatedRider*>(rider);
+        hair->Rider = rider;
         hair->reset();
     }
 }
@@ -615,10 +381,11 @@ void cBoarder::expireAnimation()
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #ifdef SKIP_ASM
+// One step of the rider: his eased values, his motion, his paths, then the command and his control.
 void cBoarder::update()
 {
     startNearbyEmitters(this);
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6C4C) == 0) {
+    if (Model.InUse == 0) {
         return;
     }
     if (!gApplication.getGame()->isPaused()) {
@@ -630,8 +397,8 @@ void cBoarder::update()
         PrewindSpin.update();
         PrewindFlip.update();
         LeanOffset.update();
-        AnimLean.update();
-        RailBoardTolScale.update();
+        BoostPulse.update();
+        BoostPulseHold.update();
 
         const tSurfData* surface = surfaceOf(gApplication.getGame()->SnowCache, SurfaceType);
         float target;
@@ -642,7 +409,7 @@ void cBoarder::update()
         }
         RideHeight = rateslide(RideHeight, target, 100.0f / 60.0f);
         float angle = 0.0f;
-        if (BoardKind != 2 && MotionState != MS_Static) {
+        if (BoardKind != kBoard_Alpine && MotionState != MS_Static) {
                 angle = EA::Math::fATan2(reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Side,
                                          reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Forward);
         }
@@ -694,7 +461,7 @@ void cBoarder::update()
         updateTrackPath();
         updateAIPath();
         float now = gApplication.getGame()->SnowDensity;
-        if (EventMask & 0x100000) {
+        if (EventMask & (1 << PE_Tunnel)) {
             now = 0.0f;
         }
         SnowDensity = rateslide(SnowDensity, now, 1.0f / 120.0f);
@@ -717,10 +484,11 @@ void cBoarder::update()
             AirBounceyFactor = 0.0f;
         }
         getScoring()->update();
-        if (ControlState != 0x17) {
+        if (ControlState != CS_ResetWait) {
             updateHairAnim();
         }
-        if (gApplication.getGame()->AI->CurrentAIState != 1 && gApplication.getGame()->AI->CurrentAIState != 5) {
+        if (gApplication.getGame()->AI->CurrentAIState != AIS_PreRace &&
+            gApplication.getGame()->AI->CurrentAIState != AIS_EndRace) {
             checkOpponentCollisions();
         }
         updateLeanOffset();
@@ -731,6 +499,8 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the rider for the replay: his state, his animations, his landing prediction, his score and then the states of
+// the motion and the control.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -775,6 +545,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads what writeToReplayFrame wrote, in the same order.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -792,7 +563,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     }
     AirPredictor.readFromReplayFrame(data);
     getScoring()->readFromReplayFrame(data);
-    GroundHint.func_0010DDD0();
+    GroundHint.lookupPatch();
     cAirMotion::readFromReplayFrame(data);
     cGroundMotion::readFromReplayFrame(data);
     cRailSlideMotion::readFromReplayFrame(data);
@@ -818,6 +589,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", setPaths__8cBoarderP10cEventPathP7cAIPath);
 #ifdef SKIP_ASM
+// Puts the rider at the start of a track path and an AI path.
 void cBoarder::setPaths(cEventPath* first, cAIPath* second)
 {
     TrackPath = first;
@@ -832,13 +604,15 @@ void cBoarder::setPaths(cEventPath* first, cAIPath* second)
 
 INCLUDE_ASM("ai/boarder", updateAIPath__8cBoarder);
 #ifdef SKIP_ASM
+// Finds the place on the AI path nearest to the rider, and looks for a better path at a fork, near the path's end, or
+// once a second when he is far from it.
 void cBoarder::updateAIPath()
 {
     PrevPathParam = PathParam;
     PathParam = AIPath->intersectPath(Position, &PathPos, &PathDistXY, &AIPathIntersect);
     IntersectPos = AIPath->getPathPos(PathParam + 800.0f, 0);
     if (FinishTime < 0) {
-        if (PathDistXY > 500.0f && reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown18 % 60 == 0) {
+        if (PathDistXY > 500.0f && gApplication.getGame()->AI->Tick % 60 == 0) {
             checkAIPathSwitch(0);
         } else if (AIPath->getLength() - 200.0f < PathParam) {
             checkAIPathSwitch(1);
@@ -946,13 +720,13 @@ void cBoarder::checkAIPathSwitch(int leave)
     cAIPath* found = 0;
     int wanted = 50;
     if (Driver == kDriver_Computer) {
-        if (BoardKind == 2) {
+        if (BoardKind == kBoard_Alpine) {
             if (RaceRanking == 0) {
                 wanted = 0;
             } else if (BoostPowerBar < 0.0f) {
                 wanted = 100;
             }
-        } else if (BoardKind == 0) {
+        } else if (BoardKind == kBoard_BX) {
             if (BoostPowerBar < 0.10337617f) {
                 wanted = 100;
             } else if (RaceRanking == 2 || RaceRanking == 3) {
@@ -1009,54 +783,6 @@ void cBoarder::checkAIPathSwitch(int leave)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00118C08__8cBoarderf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Follows the AI path to a distance ahead of the rider, changing to another one when that fits better.
-void cBoarder::func_00118C08(float ahead)
-{
-    cAIPath* paths[6];
-    t4Vector nearest;
-    t4Vector position;
-    float distance;
-    cAIPath* found = 0;
-    float best = 1e37f;
-    float length = Unknown57A4->getLength();
-    if (Unknown344 + ahead <= length) {
-        position = Unknown57A4->getPathPos(Unknown344 + ahead, 0);
-    } else {
-        t4Vector direction = Unknown57A4->getPathHeading(length);
-        t4Vector end = Unknown57A4->getPathPos(length, 0);
-        position = end + direction * (ahead - (length - Unknown344));
-    }
-    int count = D_00337FB8.func_00197F08(position, paths, 6);
-    for (int i = 0; i < count; i++) {
-        float along = paths[i]->func_00197250(position, &nearest, &distance);
-        if (paths[i]->getLength() - 200.0f < along) {
-            continue;
-        }
-        t4Vector onward = position - paths[i]->getPathPos(along + 800.0f, 0);
-        t4Vector away = position - nearest;
-        float total = away * away + onward * onward;
-        if (total < best) {
-            found = paths[i];
-            best = total;
-            if (found == Unknown57A4) {
-                found = 0;
-            }
-        }
-    }
-    if (found) {
-        Unknown57A4 = found;
-        Unknown390.Unknown14 = -1;
-    }
-    Unknown344 = Unknown57A4->func_00197478(position, &Unknown350, &Unknown348, &Unknown390);
-    Unknown360 = Unknown57A4->getPathPos(Unknown344 + 800.0f, 0);
-    Unknown340 = Unknown344;
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", resetToPath__8cBoarderf);
 #ifdef SKIP_ASM
 // Puts the rider back on his path: with no other mode and others in the race, near them.
@@ -1065,178 +791,23 @@ void cBoarder::resetToPath(float time)
     if (FinishTime >= 0 || !AIPath->canResetAt(PathParam)) {
         return;
     }
-    tRiderRace& race = riderRace(gGameData);
-    if (race.Mode == 0 && race.Count >= 2) {
+    tRaceRoster& race = *gGameData.getRoster();
+    if (race.Mode == kGameModePracticeKnockdown && race.NumPlayers >= 2) {
         float sum = -DistanceLeft;
-        for (int i = 0; i < race.Count; i++) {
+        for (int i = 0; i < race.NumPlayers; i++) {
             sum += gApplication.getGame()->getRider(i)->DistanceLeft;
         }
-        startReset(sum / (race.Count - 1), time);
+        startReset(sum / (race.NumPlayers - 1), time);
         return;
     }
-    if (Driver == 1) {
+    if (Driver == kDriver_Player) {
         gpBXAudio->PlayReset();
     }
-    reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown10 = -1.0f;
-    reinterpret_cast<tRiderResetWait*>(reinterpret_cast<char*>(Handler) + 0x850)->Unknown0C = time;
+    Handler->cResetWaitControlState::ResetAhead = -1.0f;
+    Handler->cResetWaitControlState::ResetHeight = time;
     setMotionState(MS_Static);
-    setControlState(0x17);
+    setControlState(CS_ResetWait);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119218__FPv (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Nothing calls it.
-void* func_00119218(void* object)
-{
-    return object;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119220__8cBoarderfi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Descriptive name: another rider near the place this one is put at, and the plane along his way. Size 0x30.
-struct tNearRider {
-    /* 0x00 */ cBoarder* Rider;
-    /* 0x10 */ t4Vector Side; // to the side of his way, in the ground plane
-    /* 0x20 */ float Distance;
-    /* 0x24 */ int IsPassed; // whether the place was moved away from him already
-    /* 0x28 */ float Gap; // how far the place is from his way, to one side or the other
-    /* 0x2C */ int Direction; // to which side the place was moved
-};
-
-// 98.4%, see doc/problematic_functions.md
-// Puts the rider at his place on the AI path, height above the ground and in the path's direction. With avoid, beside
-// the
-// riders within 1,000 units: 200 to the side of each one's way.
-void cBoarder::func_00119220(float height, int avoid)
-{
-    Unknown350 = Unknown57A4->getResetPos(Unknown344);
-    t4Vector direction = Unknown57A4->getPathHeading(Unknown344);
-    float heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    if (avoid) {
-        tNearRider riders[6];
-        int count = 0;
-        for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
-            cBoarder* other = gpApplication->Unknown730->func_001814A8(i);
-            if (other != this && ~(other->Unknown140 - Unknown350) < 1000.0f) {
-                riders[count].Rider = other;
-                riders[count].IsPassed = 0;
-                count++;
-            }
-        }
-        if (count) {
-            for (int i = 0; i < count; i++) {
-                cBoarder* other = riders[i].Rider;
-                t4Vector way = !other->Unknown150;
-                t4Vector across = way % t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
-                t4Vector side = !across;
-                riders[i].Side = side;
-                riders[i].Distance = -(other->Unknown140 * side);
-            }
-            t4Vector offset(0.0f, 0.0f, 0.0f, 0.0f);
-            int isMoved = 0;
-            int last = -1;
-            while (true) {
-                float nearest = 200.0f;
-                int index = -1;
-                for (int i = 0; i < count; i++) {
-                    if (!riders[i].IsPassed) {
-                        float gap = (Unknown350 + offset) * riders[i].Side + riders[i].Distance;
-                        if (EA::Math::fAbs(gap) < 199.0f && EA::Math::fAbs(gap) < nearest) {
-                            riders[i].Gap = gap;
-                            nearest = EA::Math::fAbs(gap);
-                            index = i;
-                        }
-                    }
-                }
-                if (index < 0) {
-                    break;
-                }
-                int away = 1;
-                for (int i = 0; i < count; i++) {
-                    if (riders[i].IsPassed) {
-                        float agreement;
-                        if ((riders[index].Gap >= 0.0f && away > 0) || (riders[index].Gap < 0.0f && away < 0)) {
-                            if (riders[i].Direction > 0) {
-                                agreement = riders[i].Side * riders[index].Side;
-                            } else {
-                                agreement = (-1.0f * riders[i].Side) * riders[index].Side;
-                            }
-                        } else {
-                            if (riders[i].Direction > 0) {
-                                agreement = riders[i].Side * (-1.0f * riders[index].Side);
-                            } else {
-                                agreement = (-1.0f * riders[i].Side) * (-1.0f * riders[index].Side);
-                            }
-                        }
-                        if (agreement <= 0.0f) {
-                            away = -1;
-                        }
-                    }
-                }
-                float amount;
-                if (riders[index].Gap >= 0.0f) {
-                    if (away > 0) {
-                        riders[index].Direction = 1;
-                        amount = 200.0f - riders[index].Gap;
-                    } else {
-                        riders[index].Direction = -1;
-                        amount = -(riders[index].Gap + 200.0f);
-                    }
-                } else {
-                    if (away > 0) {
-                        riders[index].Direction = -1;
-                        amount = -(riders[index].Gap + 200.0f);
-                    } else {
-                        riders[index].Direction = 1;
-                        amount = 200.0f - riders[index].Gap;
-                    }
-                }
-                last = index;
-                isMoved = 1;
-                offset += amount * riders[last].Side;
-                riders[last].IsPassed = 1;
-            }
-            if (isMoved) {
-                bool isBlocked = false;
-                if (~offset > 800.0f) {
-                    isBlocked = true;
-                }
-                t4Vector up(0.0f, 0.0f, height, 0.0f);
-                tIntersectInfo info;
-                cWorldLine line(Unknown350 + up, Unknown350 + up + offset, 0.5f, kIntPrecision_Med);
-                if (func_0025AFF8(&D_00346488, &line, &info, 0) >= 0.0f) {
-                    isBlocked = true;
-                }
-                if (!isBlocked) {
-                    t4Vector way = !riders[last].Rider->Unknown150;
-                    if (way * direction > 0.866f) {
-                        direction = way;
-                        heading = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-                    }
-                    Unknown350 += offset;
-                } else {
-                    putAtDistance(Unknown374 + 500.0f, height, 0);
-                }
-            }
-        }
-    }
-    direction.Vector.X *= 833.33331f;
-    direction.Vector.Y *= 833.33331f;
-    direction.Vector.Z = 0.0f;
-    if (!func_0011F430()) {
-        Unknown24 = 0.0f;
-    }
-    putAt(Unknown350, direction, heading, height, 0);
-    if (Unknown38 >= 0) {
-        gpApplication->Unknown730->getView(Unknown38)->Unknown10->func_00173A60();
-    }
-}
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -1245,6 +816,7 @@ void cBoarder::func_00119220(float height, int avoid)
 
 INCLUDE_ASM("ai/boarder", putAtPath__8cBoarderf);
 #ifdef SKIP_ASM
+// Puts the rider on his AI path at this height, on his way along it, and restarts his view.
 void cBoarder::putAtPath(float height)
 {
     PathPos = AIPath->getResetPos(PathParam);
@@ -1262,6 +834,7 @@ void cBoarder::putAtPath(float height)
 
 INCLUDE_ASM("ai/boarder", startReset__8cBoarderff);
 #ifdef SKIP_ASM
+// Starts putting the rider back on the path, this far ahead and this high, where the path lets it.
 void cBoarder::startReset(float first, float second)
 {
     if (FinishTime < 0 && AIPath->canResetAt(PathParam)) {
@@ -1270,30 +843,15 @@ void cBoarder::startReset(float first, float second)
         }
         Handler->cResetWaitControlState::ResetAhead = first;
         Handler->cResetWaitControlState::ResetHeight = second;
-        setMotionState(4);
-        setControlState(0x17);
+        setMotionState(MS_Static);
+        setControlState(CS_ResetWait);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00119C90__8cBoarderffi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00119C90(float first, float second, int third)
-{
-    if (Unknown418 < 0 && func_00196858(Unknown57A4, Unknown344)) {
-        Unknown5AE0->cResetWaitControlState::Unknown14 = third;
-        Unknown5AE0->cResetWaitControlState::Unknown10 = first;
-        Unknown5AE0->cResetWaitControlState::Unknown0C = second;
-        setMotionState(4);
-        setControlState(0x16);
-    }
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", putAtDistance__8cBoarderffi);
 #ifdef SKIP_ASM
+// Puts the rider on the AI path nearest to the point at this distance of the track.
 void cBoarder::putAtDistance(float first, float second, int third)
 {
     t4Vector position;
@@ -1339,131 +897,73 @@ void cBoarder::putAtDistance(float first, float second, int third)
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A020__8cBoarderffi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011A020(float first, float second, int index)
-{
-    float value = gpApplication->Unknown730->func_001814A8(index)->Unknown374 + first;
-    if (value < 0.0f) {
-        value = 0.0f;
-    }
-    putAtDistance(value, second, 1);
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A098__8cBoarderRC8t4Matrix (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Puts the rider at his place by a start position: 300 units to the side of it, ahead of it or both.
-void cBoarder::func_0011A098(const t4Matrix& start)
-{
-    t4Vector position;
-    position = t4Vector(start.Rows[3]);
-    t4Vector offset(0.0f, 0.0f, 0.0f, 0.0f);
-    if (Unknown460 == 0) {
-        offset = t4Vector(-1.0f, 0.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 1) {
-        offset = t4Vector(-1.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 2) {
-        offset = t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 3) {
-        offset = t4Vector(1.0f, 1.0f, 0.0f, 0.0f);
-    } else if (Unknown460 == 4) {
-        offset = t4Vector(1.0f, 0.0f, 0.0f, 0.0f);
-    }
-    offset = start * offset * 300.0f;
-    position += offset;
-    t4Vector direction = start * t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
-    float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
-    if (Unknown38 >= 0) {
-        (gpApplication->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
-    }
-}
-#endif
-
-// Descriptive name: whether an event of a type has begun since the previous mask.
-static inline int isEventNew(int previous, int current, int type)
-{
-    return ((current & ~previous) >> type) & 1;
-}
-
-// Descriptive name: whether an event of a type has ended since the previous mask.
-static inline int isEventOver(int previous, int current, int type)
-{
-    return ((~current & previous) >> type) & 1;
-}
-#endif
-
 INCLUDE_ASM("ai/boarder", flagEventPathEvent__8cBoarderP14tPathEventNode);
 #ifdef SKIP_ASM
 // What a path event does to the rider.
 void cBoarder::flagEventPathEvent(tPathEventNode* event)
 {
     if (gApplication.getGame()->LessonMan) {
-        if (event->Type == 0x16) {
+        if (event->Type == PE_LessonEvent) {
             gApplication.getGame()->LessonMan->playCue(event->Arg);
         }
-        if (event->Type == 0xA) {
+        if (event->Type == PE_FinishLine) {
             gApplication.getGame()->LessonMan->onFinishLine();
         }
         return;
     }
-    if (event->Type == 0xA && LapsLeft == 0) {
+    if (event->Type == PE_FinishLine && LapsLeft == 0) {
         doFinishEvent();
     }
-    if (event->Type == 0xD && LapsLeft > 0) {
+    if (event->Type == PE_Lap && LapsLeft > 0) {
         getScoring()->showLapsLeft(LapsLeft);
         LapsLeft--;
     }
-    if (event->Type == 0xC && FinishTime < 0) {
+    if (event->Type == PE_Checkpoint && FinishTime < 0) {
         flagEventPathCheckpoint(event->Arg);
     }
     if (((EventMask & ~PrevEventMask) >> event->Type) & 1) {
-        if (event->Type == 0xC) {
+        if (event->Type == PE_Checkpoint) {
             gpBXAudio->SayRankingChange(this, PrevRanking, RaceRanking);
             PrevRanking = RaceRanking;
         }
         if (gApplication.getGame()->isFocusRider(AIIndex)) {
             switch (event->Type) {
-            case 1:
+            case PE_Music0:
                 gpBXAudio->MUSIC_Event(0);
                 break;
-            case 2:
+            case PE_Music1:
                 gpBXAudio->MUSIC_Event(1);
                 break;
-            case 3:
+            case PE_Music2:
                 gpBXAudio->MUSIC_Event(2);
                 break;
-            case 4:
+            case PE_Music3:
                 gpBXAudio->MUSIC_Event(3);
                 break;
-            case 5:
+            case PE_Music4:
                 gpBXAudio->MUSIC_Event(4);
                 break;
-            case 6:
+            case PE_Music5:
                 gpBXAudio->MUSIC_Event(5);
                 break;
-            case 7:
+            case PE_Music6:
                 gpBXAudio->MUSIC_Event(6);
                 break;
-            case 8:
+            case PE_Music7:
                 gpBXAudio->MUSIC_Event(7);
                 break;
-            case 9:
+            case PE_Music8:
                 gpBXAudio->MUSIC_Event(8);
                 break;
             }
             switch (event->Type) {
-            case 0xB:
-                if (gRoster.Track != 4 || LapsLeft == 3) {
-                    gpBXAudio->SayPathRemark(0xB);
+            case PE_StandingRemark:
+                if (gRoster.Track != kVenueTokyoMegaplex || LapsLeft == 3) {
+                    gpBXAudio->SayPathRemark(PE_StandingRemark);
                 }
                 break;
-            case 0xA:
-                gpBXAudio->SayPathRemark(0xA);
+            case PE_FinishLine:
+                gpBXAudio->SayPathRemark(PE_FinishLine);
                 break;
             }
         }
@@ -1496,90 +996,27 @@ void cBoarder::resetEffects()
 
 INCLUDE_ASM("ai/boarder", launchFromGate__8cBoarder);
 #ifdef SKIP_ASM
+// The race starts: he leaves the gate if he was getting ready for it.
 void cBoarder::launchFromGate()
 {
-    if (ControlState == 8) {
-        setControlState(9);
+    if (ControlState == CS_GateAnticipate) {
+        setControlState(CS_GateLaunch);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", waitAtGate__8cBoarderi);
 #ifdef SKIP_ASM
+// Shows the HUD, and has the rider get ready for the start, or sit until his player goes.
 void cBoarder::waitAtGate(int flag)
 {
-    gApplication.getGame()->OverlayMan->showOverlay(0, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(kOverlayHUD, -1);
     if (flag) {
-        setControlState(8);
+        setControlState(CS_GateAnticipate);
     } else {
-        setControlState(0x11);
+        setControlState(CS_SitAndWait);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011A840__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Descriptive name: turns the rider's sequences to an angle. Inlined in retail: written in place, func_0011A840 drops
-// to
-// 99.8%, because the two stores no longer go through the saved address of the sequences.
-static inline void setDirection(cBoarderAnim* sequences, int fakie, float angle)
-{
-    sequences->Unknown020 = minradian(angle);
-    sequences->Unknown014 = fakie;
-}
-
-// Descriptive name.
-static inline t4Matrix* getMatrices(cBoarderModelPart* bones)
-{
-    return bones ? bones->Unknown04 : 0;
-}
-
-void cBoarder::func_0011A840(int countdown)
-{
-    initAlways();
-    getUnknown46C0().startBackwardFast(0x1FF, 0, 5);
-    getUnknown46C0().func_0015F390(1.0f);
-    t4Matrix matrix;
-    matrix = t4Matrix::Identity;
-    Unknown79C.func_002083D8(&matrix);
-    Unknown79C.func_002083E8(&matrix);
-    t4Matrix* bones = getMatrices(Unknown79C.Unknown3CF8[0]);
-    t4Matrix* base = getMatrices(Unknown79C.Unknown3CF8[1]);
-    t3Matrix rotation = as3Matrix(base[0]);
-    rotation.transpose();
-    Unknown3D0 = rotation * as3Matrix(bones[15]);
-    Unknown3F4 = rotation * as3Matrix(bones[18]);
-    getUnknown46C0().func_0015EE30();
-    Unknown1B4 = Unknown464->Unknown40;
-    setDirection(&getUnknown46C0(), Unknown1B4, Unknown1B4 ? 3.1415927f : 0.0f);
-    if (countdown) {
-        getUnknown46C0().startBackwardFast(0x1FC, 0, 5);
-        Unknown238.clear();
-        Unknown1C0 = getStartGateKneeOffset();
-    } else {
-        getUnknown46C0().startBackwardFast(0, 0, 5);
-        Unknown1C0 = 0.0f;
-    }
-    if (Unknown464->Unknown3C == 2 || Unknown464->Unknown3C == 0xB) {
-        getUnknown46C0().startBackwardFast(0x2F4, 0, 5);
-    } else {
-        getUnknown46C0().startBackwardFast(0x2F0, 0, 5);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011AFA8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011AFA8()
-{
-    getUnknown46C0().func_0015EE30();
-    setControlState(1);
-    setMotionState(4);
-}
-#endif
 #endif
 
 #ifdef SKIP_ASM
@@ -1592,20 +1029,21 @@ static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
+// Puts the rider in the start gate: in the gate's pose with a countdown, or in the free ride one.
 void cBoarder::putAtGate(int flag)
 {
     cRiderAnim* player = RiderAnim;
-    if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
+    if (Entry->Goofy) {
         ASSERT(player);
         IsRidingFakie = 1;
         setDirection(player, IsRidingFakie, 3.1415927f);
     }
     if (flag) {
-        RiderAnim->play(0, 0, 5);
+        RiderAnim->play(kAID_G_GATESTART, 0, 5);
         GateRock.set(1.0f);
         KneeOffset = getStartGateKneeOffset();
     } else {
-        RiderAnim->play(0xE, 0, 5);
+        RiderAnim->play(kAID_StartGateFreeRideAmbient, 0, 5);
     }
     if (HairAnim) {
         HairAnim->startIdle();
@@ -1615,6 +1053,7 @@ void cBoarder::putAtGate(int flag)
 
 INCLUDE_ASM("ai/boarder", stopRider__8cBoarderi);
 #ifdef SKIP_ASM
+// Stops the rider and his animations; without the argument he can't be seen either.
 void cBoarder::stopRider(int arg)
 {
     if (RiderAnim) {
@@ -1623,9 +1062,9 @@ void cBoarder::stopRider(int arg)
     if (HairAnim) {
         HairAnim->reset();
     }
-    reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 = kFalse;
-    setControlState(1);
-    setMotionState(4);
+    Entry->Goofy = kStanceRegular;
+    setControlState(CS_Void);
+    setMotionState(MS_Static);
     if (!arg) {
         Opacity = 0.0f;
     }
@@ -1634,95 +1073,32 @@ void cBoarder::stopRider(int arg)
 
 INCLUDE_ASM("ai/boarder", storeStance__8cBoarder);
 #ifdef SKIP_ASM
+// Keeps the stance he has for the next race.
 void cBoarder::storeStance()
 {
-    reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28 = IsGoofyStance;
+    Entry->Goofy = IsGoofyStance;
     Opacity = 1.0f;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", putAtLessonGate__8cBoarder);
 #ifdef SKIP_ASM
+// Puts the rider in the start gate, to wait for the lesson.
 void cBoarder::putAtLessonGate()
 {
-    setControlState(0x16);
+    setControlState(CS_LessonWait);
     putAtGate(1);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011B018__8cBoarderf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011B018(float value)
-{
-    float amount = value * (Unknown464->Unknown0E[15] * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
-    setTrickScore(amount);
-    if (Unknown1C < 0.85f && Unknown1C + amount >= 1.0f) {
-        D_00343050->func_002191C0(this);
-    }
-    Unknown1C += amount;
-    Unknown1C = bracket(0.0f, Unknown1C, 1.0f);
-    if (Unknown1C == 1.0f && 0.0f < value) {
-        float previous = Unknown24;
-        Unknown24 = 20.0f;
-        if (previous <= 0.0f) {
-            Unknown28 = (Unknown28 + 1) % 4;
-        }
-        D_00343050->func_0021DCE0(this);
-        if (previous <= 0.0f) {
-            D_00343050->func_0021C610(this);
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011B1F8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011B1F8()
-{
-    if (Unknown424 == 1 && Unknown24 > 0.0f && Unknown24 <= 1.0f / 60.0f) {
-        Unknown24 = 1.0f / 60.0f;
-    } else {
-        Unknown24 -= 1.0f / 60.0f;
-        if (Unknown24 < 0.0f) {
-            Unknown24 = 0.0f;
-        }
-    }
-    if (func_0011F430()) {
-        Unknown1C = 1.0f;
-        Unknown24 = 1.0f;
-    } else if (Unknown418 < 0 && Unknown1C != 0.0f) {
-        Unknown1C -= (Unknown464->Unknown0E[13] * -15.210359f * (1.0f / 255.0f) + 15.483508f) * 9.166667e-06f;
-        if (Unknown1C < 0.0f) {
-            Unknown1C = 0.0f;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's __15cBoarderHandleris (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
-{
-    Unknown5AE0 = this;
-    Unknown700.setOwner(this);
-    Unknown700.setBox(Unknown6E0);
-    gpApplication->Unknown730->Unknown30->func_0014FA70(&Unknown700);
-}
-#endif
 #endif
 
 static inline float ClampUnit(float value, float low,
                               float high) { return value < low ? low : (high < value ? high : value); }
 INCLUDE_ASM("ai/boarder", flagEventBoostPowerUp__8cBoarderf);
 #ifdef SKIP_ASM
+// Adds to the boost bar, by the rider's trick ability, and starts the audio's check when that fills it.
 void cBoarder::flagEventBoostPowerUp(float amount)
 {
-    float gain = amount * (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown1D * 0.35966223f * (1.0f / 255.0f) +
+    float gain = amount * (Entry->Stats[kAbility_Trick] * 0.35966223f * (1.0f / 255.0f) +
                            0.9787758f);
     if (gain > 0.0f) {
         setTrickScore(gain);
@@ -1737,10 +1113,11 @@ void cBoarder::flagEventBoostPowerUp(float amount)
 
 INCLUDE_ASM("ai/boarder", updateBoost__8cBoarder);
 #ifdef SKIP_ASM
+// Lets the boost bar run down slowly while he races.
 void cBoarder::updateBoost()
 {
     if (FinishTime < 0 && BoostPowerBar != 0.0f) {
-        BoostPowerBar -= (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown1B * -15.210359f * (1.0f / 255.0f) +
+        BoostPowerBar -= (Entry->Stats[kAbility_BoostKeep] * -15.210359f * (1.0f / 255.0f) +
                       15.483508f) * 5.0000003e-06f;
         if (BoostPowerBar < 0.0f) {
             BoostPowerBar = 0.0f;
@@ -1762,6 +1139,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
 
 INCLUDE_ASM("ai/boarder", _setMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Changes the motion: the old one's loseFocus, then the new one's gainFocus.
 void cBoarderHandler::_setMotionState(int state)
 {
     if (state != MotionState) {
@@ -1775,6 +1153,7 @@ void cBoarderHandler::_setMotionState(int state)
 
 INCLUDE_ASM("ai/boarder", loseMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls loseFocus of the motion he is in.
 void cBoarderHandler::loseMotionState(int next)
 {
     switch (MotionState) {
@@ -1786,11 +1165,11 @@ void cBoarderHandler::loseMotionState(int next)
     case MS_Ground:
         cGroundMotion::loseFocus(next);
         break;
-    case 3:
+    case MS_Railslide:
         break;
-    case 4:
+    case MS_Static:
         break;
-    case 5:
+    case MS_Wipeout:
         cWipeOutMotion::loseFocus(next);
         break;
     case MS_WipeoutRecover:
@@ -1802,6 +1181,7 @@ void cBoarderHandler::loseMotionState(int next)
 
 INCLUDE_ASM("ai/boarder", gainMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls gainFocus of the motion he is in.
 void cBoarderHandler::gainMotionState(int previous)
 {
     switch (MotionState) {
@@ -1830,6 +1210,7 @@ void cBoarderHandler::gainMotionState(int previous)
 
 INCLUDE_ASM("ai/boarder", resolveMotion__15cBoarderHandler);
 #ifdef SKIP_ASM
+// Moves the rider by the motion he is in.
 void cBoarderHandler::resolveMotion()
 {
     switch (MotionState) {
@@ -1859,6 +1240,7 @@ void cBoarderHandler::resolveMotion()
 
 INCLUDE_ASM("ai/boarder", _setControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Changes the control: the old one's loseFocus, then the new one's gainFocus.
 void cBoarderHandler::_setControlState(int state)
 {
     if (state != ControlState) {
@@ -1872,69 +1254,70 @@ void cBoarderHandler::_setControlState(int state)
 
 INCLUDE_ASM("ai/boarder", loseControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls loseFocus of the control he is in.
 void cBoarderHandler::loseControlState(int next)
 {
     switch (ControlState) {
-    case 0:
+    case CS_None:
         break;
-    case 1:
+    case CS_Void:
         break;
-    case 2:
+    case CS_Bump:
         cBumpControl::loseFocus(next);
         break;
-    case 3:
+    case CS_Cruise:
         cCruiseControl::loseFocus(next);
         break;
-    case 4:
+    case CS_ChangeFakie:
         cChangeFakieControl::loseFocus(next);
         break;
-    case 5:
+    case CS_FakieCruise:
         cFakieCruiseControl::loseFocus(next);
         break;
-    case 6:
+    case CS_FinishLine:
         break;
-    case 7:
+    case CS_Gate2Base:
         break;
-    case 8:
+    case CS_GateAnticipate:
         cGateAnticipateControl::loseFocus(next);
         break;
-    case 9:
+    case CS_GateLaunch:
         break;
-    case 10:
+    case CS_Jump:
         cJumpControl::loseFocus(next);
         break;
-    case 11:
+    case CS_LandHard:
         cLandHardControl::loseFocus(next);
         break;
-    case 12:
+    case CS_LandNormal:
         cLandNormalControl::loseFocus(next);
         break;
-    case 13:
+    case CS_NaturalAir:
         break;
-    case 14:
+    case CS_Prewind:
         cPrewindControl::loseFocus(next);
         break;
-    case 15:
+    case CS_Railslide:
         cRailSlideControl::loseFocus(next);
         break;
-    case 16:
+    case CS_Spin:
         cSpinControl::loseFocus(next);
         break;
-    case 17:
+    case CS_SitAndWait:
         break;
-    case 18:
+    case CS_GetupFromSit:
         break;
-    case 19:
+    case CS_Air:
         break;
-    case 20:
+    case CS_Wipeout:
         cWipeOutControl::loseFocus(next);
         break;
-    case 21:
+    case CS_WipeoutRecover:
         cWipeOutRecoverControl::loseFocus(next);
         break;
-    case 22:
+    case CS_LessonWait:
         break;
-    case 23:
+    case CS_ResetWait:
         cResetWaitControl::loseFocus(next);
         break;
     }
@@ -1943,71 +1326,72 @@ void cBoarderHandler::loseControlState(int next)
 
 INCLUDE_ASM("ai/boarder", gainControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls gainFocus of the control he is in.
 void cBoarderHandler::gainControlState(int previous)
 {
     switch (ControlState) {
-    case 0:
+    case CS_None:
         break;
-    case 1:
+    case CS_Void:
         break;
-    case 2:
+    case CS_Bump:
         cBumpControl::gainFocus(previous);
         break;
-    case 3:
+    case CS_Cruise:
         cCruiseControl::gainFocus(previous);
         break;
-    case 4:
+    case CS_ChangeFakie:
         cChangeFakieControl::gainFocus(previous);
         break;
-    case 5:
+    case CS_FakieCruise:
         break;
-    case 6:
+    case CS_FinishLine:
         cFinishLineControl::gainFocus(previous);
         break;
-    case 7:
+    case CS_Gate2Base:
         cGate2BaseControl::gainFocus(previous);
         break;
-    case 8:
+    case CS_GateAnticipate:
         cGateAnticipateControl::gainFocus(previous);
         break;
-    case 9:
+    case CS_GateLaunch:
         break;
-    case 10:
+    case CS_Jump:
         break;
-    case 11:
+    case CS_LandHard:
         cLandHardControl::gainFocus(previous);
         break;
-    case 12:
+    case CS_LandNormal:
         cLandNormalControl::gainFocus(previous);
         break;
-    case 13:
+    case CS_NaturalAir:
         cNaturalAirControl::gainFocus(previous);
         break;
-    case 14:
+    case CS_Prewind:
         cPrewindControl::gainFocus(previous);
         break;
-    case 15:
+    case CS_Railslide:
         cRailSlideControl::gainFocus(previous);
         break;
-    case 16:
+    case CS_Spin:
         cSpinControl::gainFocus(previous);
         break;
-    case 17:
+    case CS_SitAndWait:
         break;
-    case 18:
+    case CS_GetupFromSit:
         break;
-    case 19:
+    case CS_Air:
         cAirControl::gainFocus(previous);
         break;
-    case 20:
+    case CS_Wipeout:
         cWipeOutControl::gainFocus(previous);
         break;
-    case 21:
+    case CS_WipeoutRecover:
         break;
-    case 22:
+    case CS_LessonWait:
         cLessonWaitControl::gainFocus(previous);
         break;
-    case 23:
+    case CS_ResetWait:
         cResetWaitControl::gainFocus(previous);
         break;
     }
@@ -2016,78 +1400,79 @@ void cBoarderHandler::gainControlState(int previous)
 
 INCLUDE_ASM("ai/boarder", updateControl__15cBoarderHandlerRC11tControlCmd);
 #ifdef SKIP_ASM
+// Gives the command to the control he is in.
 void cBoarderHandler::updateControl(const tControlCmd& cmd)
 {
     switch (ControlState) {
-    case 0:
+    case CS_None:
         break;
-    case 1:
+    case CS_Void:
         cVoidControl::update(cmd);
         break;
-    case 2:
+    case CS_Bump:
         cBumpControl::update(cmd);
         break;
-    case 3:
+    case CS_Cruise:
         cCruiseControl::update(cmd);
         break;
-    case 4:
+    case CS_ChangeFakie:
         cChangeFakieControl::update(cmd);
         break;
-    case 5:
+    case CS_FakieCruise:
         cFakieCruiseControl::update(cmd);
         break;
-    case 6:
+    case CS_FinishLine:
         cFinishLineControl::update(cmd);
         break;
-    case 7:
+    case CS_Gate2Base:
         cGate2BaseControl::update(cmd);
         break;
-    case 8:
+    case CS_GateAnticipate:
         cGateAnticipateControl::update(cmd);
         break;
-    case 9:
+    case CS_GateLaunch:
         cGateLaunchControl::update(cmd);
         break;
-    case 10:
+    case CS_Jump:
         cJumpControl::update(cmd);
         break;
-    case 11:
+    case CS_LandHard:
         cLandHardControl::update(cmd);
         break;
-    case 12:
+    case CS_LandNormal:
         cLandNormalControl::update(cmd);
         break;
-    case 13:
+    case CS_NaturalAir:
         cNaturalAirControl::update(cmd);
         break;
-    case 14:
+    case CS_Prewind:
         cPrewindControl::update(cmd);
         break;
-    case 15:
+    case CS_Railslide:
         cRailSlideControl::update(cmd);
         break;
-    case 16:
+    case CS_Spin:
         cSpinControl::update(cmd);
         break;
-    case 17:
+    case CS_SitAndWait:
         cSitAndWaitControl::update(cmd);
         break;
-    case 18:
+    case CS_GetupFromSit:
         cGetupFromSitControl::update(cmd);
         break;
-    case 19:
+    case CS_Air:
         cAirControl::update(cmd);
         break;
-    case 20:
+    case CS_Wipeout:
         cWipeOutControl::update(cmd);
         break;
-    case 21:
+    case CS_WipeoutRecover:
         cWipeOutRecoverControl::update(cmd);
         break;
-    case 22:
+    case CS_LessonWait:
         cLessonWaitControl::update(cmd);
         break;
-    case 23:
+    case CS_ResetWait:
         cResetWaitControl::update(cmd);
         break;
     }
@@ -2096,6 +1481,7 @@ void cBoarderHandler::updateControl(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/boarder", getViewCamera__8cBoarder);
 #ifdef SKIP_ASM
+// The camera of the player's view, none for a rider without one.
 cBxCamera* cBoarder::getViewCamera()
 {
     if (ViewIndex != -1) {
@@ -2110,7 +1496,7 @@ INCLUDE_ASM("ai/boarder", func_00109420__8cBoarder);
 bool cBoarder::func_00109420()
 {
     if (Entry != 0) {
-        return reinterpret_cast<tBoarderEntry*>(Entry)->Unknown55 == -1;
+        return Entry->Unknown55 == -1;
     }
     return true;
 }
@@ -2137,13 +1523,13 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     LeanOffset.clear();
     AirCycle.clear();
     GateRock.clear();
-    BoostPulse.clear();
+    AirTurn.clear();
     RailslideMode = kRSM_None;
     ExtraAnim = kExtraAnim_None;
-    BoostPulseHold.clear();
+    AirTilt.clear();
     LeanOffset.clear();
-    AnimLean.clear();
-    RailBoardTolScale.clear();
+    BoostPulse.clear();
+    BoostPulseHold.clear();
     GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
     if (flag) {
         TrackPathIntersect.NodeID = -1;
@@ -2156,7 +1542,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
         above.Vector.Z += 200.0f;
         tIntersectInfo info;
         cWorldLine line(below, above, 0.0f, kIntPrecision_High);
-        if (terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&GroundHint)) > 0.0f) {
+        if (terrainIntersect(&gCourseData, &line, &info, &GroundHint) > 0.0f) {
             Position = info.Ipos;
             GroundNormal = info.Inorm;
             t4Vector axis = GroundNormal % Up;
@@ -2183,7 +1569,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
             HairAnim->reset();
         }
     }
-    if (entryOf(Entry)->Unknown28) {
+    if (Entry->Goofy) {
         IsRidingFakie = 1;
         if (RiderAnim) {
             RiderAnim->HeadingOffset = minradian(3.1415927f);
@@ -2197,20 +1583,20 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
         }
     }
     if (flag) {
-        setMotionState(4);
-        setControlState(1);
+        setMotionState(MS_Static);
+        setControlState(CS_Void);
     } else if (height > 0.0f) {
-        setMotionState(1);
-        setControlState(13);
+        setMotionState(MS_Air);
+        setControlState(CS_NaturalAir);
         if (RiderAnim) {
-            RiderAnim->play(0x52, 0, 5);
+            RiderAnim->play(kAID_J_AIRT2S, 0, 5);
         }
         AirPredictor.startLaunchIntoAir();
         TweakState = 3;
     } else {
         updateGround();
-        setMotionState(2);
-        setControlState(3);
+        setMotionState(MS_Ground);
+        setControlState(CS_Cruise);
     }
     updateCollideInfo();
     if (IsResetFree) {
@@ -2219,16 +1605,17 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     } else {
         flagEventBoostPowerUp(getScoring()->evReset());
     }
-    reinterpret_cast<tRiderHandlerClear*>(Handler)->Unknown71C = 0;
-    tRiderHandlerClear* handler = reinterpret_cast<tRiderHandlerClear*>(Handler);
-    handler->Unknown020.clear();
-    handler->Unknown200.clear();
+    Handler->clearAborted();
+    cBoarderHandler* handler = Handler;
+    handler->HandStreamer.clear();
+    handler->BoardStreamer.clear();
     endHighlight();
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", updateTimeWarp__8cBoarderf);
 #ifdef SKIP_ASM
+// Moves the rider's own speed of time towards a value, by a small step at a time.
 void cBoarder::updateTimeWarp(float value)
 {
     const float kStep = 0.008446341f;
@@ -2243,6 +1630,7 @@ void cBoarder::updateTimeWarp(float value)
 
 INCLUDE_ASM("ai/boarder", setupBoostWarp__8cBoarderbb);
 #ifdef SKIP_ASM
+// Starts or stops the boost: its sound, its flash, and how much it speeds him up by how full the bar is.
 void cBoarder::setupBoostWarp(bool first, bool second)
 {
     float limit;
@@ -2255,8 +1643,8 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             if (second) {
                 limit = BoostPowerBar > 0.66599226f ? 0.7499248f :
                     (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
-                AnimLean.RateSlide(limit, 2.1442268f);
-                RailBoardTolScale.set(1.0f);
+                BoostPulse.RateSlide(limit, 2.1442268f);
+                BoostPulseHold.set(1.0f);
             }
         }
         if (BoostPowerBar > 0.66599226f) {
@@ -2270,11 +1658,11 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             limit = 0.6500709f;
         }
         BoostPowerBar -= 0.00061265856f;
-        if (limit <= AnimLean.X) {
-            if (RailBoardTolScale.X == 1.0f) {
-                RailBoardTolScale.TimeSlide(0.0f, 0.06430332f);
-            } else if (RailBoardTolScale.X <= 0.0f) {
-                AnimLean.RateSlide(0.0f, 1.5258708f);
+        if (limit <= BoostPulse.X) {
+            if (BoostPulseHold.X == 1.0f) {
+                BoostPulseHold.TimeSlide(0.0f, 0.06430332f);
+            } else if (BoostPulseHold.X <= 0.0f) {
+                BoostPulse.RateSlide(0.0f, 1.5258708f);
             }
         }
     } else {
@@ -2288,53 +1676,32 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             }
         }
         BoostWarp = 0.0f;
-        AnimLean.RateSlide(0.0f, 1.5258708f);
+        BoostPulse.RateSlide(0.0f, 1.5258708f);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", chooseRandomGrab__8cBoarder);
 #ifdef SKIP_ASM
+// Any of the fifteen grabs of the rider.
 int cBoarder::chooseRandomGrab()
 {
-    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Entry);
-    int* row = kTrickInputs[entry->Unknown44][entry->Unknown2C];
+    tRosterEntry* entry = Entry;
+    int* row = kTrickInputs[entry->TrickSet][entry->BoardKind];
     return row[_AIrand() % 15];
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", chooseBasicGrab__8cBoarder);
 #ifdef SKIP_ASM
+// One of the first four of the rider's grabs.
 int cBoarder::chooseBasicGrab()
 {
-    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Entry);
-    int* row = kTrickInputs[entry->Unknown44][entry->Unknown2C];
+    tRosterEntry* entry = Entry;
+    int* row = kTrickInputs[entry->TrickSet][entry->BoardKind];
     return row[_AIrand() & 3];
 }
 #endif
-
-// Descriptive name.
-static inline int clamp(int x, int low, int high)
-{
-    return x < low ? low : (high < x ? high : x);
-}
-
-// Descriptive names: the number of the grid cell at a column and row, both kept inside the grid, and the cell at a
-// place.
-// cAIWorld::func_001160F8 has the first in line too.
-static inline int getCell(const cCourseRefMan& man, int x, int y)
-{
-    x = clamp(x, 0, man.Table->Unknown2C - 1);
-    y = clamp(y, 0, man.Table->Unknown30 - 1);
-    return y * man.Table->Unknown2C + x;
-}
-
-static inline int getCellAt(const cCourseRefMan& man, float x, float y)
-{
-    cAIUnknownRefTable* table = man.Table;
-    return getCell(man, EA::Math::floatToInt((x - table->Unknown04 + table->Unknown28) / table->Unknown28) - 1,
-        EA::Math::floatToInt((y - table->Unknown08 + table->Unknown28) / table->Unknown28) - 1);
-}
 
 INCLUDE_ASM("ai/boarder", setModelMatrixData__8cBoarderPc);
 #ifdef SKIP_ASM
@@ -2346,27 +1713,29 @@ void cBoarder::setModelMatrixData(char* name)
 
 INCLUDE_ASM("ai/boarder", updateGridCell__8cBoarder);
 #ifdef SKIP_ASM
+// Works out the cell of the course's grid that he is in.
 void cBoarder::updateGridCell()
 {
-    tBoarderCourseData* data = reinterpret_cast<tBoarderCourseData*>(&gCourseData);
+    cCourseData* data = &gCourseData;
     float x = Position.Vector.X;
     float y = Position.Vector.Y;
-    tBoarderCourseHeader* header = data->Header;
+    tWorldHeader* header = data->Header;
     ASSERT(this);
-    int column = EA::Math::floatToInt((x - header->Unknown0C + header->Unknown24) / header->Unknown24) - 1;
-    int row = EA::Math::floatToInt((y - header->Unknown10 + header->Unknown24) / header->Unknown24) - 1;
+    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
     ASSERT(this);
-    int cell = row * header->Unknown28 + column;
-    ASSERT(cell >= 0 && cell < data->Unknown0AE4);
+    int cell = row * header->GroupsWide + column;
+    ASSERT(cell >= 0 && cell < data->NumGroups);
     GridCell = cell;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", updateHairAnim__8cBoarder);
 #ifdef SKIP_ASM
+// Picks the hair's clip by how fast and which way he moves, every 18 ticks.
 void cBoarder::updateHairAnim()
 {
-    if (!HairAnim || ControlState == 1) {
+    if (!HairAnim || ControlState == CS_Void) {
         return;
     }
     if (gApplication.getGame()->AI->Tick % 18 != 0) {
@@ -2412,48 +1781,27 @@ void cBoarder::updateHairAnim()
 
 INCLUDE_ASM("ai/boarder", getMass__8cBoarder);
 #ifdef SKIP_ASM
+// The rider's mass: his weight by his collision ability, and more of it while he boosts.
 float cBoarder::getMass()
 {
-    tBoarderEntry* entry = reinterpret_cast<tBoarderEntry*>(Entry);
-    float scale = entry->Unknown20 * (entry->Unknown12 * 2.1457789f * (1.0f / 255.0f) + 0.79599f);
+    tRosterEntry* entry = Entry;
+    float scale = entry->Weight * (entry->Stats[kAbility_Collision] * 2.1457789f * (1.0f / 255.0f) + 0.79599f);
     return BoostWarp * 7.4999957f * scale + scale;
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011D830__8cBoarderRC17tAIUnknownWipeOut (ai/boarder): no function of this game is paired with it
+INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC12tCollideInfo);
 #ifdef SKIP_ASM
-// Starts a wipe-out: the unbanked trick points are lost.
-void cBoarder::func_0011D830(const tAIUnknownWipeOut& wipeOut)
+// Makes the rider fall, and keeps the hit that did it.
+void cBoarder::startWipeout(const tCollideInfo* frame)
 {
-    cRiderMetrix* tricks = &Unknown5820;
-    float value = tricks->func_00155410();
-    if (value > 0.0f && Unknown24 > 0.0f && !func_0011F430()) {
-        Unknown1C = Unknown1C < 0.66599226f ? Unknown1C : 0.66599226f;
-        Unknown24 = 0.0f;
-    }
-    D_00343050->Wipeout(this, value);
-    Unknown5AE0->cWipeoutMotionState::WipeOut = wipeOut;
-    setControlState(0x13);
-    setMotionState(5);
-    beginHighlight();
-    setTrickScore(~wipeOut.Velocity);
-    tricks->Unknown44 = -1;
-}
-#endif
-#endif
-
-INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC11tRiderFrame);
-#ifdef SKIP_ASM
-void cBoarder::startWipeout(const tRiderFrame* frame)
-{
-    tRiderFrame* kept = reinterpret_cast<tRiderFrame*>(reinterpret_cast<char*>(Handler) + 0x510);
-    kept->Rows[0].copyQuad(frame->Rows[0]);
-    kept->Rows[1].copyQuad(frame->Rows[1]);
-    kept->Rows[2].copyQuad(frame->Rows[2]);
-    kept->Unknown30 = frame->Unknown30;
-    setControlState(0x14);
-    setMotionState(5);
+    tCollideInfo* kept = reinterpret_cast<tCollideInfo*>(reinterpret_cast<char*>(Handler) + 0x510);
+    kept->Pos.copyQuad(frame->Pos);
+    kept->Direct.copyQuad(frame->Direct);
+    kept->Reflect.copyQuad(frame->Reflect);
+    kept->Vel = frame->Vel;
+    setControlState(CS_Wipeout);
+    setMotionState(MS_Wipeout);
     gpBXAudio->SayRiderWipeout(this);
     gpBXAudio->SayHurt(this);
 }
@@ -2461,10 +1809,11 @@ void cBoarder::startWipeout(const tRiderFrame* frame)
 
 INCLUDE_ASM("ai/boarder", hasFinishedWaiting__8cBoarder);
 #ifdef SKIP_ASM
+// Whether he is past the line and has stood there long enough.
 int cBoarder::hasFinishedWaiting()
 {
     int result = 0;
-    if (FinishTime >= 0 && ControlState == 6) {
+    if (FinishTime >= 0 && ControlState == CS_FinishLine) {
         result = Handler->isFinishWaitOver() != 0;
     }
     return result;
@@ -2473,11 +1822,12 @@ int cBoarder::hasFinishedWaiting()
 
 INCLUDE_ASM("ai/boarder", hasReacted__8cBoarder);
 #ifdef SKIP_ASM
+// Whether he is past the line and has shown how he took his place.
 int cBoarder::hasReacted()
 {
     int result = 0;
     if (FinishTime >= 0) {
-        if (ControlState == 1 || (ControlState == 6 && Handler->isReactionDone())) {
+        if (ControlState == CS_Void || (ControlState == CS_FinishLine && Handler->isReactionDone())) {
             result = 1;
         }
     }
@@ -2487,14 +1837,15 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 #ifdef SKIP_ASM
+// He crosses the line: stops his time, and shows the finish to his player.
 void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
         gpBXAudio->CheerFinish(this);
         cGame* current = gApplication.getGame();
         int mode = getMode();
-        FinishTime = static_cast<int>(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
-        if ((mode == 3 || mode == 5) && FinishTime == 0) {
+        FinishTime = static_cast<int>(current->AI->EventTimer * 100.0f);
+        if ((mode == kGameModePracticeShowoff || mode == kGameModeCircuitShowoff) && FinishTime == 0) {
             getScoring()->ScoreIsZero = 1;
         }
         ASSERT(FinishTime >= 0);
@@ -2503,7 +1854,7 @@ void cBoarder::doFinishEvent()
             if (game->LessonMan == 0) {
                 cReplay* replay = game->Replay;
                 if (!replay || !replay->isPlayback()) {
-                    gApplication.getGame()->OverlayMan->showOverlay(7, ViewIndex);
+                    gApplication.getGame()->OverlayMan->showOverlay(kOverlayPopFinish, ViewIndex);
                 }
             }
         }
@@ -2517,65 +1868,6 @@ void cBoarder::doFinishEvent()
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
 // Descriptive name: the product in line, where func_00102E80 is the real function.
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011DB00__8cBoarderR8t4VectorRf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// The turn that takes the rider's rotation to the one that stands on Unknown57B0's normal and looks along the
-// velocity, forwards or backwards, whichever is the smaller turn.
-void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
-{
-    bool isTurning = Unknown57B0.Unknown40 != 6 && Unknown57B0.Unknown40 != 10;
-    if (!isTurning) {
-        angle = 0.0f;
-        return;
-    }
-    t4Vector up = !(Unknown57B0.Unknown30 + t4Vector(0.0f, 0.0f, Unknown57B0.Unknown30.Vector.Z * 0.5f, 0.0f));
-    tquat rotation;
-    tquat other;
-    identity(rotation);
-    rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
-    t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
-    other = rotation;
-    t4Vector direction = !(Unknown180 - along(Unknown180, up));
-    t4Vector turn = forward % direction;
-    float sine = ~turn;
-    float between;
-    if (sine > 0.0001f) {
-        turn /= sine;
-        if (sine > 0.99999f) {
-            sine = 0.99999f;
-        }
-        if (forward * direction < 0.0f) {
-            between = 3.1415927f - EA::Math::fASin(sine);
-        } else {
-            between = EA::Math::fASin(sine);
-        }
-        rotation.prerotate(turn, between);
-    } else if (forward * direction < 0.0f) {
-        rotation.prerotate(up, 3.1415927f);
-    }
-    rotation = multiply(Unknown170.invert(), rotation);
-    rotation.getAngleAxis(angle, axis);
-    if (Unknown420 != 2) {
-        float otherAngle;
-        t4Vector otherAxis;
-        if (sine > 0.0001f) {
-            between -= 3.1415927f;
-            other.prerotate(turn, between);
-        } else if (forward * direction > 0.0f) {
-            other.prerotate(up, 3.1415927f);
-        }
-        other = multiply(Unknown170.invert(), other);
-        other.getAngleAxis(otherAngle, otherAxis);
-        if (EA::Math::fAbs(minradian(otherAngle)) < EA::Math::fAbs(minradian(angle))) {
-            angle = otherAngle;
-            axis = otherAxis;
-        }
-    }
-}
-#endif
-#endif
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
@@ -2595,8 +1887,8 @@ static inline tquat& identityRotation(tquat& q)
 void cBoarder::getAirTurn(float* first, float* second)
 {
     ASSERT(MotionState == MS_Air);
-    bool usable = AirPredictor.getUnknown40() != 6 && AirPredictor.getUnknown40() != 9 &&
-AirPredictor.getUnknown40() != 10;
+    bool usable = AirPredictor.getGuessLandSurface() != 6 && AirPredictor.getGuessLandSurface() != eST_Rock_Surface &&
+        AirPredictor.getGuessLandSurface() != eST_Rock_WipeOut;
     if (!usable) {
         *second = 0.0f;
         return;
@@ -2615,7 +1907,7 @@ AirPredictor.getUnknown40() != 10;
         rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
-        if (BoardKind != 2) {
+        if (BoardKind != kBoard_Alpine) {
             float angle;
             t4Vector axis;
             t4Vector back = !(up * (velocity * up) - velocity);
@@ -2637,11 +1929,12 @@ AirPredictor.getUnknown40() != 10;
 
 INCLUDE_ASM("ai/boarder", flagEventAddPoints__8cBoarderi);
 #ifdef SKIP_ASM
+// Points picked up on the course; only in the showoff modes.
 void cBoarder::flagEventAddPoints(int points)
 {
     switch (getMode()) {
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         flagEventBoostPowerUp(getScoring()->evAddPoints(points));
         break;
     }
@@ -2650,9 +1943,10 @@ void cBoarder::flagEventAddPoints(int points)
 
 INCLUDE_ASM("ai/boarder", flagEventTrickMultiplier__8cBoarderf);
 #ifdef SKIP_ASM
+// A trick multiplier picked up; only in the showoff modes, off the ground.
 void cBoarder::flagEventTrickMultiplier(float value)
 {
-    if (getMode() == 3 || getMode() == 5) {
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         if (MotionState == MS_Air || MotionState == MS_Railslide) {
             getScoring()->evCollectMultiplier(value);
         }
@@ -2665,15 +1959,16 @@ void cBoarder::flagEventTrickMultiplier(float value)
 
 INCLUDE_ASM("ai/boarder", flagEventPathCheckpoint__8cBoarderi);
 #ifdef SKIP_ASM
+// He passes a checkpoint. In a showoff the first rider there adds its seconds to the clock.
 void cBoarder::flagEventPathCheckpoint(int amount)
 {
-    if (getMode() == 3 || getMode() == 5) {
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         if (FinishTime >= 0) {
             debug_printf("Check Point past finish\n");
             return;
         }
         NumCheckpoints++;
-        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown8C; i++) {
+        for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
             cBoarder* other = gApplication.getGame()->getRider(i);
             if (other != this && other->NumCheckpoints >= NumCheckpoints) {
                 return;
@@ -2681,8 +1976,8 @@ void cBoarder::flagEventPathCheckpoint(int amount)
         }
         float value = amount;
         getScoring()->evCheckpoint(1, value);
-        reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 += value;
-    } else if (getMode() == 2 || getMode() == 4) {
+        gApplication.getGame()->AI->EventTimer += value;
+    } else if (getMode() == kGameModePracticeRace || getMode() == kGameModeCircuitRace) {
         int points = getLead();
         getScoring()->evCheckpoint(0, points);
     }
@@ -2691,11 +1986,12 @@ void cBoarder::flagEventPathCheckpoint(int amount)
 
 INCLUDE_ASM("ai/boarder", flagEventTimeBonus__8cBoarderf);
 #ifdef SKIP_ASM
+// Seconds picked up on the course; only in the showoff modes.
 void cBoarder::flagEventTimeBonus(float value)
 {
-    if (getMode() == 3 || getMode() == 5) {
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         getScoring()->addTimeBonus(value);
-        reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 += value;
+        gApplication.getGame()->AI->EventTimer += value;
     }
     gpBXAudio->PlayTimeBonusSound(value);
 }
@@ -2703,6 +1999,7 @@ void cBoarder::flagEventTimeBonus(float value)
 
 INCLUDE_ASM("ai/boarder", extendSpeedBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// Boosts the rider for at least this long.
 void cBoarder::extendSpeedBoost(float value)
 {
     SpeedBoostSec = value < SpeedBoostSec ? SpeedBoostSec : value;
@@ -2711,6 +2008,7 @@ void cBoarder::extendSpeedBoost(float value)
 
 INCLUDE_ASM("ai/boarder", extendTrickBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// The same for the boost that a trick gives.
 void cBoarder::extendTrickBoost(float value)
 {
     TrickBoostSec = value < TrickBoostSec ? TrickBoostSec : value;
@@ -2720,9 +2018,10 @@ void cBoarder::extendTrickBoost(float value)
 
 INCLUDE_ASM("ai/boarder", addShowoffBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// Adds to the boost bar, only in the showoff modes.
 void cBoarder::addShowoffBoost(float value)
 {
-    if (getMode() == 3 || getMode() == 5) {
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         flagEventBoostPowerUp(value);
     }
 }
@@ -2730,28 +2029,19 @@ void cBoarder::addShowoffBoost(float value)
 
 INCLUDE_ASM("ai/boarder", recordWipeout__8cBoarder);
 #ifdef SKIP_ASM
+// Counts a fall, and says whether the mode is the knockdown one.
 void cBoarder::recordWipeout()
 {
-    getScoring()->evWipeout(getMode() == 0);
+    getScoring()->evWipeout(getMode() == kGameModePracticeKnockdown);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011E9A0__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011E9A0()
-{
-    Unknown5820.func_00155D98();
-    func_0011B018(1.0f);
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", awardKnockdown__8cBoarder);
 #ifdef SKIP_ASM
+// Counts another rider knocked down, in the knockdown mode.
 void cBoarder::awardKnockdown()
 {
-    if (getMode() == 0) {
+    if (getMode() == kGameModePracticeKnockdown) {
         getScoring()->evFrag();
     }
 }
@@ -2761,7 +2051,7 @@ INCLUDE_ASM("ai/boarder", getStartGateKneeOffset__8cBoarder);
 #ifdef SKIP_ASM
 float cBoarder::getStartGateKneeOffset()
 {
-    return 71.0f / reinterpret_cast<tBoarderEntry*>(Entry)->Unknown48 - 80.0f;
+    return 71.0f / Entry->Scale - 80.0f;
 }
 #endif
 
@@ -2769,7 +2059,7 @@ INCLUDE_ASM("ai/boarder", getStartGateHorizOffset__8cBoarder);
 #ifdef SKIP_ASM
 float cBoarder::getStartGateHorizOffset()
 {
-    return reinterpret_cast<tBoarderEntry*>(Entry)->Unknown48 * 90.0f - 90.0f;
+    return Entry->Scale * 90.0f - 90.0f;
 }
 #endif
 
@@ -2783,208 +2073,23 @@ float cBoarder::getTotalPathDistance()
 
 INCLUDE_ASM("ai/boarder", getRaceTime__8cBoarder);
 #ifdef SKIP_ASM
+// The rider's time in hundredths of a second: his finish, or the clock now.
 int cBoarder::getRaceTime()
 {
     int value = FinishTime;
     if (value < 0) {
-        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 * 100.0f);
+        value = EA::Math::floatToInt(gApplication.getGame()->AI->EventTimer * 100.0f);
     }
     return value > -1 ? value : 0;
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EA70__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EA70(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown16++;
-    if (entry->Unknown65 >= 0 && Unknown464->Unknown65 < 0) {
-        Slots[index].Unknown13 += 9;
-        if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-            Slots[index].Unknown13 = Slots[index].Unknown12;
-        }
-        if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-            SetTextureClamp(other);
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EAF8__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EAF8(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown18++;
-    if (entry->Unknown65 >= 0) {
-        if (Unknown464->Unknown65 < 0) {
-            Slots[index].Unknown13 += 0xF;
-            if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-                Slots[index].Unknown13 = Slots[index].Unknown12;
-            }
-            if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                SetTextureClamp(other);
-            }
-        }
-    } else if (Unknown464->Unknown65 >= 0) {
-        if (other->Unknown118 != 0 && other->Unknown120 == Unknown460) {
-            other->func_0011EF00(1);
-        }
-        other->Slots[Unknown460].Unknown1C += 1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EBF8__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EBF8(cBoarder* other)
-{
-    int index = other->Unknown460;
-    tRosterEntry* entry = other->Unknown464;
-    Slots[index].Unknown1A++;
-    if (entry->Unknown65 >= 0) {
-        if (Unknown464->Unknown65 < 0) {
-            Slots[index].Unknown13 += 0x1E;
-            if (Slots[index].Unknown13 >= Slots[index].Unknown12) {
-                Slots[index].Unknown13 = Slots[index].Unknown12;
-            }
-            if (Slots[index].Unknown13 == Slots[index].Unknown12) {
-                SetTextureClamp(other);
-            }
-        }
-    } else if (Unknown464->Unknown65 >= 0) {
-        if (other->Unknown118 != 0 && other->Unknown120 == Unknown460) {
-            other->func_0011EF00(2);
-        }
-        other->Slots[Unknown460].Unknown1C += 2;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's SetTextureClamp__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::SetTextureClamp(cBoarder* other)
-{
-    if (Unknown118 == 0) {
-        Unknown118 = 1;
-        Unknown128 = false;
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown120 = other->Unknown460;
-    } else if (Unknown120 == other->Unknown460) {
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown128 = false;
-    } else {
-        func_0011EF00(0);
-        Unknown118 = 1;
-        Unknown128 = false;
-        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown120 = other->Unknown460;
-    }
-    if (Slots[Unknown120].Unknown10 >= 80.98926f) {
-        Unknown124 = kContactHard;
-        D_00343050->func_002336B8(this, other);
-        Slots[Unknown120].Unknown1C += 3;
-    } else if (Slots[Unknown120].Unknown10 >= 60.0f) {
-        Unknown124 = kContactMedium;
-        Slots[Unknown120].Unknown1C += 2;
-    } else {
-        Unknown124 = kContactLight;
-        Slots[Unknown120].Unknown1C += 1;
-    }
-    if (Slots[Unknown120].Unknown15 == 1) {
-        Unknown124 = kContactLight;
-    }
-    Slots[Unknown120].Unknown10 += 0xF;
-    if (Slots[Unknown120].Unknown10 > Slots[Unknown120].Unknown11) {
-        Slots[Unknown120].Unknown10 = Slots[Unknown120].Unknown11;
-    }
-    Slots[Unknown120].Unknown13 = 0;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EF00__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EF00(int which)
-{
-    if (Unknown118 != 0) {
-        switch (which) {
-        case 0:
-            Unknown128 = true;
-            Slots[Unknown120].Unknown13 -= 0xF;
-            break;
-        case 1:
-            Slots[Unknown120].Unknown13 -= 0x2D;
-            break;
-        case 2: {
-            int value = Slots[Unknown120].Unknown13;
-            int half = value / 2;
-            int lower = value - 0x2D;
-            if (half > 0x2D) {
-                lower = value - half;
-            }
-            Slots[Unknown120].Unknown13 = lower;
-            break;
-        }
-        }
-        if (Slots[Unknown120].Unknown13 < 0) {
-            Slots[Unknown120].Unknown13 = 0;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011EFD8__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011EFD8()
-{
-    if (Unknown118 != 0 && Unknown124 == kContactMedium && !Unknown128
-        && Unknown11C + 360.44952f < gpApplication->Unknown730->Unknown1C->Tick) {
-        func_0011EF00(0);
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F050__8cBoarderP8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F050(cBoarder* other)
-{
-    int index = other->Unknown460;
-    float first = Slots[index].Unknown16;
-    float second = Slots[index].Unknown18;
-    float third = Slots[index].Unknown1A;
-    float low = Slots[index].Unknown14;
-    float high = Slots[index].Unknown10;
-    float total = first + second + third;
-    if (total != 0.0f) {
-        Slots[index].Unknown10 = low + (first + (second + second) + third * 3.0f) / (total * 3.0f) * (high - low);
-    } else {
-        Slots[index].Unknown10 = low;
-    }
-}
-#endif
-#endif
-
 INCLUDE_ASM("ai/boarder", getLead__8cBoarder);
 #ifdef SKIP_ASM
+// How far, in time, the leader is ahead of the next rider, or this rider behind the leader.
 int cBoarder::getLead()
 {
-    int count = reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown8C;
+    int count = gApplication.getGame()->AI->NumberOfRidersAllocated;
     for (int i = 0; i < count; i++) {
         cBoarder* other = gApplication.getGame()->getRider(i);
         if ((RaceRanking == 0 && other->RaceRanking == 1) || (RaceRanking > 0 && other->RaceRanking == 0)) {
@@ -3010,6 +2115,7 @@ int cBoarder::getLead()
 
 INCLUDE_ASM("ai/boarder", estimateFinishTime__8cBoarder);
 #ifdef SKIP_ASM
+// His finish time, or what it will be if he goes on as he has.
 int cBoarder::estimateFinishTime()
 {
     if (FinishTime >= 0) {
@@ -3026,96 +2132,12 @@ int cBoarder::estimateFinishTime()
 
 INCLUDE_ASM("ai/boarder", isRecord__8cBoarder);
 #ifdef SKIP_ASM
+// Whether his time makes the course's table of five.
 bool cBoarder::isRecord()
 {
-    tBoarderCoursePart* part = getRecords__9cGameDataii(&gGameData, 0, gGameData.Track);
-    return estimateFinishTime() < part->Unknown74;
+    tRecordTable* records = gGameData.getRecords(0, gGameData.Roster.Track);
+    return estimateFinishTime() < records->Entries[4].Value;
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F3B8__8cBoarderif (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F3B8(int flag, float value)
-{
-    if (flag) {
-        Unknown2C = gpApplication->Unknown730->Unknown1C->Tick;
-        Unknown34 = value;
-        Unknown30 = -1;
-    } else {
-        Unknown2C = -1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F3F8__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F3F8(int flag)
-{
-    if (flag) {
-        Unknown2C = -1;
-        Unknown30 = gpApplication->Unknown730->Unknown1C->Tick;
-    } else {
-        Unknown30 = -1;
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F430__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-bool cBoarder::func_0011F430()
-{
-    return Unknown5820.Unknown74.Unknown14 >= 6;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F440__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_0011F440(int value)
-{
-    if (Unknown5AE4 != value) {
-        Unknown5AE4 = value;
-        if (!value) {
-            Unknown5AF0 = 5;
-        }
-    }
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F468__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBoarder::func_0011F468()
-{
-    if (Unknown5AF0 > 0) {
-        return Unknown5AF0--;
-    }
-    return 0;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_0011F488__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-bool cBoarder::func_0011F488()
-{
-    if (Unknown1EC > 0) {
-        return true;
-    }
-    if (Unknown1E8 != 4) {
-        return false;
-    }
-    return getUnknown46C0().func_0015FE70(0) >= 0.5f;
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", _GLOBAL_$I$__8cBoarder);
@@ -3151,15 +2173,6 @@ void cBoarderHandler::render()
 {
     renderEffects();
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's _$_15cBoarderHandler (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-cBoarderHandler::~cBoarderHandler()
-{
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", _$_15cBoarderHandler);
@@ -3283,38 +2296,20 @@ void getFallDerivative(void*, const tAIUnknownMotion* state, tAIUnknownMotion* c
 
 INCLUDE_ASM("ai/boarder", isLandableSurface__8cBoarderi);
 #ifdef SKIP_ASM
+// Whether a rider can land on a surface type.
 bool cBoarder::isLandableSurface(int type)
 {
-    return type != 6 && type != 9 && type != 10;
+    return type != 6 && type != eST_Rock_Surface && type != eST_Rock_WipeOut;
 }
 #endif
 
 INCLUDE_ASM("ai/boarder", mixByte__8cBoarderffUc);
 #ifdef SKIP_ASM
+// A value between two, by an ability of 0 to 255.
 float cBoarder::mixByte(float from, float to, unsigned char amount)
 {
     return from + amount * (to - from) * (1.0f / 255.0f);
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00122D38__8cBoarder (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-int cBoarder::func_00122D38()
-{
-    return Unknown5AEC;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00122D40__8cBoarderi (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cBoarder::func_00122D40(int value)
-{
-    Unknown5AEC = value;
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", func_0010DB80__8cBoarder);
@@ -3530,23 +2525,11 @@ cBoarderCache::~cBoarderCache()
 }
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00123060__13cBoarderModelii (ai/boarder): no function of this game is paired with it
+INCLUDE_ASM("ai/boarder", lookupPatch__8tIntHint);
 #ifdef SKIP_ASM
-void cBoarderModel::func_00123060(int first, int second)
+void tIntHint::lookupPatch()
 {
-    First.func_00203E98(first);
-    Second.func_00203E98(second);
-}
-#endif
-#endif
-
-INCLUDE_ASM("ai/boarder", func_0010DDD0__14tAIUnknownCell);
-#ifdef SKIP_ASM
-void tAIUnknownCell::func_0010DDD0()
-{
-    getPatch(&gCourseData, static_cast<unsigned short>(Unknown08), static_cast<unsigned short>(Unknown08 >> 16),
-                  static_cast<unsigned short>(Unknown0C));
+    getPatch(&gCourseData, GroupIndex, NodeIndex, PatchIndex);
 }
 #endif
 
@@ -3618,27 +2601,13 @@ void cAnimPlayer::reset()
 
 INCLUDE_ASM("ai/boarder", setValue__13tBoarderValuef);
 #ifdef SKIP_ASM
+// Sets the value at once: it goes nowhere.
 void tBoarderValue::setValue(float value)
 {
     Y = 0.0f;
     Z = value;
     X = value;
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001230F0__FRC5tquatT0 (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-tquat func_001230F0(const tquat& a, const tquat& b)
-{
-    tquat result;
-    result.W = a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z;
-    result.X = a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y;
-    result.Y = a.W * b.Y + a.Y * b.W + a.Z * b.X - a.X * b.Z;
-    result.Z = a.W * b.Z + a.Z * b.W + a.X * b.Y - a.Y * b.X;
-    return result;
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", set__5tquatffff);
@@ -3651,27 +2620,6 @@ tquat& tquat::set(float w, float x, float y, float z)
     Z = z;
     return *this;
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_001231D8__FRC8t4Vectorf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-// Nothing calls it.
-t4Vector func_001231D8(const t4Vector& vector, float scale)
-{
-    return vector * scale;
-}
-#endif
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's func_00123208__FRC6t3vectf (ai/boarder): no function of this game is paired with it
-#ifdef SKIP_ASM
-t3Vector func_00123208(const t3vect& v, float scale)
-{
-    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/boarder", boarderFreeBlock__FPv);
@@ -3687,9 +2635,4 @@ void boarderFreeBlock(void* block)
         REAL__MEM_free(block);
     }
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's __tf13cBoarderState (ai/boarder): no function of this game is paired with it
-
 #endif

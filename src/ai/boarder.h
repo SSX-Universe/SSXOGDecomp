@@ -36,7 +36,7 @@ inline t4Vector getRow(const t4Matrix& matrix, int row)
 }
 
 // A matrix of the rider at 0x5760, unnamed: his constructor runs one for each of its rows. Size 0x40.
-struct tAIUnknown5760 {
+struct tBoardCorners {
     /* 0x00 */ t4Vector Rows[4];
 };
 
@@ -58,12 +58,12 @@ public:
     void doBump(const t4Vector& normal, int flag);
     void checkObjectCollisions();
     void turnFromCollision(const struct tIntersectInfo& info);
-    void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit,
+    void doObjectCollision(struct tInstanceRecord* inst, const struct tCollideInfo& hit,
                            const struct tIntersectInfo& info,
                        float depth);
     void catchRail();
     int checkTerrainCollision();
-    void reactToCollision(const struct tRiderFrame& hit, const t4Vector& normal, float speed);
+    void reactToCollision(const struct tCollideInfo& hit, const t4Vector& normal, float speed);
     void updateCollideInfo();
     void moveFromCollision(const t4Vector& offset);
     void setupLean(float turn);
@@ -90,7 +90,7 @@ public:
     void updateLeanOffset();
     void endRailslide();
     void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
-    void startWipeout(const struct tRiderFrame* frame);
+    void startWipeout(const struct tCollideInfo* frame);
     // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and
     // 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
@@ -98,7 +98,7 @@ public:
 
     // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
     // function in line that returns them does.
-    tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(RiderMetrix.Unknown60); } // descriptive name
+    tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(&RiderMetrix.SpinDegs); } // descriptive name
 
 
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).
@@ -207,7 +207,7 @@ public:
     /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
     /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
     /* 0x7630 */ t4Matrix DefaultBones[50]; // checked; descriptive name
-    /* 0x82B0 */ tAIUnknown5760 BoardCorners; // unchecked; descriptive name
+    /* 0x82B0 */ tBoardCorners BoardCorners; // unchecked; descriptive name
     /* 0x82F0 */ cEventPath* TrackPath; // checked
     /* 0x82F4 */ cAIPath* AIPath; // checked
     /* 0x82F8 */ char Unknown57A8[8];

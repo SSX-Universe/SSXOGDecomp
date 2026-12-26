@@ -10,6 +10,7 @@
 #include "math/matrix3.h"
 #include "main/gametable.h"
 #include "bxassert.h"
+#include "intersect/worldinttypes.h"
 #include "math/quat.h"
 #include "math/vector.h"
 #include "path/pathsys.h"
@@ -23,17 +24,14 @@ enum eRailslideMode {
     kRSM_BS = 4,
 };
 
-// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+// Who steers a rider: the computer (cComputer sets 0) or a player (cPlayer sets 1). Descriptive names (SSX Tricky's). That
+// it's an enum is inferred from cComputer's constructor, whose stores come in another order with an int.
 enum tRiderDriver {
     kDriver_Computer = 0,
     kDriver_Player = 1,
 };
 
 // tPathIntersectInfo (where a search along a path ended) is in path/pathsys.h, checked against this game there.
-
-// Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is
-// inferred from cComputer::func_001383B0, whose stores come in another order with an int (96.3%).
-enum tUnknown41C { tUnknown41C_0, tUnknown41C_1 };
 
 // What a rider keeps about each of the others: how far away he is and in which direction, and the counts between the two.
 // Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (initAlways) walks six of them from 0x2C.
@@ -43,34 +41,6 @@ public:
     /* 0x04 */ float Theta; // checked. the direction to him
     /* 0x08 */ int CollideTick;   // checked
     /* 0x0C */ int Unknown0C;   // checked
-};
-
-// What the rider keeps at 0x354 (unnamed, 0x18 bytes, checked): three halfwords and the object the game finds from them
-// (func_00260CB8, in the table gCourseData), which the replay reader looks up again when it restores the rider.
-class tAIUnknownCell {
-public:
-    // Descriptive name. In line in function 0x116AB8, which stores through a pointer to this object.
-    void clear()
-    {
-        Unknown00 = 0;
-        Unknown04 = 0;
-        Unknown06 = 0;
-        Unknown08 = 0;
-        Unknown0C = 0;
-        Unknown14 = Unknown12 = Unknown10 = 0xFFFF;
-    }
-
-    /* 0x00 */ void* Unknown00;
-    /* 0x04 */ short Unknown04;
-    /* 0x06 */ short Unknown06;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ unsigned short Unknown10;
-    /* 0x12 */ unsigned short Unknown12;
-    /* 0x14 */ unsigned short Unknown14;
-    /* 0x16 */ char Unknown16[2];
-
-    void func_0010DDD0(); // finds the object again from the three numbers
 };
 
 // Each of these rider values starts with equal X and Z and a zero Y.
@@ -225,7 +195,7 @@ public:
     /* 0x130 */ t4Vector Up; // checked; descriptive name
     /* 0x140 */ float Heading; // checked. the angle of Forward in the ground plane; descriptive name
     /* 0x144 */ int IsRidingFakie; // checked
-    /* 0x148 */ tBool IsGoofyStance; // unchecked
+    /* 0x148 */ tRiderStance IsGoofyStance; // checked (setEntry copies the entry's)
     /* 0x14C */ float SnowOffset; // unchecked
     /* 0x150 */ float KneeOffset; // unchecked
     /* 0x154 */ float TerminalVelocity; // checked. the fastest the rider may go now
@@ -249,10 +219,10 @@ public:
     /* 0x1BC */ tBoarderValue PrewindFlip;
     /* 0x1C8 */ tBoarderValue GateRock;
     /* 0x1D4 */ tBoarderValue LeanOffset; // descriptive name
-    /* 0x1E0 */ tBoarderValue BoostPulse; // descriptive name
-    /* 0x1EC */ tBoarderValue BoostPulseHold; // descriptive name
-    /* 0x1F8 */ tBoarderValue AnimLean;
-    /* 0x204 */ tBoarderValue RailBoardTolScale;
+    /* 0x1E0 */ tBoarderValue AirTurn; // checked (turnBoardBySticks): how far the stick has turned the board in the air; descriptive name
+    /* 0x1EC */ tBoarderValue AirTilt; // checked (the same): and tilted it; descriptive name
+    /* 0x1F8 */ tBoarderValue BoostPulse; // checked (setupBoostWarp): the flash when a boost starts
+    /* 0x204 */ tBoarderValue BoostPulseHold; // checked (the same): keeps the flash at its height for a moment
     /* 0x210 */ int SurfaceType; // checked. the rider's surface type
     /* 0x214 */ float PowderDepth1G; // checked
     /* 0x218 */ float PowderDepth3G; // checked
@@ -261,7 +231,7 @@ public:
     /* 0x230 */ t4Vector DownHill; // unchecked
     /* 0x240 */ t4Vector DampGroundNormal; // unchecked
     /* 0x250 */ t4Vector SurfacePos; // checked. a copy of the position at the reset
-    /* 0x260 */ tUnknown2E0 HitType; // checked; descriptive name
+    /* 0x260 */ eHitType HitType; // checked; descriptive name
     /* 0x264 */ float NormalDivergence; // checked
     /* 0x268 */ char Unknown2E8[8];
     /* 0x270 */ t4Vector LastImpactNormal; // checked
@@ -287,15 +257,15 @@ public:
     /* 0x2FC */ char Unknown38C[4];
     /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
     /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
-    /* 0x340 */ tUnknown41C Driver; // checked. who steers the rider
+    /* 0x340 */ tRiderDriver Driver; // checked. who steers the rider
     /* 0x344 */ tBoardKind BoardKind; // checked; descriptive name
     /* 0x348 */ int FinishTime; // checked (-1 at the reset); descriptive name
     /* 0x34C */ eMotionState MotionState; // checked. the motion
     /* 0x350 */ int ControlState; // checked. the control
     // Descriptive name. An inline, as retail compares MotionState with two numbers one after the other, which GCC
     // makes a range test for the member itself.
-    int getUnknown424() const { return MotionState; }
-    /* 0x354 */ tAIUnknownCell GroundHint; // checked; descriptive name
+    int getMotion() const { return MotionState; }
+    /* 0x354 */ tIntHint GroundHint; // checked. the terrain patch under him, for the next test; descriptive name
     /* 0x36C */ int PrevGridCell; // checked (-1 at the reset); descriptive name
     /* 0x370 */ float Opacity; // checked (1 at the reset); descriptive name
     /* 0x374 */ float FadeAlpha; // checked. the alpha cBlackFadeOverlay draws with; descriptive name

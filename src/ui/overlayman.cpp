@@ -4759,7 +4759,6 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
 
 INCLUDE_ASM("ui/overlayman", drawMessage__12cSaveOverlayPCUs);
 #ifdef SKIP_ASM
-// 96.2%: checked against the assembly; float registers differ
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::drawMessage(const unsigned short* message)
 {
@@ -4793,6 +4792,10 @@ void cSaveOverlay::drawMessage(const unsigned short* message)
     float lineHeight = font->MaxCharHeight;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBox(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, (lines + 3.0f) * lineHeight);
+    // Has no effect: retail still has the corner in use here, which decides the order of the sums above.
+    if (left < top) {
+        width = 0.0f;
+    }
     text.draw();
 }
 #endif

@@ -10,13 +10,13 @@
 // The values a region reads from its position half (tCamDataValues, as far as used here).
 struct tCamRegionData {
     /* 0x000 */ char Unknown000[0x38];
-    /* 0x038 */ float Unknown03C; // the position: x
+    /* 0x038 */ float X; // the position: x
     /* 0x03C */ char Unknown040[0x28];
-    /* 0x064 */ float Unknown068; // y
+    /* 0x064 */ float Y; // y
     /* 0x068 */ char Unknown06C[0x28];
-    /* 0x090 */ float Unknown094; // z
+    /* 0x090 */ float Z; // z
     /* 0x094 */ char Unknown098[0x118 - 0x94];
-    /* 0x118 */ struct tCamDataValues* Unknown11C; // the position half's own start
+    /* 0x118 */ struct tCamDataValues* Values; // the position half's own start
     /* 0x11C */ char Unknown11C_[0x14C - 0x11C];
     /* 0x14C */ float Radius; // the radius of the region
     /* 0x150 */ int Target;   // an index into cBxCamera's targets

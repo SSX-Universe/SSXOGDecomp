@@ -227,7 +227,7 @@ void setReplayCameraMode(int mode)
     gReplayCamera.setMode(mode);
     stopScript(&gReplayCamera);
     const char* name = "replay start";
-    for (int i = 0; kCameraModeNames[i].Mode != 13; i++) {
+    for (int i = 0; kCameraModeNames[i].Mode != kNumCamModes; i++) {
         if (kCameraModeNames[i].Mode == mode) {
             name = kCameraModeNames[i].Name;
         }

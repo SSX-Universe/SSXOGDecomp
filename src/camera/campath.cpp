@@ -279,10 +279,10 @@ INCLUDE_ASM("camera/campath", func_00163368);
 // compiled as: _$_14cOfflineObject
 
 
-INCLUDE_ASM("camera/campath", func_00163390);
+INCLUDE_ASM("camera/campath", camPathDot);
 #ifdef SKIP_ASM
 // This file's out-of-line copy of the dot product of two vectors.
-extern "C" float func_00163390(const float* a, const float* b)
+extern "C" float camPathDot(const float* a, const float* b)
 {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }

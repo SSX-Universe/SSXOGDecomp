@@ -19,7 +19,6 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "sound/asyncsys.h"
-extern "C" unsigned int fptoui(float value);
 extern cMenuSys gMenuSystem;
 // The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
 struct tFenceShort2 {
@@ -154,11 +153,34 @@ extern "C" void renderObjectBuckets(cGame* game)
 
 INCLUDE_ASM("object/objnodes", renderGame__FP5cGame);
 #ifdef SKIP_ASM
+// Descriptive names, inferred: inlines of the original.
+static inline float clamp(float value, float low, float high)
+{
+    return value < low ? low : (value > high ? high : value);
+}
+// Descriptive name: the matrix of the view being drawn.
+static inline void setMatrix(cGraphicsMan* graphics, const tDrawMatrix& matrix)
+{
+    *graphics->CurrentView = matrix;
+}
+static inline float clampColour(float value, float max)
+{
+    if (value < 0.0f) {
+        return 0.0f;
+    }
+    if (value > max) {
+        return max;
+    }
+    return value;
+}
+// Descriptive name: how much of the picture is dark.
+static inline void setFade(cPS2GraphicsMan* graphics, float fade)
+{
+    graphics->RGBAScale[3] = static_cast<unsigned int>((1.0f - clampColour(fade, 1.0f)) * 128.0f);
+}
 // Descriptive name: the states that are a race.
 static inline bool isRacing(int state) { return state != 0 && state < 10; }
 
-// 90.7%: checked against the assembly; the behaviour is the same; registers, the address of gApplication and layout
-// differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void renderGame(cGame* game)
 {
@@ -175,19 +197,12 @@ void renderGame(cGame* game)
     if (!game->DynamicLOD) {
         game->RiderLODScale = 1.0f;
     } else {
-        float value = game->RiderLODScale * ((game->FrameRate - 30.0f) * (1.0f / 180.0f) + 1.0f);
-        game->RiderLODScale = value;
-        if (value < 0.4f) {
-            value = 0.4f;
-        } else if (value > 4.0f) {
-            value = 4.0f;
-        }
-        game->RiderLODScale = value;
+        game->RiderLODScale *= (game->FrameRate - 30.0f) * (1.0f / 180.0f) + 1.0f;
+        game->RiderLODScale = clamp(game->RiderLODScale, 0.4f, 4.0f);
     }
 
     float range = 30000.0f;
-    cReplay* replay = gApplication.getGame()->Replay;
-    if (replay && isRacing(replay->State)) {
+    if (gApplication.getGame()->Replay && isRacing(gApplication.getGame()->Replay->State)) {
         float limit = game->CourseConf->FarClip;
         if (!(limit < range)) {
             range = limit;
@@ -196,18 +211,22 @@ void renderGame(cGame* game)
         float limit = game->CourseConf->FarClip;
         range = limit < 30000.0f ? 30000.0f : limit;
     } else if (cCourseConf* course = game->CourseConf) {
-        range = game->NumViews < 2 ? course->FarClip : course->SplitFarClip;
+        if (game->NumViews >= 2) {
+            range = course->SplitFarClip;
+        } else {
+            range = course->FarClip;
+        }
     }
 
-    gGraphicsMan.SetTextureClamp(0);
     float fade = 0.0f;
+    gGraphicsMan.SetTextureClamp(0);
     gPS2GraphicsMan.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         gGraphicsMan.SetViewportWindow(game->Views[i].Window);
-        lessonManSetViewportPerspective(&gGraphicsMan, game->Views[game->CurrentView].View.HalfFieldOfView,
-                      game->Views[game->CurrentView].View.NearPlane, range);
-        *gGraphicsMan.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
+        lessonManSetViewportPerspective(&gGraphicsMan, (game->Views + game->CurrentView)->View.HalfFieldOfView,
+                      (game->Views + game->CurrentView)->View.NearPlane, range);
+        setMatrix(&gGraphicsMan, *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix));
         gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
         lessonManApplyView(&gGraphicsMan);
         gGraphicsMan.SetBlendMode(0);
@@ -217,7 +236,8 @@ void renderGame(cGame* game)
         gGraphicsMan.SetDrawLayer(layer);
         layer = gGraphicsMan.getDrawLayer();
         gGraphicsMan.SetDrawLayer(2);
-        gApplication.BezierMan->DrawPatches();
+        cApplication& app = gApplication;
+        app.BezierMan->DrawPatches();
         gGraphicsMan.SetDrawLayer(layer);
         float amount = game->Views[game->CurrentView].View.LastPicture;
         if (fade < amount) {
@@ -227,12 +247,9 @@ void renderGame(cGame* game)
 
     cOverlayMan* overlays = gApplication.getGame()->OverlayMan;
     if (overlays->isGamePaused()) {
-        fptoui(128.0f);
-        gPS2GraphicsMan.RGBAScale[3] = 128;
+        setFade(&gPS2GraphicsMan, 0.0f);
     } else {
-        float amount = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
-        amount = amount < 0.0f ? 0.0f : (amount > 1.0f ? 1.0f : amount);
-        gPS2GraphicsMan.RGBAScale[3] = fptoui((1.0f - amount) * 128.0f);
+        setFade(&gPS2GraphicsMan, clampColour(fade, 1.0f));
     }
 
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
@@ -243,12 +260,8 @@ void renderGame(cGame* game)
         gGraphicsMan.SetDrawLayer(0x13);
         gGraphicsMan.SetDepthMask(1);
         gGraphicsMan.SetPixelTest(2, 2, 0.08f);
-        tRGB yellow;
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
-        yellow.R = 1.0f;
-        yellow.G = 1.0f;
-        yellow.B = 0.0f;
-        gShapeRenderer.setColour(yellow);
+        gShapeRenderer.setDepth(0.002f);
+        gShapeRenderer.setColour(tRGB(1.0f, 1.0f, 0.0f));
         game->TitleFont->textShadowed(10.0f, 100.0f, "FPS=%4.2f", game->FrameRate);
         gGraphicsMan.SetPixelTest(1, 2, 0.08f);
         gGraphicsMan.SetDepthMask(0);

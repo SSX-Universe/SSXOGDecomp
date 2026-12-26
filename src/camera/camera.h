@@ -20,6 +20,7 @@ struct tCamDirectorCue;
 class cOfflineObject {
 public:
     virtual ~cOfflineObject() {}
+    // The record with this name and kind of the first camera file that has it; the second adds a suffix to the name.
     // This game (camera/camfile): the two files to search are arguments.
     void* find(const char* name, void** file, void** fallback, int kind);
     void* findOfNode(const char* name, const char* suffix, void** file, void** fallback, int kind);
@@ -49,8 +50,8 @@ struct tCamShot {
     /* 0x34 */ tCamShotValue Unknown34;
     /* 0x38 */ tCamShotValue HasPositionSmoothing; // whether 0x3C is set
     /* 0x3C */ tCamShotKind PositionSmoothing;
-    /* 0x40 */ tCamShotValue Unknown40; // whether 0x44 is set
-    /* 0x44 */ float Unknown44;
+    /* 0x40 */ tCamShotValue HasPositionDivisor; // whether 0x44 is set
+    /* 0x44 */ float PositionDivisor; // the part of the way it moves each frame, as a divisor (L_PostDamp_Seek)
     /* 0x48 */ float TurnFrames;
     /* 0x4C */ float PlaceYaw;
     /* 0x50 */ float PlacePitch;
@@ -115,13 +116,13 @@ struct tCamLook {
 struct tCamDataValues {
     /* 0x000 */ tCamShotValue FollowsTarget; // whether the camera follows a target
     /* 0x004 */ int Target; // which one
-    /* 0x008 */ char Unknown008[8];
+    /* 0x008 */ char Unknown008[8]; // L_PreDamp_Average and its box; nothing reads them
     /* 0x010 */ tCamShotValue IsSmooth; // whether it turns smoothly
     /* 0x014 */ float SmoothFrames; // the part of the way it turns each frame, as a divisor
     /* 0x018 */ tCamShotValue HasPositionSmoothing;
     /* 0x01C */ tCamShotKind PositionSmoothing; // the shot's 0x3C, when 0x18 is set
-    /* 0x020 */ tCamShotValue Unknown020;
-    /* 0x024 */ float Unknown024; // the shot's 0x44, when 0x20 is set
+    /* 0x020 */ tCamShotValue HasPositionDivisor;
+    /* 0x024 */ float PositionDivisor; // the shot's 0x44, when 0x20 is set
     /* 0x028 */ tCamShotValue FollowsBone; // whether it is the place of the bone it follows
     /* 0x02C */ int Bone; // the bone of the rider; -1 and -2 for other places of him
     /* 0x030 */ int StageArea; // the stage area the position is relative to (func_001777D0's which), 0 for none
@@ -138,7 +139,7 @@ struct tCamDataValues {
     /* 0x0C4 */ float ShakeStrength; // how strong it is
     /* 0x0C8 */ tCamShotValue StaysBehind; // whether the camera stays behind the position
     /* 0x0CC */ float Distance; // how far
-    /* 0x0D0 */ float BoostDistance; // how much farther, times the rider's Unknown130
+    /* 0x0D0 */ float BoostDistance; // how much farther, times the rider's BoostWarp
     /* 0x0D4 */ tCamShotValue TurnsWithTarget; // whether it turns with the target's direction
     /* 0x0D8 */ tCamShotValue TurnsWithBone; // whether it turns with the bone
     /* 0x0DC */ float Yaw; // the turn about z
@@ -159,6 +160,7 @@ struct tCamDataValues {
 struct tCamData {
     void getInput();
     int placeShot(tCamShot* shot, tCamTarget* targets, int arg2); // this game's func_0016E900
+    void setPosition(float x, float y, float z); // descriptive name
 
     /* 0x000 */ tCamDataValues OwnValues;
     /* 0x11C */ tCamDataValues* Values;
@@ -167,7 +169,7 @@ struct tCamData {
 struct tCamDataPair : tCamData {
     /* 0x120 */ tCamLook Look;
     /* 0x168 */ float NearPlane;
-    /* 0x16C */ char Unknown16C[4];
+    /* 0x16C */ float Blur; // between ZNear and Freeze in the .CAM files; nothing reads it
     /* 0x170 */ int StandsStill;
 };
 // The camera of a name (RTTI name; vtable 0x37F558).
@@ -299,6 +301,20 @@ struct tCamProgress {
     /* 0x04 */ char Name[16];
     /* 0x14 */ int Index;
 };
+// The camera's modes. Descriptive names, after the cameras of kCameraModeNames.
+enum {
+    kCamMode_ChaseReverse = 1, // looks back while the button is held
+    kCamMode_ChaseBoard = 2,
+    kCamMode_ChaseEyes = 3, // changeMode leaves it out
+    kCamMode_ChaseNear = 4,
+    kCamMode_ChaseFar = 5,
+    kCamMode_ChaseOver = 6,
+    kCamMode_Replay = 7, // the regions with ReplayOnOff work
+    kCamMode_ReplayStart = 8,
+    kCamMode_ManualTarget = 10,
+    kNumCamModes = 13 // ends kCameraModeNames
+};
+
 // The camera in each player view (camera/bxcamera), 0xFA0 bytes here; the vtable pointer is at 0xF9C. The camera
 // director of that unit and this class are one. Members named after an offset keep SSX Tricky's offsets; the
 // comments give this game's. This game has no choice of player (Tricky's Unknown000), no Unknown018, Unknown01C
@@ -333,7 +349,7 @@ public:
     void updateScene();
     void changeMode();
     void setMode(int mode);
-    void setEyesView(int back);
+    void setReverseView(int back);
     const tCamShot* getShot();
     int isWaiting();
     int getMode();
@@ -363,7 +379,7 @@ public:
     /* 0x418 */ int Mode;
     /* 0x41C */ tCamShot Shot;
     /* 0x474 */ tCamShot WantedShot;
-    /* 0x4CC */ tCamShot Unknown4CC[16]; // this game
+    /* 0x4CC */ tCamShot LastWantedShots[16]; // this game
     /* 0xA4C */ tCamTarget Targets[14];
     /* 0xC0C */ tCamTarget LastTargets[14];
     /* 0xDCC */ tCamTarget ViewTargets[14];

@@ -32,7 +32,7 @@ struct tWorldHeader {
     /* 0x24 */ int GroupSize; // the side of a group, in world units
     /* 0x28 */ int GroupsWide;
     /* 0x2C */ int GroupsHigh;
-    /* 0x30 */ int Unknown30;
+    /* 0x30 */ int NumModels;
     /* 0x34 */ int NumMaterials;
     /* 0x38 */ int NumTexFlips;
     /* 0x3C */ char Unknown3C[6];
@@ -78,7 +78,7 @@ struct tPS2TGroup {
     /* 0x08 */ tGroupRef* Refs;
     /* 0x0C */ tInstanceRecord* Instances; // 0x110 bytes each
     /* 0x10 */ tPatchRecord* Patches;      // 0x1C0 bytes each
-    /* 0x14 */ int Unknown14;
+    /* 0x14 */ int Lights;
     /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each
     /* 0x1C */ cSplineSegment* Segments;  // the spline segments, 0x80 bytes each
     /* 0x20 */ int NodesInView;            // a bit for each node
@@ -213,25 +213,25 @@ public:
     void clearGroups();                  // empties them
 
     /* 0x000 */ tWorldHeader* Header;
-    /* 0x004 */ char* Unknown004; // four blocks freed with delete[] when the course is purged
-    /* 0x008 */ char* Unknown008;
+    /* 0x004 */ char* GroupData;    // the .wdf file: what the groups point into
+    /* 0x008 */ char* GroupRecords; // the tPS2TGroups themselves ("TGroups")
     /* 0x00C */ tWorldGroupEntry* Groups;
-    /* 0x010 */ int Unknown010;
-    /* 0x014 */ char* Unknown014;
-    /* 0x018 */ char* Unknown018; // the models (object/railmannode)
+    /* 0x010 */ int ModelBase;       // where the .wdr file is in ModelBlock: 128-aligned
+    /* 0x014 */ char* ModelBlock;
+    /* 0x018 */ char* Models; // the models (object/railmannode)
     /* 0x01C */ tWorldTexFlip* TexFlips;
     /* 0x020 */ tWorldMaterialEntry* Materials;
-    /* 0x024 */ char* Unknown024; // the rails and splines, 0x34 bytes each
+    /* 0x024 */ char* Rails; // the rails and splines, 0x34 bytes each
     /* 0x028 */ tWorldScripts* Scripts;
     /* 0x02C */ tSphereTreeList* SphereTrees;
     /* 0x030 */ bxSphereTree* AllSphereTrees; // the trees the entries of SphereTrees share out (Tricky's)
     /* 0x034 */ tPolyModelMeshList* PolyModelMeshes;
     /* 0x038 */ tPolyModelMesh* AllPolyModelMeshes;
     /* 0x03C */ cAIFwdDiffCache FwdDiffCache; // descriptive name
-    /* 0x050 */ cPatchGroupList Unknown050;    // the groups in view
+    /* 0x050 */ cPatchGroupList GroupsInView;    // the groups in view
     /* 0x2DC */ int Unknown2DC[512];          // -1 when it is built and when the course is purged
     /* 0xADC */ int UnknownADC;
-    /* 0xAE0 */ int UnknownAE0; // the first texture of the second shape file
+    /* 0xAE0 */ int FirstLightmap; // the texture number of the first image of the course's light map file
     /* 0xAE4 */ int NumGroups;
     /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes;
 };
@@ -244,11 +244,21 @@ extern cCourseData gCourseData;
 // The script of one kind for an instance, or -1.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
 tScriptData* getWScriptScript(cCourseData* table, int script);
+// The course's scripts that belong to no instance, by when cAI starts them (descriptive names; 2, 4 and 5 are not
+// started by it).
+enum {
+    kCourseScript_Countdown = 0,
+    kCourseScript_Go = 1,
+    kCourseScript_NoCountdown = 3, // in place of the two above
+    kCourseScript_Race = 6, // the race modes, and the knockdown and demo modes
+    kCourseScript_Showoff = 7,
+    kCourseScript_Freeride = 8 // the lessons and the timed practice too
+};
 void restartScript(cCourseData* table, int script);
 void markGroupInstances(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
 void loadCourseTextures(cCourseData* table, const char* name);
-void loadTableShapes(cCourseData* table, const char* name);
+void loadLightmaps(cCourseData* table, const char* name);
 void func_00223348(cCourseData* table);
 tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id);
 tRailResource* getRailResource(cCourseRefMan* man, int id);

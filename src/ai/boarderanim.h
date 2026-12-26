@@ -107,7 +107,7 @@ public:
     virtual void reset();
 
     // Descriptive name: gives the player to its rider and empties it.
-    void setRider(cAnimatedRider* rider)
+    void setRider(cBoarder* rider)
     {
         cSkelSequenceList* list = &List;
         list->Rider = rider;
@@ -194,7 +194,7 @@ public:
     /* 0x010 */ float FrameRateFactor;
     /* 0x014 */ unsigned int GraftingMask; // the joints a new sequence plays on, -1 for all
     /* 0x018 */ float HeadingOffset;
-    /* 0x01C */ cAnimatedRider* Rider; // the cBoarder
+    /* 0x01C */ cBoarder* Rider; // the cBoarder
     /* 0x020 */ cSkelSequenceList List;
     // The vtable pointer is at 0x3D4.
 };
@@ -297,7 +297,7 @@ public:
     int startFalling();
     cSequenceUpdate* getUpdate();
 
-    /* 0x3D8 */ int Style; // a row of kCharacterStateAnims (descriptive name)
+    /* 0x3D8 */ int Style; // a row of kHairClips (descriptive name)
     /* 0x3DC */ cStartHair Start;
     /* 0x3E0 */ cUpdateNone Update;
     /* 0x3E4 */ cExpireNop Expire;

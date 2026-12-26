@@ -20,25 +20,13 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
                              tIntersectInfo* info);
 #endif
 
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's gainFocus__16cRailSlideMotioni (_Unknown/tu_0010B068): no function of this game is paired with it
-#ifdef SKIP_ASM
-// 85.6%: retail has the range test as a value and inverts it (`xori`), not a branch on the test itself.
-void cRailSlideMotion::gainFocus(int previous)
-{
-    Unknown08 = 0.0f;
-    Unknown0C = 0.0f;
-    Unknown284.RateSlide(0.0f, 1.6666666f);
-}
-#endif
-#endif
 #endif
 
 INCLUDE_ASM("ai/motion/railslidemotion", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
 void cRailSlideMotion::gainFocus(int previous)
 {
-    bool isShort = RailslideMode != 3 && RailslideMode != 4;
+    bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
     if (isShort) {
         cRailSlideMotionState::RailLeanAngle = 40.0f;
     } else {
@@ -72,7 +60,7 @@ void cRailSlideMotion::resolve()
         }
         SurfacePos = info.Ipos;
         float grip = Speed < 555.55554f ? 0.5f : Speed * (0.5f / 555.55554f);
-        bool isShort = RailslideMode != 3 && RailslideMode != 4;
+        bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
         float reach = 103.0f;
         float grip2 = grip * grip;
         if (isShort) {
@@ -153,13 +141,13 @@ void cRailSlideMotion::resolve()
         Speed = ~Velocity;
     }
     if (!onRail) {
-        bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
+        bool fakie = IsRidingFakie != Entry->Goofy;
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         endRailslide();
         AirCycle.set(1.0f - Crouch.X);
         RiderAnim->playRailDismount();
         setMotionState(MS_Air);
-        setControlState(0x13);
+        setControlState(CS_Air);
     } else {
         SphereTree.setSphMask(3);
         checkObjectCollisions();
@@ -178,16 +166,6 @@ void cRailSlideMotion::writeToReplayFrame(cBxReplayFrame* frame)
     state->StateMarker = 0xDEADBF15;
     frame->write(reinterpret_cast<const char*>(state), sizeof(cRailSlideMotionState));
 }
-#endif
-
-#if 0 // SSX Tricky's source: does not compile against this game's headers yet
-// SSX Tricky's readFromReplayFrame__16cRailSlideMotionP14cBxReplayFrame (_Unknown/tu_0010B068): no function of this game is paired with it
-#ifdef SKIP_ASM
-void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
-{
-    frame->read(reinterpret_cast<char*>(static_cast<cRailSlideMotionState*>(this)), sizeof(cRailSlideMotionState));
-}
-#endif
 #endif
 
 INCLUDE_ASM("ai/motion/railslidemotion", readFromReplayFrame__16cRailSlideMotionP14cBxReplayFrame);

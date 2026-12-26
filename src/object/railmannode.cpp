@@ -3368,7 +3368,7 @@ INCLUDE_ASM("object/railmannode", writeToReplayFrame__12cEmitterNodeP14cBxReplay
 void cEmitterNode::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBxTypeObjNode::writeToReplayFrame(data);
-    writeReplayInstance(data, reinterpret_cast<cAIUnknownRefItem*>(Instance), data);
+    writeReplayInstance(data, Instance, data);
     writeReplayEmitterData(data, reinterpret_cast<char*>(ParticleData), data);
     Effect.writeToReplayFrame(data);
 }

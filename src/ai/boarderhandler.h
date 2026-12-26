@@ -10,6 +10,7 @@
 
 #include "ai/ai.h"
 #include "ai/boardercmd.h"
+#include "_Unknown/tu_00257DC0.h"
 #include "render/ps2graphicsman.h"
 #include "math/quat.h"
 #include "object/rigidbody.h"
@@ -21,7 +22,6 @@ class cControllerNode;
 class cRollerNode;
 class cPlayerShadow;
 class cPlayerIndicator;
-class cVisualAnger;
 
 // The rider's motion and control classes (all RTTI names, from the type-info functions at 0x120998-0x1239D0).
 // cBoarderHandler derives from every one of them, and each has the rider as a virtual base, as SSX 3's motion and
@@ -46,14 +46,6 @@ public:
     /* 0x0C */ float RailTime; // the time on the rail in seconds (SSX 3's RailTime)
 };
 
-// How a wipe-out starts (unnamed).
-// It is SSX 3's tCollideInfo (position, direction, reflection and speed of a hit).
-struct tAIUnknownWipeOut {
-    /* 0x00 */ t4Vector Unknown00;
-    /* 0x10 */ t4Vector Unknown10;
-    /* 0x20 */ t4Vector Velocity;
-    /* 0x30 */ float Unknown30;
-};
 
 class cWipeoutMotionState : public cReplayRecordHeader {
 public:
@@ -62,7 +54,7 @@ public:
     /* 0x10 */ float OnGroundSec;
     /* 0x14 */ float InputFlip;
     /* 0x18 */ float InputRoll;
-    /* 0x20 */ tAIUnknownWipeOut WipeOut;
+    /* 0x20 */ tCollideInfo WipeOut; // the hit that made him fall
 };
 
 class cWipeOutRecoverMotionState : public cReplayRecordHeader {
@@ -99,7 +91,7 @@ public:
 
 class cLessonWaitControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float Unknown08; // checked: the seconds update counts up
+    /* 0x08 */ float IdleSec; // checked: the seconds update counts up
 };
 
 class cGateAnticipateControlState : public cReplayRecordHeader {
@@ -122,8 +114,8 @@ public:
 
 class cPrewindControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int IsAborted;
-    /* 0x0C */ int Unknown0C; // this game only (checked: the virtual base pointer is at 0x10, func _$_15cPrewindControl)
+    /* 0x08 */ int IsAutoPop;
+    /* 0x0C */ int IsAborted; // this game only (checked: the virtual base pointer is at 0x10, func _$_15cPrewindControl)
 };
 
 class cRailSlideControlState : public cReplayRecordHeader {
@@ -497,10 +489,13 @@ public:
 class cPrewindControl : virtual public cBoarder, private cPrewindControlState {
 public:
     // Descriptive names, after the member: the state is a private base in retail, and the riders' code reads it.
-    int getUnknown08() const { return IsAborted; }
-    void setUnknown08(int value) { IsAborted = value; }
-    int getUnknown0C() const { return Unknown0C; }
-    void setUnknown0C(int value) { Unknown0C = value; }
+    int isAutoPop() const { return IsAutoPop; }
+    void setAutoPop(int value) { IsAutoPop = value; }
+    int isAborted() const { return IsAborted; }
+    void setAborted(int value) { IsAborted = value; }
+    // The same with 0, as cBoarder::putAt has it: retail reads the rider's Handler again after the store, which our
+    // compiler only does for a store of Handler's own type.
+    void clearAborted() { reinterpret_cast<class cBoarderHandler*&>(IsAborted) = 0; }
 
     void gainFocus(int previous);
     void loseFocus(int next);
@@ -556,15 +551,15 @@ public:
 // Descriptive names (SSX Tricky's handler has no such control): the rider in the air without a spin or a flip, at 0x7E0. The
 // computer's command for it is getAirControlCmd's.
 struct cAirControlState : public cReplayRecordHeader {
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14; // checked: update reads it as an int
-    /* 0x18 */ int Unknown18;
-    /* 0x1C */ float Unknown1C;
-    /* 0x20 */ float Unknown20;
-    /* 0x24 */ float Unknown24; // with Unknown20 and 28, the axis the rider turns back about
-    /* 0x28 */ float Unknown28;
+    /* 0x08 */ float TurnDirection;
+    /* 0x0C */ float TiltDirection;
+    /* 0x10 */ int IsWaitingForStick;
+    /* 0x14 */ int IsAdjusting; // checked: update reads it as an int
+    /* 0x18 */ int IsTiltReversed;
+    /* 0x1C */ float LandTurnLeft;
+    /* 0x20 */ float LandTurnAxisX;
+    /* 0x24 */ float LandTurnAxisY; // with Unknown20 and 28, the axis the rider turns back about
+    /* 0x28 */ float LandTurnAxisZ;
     /* 0x2C */ char Unknown2C_[4];
 };
 
