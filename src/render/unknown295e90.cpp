@@ -87,8 +87,6 @@ vertices[count].Position = viewCenter + circle[0] * radius;
 
 INCLUDE_ASM("render/unknown295e90", ClipBoxToView__14cUnknown295E90RC8t4VectorT1);
 #ifdef SKIP_ASM
-// 99.4%: checked against the assembly; the behaviour is the same; one store of a temporary goes through sp in
-// retail, through a pointer in ours.
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
 int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
@@ -97,7 +95,8 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
     int all = -1;
     for (int i = 0; i < 8; i++) {
         t4Vector corner(i & 1 ? min.x() : max.x(), i & 2 ? min.y() : max.y(), i & 4 ? min.z() : max.z(), 1.0f);
-        int outside = D_002913B0.pointOutCode(corner);
+        cPS2GraphicsMan& graphics = D_002913B0;
+        int outside = graphics.pointOutCode(corner);
         any |= outside;
         all &= outside;
     }
