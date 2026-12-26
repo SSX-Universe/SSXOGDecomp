@@ -2882,16 +2882,21 @@ void cReplay::writeCamerasStart()
 }
 #endif
 
+#ifdef SKIP_ASM
+static inline void setSource(char*& source, int& bytes, char* data, int size)
+{
+    source = data;
+    bytes = size;
+}
+#endif
+
 INCLUDE_ASM("replay/replay", writeCameras__7cReplay);
 #ifdef SKIP_ASM
 // Saves the next player's camera record.
-// 86.7%: checked against the assembly; the two stores of the queued data and the index are ordered differently
 void cReplay::writeCameras()
 {
     if (WriteIndex < WriteIndexMax) {
-        WriteSrcSize = sizeof(cCameraTrack);
-        WriteSrc = reinterpret_cast<char*>(&CameraTracks[WriteIndex]);
-        WriteIndex++;
+        setSource(WriteSrc, WriteSrcSize, reinterpret_cast<char*>(&CameraTracks[WriteIndex++]), sizeof(cCameraTrack));
     } else {
         WriteSrc = 0;
         WriteSrcSize = 0;
