@@ -69,7 +69,7 @@ struct tUnknown1EF6C0 : tUnknown1EF740 {
     virtual void drawBlendedModel(tUnknown1EF560Owner* owner, int arg);
     virtual void poseBones(tUnknown1EF560Owner* owner);
     const tUnknownPose* Pose; // the pose it is in (descriptive names, like the two below)
-    int Unknown0C;
+    void* Unknown0C; // a pointer: only then does createItems store it where retail does
     tDrawMatrix* Matrices; // a bone each
     char* Unknown14;
     tUnknown1EDF00Data* Data; // 0x18
@@ -569,7 +569,13 @@ void tUnknown1EF560Owner::setMatrixBuffers(char* data)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", createItems__19tUnknown1EF560Owneri);
 #ifdef SKIP_ASM
-// 91.0%: checked against the assembly; the virtual call's operands are made in another order
+// Descriptive name: a pool, checked on its way into a call.
+static inline int checkedPool(int pool)
+{
+    ASSERT(pool);
+    return pool;
+}
+
 // Makes count items in the pool.
 void tUnknown1EF560Owner::createItems(int count)
 {
@@ -579,8 +585,7 @@ void tUnknown1EF560Owner::createItems(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Items[i]) tUnknown1EF6C0(0);
-        ASSERT(this);
-        Items[i].setPool(Unknown00);
+        Items[i].setPool(checkedPool(Unknown00));
     }
     Count = count;
 }
@@ -776,7 +781,6 @@ void tUnknown1EE3E8::applyPoseBlends()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", createOwners__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 91.4%: the virtual call's operands are made in another order
 // Makes count owners in the pool.
 void tUnknown1EE3E8::createOwners(int count)
 {
@@ -786,7 +790,7 @@ void tUnknown1EE3E8::createOwners(int count)
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
     for (int i = 0; i < count; i++) {
         new (&Owners[i]) tUnknown1EF560Owner(0);
-        Owners[i].setPool(Unknown00);
+        Owners[i].setPool(checkedPool(Unknown00));
         Owners[i].Unknown10 = Unknown65CC;
     }
 }
