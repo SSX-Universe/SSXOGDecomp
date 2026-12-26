@@ -187,7 +187,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool backwards = 1.5707964f < EA::Math::fAbs(turn);
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
-    setMotionState(2);
+    setMotionState(MS_Ground);
     cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         Crouch.set(1.0f);

@@ -11,12 +11,8 @@
 #include "bx/appman.h"
 #include "math/quat.h"
 
-extern float D_0031D304;
 void func_00250C10(float angle, float* sine, float* cosine);
 float func_00250E98(float angle); // the cosine (fCos in SSX 3)
-#ifdef SKIP_ASM
-extern float D_0031D308;
-#endif
 
 #endif
 
@@ -67,7 +63,7 @@ INCLUDE_ASM("ai/motion/groundmotion", getBoostForce__13cGroundMotionPC9tSurfData
 // The push of the rider's boost and of his carving, towards the speed the surface lets him reach.
 float cGroundMotion::getBoostForce(const tSurfData* surface)
 {
-    if (Brake.X > 0.0f || ControlState == 0xB || ControlState == 0xC) {
+    if (Brake.X > 0.0f || ControlState == CS_LandHard || ControlState == CS_LandNormal) {
         return 0.0f;
     }
     if (Velocity * Forward < 0.0f) {
@@ -100,7 +96,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         if (0.0f <= aim) {
             board = aim * carve * room + push;
         }
-        if (RiderAnim->CurrentAnimID == 0x50) {
+        if (RiderAnim->CurrentAnimID == kAID_J_2GO) {
             push += carve * 0.2f * room;
         }
         boost += push < board ? board : push;
@@ -120,8 +116,8 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
     float slow = Entry->Stats[kAbility_Acceleration] * -0.30845523f * (1.0f / 255.0f) + 1.0649822f;
     float brake = Entry->Stats[kAbility_Braking] * 0.9181778f * (1.0f / 255.0f) + 0.6150995f;
     // The entry's word at 0x28 (which foot is forward) is Unknown20[2] in main/gamedata.h.
-    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Goofy) && BoardKind != 1) {
-        float scale = BoardKind == 0 ? 0.84998363f : 0.69987833f;
+    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Goofy) && BoardKind != kBoard_Freestyle) {
+        float scale = BoardKind == kBoard_BX ? 0.84998363f : 0.69987833f;
         fast *= scale;
         slow *= scale;
         brake *= scale;
@@ -132,7 +128,7 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
     float crouch = (1.0f - Crouch.X) * 0.10572864f;
     float b = grip * surface->SlipFrictionSpeed;
     float powder = 1.0f;
-    if (SurfaceType == 3 || SurfaceType == 4) {
+    if (SurfaceType == eST_Snow_Powder || SurfaceType == eST_Snow_DeepPowder) {
         powder = 0.5f - SnowOffset / PowderDepth3G;
     }
     return -slipSpeed * powder * (a + crouch + braking + speed * (b + speed * c));
@@ -156,8 +152,8 @@ float cGroundMotion::getDigForce(const tSurfData* surface, float speed, float sl
     speed *= edge < 1.0f ? 1.0f : edge;
     float attribute = Entry->Stats[kAbility_Edging] * 1.1412175f * (1.0f / 255.0f) + 0.001f;
     speed *= -surface->Dig;
-    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Goofy) && BoardKind != 1) {
-        attribute *= BoardKind == 0 ? 0.84998363f : 0.69987833f;
+    if (IsRidingFakie != *reinterpret_cast<const int*>(&Entry->Goofy) && BoardKind != kBoard_Freestyle) {
+        attribute *= BoardKind == kBoard_BX ? 0.84998363f : 0.69987833f;
     }
     speed *= attribute;
     if (BoostWarp > 0.0f) {
@@ -209,8 +205,8 @@ void cGroundMotion::resolve()
     snowForce -= leanForce;
     t4Vector leanDirection = GroundNormal * cosine + DigDir * sine;
     if (Brake.X == 0.0f && slipSpeed < -111.11111f &&
-        (ControlState == 3 || ControlState == 5 || ControlState == 0xC)) {
-        setControlState(4);
+        (ControlState == CS_Cruise || ControlState == CS_FakieCruise || ControlState == CS_LandNormal)) {
+        setControlState(CS_ChangeFakie);
     }
     t4Vector accel = GroundNormal * snowForce + leanDirection * leanForce + SlipDir * (slipForce + boostForce) +
                      DigDir * digForce + t4Vector(0.0f, 0.0f, -surface->Gravity, 0.0f);
@@ -236,7 +232,7 @@ void cGroundMotion::resolve()
     KneeOffset = (KneeOffset + (height - Position * DampGroundNormal)) * (1.0f - time * 4.6840196f);
     float low;
     float high;
-    if (BoardKind == 2) {
+    if (BoardKind == kBoard_Alpine) {
         low = -10.0f * (1.0f - Crouch.X);
         high = 15.0f * Crouch.X;
     } else {
@@ -246,16 +242,16 @@ void cGroundMotion::resolve()
     KneeOffset = bracket(low, KneeOffset, high);
 
     // Turning: the lean kicks the board round, more slowly the further it faces downhill.
-    if (ControlState != 0xE || Lean.X != 0.0f) {
+    if (ControlState != CS_Prewind || Lean.X != 0.0f) {
         t4Vector up = Velocity % SlipDir / Speed;
         float side = bracket(-0.99999f, up * GroundNormal, 0.99999f);
         float angle = -EA::Math::fASin(side);
         float flare;
         float kickAngle;
-        if (BoardKind == 2) {
+        if (BoardKind == kBoard_Alpine) {
             flare = 0.20833896f;
             kickAngle = 0.2622103f;
-        } else if (BoardKind == 0) {
+        } else if (BoardKind == kBoard_BX) {
             flare = 0.3001892f;
             kickAngle = 0.34918553f;
         } else {
@@ -291,7 +287,7 @@ void cGroundMotion::resolve()
     bool onGround = updateGround();
 
     // Hard surfaces take some of the speed into the ground away, keeping the speed.
-    if (SurfaceType != 3 && SurfaceType != 4) {
+    if (SurfaceType != eST_Snow_Powder && SurfaceType != eST_Snow_DeepPowder) {
         Speed = ~Velocity;
         Velocity -= GroundNormal * (Velocity * GroundNormal * 0.4f);
         float newSpeed = ~Velocity;
@@ -303,7 +299,7 @@ void cGroundMotion::resolve()
         leaveGround();
         return;
     }
-    bool safe = SurfaceType != 6 && SurfaceType != 9 && SurfaceType != 0xA;
+    bool safe = SurfaceType != 6 && SurfaceType != eST_Rock_Surface && SurfaceType != eST_Rock_WipeOut;
     if (!safe) {
         tAIUnknownWipeOut wipeOut;
         wipeOut.Unknown00 = Position;

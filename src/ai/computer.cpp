@@ -107,8 +107,6 @@ static inline tComputerRace& computerRace(cGameData& table)
 #include "replay/frame.h"
 #include "ui/overlaycolours.h"
 
-// The inputs of the tricks: three tables for each value of a roster entry's Unknown5C, with rows of four values.
-extern int D_00333098[][3][15][4];
 #endif
 
 INCLUDE_ASM("ai/computer", __9cComputerii);
@@ -127,7 +125,7 @@ void cComputer::Init()
     mIsSpinTrick = 0;
     mIsGonnaMessUp = 0;
     mIsNaturalAir = 0;
-    Driver = tUnknown41C_0;
+    Driver = kDriver_Computer;
     mSpinAxis = 0.0f;
     mFlipAxis = 0.0f;
     mGrabID = kIS_NoGrab;

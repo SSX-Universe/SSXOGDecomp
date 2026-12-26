@@ -1267,7 +1267,7 @@ void cBxCamera::update()
 
     int mode = Mode;
     cBoarder* rider = Targets[0].Boarder;
-    if (mode != 1 && !gReplayCameraOn && rider && rider->ControlState != 18) {
+    if (mode != 1 && !gReplayCameraOn && rider && rider->ControlState != CS_GetupFromSit) {
         if (!IsBlocked && (getMotionState(rider) == MS_Wipeout || getMotionState(rider) == MS_WipeoutRecover)) {
             WipeoutAmount += 0.029166667f;
             if (WipeoutAmount > 0.98f) {

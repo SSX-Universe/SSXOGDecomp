@@ -104,7 +104,7 @@ static inline tRaceSettingsAll& raceSettings(cGameData& table)
 struct tAIRaceCameras {
     const char* Names[6];
 };
-extern tAIRaceCameras D_00277AC8[];
+extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
 struct tAIUnknown27E9A8 {
     int Unknown00;
@@ -629,7 +629,7 @@ INCLUDE_ASM("ai/ai", hasCountdown__3cAI);
 int cAI::hasCountdown()
 {
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    if (settings.Race.Track == 9) {
+    if (settings.Race.Track == kVenueUntracked) {
         return 0;
     }
     int mode = settings.Race.Mode;
@@ -892,7 +892,7 @@ void cPreRaceHandler::startRaceLoaded(cAI& ai)
     State = 0;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[0]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[0]);
     }
 }
 #endif
@@ -912,7 +912,7 @@ void cPreRaceHandler::startPreLoad(cAI& ai)
     {
         cBxCamera* camera = gameCamera();
         int name = 1;
-        camera->startScript(D_00277AC8[Unknown08].Names[name]);
+        camera->startScript(gRaceCameraScripts[Unknown08].Names[name]);
     }
 }
 #endif
@@ -924,7 +924,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
     State = 2;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[2]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[2]);
     }
     debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
 }
@@ -940,7 +940,7 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
     State = 3;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[3]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[3]);
     }
     if (usesStartSpeech()) {
         gpBXAudio->BANK_UnLoad(5);
@@ -974,7 +974,7 @@ void cPreRaceHandler::startPreBlocks(cAI& ai)
     State = 4;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[4]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[4]);
     }
 }
 #endif
@@ -986,7 +986,7 @@ void cPreRaceHandler::startInBlocks(cAI& ai)
     State = 5;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[5]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[5]);
     }
 }
 #endif
@@ -1002,7 +1002,7 @@ void cPreRaceHandler::skipToInBlocks(cAI& ai)
     State = 5;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((D_00277AC8 + Unknown08)->Names[5]);
+        camera->startScript((gRaceCameraScripts + Unknown08)->Names[5]);
     }
 }
 #endif
@@ -1099,7 +1099,7 @@ void cRaceHandler::OnGainState(cAI& ai)
         ai.IsEyesViewHeld[i] = 0;
     }
     tRaceSettingsAll& settings = raceSettings(gGameData);
-    if (settings.Race.Mode == 3 || settings.Race.Mode == 5) {
+    if (settings.Race.Mode == kGameModePracticeShowoff || settings.Race.Mode == kGameModeCircuitShowoff) {
         ai.EventTimer = (gVenueRecords + settings.Race.Track)->ShowoffTime / 100.0f;
     } else {
         ai.EventTimer = 0.0f;
@@ -1120,7 +1120,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
     }
     UpdateGroupAI(this, ai);
     UpdateRankingPlacement(ai);
-    if (raceSettings(gGameData).Race.Mode == 3 || raceSettings(gGameData).Race.Mode == 5) {
+    if (raceSettings(gGameData).Race.Mode == kGameModePracticeShowoff || raceSettings(gGameData).Race.Mode == kGameModeCircuitShowoff) {
         ai.EventTimer -= 1.0f / 60.0f;
         bool expired = ai.EventTimer <= 0.0f;
         int racing = 0;
@@ -1510,7 +1510,7 @@ INCLUDE_ASM("ai/ai", isLessonMode__3cAI);
 #ifdef SKIP_ASM
 int cAI::isLessonMode()
 {
-    return gRoster.Mode == 6;
+    return gRoster.Mode == kGameModeLesson;
 }
 #endif
 
@@ -1665,7 +1665,7 @@ void operator delete(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tAIRaceCameras D_00277AC8[9] = {
+tAIRaceCameras gRaceCameraScripts[9] = {
     { { "RaceLoaded2", "PreLoad", "RacePreRace3", "LoadBlocks", "PreBlocks2", "RaceInBlocks2" } },
     { { "RaceLoaded", "PreLoad", "RacePreRace4", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },
     { { "RaceLoaded", "PreLoad", "RacePreRace2", "LoadBlocks", "PreBlocks", "RaceInBlocks1" } },

@@ -26,7 +26,7 @@ INCLUDE_ASM("ai/motion/railslidemotion", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
 void cRailSlideMotion::gainFocus(int previous)
 {
-    bool isShort = RailslideMode != 3 && RailslideMode != 4;
+    bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
     if (isShort) {
         cRailSlideMotionState::RailLeanAngle = 40.0f;
     } else {
@@ -60,7 +60,7 @@ void cRailSlideMotion::resolve()
         }
         SurfacePos = info.Ipos;
         float grip = Speed < 555.55554f ? 0.5f : Speed * (0.5f / 555.55554f);
-        bool isShort = RailslideMode != 3 && RailslideMode != 4;
+        bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
         float reach = 103.0f;
         float grip2 = grip * grip;
         if (isShort) {
@@ -147,7 +147,7 @@ void cRailSlideMotion::resolve()
         AirCycle.set(1.0f - Crouch.X);
         RiderAnim->playRailDismount();
         setMotionState(MS_Air);
-        setControlState(0x13);
+        setControlState(CS_Air);
     } else {
         SphereTree.setSphMask(3);
         checkObjectCollisions();

@@ -49,9 +49,9 @@ void cCruiseControl::update(const tControlCmd& cmd)
         IsJumpHeld = 1;
     }
     cPrewindControl& prewind = *Handler;
-    int unknown = prewind.getUnknown0C();
+    int unknown = prewind.isAborted();
     if (unknown && !IsJumpHeld) {
-        prewind.setUnknown0C(0);
+        prewind.setAborted(0);
     }
     if (anim == kAID_J_2GO) {
         if (RiderAnim->isClipFinished()) {
@@ -63,7 +63,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
     } else if (!unknown && (cmd.CruiseCmd.AutoPop || IsJumpHeld)) {
         moveBrake(0.0f);
         if (Brake.X == 0.0f) {
-            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            Handler->setAutoPop(cmd.CruiseCmd.getAutoPop());
             setControlState(CS_Prewind);
             beginHighlight();
         }
@@ -168,7 +168,7 @@ void cChangeFakieControl::update(const tControlCmd& cmd)
         setControlState(CS_FakieCruise);
     } else if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
         if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
-            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            Handler->setAutoPop(cmd.CruiseCmd.getAutoPop());
             setControlState(CS_Prewind);
         } else {
             setControlState(CS_Cruise);
@@ -214,7 +214,7 @@ void cBumpControl::update(const tControlCmd& cmd)
         rotateOrientation(Up, BumpAngleDone - angle);
         BumpAngleDone = angle;
     } else if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
-        Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+        Handler->setAutoPop(cmd.CruiseCmd.getAutoPop());
         setControlState(CS_Prewind);
     } else {
         setControlState(CS_Cruise);
@@ -365,7 +365,7 @@ void cLandHardControl::update(const tControlCmd& cmd)
     int anim = player->CurrentAnimID;
     if (anim == kAID_RL_BASECYCLEFAST) {
         if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
-            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            Handler->setAutoPop(cmd.CruiseCmd.getAutoPop());
             setControlState(CS_Prewind);
         } else {
             setControlState(CS_Cruise);
@@ -448,7 +448,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
 {
     if (cLandNormalControlState::LandCrouch <= Crouch.X) {
         if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
-            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            Handler->setAutoPop(cmd.CruiseCmd.getAutoPop());
             setControlState(CS_Prewind);
         } else {
             setControlState(CS_Cruise);
@@ -502,7 +502,7 @@ void cPrewindControl::gainFocus(int previous)
     player->CurrentAnimID = removeCategory6Clips(&player->List);
     ExtraAnim = kExtraAnim_None;
     RiderAnim->play(kAID_J_PWDFWD, 0, 5);
-    cPrewindControlState::Unknown0C = 0;
+    cPrewindControlState::IsAborted = 0;
 }
 #endif
 
@@ -510,16 +510,16 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__15cPrewindControlRC11tControlCmd
 #ifdef SKIP_ASM
 void cPrewindControl::update(const tControlCmd& cmd)
 {
-    if (cmd.PrewindCmd.JumpAbort || cPrewindControlState::Unknown0C || FinishTime >= 0) {
+    if (cmd.PrewindCmd.JumpAbort || cPrewindControlState::IsAborted || FinishTime >= 0) {
         PrewindSpin.RateSlide(0.0f, 2.000505f);
         PrewindFlip.RateSlide(0.0f, 2.000505f);
-        cPrewindControlState::Unknown0C = 1;
+        cPrewindControlState::IsAborted = 1;
         if (PrewindSpin.X == 0.0f && PrewindFlip.X == 0.0f) {
             RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
             setControlState(CS_Cruise);
             return;
         }
-    } else if (cPrewindControlState::IsAborted ? Crouch.X == 1.0f : !cmd.PrewindCmd.JumpHeld) {
+    } else if (cPrewindControlState::IsAutoPop ? Crouch.X == 1.0f : !cmd.PrewindCmd.JumpHeld) {
         Crouch.RateSlide(0.0f, 13.333333f);
         float spin = EA::Math::fAbs(PrewindSpin.X);
         LaunchAmount = Crouch.X;
@@ -552,7 +552,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
         if (Velocity * Forward > 0.0f) {
             setupLean(turn);
         } else if (turn != 0.0f) {
-            cPrewindControlState::Unknown0C = 1;
+            cPrewindControlState::IsAborted = 1;
         }
         slidePrewind(cmd.PrewindCmd.getPrewindSpin(), 0, &PrewindSpin, 2.000505f);
         slidePrewind(cmd.PrewindCmd.getPrewindFlip(), IsRidingFakie ^ 1, &PrewindFlip, 2.000505f);

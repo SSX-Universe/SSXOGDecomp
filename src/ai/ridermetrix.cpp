@@ -17,19 +17,19 @@ void gGenTrickName(char* text, const tTrickName* trick);
 float evLand(cRiderMetrix* scoring, int which, int fakie, int steep);
 }
 // The parts of a trick's name, by the fields of tTrickNameDef.
-extern const char* gStrTrickNameMonster[];
+extern const char* gStrTrickNameTakeoff[];
 extern const char* gStrTrickNameOrient[];
-extern const char* D_00278D58[];
 extern const char* gStrTrickNameSpin[];
-extern const char* gStrTrickNameSpecial[];
-extern const char* D_00278DB0[];
+extern const char* gStrTrickNameReps[];
 extern const char* gStrTrickNameFlip[];
+extern const char* gStrTrickNameSpecial[];
+extern const char* gStrTrickNamePostspin[];
 extern const char* gStrTrickNameLand[];
-extern const char* gStrTrickNameGrab[];
+extern const char* gStrTrickNameMonster[];
 extern const char* gStrTrickNameRail[];
 extern const char* gStrTrickNameRailspin[];
-extern const char* D_00278FD0[];
-extern const char* D_002C42A0[2]; // sized: in small data, so addressed off gp
+extern const char* gStrTrickNameGrab[];
+extern const char* gStrTrickNameTolate[2]; // sized: in small data, so addressed off gp
 extern int kRiderTrickIndex[];
 extern cGameData gGameData;
 extern tTrickName kTrickBooks[];
@@ -74,11 +74,11 @@ INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 void gGenTrickName(char* text, const tTrickName* trick)
 {
     const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
-    sprintf(text, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s", gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameMonster[name->takeoff],
-                  gStrTrickNameOrient[name->orient], D_00278D58[name->spin], gStrTrickNameSpin[name->reps], gStrTrickNameSpecial[name->flip],
-                  D_00278DB0[name->special], gStrTrickNameFlip[name->postSpin], D_00278FD0[name->grab],
-                  D_002C42A0[name->toLate], D_00278FD0[name->lateGrab], gStrTrickNameLand[name->land],
-                  gStrTrickNameGrab[name->monster]);
+    sprintf(text, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s", gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameTakeoff[name->takeoff],
+                  gStrTrickNameOrient[name->orient], gStrTrickNameSpin[name->spin], gStrTrickNameReps[name->reps], gStrTrickNameFlip[name->flip],
+                  gStrTrickNameSpecial[name->special], gStrTrickNamePostspin[name->postSpin], gStrTrickNameGrab[name->grab],
+                  gStrTrickNameTolate[name->toLate], gStrTrickNameGrab[name->lateGrab], gStrTrickNameLand[name->land],
+                  gStrTrickNameMonster[name->monster]);
 }
 #endif
 
@@ -695,7 +695,7 @@ float cRiderMetrix::evTakeoff(int arg, int a, int b, int c)
         voice->Unknown8BB3C = 1;
     }
     float result = 0.0f;
-    if (InitTrickRailslideMode != 0) {
+    if (InitTrickRailslideMode != kRSM_None) {
         Spin = roundToHalfTurn(Spin);
         int halves = __builtin_abs(Spin / 180);
         Unknown60[3]++;
@@ -1429,21 +1429,21 @@ tTrickName kTrickBooks[400] = {
     { { { 0, 0xC, 0, 5 } }, 0 }, { { { 0, 0x2E, 0, 0 } }, 0x02000300 },
 };
 
-const char* gStrTrickNameMonster[4] = { "", "Switch ", "Rail To ", "Rail To Switch " };
+const char* gStrTrickNameTakeoff[4] = { "", "Switch ", "Rail To ", "Rail To Switch " };
 
 const char* gStrTrickNameOrient[4] = { "", "FS ", "BS ", 0 };
 
-const char* gStrTrickNameSpin[4] = { "", "", "Double ", "Triple " };
+const char* gStrTrickNameReps[4] = { "", "", "Double ", "Triple " };
 
-const char* gStrTrickNameSpecial[6] = { "", "Front Flip ", "Back Flip ", "Rodeo ", "Misty ", 0 };
+const char* gStrTrickNameFlip[6] = { "", "Front Flip ", "Back Flip ", "Rodeo ", "Misty ", 0 };
 
-const char* gStrTrickNameFlip[12] = {
+const char* gStrTrickNamePostspin[12] = {
     "", "180 ", "360 ", "540 ", "720 ", "900 ", "1080 ", "1260 ", "1440 ", "1620 ", "1800 ", 0,
 };
 
 const char* gStrTrickNameLand[4] = { "", "Air", "To Fakie", "To Rail" };
 
-const char* gStrTrickNameGrab[8] = {
+const char* gStrTrickNameMonster[8] = {
     "", "Take a Seat", "Trouble at the Ranch", "Have a Nice Trip", "Look Mom, No Control", "That was Weak",
     "Simply Brutal", "Tumbleina",
 };
@@ -1502,11 +1502,11 @@ unsigned char gWallSpecial[21][7][4] = {
     { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0xF, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0x22, 0, 0, 0 }, { 0, 0, 0, 0 } },
 };
 
-const char* D_00278D58[12] = {
+const char* gStrTrickNameSpin[12] = {
     "", "180 ", "360 ", "540 ", "720 ", "900 ", "1080 ", "1260 ", "1440 ", "1620 ", "1800 ", 0,
 };
 
-const char* D_00278DB0[94] = {
+const char* gStrTrickNameSpecial[94] = {
     "", "Crippler ", "Egg Flip ", "Mc Twist ", "Haakon Flip ", "Wetcat ", "Full On ", "Breakdancer ",
     "Scratch Artist ", "Famous ", "DJ ", "Mindless ", "Banzai ", "Shiny ", "Torpedo ", "Twister ", "Nose Picker ",
     "Horrifying ", "Gross ", "Backwash ", "Ambulance Trip ", "Ligament ", "Cartilage ", "Hospitalized ",
@@ -1523,7 +1523,7 @@ const char* D_00278DB0[94] = {
     "Future Endeavors ", "The Ultimate Cheeze ", "???", 0,
 };
 
-const char* D_00278FD0[54] = {
+const char* gStrTrickNameGrab[54] = {
     "", "Canadian Bacon ", "Canadian BACK Bacon ", "Chicken Salad ", "RUBBER Chicken Salad ", "Crail ",
     "HOLY Crail ", "Cross ", "Cross THE ROAD ", "Experimental ", "UNETHICAL Experimental ", "Flying Squirrel ",
     "SKINNED Flying Squirrel ", "Iguana ", "Iguana KABOB ", "Indy ", "SINFUL Indy ", "Japan ", "MADE IN Japan ",
@@ -1538,6 +1538,6 @@ const char* D_00278FD0[54] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char* D_002C42A0[2] = {"", "To Late "};
+const char* gStrTrickNameTolate[2] = {"", "To Late "};
 float D_002C4308[1] = { -0.0f };
 #endif

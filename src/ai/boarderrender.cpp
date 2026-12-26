@@ -858,7 +858,7 @@ void cPowderPuffs::update(cBoarder* boarder)
     Side = Forward % boarder->GroundNormal;
     Up = boarder->GroundNormal;
     if (boarder->HitType == tUnknown2E0_2 || boarder->MotionState != MS_Ground ||
-        (boarder->SurfaceType != 3 && boarder->SurfaceType != 4)) {
+        (boarder->SurfaceType != eST_Snow_Powder && boarder->SurfaceType != eST_Snow_DeepPowder)) {
         return;
     }
     int count = static_cast<int>(boarder->Speed / 1270.69507f + 0.5f);
@@ -1334,7 +1334,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         throwing = boarder->Velocity;
     } else if (boarder->MotionState == MS_Railslide) {
         rate = 30.0f;
-        if (boarder->SurfaceType == 13) {
+        if (boarder->SurfaceType == eST_Metal_Surface) {
             rate = 0.0f;
         }
         IsInAir = 0;
@@ -1390,7 +1390,7 @@ void cBoardEmitters::update(cBoarder* boarder)
     }
 
     int onRail = boarder->MotionState == MS_Railslide; // whether the sparks come off a rail
-    if ((boarder->MotionState == MS_Ground || onRail) && boarder->SurfaceType == 13) {
+    if ((boarder->MotionState == MS_Ground || onRail) && boarder->SurfaceType == eST_Metal_Surface) {
         t4Vector position = boarder->SurfacePos + 0.02f * boarder->Velocity;
         if (onRail) {
             position += 0.02f * boarder->Velocity;
@@ -2273,7 +2273,7 @@ void cBoarderRender::updateStreamers()
         }
     }
     cGame* game = gApplication.getGame(); // never read; retail loads it here
-    if (ControlState == 16 || ControlState == 19) {
+    if (ControlState == CS_Spin || ControlState == CS_Air) {
         getBoardPoints(BoardStreamer.next());
         BoardStreamer.add();
     } else {
@@ -2336,21 +2336,21 @@ void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB*
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()
 {
-    if (!Model.InUse || gApplication.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
+    if (!Model.InUse || gApplication.getGame()->AI->CurrentAIState == AIS_LoadLesson || Opacity == 0.0f) {
         return;
     }
     cReplay* replay = gApplication.getGame()->Replay;
     bool early = replay && isRunning(replay);
     bool paused = gApplication.getGame()->isPaused();
-    bool countdown = gApplication.getGame()->AI->CurrentAIState == 1;
+    bool countdown = gApplication.getGame()->AI->CurrentAIState == AIS_PreRace;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && gApplication.getGame()->NumViews == 1) {
         cGame* game = gApplication.getGame();
         // &game->Views[game->CurrentView], added up in retail's order.
         tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
                                                        reinterpret_cast<unsigned int>(game) + 0x90);
-        if (view->View.Unknown58 < AnimLean.X) {
+        if (view->View.Unknown58 < BoostPulse.X) {
             ASSERT(view);
-            view->View.Unknown58 = AnimLean.X;
+            view->View.Unknown58 = BoostPulse.X;
         }
     }
     tBoarderRenderRecord& board = HandStreamer;
@@ -2457,7 +2457,7 @@ reinterpret_cast<const t4Vector&>(LightColours[2]));
             gGraphicsMan.SetBlendMode(0);
             gGraphicsMan.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
-            if (getUnknown424() == 2) {
+            if (getUnknown424() == MS_Ground) {
                 height = SnowOffset >= 0.0f ? 0.0f : SnowOffset < -5.0f ? -5.0f : SnowOffset;
             }
             float shade = 0.3f - height / -5.0f * 0.3f;

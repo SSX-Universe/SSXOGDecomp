@@ -409,14 +409,14 @@ INCLUDE_ASM("ai/control/spincontrol", gainFocus__11cAirControli);
 #ifdef SKIP_ASM
 void cAirControl::gainFocus(int previous)
 {
-    cAirControlState::Unknown08 = 0.0f;
-    cAirControlState::Unknown10 = 1;
-    cAirControlState::Unknown0C = 0.0f;
-    cAirControlState::Unknown14 = 0.0f;
-    cAirControlState::Unknown18 = cAirControlState::Unknown08 < Velocity * Forward || Up.Vector.Z < cAirControlState::Unknown08;
-    BoostPulse.clear();
-    BoostPulseHold.clear();
-    getAirTurn(&this->cAirControlState::Unknown20, &this->cAirControlState::Unknown1C);
+    cAirControlState::TurnDirection = 0.0f;
+    cAirControlState::IsWaitingForStick = 1;
+    cAirControlState::TiltDirection = 0.0f;
+    cAirControlState::IsAdjusting = 0.0f;
+    cAirControlState::IsTiltReversed = cAirControlState::TurnDirection < Velocity * Forward || Up.Vector.Z < cAirControlState::TurnDirection;
+    AirTurn.clear();
+    AirTilt.clear();
+    getAirTurn(&this->cAirControlState::LandTurnAxisX, &this->cAirControlState::LandTurnLeft);
 }
 #endif
 
@@ -437,8 +437,8 @@ void cAirControl::update(const tControlCmd& cmd)
         if (animation == kAID_AA_BWD) {
             playLandBobble();
         }
-    } else if (Velocity * Forward < 0.0f && !cAirControlState::Unknown14 && BoardKind != kBoard_Alpine) {
-        cAirControlState::Unknown18 ^= 1;
+    } else if (Velocity * Forward < 0.0f && !cAirControlState::IsAdjusting && BoardKind != kBoard_Alpine) {
+        cAirControlState::IsTiltReversed ^= 1;
         IsRidingFakie ^= 1;
         rotateOrientation(Up, 3.1415927f);
         RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
@@ -462,14 +462,14 @@ void cAirControl::update(const tControlCmd& cmd)
     bool free = !updateTweak(cmd.AirCmd.getTweak(), cmd.AirCmd.GrabID);
     if (free) {
         playPunchAnim(cmd.AirCmd.getShoveLeft(), cmd.AirCmd.getShoveRight());
-        if (cAirControlState::Unknown10) {
+        if (cAirControlState::IsWaitingForStick) {
             if (moving) {
                 RiderAnim->play(kAID_AA_BWD, 0, 5);
-                cAirControlState::Unknown10 = 0;
+                cAirControlState::IsWaitingForStick = 0;
             } else {
                 free = false;
             }
-        } else if (!cAirControlState::Unknown14) {
+        } else if (!cAirControlState::IsAdjusting) {
             RiderAnim->play(kAID_AA_BWD, 0, 5);
         }
         float x;
@@ -530,9 +530,9 @@ void cAirControl::update(const tControlCmd& cmd)
             return;
         }
     still:;
-    } else if (cAirControlState::Unknown1C != 0.0f) {
+    } else if (cAirControlState::LandTurnLeft != 0.0f) {
         float limit = 0.0261799414f;
-        float left = cAirControlState::Unknown1C;
+        float left = cAirControlState::LandTurnLeft;
         float step = limit;
         if (left < -limit) {
             step = -limit;
@@ -542,14 +542,14 @@ void cAirControl::update(const tControlCmd& cmd)
         float sine;
         float cosine;
         fSinCos(step * 0.5f, &sine, &cosine);
-        tquat turn(cosine, sine * cAirControlState::Unknown20, sine * cAirControlState::Unknown24,
-                   sine * cAirControlState::Unknown28);
+        tquat turn(cosine, sine * cAirControlState::LandTurnAxisX, sine * cAirControlState::LandTurnAxisY,
+                   sine * cAirControlState::LandTurnAxisZ);
         Rotation *= turn;
         updateOrientationImplicit();
-        cAirControlState::Unknown1C -= step;
+        cAirControlState::LandTurnLeft -= step;
         AirCycle.clear();
     }
-    cAirControlState::Unknown14 = free;
+    cAirControlState::IsAdjusting = free;
     if (!moving && AirPredictor.getUnknown08() < 0.25f) {
         free = false;
     }
@@ -566,28 +566,28 @@ INCLUDE_ASM("ai/control/spincontrol", turnBoardBySticks);
 extern "C" void turnBoardBySticks(cAirControl* control, const tControlCmd& cmd, int active)
 {
     float rate = (control->Entry->Stats[kAbility_AirAdjust] * 0.654503107f * (1.0f / 255.0f) + 0.54741764f) * 1.50271153f;
-    float first = control->BoostPulse.X;
-    float second = control->BoostPulseHold.X;
-    control->BoostPulse.update();
-    control->BoostPulseHold.update();
+    float first = control->AirTurn.X;
+    float second = control->AirTilt.X;
+    control->AirTurn.update();
+    control->AirTilt.update();
     if (active) {
         float b = cmd.AirCmd.getAirTilt();
         float a = cmd.AirCmd.getAirTurn();
-        if (control->cAirControlState::Unknown18) {
+        if (control->cAirControlState::IsTiltReversed) {
             b = -b;
         }
-        control->updateAxisInput(b, rate, control->cAirControlState::Unknown0C, control->BoostPulseHold);
-        control->updateAxisInput(a, rate, control->cAirControlState::Unknown08, control->BoostPulse);
-        if (second != control->BoostPulseHold.X) {
-            control->rotateOrientation(control->Side, (second - control->BoostPulseHold.X) * 1.74532926f);
+        control->updateAxisInput(b, rate, control->cAirControlState::TiltDirection, control->AirTilt);
+        control->updateAxisInput(a, rate, control->cAirControlState::TurnDirection, control->AirTurn);
+        if (second != control->AirTilt.X) {
+            control->rotateOrientation(control->Side, (second - control->AirTilt.X) * 1.74532926f);
         }
-        if (first != control->BoostPulse.X) {
-            control->rotateOrientation(control->Up, (first - control->BoostPulse.X) * 1.74532926f);
-            control->rotateOrientation(control->Forward, (first - control->BoostPulse.X) * -0.34906584f);
+        if (first != control->AirTurn.X) {
+            control->rotateOrientation(control->Up, (first - control->AirTurn.X) * 1.74532926f);
+            control->rotateOrientation(control->Forward, (first - control->AirTurn.X) * -0.34906584f);
         }
     } else {
-        control->BoostPulse.RateSlide(0.0f, rate);
-        control->BoostPulseHold.RateSlide(0.0f, rate);
+        control->AirTurn.RateSlide(0.0f, rate);
+        control->AirTilt.RateSlide(0.0f, rate);
     }
 }
 #endif

@@ -108,7 +108,7 @@ cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
         ReplayCache = 0;
         Snapshots = 0;
     }
-    Driver = tUnknown41C_1;
+    Driver = kDriver_Player;
 }
 #endif
 

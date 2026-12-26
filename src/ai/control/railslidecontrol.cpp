@@ -86,7 +86,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
             setupRailBalance(turn);
             moveCrouch(cmd.RailslideCmd.getCruiseCrouch());
             if (IsJumpHeld || cmd.RailslideCmd.AutoPop) {
-                Handler->setUnknown08(cmd.RailslideCmd.getAutoPop());
+                Handler->setAutoPop(cmd.RailslideCmd.getAutoPop());
                 setControlState(CS_Prewind);
             }
         }

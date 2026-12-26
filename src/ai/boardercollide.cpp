@@ -233,7 +233,7 @@ void cBoarder::checkOpponentCollisions()
         otherMass = other->getMass();
         normal = !(other->Position - Position);
         float reach = 108.58082f;
-        if (gRoster.Mode == 0) {
+        if (gRoster.Mode == kGameModePracticeKnockdown) {
             reach = 249.59549f;
         }
         t4Vector push = 7.1016445f * normal;
@@ -271,7 +271,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
         LaunchAmount = 1.0f;
         applyJumpPop(0.0f);
         setMotionState(MS_Air);
-        setControlState(0xD);
+        setControlState(CS_NaturalAir);
         return 0;
     }
     t4Vector push;
@@ -289,7 +289,7 @@ int cBoarder::doOpponentCollision(cBoarder* other, tOpponentInfo* slot, const t4
     if (MotionState == MS_Air && into > 0.0f) {
         hardness = 0.0f;
     }
-    float limit = gRoster.Mode == 0 ? 530.50287f : 721.13147f;
+    float limit = gRoster.Mode == kGameModePracticeKnockdown ? 530.50287f : 721.13147f;
     if (limit < hardness || MotionState == MS_Railslide) {
         tRiderFrame hit;
         hit.Rows[0] = Position + direction * slot->XYDist;
@@ -312,14 +312,14 @@ INCLUDE_ASM("ai/boardercollide", doBump__8cBoarderRC8t4Vectori);
 // Plays the stumble that fits the side the blow came from.
 void cBoarder::doBump(const t4Vector& normal, int flag)
 {
-    if (ControlState != 2 && !flag) {
+    if (ControlState != CS_Bump && !flag) {
         flagEventBoostPowerUp(-0.0150390398f);
     }
-    if (ControlState == 3 || ControlState == 0xE) {
+    if (ControlState == CS_Cruise || ControlState == CS_Prewind) {
         if (Forward * normal > 0.70710701f) {
-            RiderAnim->play(0x74, 0, 5);
+            RiderAnim->play(kAID_B_FWD, 0, 5);
         } else if (Forward * normal < -0.70710701f) {
-            RiderAnim->play(0x73, 0, 5);
+            RiderAnim->play(kAID_B_BWD, 0, 5);
         } else {
             float side = Side * normal;
             int isSlow = 0;
@@ -331,27 +331,27 @@ void cBoarder::doBump(const t4Vector& normal, int flag)
             }
             if (side < 0.0f) {
                 if (isSlow) {
-                    if (BoardKind == 2) {
+                    if (BoardKind == kBoard_Alpine) {
                         float height = kBumpSpins[_AIrand() % 5];
                         tStumbleValue* value = stumbleOf(Handler);
                         value->Unknown08 = height;
                         value->Unknown0C = 0.0f;
                     }
-                    RiderAnim->play(0x78, 0, 5);
+                    RiderAnim->play(kAID_B_TS2, 0, 5);
                 } else {
-                    RiderAnim->play(0x76, 0, 5);
+                    RiderAnim->play(kAID_B_TS, 0, 5);
                 }
             } else if (isSlow) {
                 float height = kBumpSpins[_AIrand() % 5];
                 tStumbleValue* value = stumbleOf(Handler);
                 value->Unknown08 = height;
                 value->Unknown0C = 0.0f;
-                RiderAnim->play(0x77, 0, 5);
+                RiderAnim->play(kAID_B_HS2, 0, 5);
             } else {
-                RiderAnim->play(0x75, 0, 5);
+                RiderAnim->play(kAID_B_HS, 0, 5);
             }
         }
-        setControlState(2);
+        setControlState(CS_Bump);
     }
 }
 #endif
@@ -481,7 +481,7 @@ INCLUDE_ASM("ai/boardercollide", doObjectCollision__8cBoarderP15tInstanceRecordR
 // The rider against an object of the course: pushed out of a fixed one, or sharing the speed with one that moves.
 void cBoarder::doObjectCollision(tInstanceRecord* inst, const tRiderFrame& hit, const tIntersectInfo& info, float depth)
 {
-    if (ControlState == 0x17) {
+    if (ControlState == CS_ResetWait) {
         return;
     }
     const tUnitInstance* object = reinterpret_cast<const tUnitInstance*>(inst);
@@ -547,7 +547,7 @@ void cBoarder::catchRail()
         info.Inorm *= -1.0f;
     }
     t4Vector side = copyXAxis(BoardMatrix);
-    if (BoardKind == 2) {
+    if (BoardKind == kBoard_Alpine) {
         if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28) {
             side = -side;
         }
@@ -607,10 +607,10 @@ void cBoarder::catchRail()
         if (catches) {
             int flip = 0;
             if (MotionState == MS_Air && type == 2) {
-                flip = BoardKind != 2 || IsRidingFakie == reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28;
+                flip = BoardKind != kBoard_Alpine || IsRidingFakie == reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28;
             } else if (MotionState == MS_Ground && !isNew) {
                 flip = 0;
-                if (BoardKind == 2 ? IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28
+                if (BoardKind == kBoard_Alpine ? IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28
                                    : IsRidingFakie != 0) {
                     flip = 1;
                 }
@@ -623,7 +623,7 @@ void cBoarder::catchRail()
                 }
                 RiderAnim->setHeadingOffset(heading);
                 rotateOrientation(Up, 3.1415927f);
-                if (BoardKind == 2) {
+                if (BoardKind == kBoard_Alpine) {
                     RiderAnim->changeHeadingOffset(-3.1415927f);
                 } else {
                     RiderAnim->IsFlipped = IsRidingFakie ? kTrue : kFalse;
@@ -632,8 +632,8 @@ void cBoarder::catchRail()
             RailslideMode = static_cast<eRailslideMode>(type);
             SurfaceType = info.Stype;
             flagEventBoostPowerUp(evLand(getScoring(), type, IsRidingFakie, 0));
-            setMotionState(3);
-            setControlState(0xF);
+            setMotionState(MS_Railslide);
+            setControlState(CS_Railslide);
             return;
         }
         if (!(25.0f < height) || !(EA::Math::fAbs(aside) < 25.0f)) {
@@ -740,7 +740,7 @@ void cBoarder::moveFromCollision(const t4Vector& offset)
 {
     ASSERT(offset.w() == 0.0f);
     t4Vector move = offset;
-    if (MotionState == 2) {
+    if (MotionState == MS_Ground) {
         float dot = offset * GroundNormal;
         if (dot < 0.0f) {
             move = offset + dot * GroundNormal;

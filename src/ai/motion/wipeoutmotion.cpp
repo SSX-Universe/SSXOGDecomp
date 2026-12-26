@@ -628,7 +628,7 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
-    setMotionState(6);
+    setMotionState(MS_WipeoutRecover);
     setControlState(CS_WipeoutRecover);
 }
 #endif

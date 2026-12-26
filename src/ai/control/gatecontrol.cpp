@@ -29,9 +29,9 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
         if (ViewIndex >= 0) {
             game->getView(ViewIndex)->Camera->startScript("RaceStarted2");
         }
-        RiderAnim->play(3, 0, 5);
-        setMotionState(6);
-        setControlState(0x12);
+        RiderAnim->play(kAID_SG_FREERIDEGU, 0, 5);
+        setMotionState(MS_WipeoutRecover);
+        setControlState(CS_GetupFromSit);
     }
 }
 #endif
@@ -42,11 +42,11 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
     cRiderAnim* player = RiderAnim;
     int anim = player->CurrentAnimID;
-    if (anim == 0x34 || anim == 0x50 || player->isClipFinished()) {
-        if (anim != 0x50) {
-            RiderAnim->play(0x50, 0, 5);
+    if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO || player->isClipFinished()) {
+        if (anim != kAID_J_2GO) {
+            RiderAnim->play(kAID_J_2GO, 0, 5);
         }
-        setControlState(3);
+        setControlState(CS_Cruise);
         setMotionState(MS_Ground);
         Velocity += Forward * 416.66666f;
         Speed = ~Velocity;
@@ -79,9 +79,9 @@ INCLUDE_ASM("ai/control/gatecontrol", update__17cGate2BaseControlRC11tControlCmd
 #ifdef SKIP_ASM
 void cGate2BaseControl::update(const tControlCmd& cmd)
 {
-    if (RiderAnim->CurrentAnimID != 2) {
+    if (RiderAnim->CurrentAnimID != kAID_G_GATE2BASE) {
         setMotionState(MS_Ground);
-        setControlState(3);
+        setControlState(CS_Cruise);
     }
 }
 #endif
@@ -163,12 +163,12 @@ void cGateLaunchControl::update(const tControlCmd& cmd)
     int anim = RiderAnim->CurrentAnimID;
     KneeOffset = getStartGateKneeOffset();
     float scale = Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
-    if (anim == 0) {
+    if (anim == kAID_G_GATESTART) {
         RiderAnim->play(1, 0, 5);
         GateRock.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);
     } else if (anim != 1) {
-        setMotionState(2);
-        setControlState(7);
+        setMotionState(MS_Ground);
+        setControlState(CS_Gate2Base);
         Velocity = Forward * (scale * LaunchAmount);
         Speed = ~Velocity;
     }

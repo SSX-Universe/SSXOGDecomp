@@ -419,8 +419,8 @@ void cBoarder::update()
         PrewindSpin.update();
         PrewindFlip.update();
         LeanOffset.update();
-        AnimLean.update();
-        RailBoardTolScale.update();
+        BoostPulse.update();
+        BoostPulseHold.update();
 
         const tSurfData* surface = surfaceOf(gApplication.getGame()->SnowCache, SurfaceType);
         float target;
@@ -1519,13 +1519,13 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     LeanOffset.clear();
     AirCycle.clear();
     GateRock.clear();
-    BoostPulse.clear();
+    AirTurn.clear();
     RailslideMode = kRSM_None;
     ExtraAnim = kExtraAnim_None;
-    BoostPulseHold.clear();
+    AirTilt.clear();
     LeanOffset.clear();
-    AnimLean.clear();
-    RailBoardTolScale.clear();
+    BoostPulse.clear();
+    BoostPulseHold.clear();
     GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
     if (flag) {
         TrackPathIntersect.NodeID = -1;
@@ -1637,8 +1637,8 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             if (second) {
                 limit = BoostPowerBar > 0.66599226f ? 0.7499248f :
                     (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
-                AnimLean.RateSlide(limit, 2.1442268f);
-                RailBoardTolScale.set(1.0f);
+                BoostPulse.RateSlide(limit, 2.1442268f);
+                BoostPulseHold.set(1.0f);
             }
         }
         if (BoostPowerBar > 0.66599226f) {
@@ -1652,11 +1652,11 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             limit = 0.6500709f;
         }
         BoostPowerBar -= 0.00061265856f;
-        if (limit <= AnimLean.X) {
-            if (RailBoardTolScale.X == 1.0f) {
-                RailBoardTolScale.TimeSlide(0.0f, 0.06430332f);
-            } else if (RailBoardTolScale.X <= 0.0f) {
-                AnimLean.RateSlide(0.0f, 1.5258708f);
+        if (limit <= BoostPulse.X) {
+            if (BoostPulseHold.X == 1.0f) {
+                BoostPulseHold.TimeSlide(0.0f, 0.06430332f);
+            } else if (BoostPulseHold.X <= 0.0f) {
+                BoostPulse.RateSlide(0.0f, 1.5258708f);
             }
         }
     } else {
@@ -1670,7 +1670,7 @@ void cBoarder::setupBoostWarp(bool first, bool second)
             }
         }
         BoostWarp = 0.0f;
-        AnimLean.RateSlide(0.0f, 1.5258708f);
+        BoostPulse.RateSlide(0.0f, 1.5258708f);
     }
 }
 #endif

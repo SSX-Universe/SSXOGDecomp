@@ -3,6 +3,7 @@
 #ifdef SKIP_ASM
 #include "animation/animbank.h"
 #include "ai/boarderanim.h"
+#include "ai/boarderstate.h"
 #include "bx/bxobjnode.h"
 #include "math/vector.h"
 #include "bxassert.h"
@@ -19,20 +20,20 @@ struct tUnknownStartRow {
     /* 0x00 */ int Unknown00[9];
 };
 extern tUnknownStartRow kCharacterStateAnims[];
-extern tRiderSequenceInfo D_002AEC68; // what a hair sequence's description starts as
+extern tRiderSequenceInfo gHairSequenceDefault; // what a hair sequence's description starts as
 
 extern "C" void crossFadeClipState(cSkelSequenceList* list, cBoarderSequence* state, int frames);
 extern "C" int getMinFramesLeft(cSkelSequenceList* list);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
-extern const int D_002AD6C0[];
-extern const int D_002AD6D0[][3];
-extern const int D_002AD6E8[][2];
-extern const int D_002AD700[];
-extern const int D_002AD718[3][4];
-extern const int D_002AD748[][6];
-extern const int D_002AD858[6][5];
-extern const int D_002AD790[10][5];
+extern const int kStartRandomOf3Clips[];
+extern const int kStartRandom2By3Clips[][3];
+extern const int kStartRandom3By2Clips[][2];
+extern const int kStartRandomOf5Clips[];
+extern const int kTurnClips[3][4];
+extern const int kTurnBoard2Clips[][6];
+extern const int kRailClips[6][5];
+extern const int kPrewindClips[10][5];
 float fCos(float angle); // the cosine
 
 static inline void setBlendWeight(cBoarderSequence* state, int layer, float weight)
@@ -102,8 +103,8 @@ public:
     /* 0x01BC */ tRiderValue PrewindFlip;
     /* 0x01C8 */ tRiderValue GateRock;
     /* 0x01D4 */ char Unknown01D4[0x1E0 - 0x1D4];
-    /* 0x01E0 */ tRiderValue BoostPulse;
-    /* 0x01EC */ tRiderValue BoostPulseHold;
+    /* 0x01E0 */ tRiderValue AirTurn;
+    /* 0x01EC */ tRiderValue AirTilt;
     /* 0x01F8 */ char Unknown01F8[0x344 - 0x1F8];
     /* 0x0344 */ int BoardKind;
     /* 0x0348 */ char Unknown0348[0x6CC - 0x348];
@@ -328,7 +329,7 @@ int cStartRandomOf3::start(cBoarderSequence* state, cSkelSequenceList* list, int
     initSequence(state, list, id, offset, start, desc);
     int choice = _AIrand() % 3;
     state->Variant = choice;
-    setStateClip(state, 0, D_002AD6C0[choice]);
+    setStateClip(state, 0, kStartRandomOf3Clips[choice]);
     return addSequence(state, list, id, desc, 1);
 }
 #endif
@@ -340,12 +341,12 @@ int cStartRandom2By3::start(cBoarderSequence* state, cSkelSequenceList* list, in
 {
     initSequence(state, list, id, offset, start, desc);
     int choice = state->Variant = _AIrand() % 2;
-    if (id == 0x3C) {
-        setStateClip(state, 0, D_002AD6D0[choice][0]);
-    } else if (id == 0x3D) {
-        setStateClip(state, 0, D_002AD6D0[choice][1]);
+    if (id == kAID_R_BOBBLESM) {
+        setStateClip(state, 0, kStartRandom2By3Clips[choice][0]);
+    } else if (id == kAID_R_BOBBLEM) {
+        setStateClip(state, 0, kStartRandom2By3Clips[choice][1]);
     } else {
-        setStateClip(state, 0, D_002AD6D0[choice][2]);
+        setStateClip(state, 0, kStartRandom2By3Clips[choice][2]);
     }
     return addSequence(state, list, id, desc, 1);
 }
@@ -359,10 +360,10 @@ int cStartRandom3By2::start(cBoarderSequence* state, cSkelSequenceList* list, in
     initSequence(state, list, id, offset, start, desc);
     int choice = _AIrand() % 3;
     state->Variant = choice;
-    if (id == 0x3A) {
-        setStateClip(state, 0, D_002AD6E8[choice][0]);
+    if (id == kAID_R_PUSHTS) {
+        setStateClip(state, 0, kStartRandom3By2Clips[choice][0]);
     } else {
-        setStateClip(state, 0, D_002AD6E8[choice][1]);
+        setStateClip(state, 0, kStartRandom3By2Clips[choice][1]);
     }
     return addSequence(state, list, id, desc, 1);
 }
@@ -376,7 +377,7 @@ int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int
     initSequence(state, list, id, offset, start, desc);
     int choice = _AIrand() % 5;
     state->Variant = choice;
-    setStateClip(state, 0, D_002AD700[choice]);
+    setStateClip(state, 0, kStartRandomOf5Clips[choice]);
     return addSequence(state, list, id, desc, 1);
 }
 #endif
@@ -387,7 +388,7 @@ int cStartByBoard::start(cBoarderSequence* state, cSkelSequenceList* list, int i
                          const tRiderSequenceInfo* desc)
 {
     initSequence(state, list, id, offset, start, desc);
-    if (state->Rider->BoardKind == 2) {
+    if (state->Rider->BoardKind == kBoard_Alpine) {
         setStateClip(state, 0, 0x95);
     } else {
         setStateClip(state, 0, 0x92);
@@ -438,8 +439,8 @@ INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
     cUnknownRider* rider = state->Rider;
-    float x = rider->BoostPulse.X;
-    float y = rider->BoostPulseHold.X;
+    float x = rider->AirTurn.X;
+    float y = rider->AirTilt.X;
     float weight;
     float across;
     if (x == 0.0f && y == 0.0f) {
@@ -548,11 +549,11 @@ void cUpdateTurn::update(cBoarderSequence* state)
         state->Weights[1] = blend;
         state->Count = 2;
         if (0.0f < x) {
-            setStateClip(state, 0, D_002AD718[choice][1]);
-            setStateClip(state, 1, D_002AD718[choice][3]);
+            setStateClip(state, 0, kTurnClips[choice][1]);
+            setStateClip(state, 1, kTurnClips[choice][3]);
         } else {
-            setStateClip(state, 0, D_002AD718[choice][0]);
-            setStateClip(state, 1, D_002AD718[choice][2]);
+            setStateClip(state, 0, kTurnClips[choice][0]);
+            setStateClip(state, 1, kTurnClips[choice][2]);
         }
         setClipPosition(state, 0, across);
         setClipPosition(state, 1, across);
@@ -562,9 +563,9 @@ void cUpdateTurn::update(cBoarderSequence* state)
         state->Weights[1] = along;
         state->Count = 2;
         if (0.0f < x) {
-            setStateClip(state, 0, D_002AD718[choice][1]);
+            setStateClip(state, 0, kTurnClips[choice][1]);
         } else {
-            setStateClip(state, 0, D_002AD718[choice][0]);
+            setStateClip(state, 0, kTurnClips[choice][0]);
         }
         if (0.0f < y) {
             setStateClip(state, 1, 0x64);
@@ -623,22 +624,22 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
             state->Weights[0] = 1.0f - amount;
             state->Weights[1] = amount;
             if (0.0f < x) {
-                setStateClip(state, 0, D_002AD748[choice][1]);
-                setStateClip(state, 1, D_002AD748[choice][5]);
+                setStateClip(state, 0, kTurnBoard2Clips[choice][1]);
+                setStateClip(state, 1, kTurnBoard2Clips[choice][5]);
             } else {
-                setStateClip(state, 0, D_002AD748[choice][0]);
-                setStateClip(state, 1, D_002AD748[choice][4]);
+                setStateClip(state, 0, kTurnBoard2Clips[choice][0]);
+                setStateClip(state, 1, kTurnBoard2Clips[choice][4]);
             }
         } else {
             float amount = blend + blend;
             state->Weights[0] = 2.0f - amount;
             state->Weights[1] = amount - 1.0f;
             if (0.0f < x) {
-                setStateClip(state, 0, D_002AD748[choice][5]);
-                setStateClip(state, 1, D_002AD748[choice][3]);
+                setStateClip(state, 0, kTurnBoard2Clips[choice][5]);
+                setStateClip(state, 1, kTurnBoard2Clips[choice][3]);
             } else {
-                setStateClip(state, 0, D_002AD748[choice][4]);
-                setStateClip(state, 1, D_002AD748[choice][2]);
+                setStateClip(state, 0, kTurnBoard2Clips[choice][4]);
+                setStateClip(state, 1, kTurnBoard2Clips[choice][2]);
             }
         }
         state->Count = 2;
@@ -650,9 +651,9 @@ void cUpdateTurnBoard2::update(cBoarderSequence* state)
         state->Weights[1] = along;
         state->Count = 2;
         if (0.0f < x) {
-            setStateClip(state, 0, D_002AD748[choice][1]);
+            setStateClip(state, 0, kTurnBoard2Clips[choice][1]);
         } else {
-            setStateClip(state, 0, D_002AD748[choice][0]);
+            setStateClip(state, 0, kTurnBoard2Clips[choice][0]);
         }
         if (0.0f < y) {
             setStateClip(state, 1, 0x64);
@@ -730,9 +731,9 @@ void cUpdatePrewind::update(cBoarderSequence* state)
     float blend = rider->Crouch.X;
     float y = rider->PrewindFlip.X;
     if (x == 0.0f && y == 0.0f) {
-        setStateClip(state, 0, D_002AD790[0][surface]);
+        setStateClip(state, 0, kPrewindClips[0][surface]);
         state->Weights[0] = 1.0f - blend;
-        setStateClip(state, 1, D_002AD790[1][surface]);
+        setStateClip(state, 1, kPrewindClips[1][surface]);
         state->Weights[1] = blend;
         setClipPosition(state, 1, blend);
         state->Count = 2;
@@ -757,31 +758,31 @@ void cUpdatePrewind::update(cBoarderSequence* state)
     }
     int layer = 0;
     if (angle > 2.35619450f) {
-        ADD_BLEND_LAYER(D_002AD790[2][surface], angle - 3.14159274f)
+        ADD_BLEND_LAYER(kPrewindClips[2][surface], angle - 3.14159274f)
     }
     if (angle < -2.35619450f) {
-        ADD_BLEND_LAYER(D_002AD790[2][surface], angle + 3.14159274f)
+        ADD_BLEND_LAYER(kPrewindClips[2][surface], angle + 3.14159274f)
     }
     if (angle > 1.57079637f && angle < 3.14159274f) {
-        ADD_BLEND_LAYER(D_002AD790[3][surface], angle - 2.35619450f)
+        ADD_BLEND_LAYER(kPrewindClips[3][surface], angle - 2.35619450f)
     }
     if (angle > 0.785398185f && angle < 2.35619450f) {
-        ADD_BLEND_LAYER(D_002AD790[4][surface], angle - 1.57079637f)
+        ADD_BLEND_LAYER(kPrewindClips[4][surface], angle - 1.57079637f)
     }
     if (angle > 0.0f && angle < 1.57079637f) {
-        ADD_BLEND_LAYER(D_002AD790[5][surface], angle - 0.785398185f)
+        ADD_BLEND_LAYER(kPrewindClips[5][surface], angle - 0.785398185f)
     }
     if (angle > -0.785398185f && angle < 0.785398185f) {
-        ADD_BLEND_LAYER(D_002AD790[6][surface], angle)
+        ADD_BLEND_LAYER(kPrewindClips[6][surface], angle)
     }
     if (angle > -1.57079637f && angle < 0.0f) {
-        ADD_BLEND_LAYER(D_002AD790[7][surface], angle + 0.785398185f)
+        ADD_BLEND_LAYER(kPrewindClips[7][surface], angle + 0.785398185f)
     }
     if (angle > -2.35619450f && angle < -0.785398185f) {
-        ADD_BLEND_LAYER(D_002AD790[8][surface], angle + 1.57079637f)
+        ADD_BLEND_LAYER(kPrewindClips[8][surface], angle + 1.57079637f)
     }
     if (angle > -3.14159274f && angle < -1.57079637f) {
-        ADD_BLEND_LAYER(D_002AD790[9][surface], angle + 2.35619450f)
+        ADD_BLEND_LAYER(kPrewindClips[9][surface], angle + 2.35619450f)
     }
     ASSERT(layer < 4);
     state->Count = layer;
@@ -795,7 +796,7 @@ void cUpdateRail::update(cBoarderSequence* state)
     cUnknownRider* rider = state->Rider;
     int stance = rider->BoardKind;
     int surface = rider->RailslideMode;
-    if (stance == 2 && surface == stance) {
+    if (stance == kBoard_Alpine && surface == stance) {
         state->Weights[0] = 1.0f;
         setStateClip(state, 0, 0x95);
         state->Count = 1;
@@ -809,18 +810,18 @@ void cUpdateRail::update(cBoarderSequence* state)
     state->Weights[0] = 1.0f - crouch;
     state->Weights[1] = crouch;
     state->Count = 2;
-    if (across == 0.0f || surface == 1 || surface == 2) {
-        setStateClip(state, 0, D_002AD858[4][surface]);
-        setStateClip(state, 1, D_002AD858[5][surface]);
+    if (across == 0.0f || surface == kRSM_Riding || surface == kRSM_Fakie) {
+        setStateClip(state, 0, kRailClips[4][surface]);
+        setStateClip(state, 1, kRailClips[5][surface]);
         state->IsLooping = 1;
         advanceClipState(state, 1.0f);
     } else {
         if (0.0f < x) {
-            setStateClip(state, 0, D_002AD858[0][surface]);
-            setStateClip(state, 1, D_002AD858[1][surface]);
+            setStateClip(state, 0, kRailClips[0][surface]);
+            setStateClip(state, 1, kRailClips[1][surface]);
         } else {
-            setStateClip(state, 0, D_002AD858[2][surface]);
-            setStateClip(state, 1, D_002AD858[3][surface]);
+            setStateClip(state, 0, kRailClips[2][surface]);
+            setStateClip(state, 1, kRailClips[3][surface]);
         }
         setClipPosition(state, 0, across);
         setClipPosition(state, 1, across);
@@ -916,41 +917,41 @@ int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* lis
 {
     int id = state->Id;
     list->ring()->removeNode(state->ring());
-    if (id == 0x55) {
+    if (id == kAID_A_INTOFLIPBWD) {
         id = startNext(state, 0x5D);
-    } else if (id == 0x56) {
+    } else if (id == kAID_A_INTOFLIPFWD) {
         id = startNext(state, 0x5E);
-    } else if (id == 0x57) {
+    } else if (id == kAID_A_INTOMISTYBS) {
         id = startNext(state, 0x5F);
-    } else if (id == 0x58) {
+    } else if (id == kAID_A_INTOMISTYFS) {
         id = startNext(state, 0x60);
-    } else if (id == 0x59) {
+    } else if (id == kAID_A_INTORODEOBS) {
         id = startNext(state, 0x61);
-    } else if (id == 0x5A) {
+    } else if (id == kAID_A_INTORODEOFS) {
         id = startNext(state, 0x62);
-    } else if (id == 0x5B) {
+    } else if (id == kAID_A_INTOSPINBS) {
         id = startNext(state, 0x63);
-    } else if (id == 0x5C) {
+    } else if (id == kAID_A_INTOSPINFS) {
         id = startNext(state, 0x64);
-    } else if (id == 0xB1) {
+    } else if (id == kAID_RSA_FS_INTOBSROT) {
         id = startNext(state, 0x63);
-    } else if (id == 0xB0) {
+    } else if (id == kAID_RSA_FS_INTOFSROT) {
         id = startNext(state, 0x64);
-    } else if (id == 0xB2) {
+    } else if (id == kAID_RSA_FS_INTOFLIPFWD) {
         id = startNext(state, 0x5E);
-    } else if (id == 0xB3) {
+    } else if (id == kAID_RSA_FS_INTOFLIPBWD) {
         id = startNext(state, 0x5D);
-    } else if (id == 0xB5) {
+    } else if (id == kAID_RSA_BS_INTOBSROT) {
         id = startNext(state, 0x63);
-    } else if (id == 0xB4) {
+    } else if (id == kAID_RSA_BS_INTOFSROT) {
         id = startNext(state, 0x64);
-    } else if (id == 0xB6) {
+    } else if (id == kAID_RSA_BS_INTOFLIPFWD) {
         id = startNext(state, 0x5E);
-    } else if (id == 0xB7) {
+    } else if (id == kAID_RSA_BS_INTOFLIPBWD) {
         id = startNext(state, 0x5D);
-    } else if (id == 0xAE) {
+    } else if (id == kAID_RSA_INTOFSAIR) {
         id = startNext(state, 0x52);
-    } else if (id == 0xAF) {
+    } else if (id == kAID_RSA_INTOBSAIR) {
         id = startNext(state, 0x52);
     }
     return id;
@@ -1062,7 +1063,7 @@ int cExpireIntoCruiseByBoard::expire(cBoarderSequence* state, cSkelSequenceList*
 {
     cUnknownRider* rider = state->Rider;
     list->ring()->removeNode(state->ring());
-    if (rider->BoardKind == 2) {
+    if (rider->BoardKind == kBoard_Alpine) {
         return rider->Anim->play(0x37, 0, 5);
     }
     return rider->Anim->play(0x34, 0, 5);
@@ -4153,53 +4154,53 @@ INCLUDE_ASM("ai/boarderanim", playSpin__10cRiderAnim);
 void cRiderAnim::playSpin()
 {
     int id = CurrentAnimID;
-    if (id == 0x56) {
+    if (id == kAID_A_INTOFLIPFWD) {
         play(0x66, 0, 5);
-    } else if (id == 0x55) {
+    } else if (id == kAID_A_INTOFLIPBWD) {
         play(0x65, 0, 5);
-    } else if (id == 0x57) {
+    } else if (id == kAID_A_INTOMISTYBS) {
         play(0x67, 0, 5);
-    } else if (id == 0x58) {
+    } else if (id == kAID_A_INTOMISTYFS) {
         play(0x68, 0, 5);
-    } else if (id == 0x59) {
+    } else if (id == kAID_A_INTORODEOBS) {
         play(0x69, 0, 5);
-    } else if (id == 0x5A) {
+    } else if (id == kAID_A_INTORODEOFS) {
         play(0x6A, 0, 5);
-    } else if (id == 0x5B) {
+    } else if (id == kAID_A_INTOSPINBS) {
         play(0x6B, 0, 5);
-    } else if (id == 0x5C) {
+    } else if (id == kAID_A_INTOSPINFS) {
         play(0x6C, 0, 5);
-    } else if (id == 0xB0) {
+    } else if (id == kAID_RSA_FS_INTOFSROT) {
         play(0x6C, 0, 5);
-    } else if (id == 0xB1) {
+    } else if (id == kAID_RSA_FS_INTOBSROT) {
         play(0x6B, 0, 5);
-    } else if (id == 0xB2) {
+    } else if (id == kAID_RSA_FS_INTOFLIPFWD) {
         play(0x66, 0, 5);
-    } else if (id == 0xB3) {
+    } else if (id == kAID_RSA_FS_INTOFLIPBWD) {
         play(0x65, 0, 5);
-    } else if (id == 0xB4) {
+    } else if (id == kAID_RSA_BS_INTOFSROT) {
         play(0x6C, 0, 5);
-    } else if (id == 0xB5) {
+    } else if (id == kAID_RSA_BS_INTOBSROT) {
         play(0x6B, 0, 5);
-    } else if (id == 0xB6) {
+    } else if (id == kAID_RSA_BS_INTOFLIPFWD) {
         play(0x66, 0, 5);
-    } else if (id == 0xB7) {
+    } else if (id == kAID_RSA_BS_INTOFLIPBWD) {
         play(0x65, 0, 5);
-    } else if (id == 0x5E) {
+    } else if (id == kAID_A_FLIPCYCLEFWD) {
         play(0x66, 0, 5);
-    } else if (id == 0x5D) {
+    } else if (id == kAID_A_FLIPCYCLEBWD) {
         play(0x65, 0, 5);
-    } else if (id == 0x5F) {
+    } else if (id == kAID_A_MISTYCYCLEBS) {
         play(0x67, 0, 5);
-    } else if (id == 0x60) {
+    } else if (id == kAID_A_MISTYCYCLEFS) {
         play(0x68, 0, 5);
-    } else if (id == 0x61) {
+    } else if (id == kAID_A_RODEOCYCLEBS) {
         play(0x69, 0, 5);
-    } else if (id == 0x62) {
+    } else if (id == kAID_A_RODEOCYCLEFS) {
         play(0x6A, 0, 5);
-    } else if (id == 0x63) {
+    } else if (id == kAID_A_SPINCYCLEBS) {
         play(0x6B, 0, 5);
-    } else if (id == 0x64) {
+    } else if (id == kAID_A_SPINCYCLEFS) {
         play(0x6C, 0, 5);
     }
 }
@@ -4455,7 +4456,7 @@ int cHairAnim::startIdle()
     state->Id = 0;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[8]);
     return Start.start(state, &List, 0, 0, 0, &def);
 }
@@ -4469,7 +4470,7 @@ int cHairAnim::startBackwardSlow()
     state->Id = 1;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[0]);
     return Start.start(state, &List, 1, 0, 0, &def);
 }
@@ -4483,7 +4484,7 @@ int cHairAnim::startForwardSlow()
     state->Id = 4;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[2]);
     return Start.start(state, &List, 4, 0, 0, &def);
 }
@@ -4497,7 +4498,7 @@ int cHairAnim::startBackwardFast()
     state->Id = 1;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[1]);
     return Start.start(state, &List, 1, 0, 0, &def);
 }
@@ -4511,7 +4512,7 @@ int cHairAnim::startForwardFast()
     state->Id = 4;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[3]);
     return Start.start(state, &List, 4, 0, 0, &def);
 }
@@ -4525,7 +4526,7 @@ int cHairAnim::startSideNegative()
     state->Id = 6;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[4]);
     return Start.start(state, &List, 6, 0, 0, &def);
 }
@@ -4539,7 +4540,7 @@ int cHairAnim::startSidePositive()
     state->Id = 7;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[5]);
     return Start.start(state, &List, 7, 0, 0, &def);
 }
@@ -4553,7 +4554,7 @@ int cHairAnim::startRising()
     state->Id = 3;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[7]);
     return Start.start(state, &List, 3, 0, 0, &def);
 }
@@ -4567,7 +4568,7 @@ int cHairAnim::startFalling()
     state->Id = 8;
     setHandlers(state);
     tRiderSequenceInfo def;
-    MEM_copy(&def, &D_002AEC68, sizeof(def));
+    MEM_copy(&def, &gHairSequenceDefault, sizeof(def));
     def.Anim = static_cast<tAIAnimClipID>(kCharacterStateAnims[Style].Unknown00[6]);
     return Start.start(state, &List, 8, 0, 0, &def);
 }
@@ -5204,17 +5205,17 @@ tUnknownStartRow kCharacterStateAnims[3] = {
 };
 
 // What a hair sequence's description starts as.
-tRiderSequenceInfo D_002AEC68 = RIDER_SEQUENCE(0, 19, 136);
+tRiderSequenceInfo gHairSequenceDefault = RIDER_SEQUENCE(0, 19, 136);
 #endif
 
 #ifdef SKIP_ASM
 // Animation numbers, one row for each choice.
 // The clips a choice picks from.
-extern const int D_002AD6C0[3] = { 85, 86, 87 };
-extern const int D_002AD6D0[2][3] = { { 117, 115, 114 }, { 118, 116, 114 } };
-extern const int D_002AD6E8[3][2] = { { 108, 111 }, { 109, 112 }, { 110, 113 } };
-extern const int D_002AD700[5] = { 121, 122, 123, 124, 125 };
-extern const int D_002AD748[3][6] = {
+extern const int kStartRandomOf3Clips[3] = { 85, 86, 87 };
+extern const int kStartRandom2By3Clips[2][3] = { { 117, 115, 114 }, { 118, 116, 114 } };
+extern const int kStartRandom3By2Clips[3][2] = { { 108, 111 }, { 109, 112 }, { 110, 113 } };
+extern const int kStartRandomOf5Clips[5] = { 121, 122, 123, 124, 125 };
+extern const int kTurnBoard2Clips[3][6] = {
     { 128, 127, 130, 129, 97, 98 },
     { 132, 131, 134, 133, 97, 98 },
     { 136, 135, 138, 137, 97, 98 },
@@ -5223,7 +5224,7 @@ extern const int D_002AD748[3][6] = {
 
 #ifdef SKIP_ASM
 // Animation numbers by surface.
-extern const int D_002AD790[10][5] = {
+extern const int kPrewindClips[10][5] = {
     { 128, 128, 128, 143, 140 },
     { 105, 105, 105, 143, 140 },
     { 73, 73, 73, 168, 172 },
@@ -5239,7 +5240,7 @@ extern const int D_002AD790[10][5] = {
 
 #ifdef SKIP_ASM
 // Animation numbers by surface.
-extern const int D_002AD858[6][5] = {
+extern const int kRailClips[6][5] = {
     { 127, 146, 146, 145, 142 },
     { 129, 154, 154, 153, 151 },
     { 128, 146, 146, 144, 141 },
@@ -5677,7 +5678,7 @@ const tRiderSequenceInfo gRiderSequenceInfo[421] = {
 #endif
 
 #ifdef SKIP_ASM
-const int D_002AD718[3][4] = {
+const int kTurnClips[3][4] = {
     { 0x80, 0x7F, 0x82, 0x81 },
     { 0x84, 0x83, 0x86, 0x85 },
     { 0x88, 0x87, 0x8A, 0x89 },

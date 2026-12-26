@@ -24,17 +24,14 @@ enum eRailslideMode {
     kRSM_BS = 4,
 };
 
-// Descriptive names (SSX Tricky's); only the values this game's code was seen to share.
+// Who steers a rider: the computer (cComputer sets 0) or a player (cPlayer sets 1). Descriptive names (SSX Tricky's). That
+// it's an enum is inferred from cComputer's constructor, whose stores come in another order with an int.
 enum tRiderDriver {
     kDriver_Computer = 0,
     kDriver_Player = 1,
 };
 
 // tPathIntersectInfo (where a search along a path ended) is in path/pathsys.h, checked against this game there.
-
-// Who steers a rider (unnamed): the computer (cComputer sets 0) or a player (cPlayer sets 1). That it's an enum is
-// inferred from cComputer::func_001383B0, whose stores come in another order with an int (96.3%).
-enum tUnknown41C { tUnknown41C_0, tUnknown41C_1 };
 
 // What a rider keeps about each of the others: how far away he is and in which direction, and the counts between the two.
 // Size 0x10 in this game (0x20 in SSX Tricky), checked: the reset (initAlways) walks six of them from 0x2C.
@@ -222,10 +219,10 @@ public:
     /* 0x1BC */ tBoarderValue PrewindFlip;
     /* 0x1C8 */ tBoarderValue GateRock;
     /* 0x1D4 */ tBoarderValue LeanOffset; // descriptive name
-    /* 0x1E0 */ tBoarderValue BoostPulse; // descriptive name
-    /* 0x1EC */ tBoarderValue BoostPulseHold; // descriptive name
-    /* 0x1F8 */ tBoarderValue AnimLean;
-    /* 0x204 */ tBoarderValue RailBoardTolScale;
+    /* 0x1E0 */ tBoarderValue AirTurn; // checked (turnBoardBySticks): how far the stick has turned the board in the air; descriptive name
+    /* 0x1EC */ tBoarderValue AirTilt; // checked (the same): and tilted it; descriptive name
+    /* 0x1F8 */ tBoarderValue BoostPulse; // checked (setupBoostWarp): the flash when a boost starts
+    /* 0x204 */ tBoarderValue BoostPulseHold; // checked (the same): keeps the flash at its height for a moment
     /* 0x210 */ int SurfaceType; // checked. the rider's surface type
     /* 0x214 */ float PowderDepth1G; // checked
     /* 0x218 */ float PowderDepth3G; // checked
@@ -260,7 +257,7 @@ public:
     /* 0x2FC */ char Unknown38C[4];
     /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
     /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
-    /* 0x340 */ tUnknown41C Driver; // checked. who steers the rider
+    /* 0x340 */ tRiderDriver Driver; // checked. who steers the rider
     /* 0x344 */ tBoardKind BoardKind; // checked; descriptive name
     /* 0x348 */ int FinishTime; // checked (-1 at the reset); descriptive name
     /* 0x34C */ eMotionState MotionState; // checked. the motion

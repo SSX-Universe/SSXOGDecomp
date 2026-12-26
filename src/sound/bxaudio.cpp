@@ -345,7 +345,7 @@ void cBXAudio::Update(float time)
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (gGameData.Roster.Track == 9) {
+            if (gGameData.Roster.Track == kVenueUntracked) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -361,7 +361,7 @@ void cBXAudio::Update(float time)
         }
         if (STREAM_Requests(2) < 2) {
             int track = (SndRand() & 0x7FFF) * 8 / 0x7FFF + 8;
-            if (gGameData.Roster.Track == 9) {
+            if (gGameData.Roster.Track == kVenueUntracked) {
                 track = UnknownA421C++;
                 if (UnknownA421C >= 16) {
                     UnknownA421C = 0;
@@ -378,7 +378,7 @@ void cBXAudio::Update(float time)
             int level = 99 - (GetFocusRider()->RaceRanking - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
             SetControl(level);
-        } else if (gGameData.Roster.Track != 10) {
+        } else if (gGameData.Roster.Track != kVenueWarmUp) {
             float speed = GetFocusRider()->BoostPowerBar * 1.5f;
             float level = SNDOPTS_FMAX(SNDOPTS_MIN(speed, 1.0f), 0.0f);
             SetControl(EA::Math::floatToInt(level * 99.0f));
@@ -838,7 +838,7 @@ void cBXAudio::InGameInit()
     }
     ResumeAudio();
     UnloadLoadingScreenBank();
-    if (gGameData.getMode() == 6) {
+    if (gGameData.getMode() == kGameModeLesson) {
         cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(gApplication.getGame()->LessonMan)->Unknown40;
         switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Entry)->Unknown24) {
         default:
@@ -922,7 +922,7 @@ void cBXAudio::RestartEvent()
     gpBXAudio->STREAM_SetBaseVolume(0, 0x7F);
     gpBXAudio->STREAM_SetBaseVolume(3, 0x7F);
     ResumeAudio();
-    if (gGameData.getMode() != 6) {
+    if (gGameData.getMode() != kGameModeLesson) {
         MUSIC_Stop();
         int count = (SndRand() & 0x7FFF) * 21 / 0x7FFF;
         for (int i = 0; i < count; i++) {
@@ -1353,7 +1353,7 @@ void cBXAudio::StartEvent()
     SetAudioUpdateState(6);
     StopAllRiderSounds();
     StopAmbience();
-    if (gGameData.Roster.Mode == 6) {
+    if (gGameData.Roster.Mode == kGameModeLesson) {
         SetControl(BXrand() % 100);
     } else {
         if (ReplayMode()) {
@@ -1730,7 +1730,7 @@ void cBXAudio::Lift(cBoarder* rider)
     if (rider->AirPredictor.getUnknown44() > 2.0f) {
         SayLift(rider);
     }
-    if (rider->Driver != 1) {
+    if (rider->Driver != kDriver_Player) {
         return;
     }
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
@@ -1780,7 +1780,7 @@ INCLUDE_ASM("sound/bxaudio", PlayFlipWindUp__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::PlayFlipWindUp(cBoarder* rider)
 {
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, 0x6E);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -1794,7 +1794,7 @@ INCLUDE_ASM("sound/bxaudio", PlaySpinWindUp__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::PlaySpinWindUp(cBoarder* rider)
 {
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, 0x6F);
         OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
@@ -1922,7 +1922,7 @@ void cBXAudio::TurboOn(cBoarder* rider, int flag)
     if (ReplayMode() != 0) {
         return;
     }
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
         int patch = 0x7A;
         if (rider->BoostPowerBar > 0.66599226f) {
@@ -1952,7 +1952,7 @@ void cBXAudio::TurboOff(cBoarder* rider)
     if (ReplayMode() != 0) {
         return;
     }
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         mTurboRef--;
         BXAUDIO_ASSERT(mTurboRef >= 0, 0xAEA);
         if (mTurboRef == 0) {
@@ -1966,7 +1966,7 @@ INCLUDE_ASM("sound/bxaudio", TurboDeny__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::TurboDeny(cBoarder* rider)
 {
-    if (rider->Driver == 1) {
+    if (rider->Driver == kDriver_Player) {
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
         SFX_Begin(1, 0x6C);
         OPTS_VolControl(&SFXVolume);
@@ -1980,7 +1980,7 @@ INCLUDE_ASM("sound/bxaudio", PlayFinishSound__8cBXAudioP8cBoarder);
 #ifdef SKIP_ASM
 void cBXAudio::PlayFinishSound(cBoarder* rider)
 {
-    if (!PlayHistoryExists(0) && rider->Driver == 1) {
+    if (!PlayHistoryExists(0) && rider->Driver == kDriver_Player) {
         SFX_Begin(1, 0x6D);
         OPTS_VolControl(&SFXVolume);
         int handle = SFX_End();
@@ -2456,7 +2456,7 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
             break;
         case 2:
         case 3:
-            if (rider->ControlState != 0x14) {
+            if (rider->ControlState != CS_Wipeout) {
                 Land(rider);
             }
             MUSIC_StopBeatMonitor();
@@ -2500,7 +2500,7 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
             break;
         case 2:
         case 3:
-            if (rider->ControlState != 0x14) {
+            if (rider->ControlState != CS_Wipeout) {
                 Land(rider);
             }
             break;
@@ -2551,7 +2551,7 @@ INCLUDE_ASM("sound/bxaudio", UpdateJumpFade__8cBXAudio);
 void cBXAudio::UpdateJumpFade()
 {
     cBoarder* rider = GetFocusRider();
-    float airTime = rider->MotionState == 1 ? rider->AirPredictor.getUnknown44() : 0.0f;
+    float airTime = rider->MotionState == MS_Air ? rider->AirPredictor.getUnknown44() : 0.0f;
     BeatVolume = 16.0f / 127.0f;
     gWindFadesMusic = 0;
     cReplay* replay = getReplay();

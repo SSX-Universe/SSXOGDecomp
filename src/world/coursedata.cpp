@@ -523,7 +523,7 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (gRoster.Mode == 3 || gRoster.Mode == 5) {
+            if (gRoster.Mode == kGameModePracticeShowoff || gRoster.Mode == kGameModeCircuitShowoff) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {

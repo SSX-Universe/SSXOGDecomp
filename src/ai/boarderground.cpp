@@ -251,7 +251,7 @@ INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
-    if (RiderAnim->CurrentAnimID == kAID_J_2GO || MotionState == 3 || ControlState == CS_LandHard ||
+    if (RiderAnim->CurrentAnimID == kAID_J_2GO || MotionState == MS_Railslide || ControlState == CS_LandHard ||
         ControlState == CS_Bump || ControlState == CS_Wipeout || ControlState == CS_WipeoutRecover ||
 ControlState == CS_ChangeFakie || ControlState == CS_FakieCruise) {
         LeanOffset.RateSlide(0.0f, 66.666664f);
@@ -314,7 +314,7 @@ void cBoarder::updateSkeleton()
         if (!(ControlState == CS_Void && player->CurrentAnimID) && player->CurrentAnimID != kAID_T_EXPERIMENT &&
             player->CurrentAnimID != kAID_TW_EXPERIMENT &&
             ControlState != CS_FinishLine) {
-            if (MotionState == 2 || MotionState == 4) {
+            if (MotionState == MS_Ground || MotionState == MS_Static) {
                 place += DampGroundNormal * KneeOffset * Entry->Scale;
             }
             t4Vector first;
