@@ -2737,21 +2737,19 @@ extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics)
 
 INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecordf);
 #ifdef SKIP_ASM
-// 83.8%: checked against the assembly; the behaviour is the same; registers and the entry addressing differ.
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
-    ASSERT(D_002852F8.Game->CourseConf);
+    ASSERT(D_002852F8.getGame()->CourseConf);
     ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->HaloDistance);
     int view = FlareView;
     ASSERT(static_cast<unsigned int>(view) < 2);
-    int& count = NumFlares[CurrentVifBuf][view];
     tFlareLight* entries = FlareLights[CurrentVifBuf][view];
-    tFlareLight* entry;
-    if (count >= 10) {
+    int n = NumFlares[CurrentVifBuf][view];
+    if (n >= 10) {
         float deepest = 0.0f;
         int found = -1;
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < n; i++) {
             if (deepest < entries[i].Depth) {
                 deepest = entries[i].Depth;
                 found = i;
@@ -2760,12 +2758,14 @@ void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
         if (deepest < 0.0f) {
             return;
         }
-        entry = &entries[found];
+        entries[found].Light = light;
+        entries[found].Depth = depth;
     } else {
-        entry = &entries[count++];
+        NumFlares[CurrentVifBuf][view] = n + 1;
+        tFlareLight* e = &entries[n];
+        e->Light = light;
+        e->Depth = depth;
     }
-    entry->Depth = depth;
-    entry->Light = light;
 }
 #endif
 
