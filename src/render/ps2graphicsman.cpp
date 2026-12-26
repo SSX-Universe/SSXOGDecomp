@@ -1755,7 +1755,6 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 98.94%: agrees with retail when run (77 trials, all covered); the registers of the matrix and colour copies differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // DrawClippedStrip does for a list of indices.
 static inline void setColour(tVertexColour& colour, float r, float g, float b, float a)

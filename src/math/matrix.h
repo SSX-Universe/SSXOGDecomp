@@ -34,11 +34,11 @@ struct __attribute__((aligned(16))) t4Matrix {
     }
     // Copying a matrix is inline asm in the original: wherever retail does it (after every product returned by value,
     // about 35 places) the eight instructions stay together in this order, with two temporaries, and both addresses
-    // are in registers. The compiler's own copies come out in other orders.
+    // are in registers. The compiler's own copies come out in other orders. The temporaries are ints, as in copyQuad().
     t4Matrix(const t4Matrix& m)
     {
-        tQuadWord first;
-        tQuadWord second;
+        int first;
+        int second;
         asm volatile("lq %0, 0x0(%3)\n"
                      "lq %1, 0x10(%3)\n"
                      "sq %0, 0x0(%2)\n"
@@ -55,8 +55,8 @@ struct __attribute__((aligned(16))) t4Matrix {
     // copied the rows one by one: write Rows[i] = m.Rows[i] in the caller there.
     t4Matrix& operator=(const t4Matrix& m)
     {
-        tQuadWord first;
-        tQuadWord second;
+        int first;
+        int second;
         asm volatile("lq %0, 0x0(%3)\n"
                      "lq %1, 0x10(%3)\n"
                      "sq %0, 0x0(%2)\n"

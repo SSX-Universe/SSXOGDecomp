@@ -705,7 +705,6 @@ void cFE3DList::updateAnims()
 INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
 // Poses every object of the list at its animation's time.
-// 99%: the matrix copies use other registers
 void cFE3DList::poseAll()
 {
     toHead();
