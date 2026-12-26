@@ -22,11 +22,15 @@ extern cGameData gGameData;
 #include "sound/sndplayopts.h"
 #include "snd.h"
 #include "string.h"
-extern int gMovieSavedDisplayMode; // the display mode the movie screen replaces
+// Its enumerators aren't known; the type is needed for the order of the stores.
+enum eDisplayMode { kDisplayMode0 = 0 };
+extern eDisplayMode gMovieSavedDisplayMode; // the display mode the movie screen replaces
 extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+                                   (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
+                                   (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
 extern cPadCache gPadCache;
 extern int gMovieStopped;
@@ -110,25 +114,24 @@ void tFE3DColour::setRGB(float r, float g, float b)
 
 INCLUDE_ASM("_Unknown/tu_00170B68", blankForMovie__Fv);
 #ifdef SKIP_ASM
-// 48.3%: checked against the assembly; retail builds the black colour on the stack and converts it with fptoui;
-// ours folds that away
 // Clears to black with the filter off, keeping the display mode the movie replaces.
 void blankForMovie()
 {
-    setClearColour(tRGB(0.0f, 0.0f, 0.0f));
+    tRGB black(0.0f, 0.0f, 0.0f);
+    setClearColour(black);
     D_002913B0.FilterEnabled = 0;
-    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
+    gMovieSavedDisplayMode = *reinterpret_cast<eDisplayMode*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
     SetDisplayMode(&D_002913B0, 2);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00170B68", restoreAfterMovie__Fv);
 #ifdef SKIP_ASM
-// 26.7%: checked against the assembly; as above: retail converts the black colour with fptoui; ours folds it away
 // The other way: black, the filter back on and the display mode restored.
 void restoreAfterMovie()
 {
-    setClearColour(tRGB(0.0f, 0.0f, 0.0f));
+    tRGB black(0.0f, 0.0f, 0.0f);
+    setClearColour(black);
     D_002913B0.FilterEnabled = 1;
     SetDisplayMode(&D_002913B0, gMovieSavedDisplayMode);
 }
@@ -737,7 +740,7 @@ void* gMovieStream;
 char* gMovieFeedBuffer;
 char* gMovieFeedUncached;
 int gMovieStopped;
-int gMovieSavedDisplayMode;
+eDisplayMode gMovieSavedDisplayMode;
 // The button codes: the buttons to press in turn, ended by 8.
 extern const tFE3DButtonCode D_002B0660[12] = {
     { 0, { 7, 4, 6, 5, 3, 2, 1, 0, 8, 0 } },

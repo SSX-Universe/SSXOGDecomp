@@ -413,14 +413,14 @@ void cFE3DObject::render(const tLightMats* source)
 
 INCLUDE_ASM("fe/fe3dobject", isAnimFinished__11cFE3DObject);
 #ifdef SKIP_ASM
-// 88.75%: checked against the assembly; the behaviour is the same; register choice
 int cFE3DObject::isAnimFinished()
 {
-    int result = 0;
     if (PlayFlags & 1) {
-        result = NumQueued == 0;
+        if (NumQueued == 0) {
+            return 1;
+        }
     }
-    return result;
+    return 0;
 }
 #endif
 
