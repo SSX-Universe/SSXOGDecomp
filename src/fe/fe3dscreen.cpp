@@ -915,6 +915,7 @@ void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 
 INCLUDE_ASM("fe/fe3dscreen", scaleObject__11cFE3DScreenif);
 #ifdef SKIP_ASM
+// Scales the object's matrix.
 void cFE3DScreen::scaleObject(int id, float scale)
 {
     cFE3DObject* object = findObject(id);

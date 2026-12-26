@@ -101,7 +101,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", isMemoryCardOverlayLoaded__FPCi);
 #ifdef SKIP_ASM
 int isMemoryCardOverlayLoaded(const int* object)
 {
-    return object[0x184 / 4];
+    return reinterpret_cast<const cFE3DMCOverlay*>(object)->IsLoaded;
 }
 #endif
 
