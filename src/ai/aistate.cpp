@@ -112,7 +112,7 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     SORT_shell(ai.NumberOfRidersAllocated, keys, order);
     cBoarder* leader = ai.Boarders[order[0]];
     if (leader->RaceRanking) {
-        gpBXAudio->PlayFinishSound(leader);
+        gpBXAudio->PlayTookLeadSound(leader);
     }
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[order[i]]->RaceRanking = i;
