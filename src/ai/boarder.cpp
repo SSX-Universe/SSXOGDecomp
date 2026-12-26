@@ -435,7 +435,7 @@ void cBoarder::initAlways()
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
     t4Vector position = t4Vector(AIPath->Start, 1.0f) +
                         getStartGateHorizOffset() * direction;
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
+    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     this->updateSkeleton();
 
     ASSERT(D_002852F8.Game);
@@ -1248,7 +1248,7 @@ void cBoarder::func_00119220(float height, int avoid)
     if (!func_0011F430()) {
         Unknown24 = 0.0f;
     }
-    putAt(Unknown350, direction, 0, heading, height);
+    putAt(Unknown350, direction, heading, height, 0);
     if (Unknown38 >= 0) {
         D_00337C58->Unknown730->func_00181D40(Unknown38)->Unknown10->func_00173A60();
     }
@@ -1270,7 +1270,7 @@ void cBoarder::putAtPath(float height)
     direction.Vector.X *= 833.33331f;
     direction.Vector.Y *= 833.33331f;
     direction.Vector.Z = 0.0f;
-    putAt(PathPos, direction, 0, heading, height);
+    putAt(PathPos, direction, heading, height, 0);
     if (ViewIndex >= 0) {
         restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
     }
@@ -1348,7 +1348,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
     direction.Vector.X *= 833.33331f;
     direction.Vector.Y *= 833.33331f;
     direction.Vector.Z = 0.0f;
-    putAt(PathPos, direction, 0, heading, second);
+    putAt(PathPos, direction, heading, second, 0);
     if (ViewIndex >= 0) {
         restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
     }
@@ -1393,7 +1393,7 @@ void cBoarder::func_0011A098(const t4Matrix& start)
     position += offset;
     t4Vector direction = start * t4Vector(0.0f, 1.0f, 0.0f, 0.0f);
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
-    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
+    putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     if (Unknown38 >= 0) {
         (D_00337C58->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
     }
@@ -2129,10 +2129,10 @@ bool cBoarder::func_00109420()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", putAt__8cBoarderRC8t4VectorT1iff);
+INCLUDE_ASM("ai/boarder", putAt__8cBoarderRC8t4VectorT1ffi);
 #ifdef SKIP_ASM
 // Puts the rider at a place, with a velocity, a heading and a height above the ground.
-void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int flag, float heading, float height)
+void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float heading, float height, int flag)
 {
     Position = position;
     Velocity = velocity;
@@ -2589,8 +2589,14 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
-// 93.4%: stack frame 0x10 smaller than retail's (registers and slots differ with it); the quaternion-to-axes block
-// was not traced term by term.
+// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+static inline tquat& identityRotation(tquat& q)
+{
+    q.set(1.0f, 0.0f, 0.0f, 0.0f);
+    return q;
+}
+
+// 97.6%: retail keeps the velocity's address in a second saved register and has the first vector's zeros in a register.
 // The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
 // angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
 void cBoarder::getAirTurn(float* first, float* second)
@@ -2603,21 +2609,24 @@ void cBoarder::getAirTurn(float* first, float* second)
     }
     {
         cAirPredictor* predictor = &AirPredictor;
+        const t4Vector& velocity = predictor->GuessLandVelocity;
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
-        rotation.set(1.0f, 0.0f, 0.0f, 0.0f);
+        identityRotation(rotation);
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
         other = rotation;
-        rotation.prerotateto(forward, !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up)));
+        t4Vector direction = !(velocity - up * (velocity * up));
+        rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
         if (BoardKind != 2) {
-            other.prerotateto(forward, !(up * (predictor->GuessLandVelocity * up) - predictor->GuessLandVelocity));
-            other = multiply(Rotation.invert(), other);
             float angle;
             t4Vector axis;
+            t4Vector back = !(up * (velocity * up) - velocity);
+            other.prerotateto(forward, back);
+            other = multiply(Rotation.invert(), other);
             other.getAngleAxis(angle, axis);
             if (EA::Math::fAbs(minradian(angle)) < EA::Math::fAbs(minradian(*second))) {
                 *second = angle;

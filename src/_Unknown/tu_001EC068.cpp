@@ -209,10 +209,10 @@ struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
 };
 void func_001EAE80(int pool);
 extern "C" {
-extern char D_00001878[]; // VU1 programs, by their addresses in micro memory
-extern char D_000018B8[];
-extern char D_00001A70[];
-extern char D_00001C70[];
+extern char Vu1SetupBones[]; // VU1 programs, by their addresses in micro memory
+extern char Vu1SetupShadowBones[];
+extern char Vu1DrawRigidShadow[];
+extern char Vu1DrawSkinnedShadow[];
 }
 static inline unsigned long programCall(const char* program)
 {
@@ -479,8 +479,8 @@ void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 {
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
     ASSERT(D_002913B0.State.Shader == 9);
-    unsigned int first = reinterpret_cast<unsigned int>(D_00001A70) >> 3;
-    unsigned int second = reinterpret_cast<unsigned int>(D_00001C70) >> 3;
+    unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigidShadow) >> 3;
+    unsigned int second = reinterpret_cast<unsigned int>(Vu1DrawSkinnedShadow) >> 3;
     unsigned long*& packet = D_002913B0.VifPtr;
     cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
     D_002913B0.SetTexture(-1, 1);
@@ -851,7 +851,7 @@ void tUnknown1EE3E8::drawPartUntextured(int slot)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__14tUnknown1EE3E8Pc);
 #ifdef SKIP_ASM
-// Sends the particles' matrices to VU1.
+// Sends the lights and the bones' matrices to VU1 (what the program does with them: src/render/vu/character.vu).
 #define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0))
 void tUnknown1EE3E8::sendMatrices(char* data)
 {
@@ -893,7 +893,7 @@ void tUnknown1EE3E8::sendMatrices(char* data)
     unsigned long* end = vif;
     *end++ = 0;
     vif = end + 1;
-    *end = programCall(D_00001878);
+    *end = programCall(Vu1SetupBones);
     D_002913B0.SetVu1Program(8, reinterpret_cast<int>(start));
     done = 1;
 }
@@ -929,7 +929,7 @@ void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
     unsigned long* end = vif;
     *end++ = 0;
     vif = end + 1;
-    *end = programCall(D_000018B8);
+    *end = programCall(Vu1SetupShadowBones);
     D_002913B0.SetVu1Program(9, reinterpret_cast<int>(first));
 }
 #endif

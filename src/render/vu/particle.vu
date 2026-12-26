@@ -1,0 +1,302 @@
+; The particle program: draws one emitter's particles as sprites, each with a trail of copies from earlier moments.
+; Program 6 of cPS2GraphicsMan::SetVu1Program; RenderParticleEmitter sends a tParticleEmitter and starts it once for
+; each emitter. The particles aren't kept anywhere: each frame works out the whole path from the seeds.
+;
+; For particle i = 0 to NumParticles - 1, with nine random numbers in [1, 2), one from each of nine sequences that start
+; at the seeds (rx0, rx1 from SeedX0, SeedX1; rv0-rv2; rc0, rc1; rs from SeedSize; rl from SeedLife):
+;
+;   age      = EndTime - i * TimeStep                          (the oldest first; i > 0 with age < 0 ends the program)
+;   start    = Position + i * Xi + rx0 * Xr0 + rx1 * Xr1
+;   velocity = V0 + rv0 * Vr0 + rv1 * Vr1 + rv2 * Vr2
+;   colour   = C0 + rc0 * Cr0 + rc1 * Cr1 + age * Ct
+;   size     = Size0 + rs * SizeR
+;   life     = Life0 + rl * LifeR
+;   For copy k = 0 to NumBlur - 1:
+;     t     = age - k * BlurStep                             (k > 0 with t < 0 ends the trail)
+;     u     = min(t, 2.7);  drag = u * (0.113 * u - 0.73)
+;     p     = (start + t * Force + drag * (Force - velocity)) * Matrix     (clip space)
+;     alpha = colour.w * (1 - k * BlurAlpha)                 (BlurAlpha = 1 / NumBlur)
+;     drawn when t < life and p is inside the view (x, y and z within +-w; the size doesn't count):
+;     the sprite's corners are  (p.xyz -+ size * (Projection.x, Projection.y, 0)) / p.w * ScreenScale + ScreenOffset,
+;     its colour is (colour.xyz, alpha), held to 0-255 and made whole, its texture corners are UpperUV and LowerUV
+;
+; The seeds are followed by next(r), the vector unit's 23-bit shift register: r's mantissa shifted left by one with bit 4
+; xor bit 22 coming in. tParticleEmitter::nextRand does the same step on the EE.
+;
+; The meanings are certain: the inputs are named by the C++ that fills them (render/particle, whose calcBoundBox has the
+; same path, and render/bxps2tex), and the formulas were compared with the program on random numbers in a simulator.
+; Inferred: drag stands for e^-t - 1, the solution for a resistance in proportion to the speed; time and force come in
+; scaled by Damp, so that it needs no factor here.
+;
+; Memory, in rows of 16 bytes:
+;   0x00  Matrix, 4 rows: world to clip space
+;   0x04  ScreenScale, 0x05 ScreenOffset (z divided by 16 by the game, because all four become 1/16 units here)
+;   0x06  Projection: x and y scale of the projection matrix
+;   0x07 and 0x1B  the emitter, in two buffers taken in turn (XTOP): the rows named below
+;   0x2F and 0x215  two output packets taken in turn: a GIF tag and up to 97 sprites of 5 rows (st, rgbaq, xyz2, st, xyz2)
+
+    .global gVu1Shader6Program
+gVu1Shader6Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 7
+    .vif    offset, 0x14
+    .mpg    0x0
+
+    ; The emitter, from XTOP (tParticleEmitter)
+    .equ    EMITTER_COUNTS, 0       ; x NumParticles (int), y NumBlur (int), z EndTime, w TimeStep
+    .equ    EMITTER_SIZE, 1         ; x SizeR, y LifeR, z Size0, w Life0
+    .equ    EMITTER_BLUR, 2         ; x BlurAlpha, y BlurStep, z SeedX0, w SeedX1
+    .equ    EMITTER_SEEDS_V, 3      ; x SeedV0, y SeedV1, z SeedV2
+    .equ    EMITTER_SEEDS_C, 4      ; x SeedC0, y SeedC1, z SeedSize, w SeedLife
+    .equ    EMITTER_FORCE, 5
+    .equ    EMITTER_V0, 6
+    .equ    EMITTER_VR0, 7
+    .equ    EMITTER_VR1, 8
+    .equ    EMITTER_VR2, 9
+    .equ    EMITTER_POSITION, 0xA
+    .equ    EMITTER_XR0, 0xB
+    .equ    EMITTER_XR1, 0xC
+    .equ    EMITTER_XI, 0xD
+    .equ    EMITTER_C0, 0xE
+    .equ    EMITTER_CR0, 0xF
+    .equ    EMITTER_CR1, 0x10
+    .equ    EMITTER_CT, 0x11
+    .equ    EMITTER_UPPER_UV, 0x12
+    .equ    EMITTER_LOWER_UV, 0x13
+
+    ; Load the emitter and put its points and vectors through the matrix; the texture corners get a z of 1, which is Q.
+    .entry  Vu1DrawParticles
+Vu1DrawParticles:
+    .reg emitter, vi15
+    .reg packet, vi10
+    .reg other_packet, vi11
+    .reg write, vi12
+    .reg sprites, vi13
+    .reg most_sprites, vi14
+    .reg particles_left, vi9
+    .reg copies_left, vi8
+    .reg z_sign, vi7
+    .reg matrix0, vf1
+    .reg matrix1, vf2
+    .reg matrix2, vf3
+    .reg matrix3, vf4
+    .reg blur, vf20
+    .reg seeds_v, vf21
+    .reg seeds_c, vf22
+    .reg force, vf23
+    .reg position, vf24
+    .reg xr0, vf25
+    .reg xr1, vf26
+    .reg xi, vf27
+    .reg v0, vf28
+    .reg vr0, vf29
+    .reg vr1, vf30
+    .reg vr2, vf31
+    .reg age, vf19
+    .reg start, vf18
+    .reg index, vf13
+    .reg drag, vf12
+    nop                                          xtop        emitter
+    nop                                          lq.xyzw     vf5, EMITTER_FORCE(emitter)
+    nop                                          lq.xyzw     matrix0, 0(vi0)
+    nop                                          lq.xyzw     matrix1, 1(vi0)
+    nop                                          lq.xyzw     matrix2, 2(vi0)
+    nop                                          lq.xyzw     matrix3, 3(vi0)
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, EMITTER_POSITION(emitter)
+    madday.xyzw acc, matrix1, vf5y               lq.xy       vf7, EMITTER_UPPER_UV(emitter)
+    maddaz.xyzw acc, matrix2, vf5z               iaddiu      packet, vi0, 0x2F
+    maddw.xyzw  force, matrix3, vf5w             iaddiu      other_packet, vi0, 0x215
+    mulax.xyzw  acc, matrix0, vf6x               lq.xyzw     vf5, EMITTER_XR0(emitter)
+    madday.xyzw acc, matrix1, vf6y               mr32.z      vf7, vf0
+    maddaz.xyzw acc, matrix2, vf6z               iaddiu      write, packet, 1
+    maddw.xyzw  position, matrix3, vf6w          iaddiu      sprites, vi0, 0
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, EMITTER_XR1(emitter)
+    madday.xyzw acc, matrix1, vf5y               sq.xyz      vf7, EMITTER_UPPER_UV(emitter)
+    maddaz.xyzw acc, matrix2, vf5z               iaddiu      most_sprites, vi0, 0x61
+    maddw.xyzw  xr0, matrix3, vf5w               lq.xyzw     blur, EMITTER_BLUR(emitter)
+    mulax.xyzw  acc, matrix0, vf6x               lq.xyzw     vf5, EMITTER_XI(emitter)
+    madday.xyzw acc, matrix1, vf6y               lq.xy       vf7, EMITTER_LOWER_UV(emitter)
+    maddaz.xyzw acc, matrix2, vf6z               lq.xyz      seeds_v, EMITTER_SEEDS_V(emitter)
+    maddw.xyzw  xr1, matrix3, vf6w               lq.xyzw     seeds_c, EMITTER_SEEDS_C(emitter)
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, EMITTER_V0(emitter)
+    madday.xyzw acc, matrix1, vf5y               mr32.z      vf7, vf0
+    maddaz.xyzw acc, matrix2, vf5z               lq.zw       age, EMITTER_COUNTS(emitter)
+    maddw.xyzw  xi, matrix3, vf5w                ilw.x       particles_left, EMITTER_COUNTS(emitter)
+    mulax.xyzw  acc, matrix0, vf6x               lq.xyzw     vf5, EMITTER_VR0(emitter)
+    madday.xyzw acc, matrix1, vf6y               sq.xyz      vf7, EMITTER_LOWER_UV(emitter)
+    maddaz.xyzw acc, matrix2, vf6z               iaddiu      z_sign, vi0, 0x20           ; the MAC flag of a negative z
+    maddw.xyzw  v0, matrix3, vf6w                nop
+    mulax.xyzw  acc, matrix0, vf5x               lq.xyzw     vf6, EMITTER_VR1(emitter)
+    madday.xyzw acc, matrix1, vf5y               nop
+    maddaz.xyzw acc, matrix2, vf5z               nop
+    maddw.xyzw  vr0, matrix3, vf5w               nop
+    mulax.xyzw  acc, matrix0, vf6x               lq.xyzw     vf5, EMITTER_VR2(emitter)
+    madday.xyzw acc, matrix1, vf6y               nop
+    maddaz.xyzw acc, matrix2, vf6z               nop
+    maddw.xyzw  vr1, matrix3, vf6w               nop
+    sub.xyzw    drag, drag, drag                 nop
+    sub.x       index, index, index              nop
+    mulax.xyzw  acc, matrix0, vf5x               nop
+    madday.xyzw acc, matrix1, vf5y               nop
+    maddaz.xyzw acc, matrix2, vf5z               nop
+
+    ; drag.x = -0.73, drag.y = 0.113; index.x counts the particles as a float. From here each part of a particle is worked
+    ; out while the part before it is finished: the start of the first particle comes before the loop.
+    maddw.xyzw  vr2, matrix3, vf5w               loi         -0.73
+    addi.x      drag, drag, i                    loi         0.113
+    addi.y      drag, drag, i                    rinit       r, blur.z
+    mulaw.xyzw  acc, position, vf0w              rnext.z     blur, r
+    maddax.xyzw acc, xi, index.x                 rinit       r, blur.w
+    maddaz.xyzw acc, xr0, blur.z                 rnext.w     blur, r
+    maddw.xyzw  start, xr1, blur.w               rinit       r, seeds_v.x
+    mulaw.xyzw  acc, v0, vf0w                    rnext.x     seeds_v, r
+
+    ; One particle: its velocity, colour, size and life.
+next_particle:
+    .reg force_less_v, vf17
+    .reg colour, vf16
+    .reg copy, vf15
+    .reg half, vf14
+    nop                                          rinit       r, seeds_v.y
+    maddax.xyzw acc, vr0, seeds_v.x              rnext.y     seeds_v, r
+    madday.xyzw acc, vr1, seeds_v.y              rinit       r, seeds_v.z
+    nop                                          rnext.z     seeds_v, r
+    maddz.xyzw  force_less_v, vr2, seeds_v.z     lq.xyzw     vf1, EMITTER_C0(emitter)    ; C0
+    nop                                          lq.xyzw     vf2, EMITTER_CR0(emitter)   ; Cr0
+    nop                                          lq.xyzw     vf4, EMITTER_CT(emitter)    ; Ct
+    nop                                          lq.xyzw     vf3, EMITTER_CR1(emitter)   ; Cr1
+    mulaw.xyzw  acc, vf1, vf0w                   rinit       r, seeds_c.x
+    nop                                          lq.xyzw     vf1, EMITTER_SIZE(emitter)  ; SizeR, LifeR, Size0, Life0
+    sub.xyzw    force_less_v, force, force_less_v rnext.x     seeds_c, r
+    maddax.xyzw acc, vf2, seeds_c.x              rinit       r, seeds_c.y
+    nop                                          lq.xyzw     vf2, 6(vi0)
+    maddaz.xyzw acc, vf4, age.z                  rnext.y     seeds_c, r                  ; the projection's x and y scale
+    maddy.xyzw  colour, vf3, seeds_c.y           rinit       r, seeds_c.z
+    addaz.x     acc, vf0, vf1z                   rnext.z     seeds_c, r
+    maddz.x     copy, vf1, seeds_c.z             rinit       r, seeds_c.w
+    sub.zw      half, vf0, vf0                   move.w      copy, vf0
+    addaw.y     acc, vf0, vf1w                   rnext.w     seeds_c, r                  ; copy.x = size
+    maddw.y     copy, vf1, seeds_c.w             ilw.y       copies_left, EMITTER_COUNTS(emitter)
+    mulx.xy     half, vf2, copy.x                move.z      copy, age                   ; copy.w = 1, the alpha's factor
+
+    ; Its first copy, k = 0: copy.z = t, curve.z = u and then the drag.
+    .reg curve, vf6
+    .reg clip, vf5
+    .reg shade, vf10
+    .reg whole_shade, vf7
+    nop                                          loi         2.7
+    minii.z     curve, copy, i                   move.xyz    shade, colour               ; copy.y = life
+    mulz.xyzw   clip, force, copy.z              nop
+    mul.w       shade, colour, copy              nop
+    nop                                          nop
+    mul.z       vf11, curve, curve               nop
+    add.xyzw    clip, clip, start                nop
+    maxx.xyzw   shade, shade, vf0x               nop
+    mulax.z     acc, curve, drag.x               nop
+    maddy.z     curve, vf11, drag.y              nop
+    subx.w      copy, copy, blur.x               loi         255.0
+    minii.xyzw  shade, shade, i                  nop
+    mulaw.xyzw  acc, clip, vf0w                  nop
+    maddz.xyzw  clip, force_less_v, curve.z      nop
+    suby.z      vf2, copy, copy.y                nop                                     ; z < 0: t < life
+    ftoi0.xyzw  whole_shade, shade               nop
+    suby.z      copy, copy, blur.y               nop                                     ; z < 0: no copy after this
+    clipw.xyz   clip, clip.w                     div         q, vf0w, clip.w
+
+    ; Draws one copy (clip, whole_shade and the flags) while the next one is worked out.
+    ;   vi3 != 0: t < life.  vi5 != 0: the next copy's t is negative, so this is the last.  vi1 != 0: outside the view.
+next_copy:
+    .reg corner0, vf8
+    .reg corner1, vf9
+    mul.w       shade, colour, copy              fmand       vi3, z_sign
+    sub.xyzw    corner0, clip, half              move.xyz    shade, colour
+    add.xyzw    corner1, clip, half              fmand       vi5, z_sign
+    mulz.xyzw   clip, force, copy.z              loi         2.7
+    minii.z     curve, copy, i                   fcand       vi1, 0x3F
+    maxx.xyzw   shade, shade, vf0x               lq.xyzw     vf1, 5(vi0)                 ; the screen's offset
+    mulq.xyzw   corner0, corner0, q              lq.xyzw     vf2, 4(vi0)                 ; and scale
+    mulq.xyzw   corner1, corner1, q              isubiu      copies_left, copies_left, 1
+    mul.z       vf11, curve, curve               loi         255.0
+    add.xyzw    clip, clip, start                nop
+    mulaw.xyzw  acc, vf1, vf0w                   ibeq        vi3, vi0, skip_copy
+    madd.xyzw   corner0, corner0, vf2            lq.xyzw     vf3, EMITTER_UPPER_UV(emitter)
+    mulaw.xyzw  acc, vf1, vf0w                   ibne        vi1, vi0, skip_copy
+    madd.xyzw   corner1, corner1, vf2            lq.xyzw     vf4, EMITTER_LOWER_UV(emitter)
+    mulax.z     acc, curve, drag.x               iaddiu      write, write, 5
+    ftoi4.xyzw  corner0, corner0                 iaddiu      sprites, sprites, 1
+    maddy.z     curve, vf11, drag.y              sq.xyzw     whole_shade, -4(write)      ; rgbaq
+    ftoi4.xyzw  corner1, corner1                 sq.xyzw     vf3, -5(write)              ; st
+    subx.w      copy, copy, blur.x               sq.xyzw     vf4, -2(write)              ; st
+    minii.xyzw  shade, shade, i                  sq.xyzw     corner0, -3(write)          ; xyz2
+    mulaw.xyzw  acc, clip, vf0w                  ibne        sprites, most_sprites, copy_done
+    maddz.xyzw  clip, force_less_v, curve.z      sq.xyzw     corner1, -1(write)          ; xyz2
+
+    ; The packet is full: set its GIF tag's loop count and end bit (0x8000), send it and go on in the other one.
+    nop                                          iaddiu      vi3, sprites, 0x4000
+    nop                                          iaddiu      vi3, vi3, 0x4000
+    nop                                          isw.x       vi3, 0(packet)
+    nop                                          xgkick      packet
+    nop                                          iadd        vi1, vi0, packet
+    nop                                          iadd        packet, vi0, other_packet
+    nop                                          iadd        other_packet, vi0, vi1
+    nop                                          iaddiu      sprites, vi0, 0
+    nop                                          iaddiu      write, packet, 1
+
+copy_done:
+    suby.z      vf2, copy, copy.y                ibeq        vi5, z_sign, particle_done
+    ftoi0.xyzw  whole_shade, shade               nop
+    suby.z      copy, copy, blur.y               ibgtz       copies_left, next_copy
+    clipw.xyz   clip, clip.w                     div         q, vf0w, clip.w
+
+    ; The next particle: one step on in time, and its start. It ends the program when it isn't born yet.
+particle_done:
+    subw.z      age, age, age.w                  rinit       r, blur.z
+    nop                                          rnext.z     blur, r
+    addw.x      index, index, vf0w               rinit       r, blur.w
+    nop                                          rnext.w     blur, r
+    nop                                          fmand       vi3, z_sign
+    mulaw.xyzw  acc, position, vf0w              isubiu      particles_left, particles_left, 1
+    maddax.xyzw acc, xi, index.x                 ibeq        vi3, z_sign, particles_end
+    maddaz.xyzw acc, xr0, blur.z                 rinit       r, seeds_v.x
+    maddw.xyzw  start, xr1, blur.w               ibgtz       particles_left, next_particle
+    mulaw.xyzw  acc, v0, vf0w                    rnext.x     seeds_v, r
+
+    ; The end: send what is left.
+particles_end:
+    nop                                          ibeq        sprites, vi0, nothing_left
+    nop                                          nop
+    nop                                          iaddiu      vi3, sprites, 0x4000
+    nop                                          iaddiu      vi3, vi3, 0x4000
+    nop                                          isw.x       vi3, 0(packet)
+    nop                                          xgkick      packet
+
+nothing_left:
+    nop                                          nop
+    nop[e]                                       nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+
+    ; A copy that isn't seen: only work out the next one, as above.
+skip_copy:
+    mulax.z     acc, curve, drag.x               nop
+    maddy.z     curve, vf11, drag.y              nop
+    subx.w      copy, copy, blur.x               nop
+    minii.xyzw  shade, shade, i                  nop
+    mulaw.xyzw  acc, clip, vf0w                  ibeq        vi0, vi0, copy_done
+    maddz.xyzw  clip, force_less_v, curve.z      nop
+    .endmpg
+    .vif    nop, 4
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x2F
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .vif    nop, 2
+    .vif    stcycl, 4, 4
+    .unpack v4_32, 0x215
+    .giftag nloop=0, eop=1, prim=0x56, flg=packed, regs=st rgbaq xyz2 st xyz2
+    .endunpack
+    .enddma

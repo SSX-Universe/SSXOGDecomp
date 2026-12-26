@@ -1,0 +1,19 @@
+; The patch program for a grid of 6 by 6 points (program 2 of cPS2GraphicsMan::SetVu1Program): patchgrid.vu with its size.
+
+    .global gVu1Shader2Program
+gVu1Shader2Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 0x39C
+    .vif    offset, 0x32
+    .mpg    0x0
+
+    .equ    GRID, 6
+    .equ    PACKET_CUTS, 1               ; 1: patchclip.vu goes into two MPG packets more than otherwise
+    .macro  patch_entry name
+    .entry  Vu1Patch6x6\name
+Vu1Patch6x6\name:
+    .endm
+    .include "patchgrid.vu"

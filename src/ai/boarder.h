@@ -212,7 +212,7 @@ public:
     void addShowoffBoost(float value);
     void flagEventAddPoints(int points);
     cBxCamera* getViewCamera();
-    void putAt(const t4Vector& position, const t4Vector& vector, int flag, float value, float arg);
+    void putAt(const t4Vector& position, const t4Vector& vector, float value, float arg, int flag);
     int hasFinishedWaiting();
     int hasReacted();
     bool func_0011F488();

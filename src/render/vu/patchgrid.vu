@@ -1,0 +1,263 @@
+; The patch programs with one level of detail: a bicubic patch as a grid of GRID by GRID points. patch4x4.vu, patch6x6.vu and
+; patch8x8.vu are this file with their GRID; patchmixed.vu shares the files that this one includes.
+;
+; Entries, each started by an MSCAL behind the patch (cPS2BezierMan::DrawPatches and drawQueued, render/ps2bezierman):
+;   ...Draw                 the patch with its texture (context 1), then again with its light map (context 2)
+;   ...DrawClipped          the same for a patch that isn't wholly inside the guard band
+;   ...DrawTexture          the texture alone, and ...DrawTextureClipped, the same code again: the C++ starts neither
+;   ...Project              the patch drawn last once more, with a projected texture: its input is a matrix, not a patch
+;   ...ProjectClipped       the same for one that isn't wholly inside the guard band
+; The first pass always tests its triangles. A second pass for a patch inside the guard band only puts other texture
+; coordinates into the packets that the first one left in memory; the Clipped entries build the packets again.
+;
+; What is worked out, for a and b = 0, 1/(GRID-1) ... 1:
+;   M0(a) = Bm0[0] * a^3 + Bm0[1] * a^2 + Bm0[2] * a + Bm0[3], and M1, M2, M3 the same from Bm1, Bm2 and Bm3
+;   position(a, b) = M0(a) * b^3 + M1(a) * b^2 + M2(a) * b + M3(a)
+;   uv(a, b)       = the corners uv00, uv01 (b = 1), uv10 (a = 1), uv11, mixed bilinearly
+;   map(a, b)      = MapScale.xy + (a, b) * LightMapSize / 128
+;   projected      = position * Matrix; its x, y and z (Project alone: x and y, with 1 for z)
+;   clip   = position * GuardBand
+;   st     = (u, v, 1) / clip.w
+;   colour = 128, 128, 128, 128
+;   screen = clip / clip.w * Scale + Offset
+; There are GRID-1 strips along b, each between two neighbouring values of a, in two packets: GRID/2 strips and GRID/2 - 1.
+;
+; Each triangle is
+;   drawn as part of its strip       when all three corners are inside the guard band (x, y and z within +-w)
+;   dropped                          when all three are beyond one same side; with a grid of 4 also when any has z > w
+;   clipped otherwise                (patchclip.vu) and sent at once as a fan of its own
+;
+; The meanings are certain: the inputs come from the C++ named here, and the formulas, the choice of triangles and the
+; clipped fans were compared with the programs on random patches in a simulator. Only the names of the two entries for the
+; texture alone are inferred, from their places in the C++'s tables (Flag, + 1 for both passes, + 2 for the projection).
+;
+; Memory, in rows of 16 bytes. From WriteVu1ProgramSetup (render/bxps2tex):
+;   0x000  GuardBand, 4 rows;  0x004 Scale, 0x005 Offset (tViewState's GuardBandMatrix, GuardBandScale, GuardBandOffset)
+;   0x006  128, 128, 128, 128
+;   0x007  GIF tags without a count (st, rgbaq, xyzf2; shaded, textured, blended): a strip in context 1, a strip in context 2,
+;          a fan in context 1, a fan in context 2
+;   0x00B  t^3, t^2, t, 1 for t = 0, 1/7 ... 1 (8 rows), 0, 1/5 ... 1 (6 rows, 0x13), 0, 1/3 ... 1 (4 rows, 0x19)
+;   0x01D  (a, b) * LightMapSize / 128, 1, 1 for each point, b running fastest (cPS2BezierMan::InitTables)
+; Kept by the program:
+;   0x05D  COORDS, the light map's or the projected coordinates of the points, 64 rows
+;   0x0A1  U_LINES and 0x0A9 V_LINES, 8 rows each
+;   0x0B1  POINTS and 0x0F5 UVS, 64 rows each; a Project entry needs the POINTS of the patch before it
+;   0x139  x: which fan packet was used last
+;   0x13A and 0x155  the polygon that is clipped: up to 9 corners of 3 rows
+;   0x170 and 0x231  the two strip packets
+;   0x2D4 and 0x2F0  the fan's packets, taken in turn
+;   0x384  x: where the pass returns to
+; Two buffers taken in turn (XTOP): 0x39C and 0x3CE
+;   +0x00  MapScale: x, y the light map's start (m_fMapScale)
+;   +0x01  uv00, uv01, uv10, uv11 (from m_fUV0)
+;   +0x05  Bm0, Bm1, Bm2, Bm3, 4 rows each (m_fBm0 ...)
+;   +0x00  for a Project entry: Matrix, 4 rows
+; Rows 0x9D-0xA0, 0xF1-0xF4 and 0x135-0x138 aren't used.
+
+    .equ    MIXED, 0
+    .equ    INPUT, 0                     ; where the patch starts in the input
+    .include "patchrows.vu"
+    .if     GRID == 4
+    .equ    POWERS, POWERS_4
+    .endif
+    .if     GRID == 6
+    .equ    POWERS, POWERS_6
+    .endif
+    .if     GRID == 8
+    .equ    POWERS, POWERS_8
+    .endif
+
+    patch_entry Draw
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop                                          bal         vi15, second_pass
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawClipped
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop                                          bal         vi15, second_pass_clipped
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawTexture
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry DrawTextureClipped
+    nop                                          bal         vi15, draw_patch
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry Project
+    nop                                          xtop        vi1
+    nop                                          lq.xyzw     vf1, 0(vi1)
+    nop                                          lq.xyzw     vf2, 1(vi1)
+    nop                                          lq.xyzw     vf3, 2(vi1)
+    nop                                          lq.xyzw     vf4, 3(vi1)
+    nop                                          iaddiu      vi2, vi0, GRID*GRID
+    nop                                          iaddiu      vi3, vi0, POINTS
+    nop                                          bal         vi15, project_points
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          bal         vi15, second_pass
+    nop                                          nop
+    nop[e]                                       nop
+    patch_entry ProjectClipped
+    nop                                          xtop        vi1
+    nop                                          lq.xyzw     vf1, 0(vi1)
+    nop                                          lq.xyzw     vf2, 1(vi1)
+    nop                                          lq.xyzw     vf3, 2(vi1)
+    nop                                          lq.xyzw     vf4, 3(vi1)
+    nop                                          iaddiu      vi2, vi0, GRID*GRID
+    nop                                          iaddiu      vi3, vi0, POINTS
+    nop                                          bal         vi15, project_points
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          lq.xyzw     vf1, GUARD_BAND(vi0)
+    nop                                          lq.xyzw     vf2, GUARD_BAND+1(vi0)
+    nop                                          lq.xyzw     vf3, GUARD_BAND+2(vi0)
+    nop                                          lq.xyzw     vf4, GUARD_BAND+3(vi0)
+    nop                                          lq.xyzw     vf5, SCREEN_SCALE(vi0)
+    nop                                          bal         vi15, second_pass_clipped
+    nop                                          lq.xyzw     vf6, SCREEN_OFFSET(vi0)
+    nop[e]                                       nop
+
+    ; The first pass: the points, then the strips with the texture. Leaves the matrix, scale and offset in vf1 to vf6.
+    .reg    strip_tag, vf7
+    .reg    fan_tag, vf8
+    .reg    eop, vi2
+draw_patch:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          xtop        vi1
+    nop                                          iaddiu      vi2, vi0, GRID
+    nop                                          iaddiu      vi3, vi0, POWERS
+    nop                                          bal         vi15, texture_lines
+    nop                                          iaddiu      vi4, vi0, POWERS
+    nop                                          iaddiu      vi2, vi0, POWERS
+    nop                                          iaddiu      vi3, vi0, POWERS
+    nop                                          bal         vi15, grid_points
+    nop                                          iaddiu      vi4, vi0, GRID
+    nop                                          lq.xyzw     vf1, GUARD_BAND(vi0)
+    nop                                          lq.xyzw     vf2, GUARD_BAND+1(vi0)
+    nop                                          lq.xyzw     vf3, GUARD_BAND+2(vi0)
+    nop                                          lq.xyzw     vf4, GUARD_BAND+3(vi0)
+    nop                                          lq.xyzw     vf5, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     vf6, SCREEN_OFFSET(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_1(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_1(vi0)
+    nop                                          iaddiu      eop, vi0, 0x7FFF
+    nop                                          iaddiu      eop, eop, 1
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi3, vi0, FAN_B
+    nop                                          isw.x       vi3, LAST_FAN(vi0)
+    nop                                          iaddiu      vi3, vi0, GRID*GRID         ; GRID/2 strips of 2 * GRID vertices
+    nop                                          ior         vi4, vi3, eop
+    nop                                          isw.x       vi4, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          iaddiu      vi3, vi0, GRID*GRID - 2*GRID ; one strip less
+    nop                                          ior         vi4, vi3, eop
+    nop                                          isw.x       vi4, PACKET_2(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, POINTS
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID
+    nop                                          iaddiu      vi4, vi0, UVS
+    nop                                          iaddiu      vi5, vi0, UVS + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_1 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID/2
+    nop                                          xgkick      vi12
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          iaddiu      vi2, vi0, POINTS + GRID*GRID/2
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID*GRID/2 + GRID
+    nop                                          iaddiu      vi4, vi0, UVS + GRID*GRID/2
+    nop                                          iaddiu      vi5, vi0, UVS + GRID*GRID/2 + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_2 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID/2 - 1
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+
+    ; A second pass with the texture of context 2 and the coordinates in COORDS, over the first pass's packets.
+second_pass:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_2(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_2(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, 3*GRID*GRID
+    nop                                          iaddiu      vi3, vi0, PACKET_1 + 1
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          bal         vi15, replace_coords
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID
+    nop                                          xgkick      vi12
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          iaddiu      vi2, vi0, 3*GRID*GRID - 6*GRID
+    nop                                          iaddiu      vi3, vi0, PACKET_2 + 1
+    nop                                          iaddiu      vi4, vi0, COORDS + GRID*GRID/2
+    nop                                          bal         vi15, replace_coords
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID*GRID/2 + GRID
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+    .if     GRID < 8
+    .endmpg
+
+    .mpg
+    .endif
+    ; The same with the triangles tested and clipped again. In: vf1 to vf6 as draw_patch leaves them.
+second_pass_clipped:
+    nop                                          isw.x       vi15, RETURN(vi0)
+    nop                                          lq.xyzw     strip_tag, STRIP_TAG_2(vi0)
+    nop                                          lq.xyzw     fan_tag, FAN_TAG_2(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sq.yzw      strip_tag, PACKET_1(vi0)
+    nop                                          sq.yzw      strip_tag, PACKET_2(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_A(vi0)
+    nop                                          sq.yzw      fan_tag, FAN_B(vi0)
+    nop                                          iaddiu      vi12, vi0, PACKET_1
+    nop                                          iaddiu      vi2, vi0, POINTS
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID
+    nop                                          iaddiu      vi4, vi0, COORDS
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_1 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID/2
+    nop                                          xgkick      vi12
+    nop                                          iaddiu      vi12, vi0, PACKET_2
+    nop                                          iaddiu      vi2, vi0, POINTS + GRID*GRID/2
+    nop                                          iaddiu      vi3, vi0, POINTS + GRID*GRID/2 + GRID
+    nop                                          iaddiu      vi4, vi0, COORDS + GRID*GRID/2
+    nop                                          iaddiu      vi5, vi0, COORDS + GRID*GRID/2 + GRID
+    nop                                          iaddiu      vi6, vi0, PACKET_2 + 1
+    nop                                          bal         vi15, draw_strips
+    nop                                          iaddiu      vi7, vi0, GRID/2 - 1
+    nop                                          xgkick      vi12
+    nop                                          ilw.x       vi15, RETURN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+
+    .include "patchpoints.vu"
+
+    .include "patchstrips.vu"
+    .endmpg
+
+    .mpg
+    .include "patchclip.vu"
+    .enddma

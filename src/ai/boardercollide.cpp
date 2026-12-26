@@ -534,11 +534,8 @@ void cBoarder::addNormalDivergence(const t4Vector& direction)
 
 INCLUDE_ASM("ai/boardercollide", catchRail__8cBoarder);
 #ifdef SKIP_ASM
-// 97.4%: differing rows checked against the assembly; saved registers numbered differently, the foot vector and the
-// offset swap stack slots, and the last flip test is branched where ours uses xor.
 // Catches a rail ahead: from the angle of the board to it picks the way on, turns the rider round if need be, or
 // drops him onto it as a wipeout.
-// behaviour_diff: the matrix row is read at 0x7730+0x30 in retail and at 0x7760 here, the same address.
 void cBoarder::catchRail()
 {
     tIntersectInfo info;
@@ -586,24 +583,22 @@ void cBoarder::catchRail()
         return;
     }
     const t4Matrix& bone = DefaultBones[4];
-    t4Vector foot(bone.Rows[3].Vector.X, bone.Rows[3].Vector.Y, bone.Rows[3].Vector.Z, bone.Rows[3].Vector.W);
-    float reach = Up * (foot - Position) + 30.0f;
+    t4Vector foot = t4Vector(bone.Rows[3].Vector.X, bone.Rows[3].Vector.Y, bone.Rows[3].Vector.Z,
+                             bone.Rows[3].Vector.W) -
+                    Position;
+    float reach = Up * foot + 30.0f;
     if (reach < height) {
         return;
     }
+    SurfaceType = info.Stype;
+    gpBXAudio->RailSurface = static_cast<tRailSurface>(info.Stype);
     bool fall = false;
     bool catches = false;
-    SurfaceType = info.Stype;
-    gpBXAudio->RailSurface = info.Stype;
     if (height < 60.0f && (along * Velocity < 0.0f || MotionState == MS_Ground)) {
-        if (MotionState == MS_Air) {
-            float first;
-            float second;
-            if (checkLanding(along, first, second)) {
-                catches = true;
-            } else {
-                fall = true;
-            }
+        float first;
+        float second;
+        if (MotionState == MS_Air && !checkLanding(along, first, second)) {
+            fall = true;
         } else {
             catches = true;
         }
@@ -614,10 +609,10 @@ void cBoarder::catchRail()
             if (MotionState == MS_Air && type == 2) {
                 flip = BoardKind != 2 || IsRidingFakie == reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28;
             } else if (MotionState == MS_Ground && !isNew) {
-                if (BoardKind == 2) {
-                    flip = IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28;
-                } else {
-                    flip = IsRidingFakie != 0;
+                flip = 0;
+                if (BoardKind == 2 ? IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28
+                                   : IsRidingFakie != 0) {
+                    flip = 1;
                 }
             }
             if (flip) {
@@ -626,7 +621,7 @@ void cBoarder::catchRail()
                 if (IsRidingFakie) {
                     heading = 3.1415927f;
                 }
-                Unknown6CF4->HeadingOffset = minradian(heading);
+                Unknown6CF4->setHeadingOffset(heading);
                 rotateOrientation(Up, 3.1415927f);
                 if (BoardKind == 2) {
                     Unknown6CF4->changeHeadingOffset(-3.1415927f);

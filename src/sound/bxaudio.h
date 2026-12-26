@@ -43,6 +43,9 @@ struct tBoardProg {
     /* 0x4C */ int Value; // the value being worked on; descriptive name
 };
 
+// Descriptive name (Tricky's sources have the same): the raw surface code of the rail a rider is on.
+enum tRailSurface { kRailSurfaceNone = -1, kRailSurface0 = 0 };
+
 // The game's audio front end, on cController. Size 0xA4AA0 ("BXAudioSystem").
 class cBXAudio : public cController {
 public:
@@ -249,7 +252,7 @@ public:
     /* 0x8BB70 */ int Unknown8BB70; // the handle of the turbo sound
     /* 0x8BB74 */ int mTurboRef; // how many riders use their turbo (the name is in an assertion)
     /* 0x8BB78 */ char Unknown8BB78[0x186A0]; // where the loading screen's bank is loaded
-    /* 0xA4218 */ int RailSurface; // the surface a rail sounds as (SSX 3's SetRailSurface sets it)
+    /* 0xA4218 */ tRailSurface RailSurface; // the surface a rail sounds as (SSX 3's SetRailSurface sets it)
     /* 0xA421C */ int UnknownA421C;
     /* 0xA4220 */ int UnknownA4220;
     /* 0xA4224 */ int UnknownA4224; // a sound's handle

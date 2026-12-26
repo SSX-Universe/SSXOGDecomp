@@ -24,10 +24,12 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
 // Here because the constructors have it in line.
 inline void cAnimObjectNode::createFrames()
 {
+    ASSERT(Instance);
     tAnimModel* model = getModel(Instance->UnknownCC);
     FrameCount = 0;
-    for (int i = 0; i < model->NumMeshes; i++) {
-        if (model->Meshes[i]->Anim) {
+    tAnimMesh** mesh = model->Meshes;
+    for (int i = 0; i < model->NumMeshes; i++, mesh++) {
+        if ((*mesh)->Anim) {
             FrameCount++;
         }
     }
@@ -50,8 +52,6 @@ static inline t4Matrix* alignedMatrix(t4Matrix* matrix)
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiiP15tInstanceRecordP15tAnimObjectDataii);
 #ifdef SKIP_ASM
-// 96.8%: checked against the assembly; the behaviour is the same; registers and the order of the loads and the store
-// of the instance's flags differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance, tAnimObjectData* data, int start,
                                  int flag)
     : cControllerNode(bucket, type, instance)
@@ -94,7 +94,6 @@ cAnimObjectNode::cAnimObjectNode(int bucket, int type, tInstanceRecord* instance
 
 INCLUDE_ASM("object/animobject", __15cAnimObjectNodeiP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 95.27%: checked against the assembly; the behaviour is the same; registers and the order of a few loads differ.
 cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cControllerNode(bucket, data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimObjectNodeState*>(this)), sizeof(cAnimObjectNodeState));
@@ -226,16 +225,16 @@ void cAnimObjectNode::loseFocus()
 
 INCLUDE_ASM("object/animobject", cacheFrame__15cAnimObjectNode);
 #ifdef SKIP_ASM
-// 94.00%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the current time.
 void cAnimObjectNode::cacheFrame()
 {
     if (Frames) {
         int frame = 0;
         tAnimModel* model = getModel(Instance->UnknownCC);
-        for (int i = 0; i < model->NumMeshes; i++) {
-            if (model->Meshes[i]->Anim) {
-                Frames[frame].evaluate(model->Meshes[i]->Anim, CurrTime);
+        tAnimMesh** mesh = model->Meshes;
+        for (int i = 0; i < model->NumMeshes; i++, mesh++) {
+            if ((*mesh)->Anim) {
+                Frames[frame].evaluate((*mesh)->Anim, CurrTime);
                 frame++;
             }
         }
@@ -667,7 +666,6 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("object/animobject", cacheFrame__14cAnimComboNode);
 #ifdef SKIP_ASM
-// 97.06%: checked against the assembly; the behaviour is the same; where a register is zeroed differs.
 // Moves each animated mesh's frame to the combo's time and applies the transform kept for it, while the combo
 // plays (or has stopped in place); otherwise as the base.
 void cAnimComboNode::cacheFrame()
@@ -678,9 +676,10 @@ void cAnimComboNode::cacheFrame()
     if (AnimActive2 || (StopInPlace && AnimComplete2)) {
         int frame = 0;
         tAnimModel* model = getModel(Instance->UnknownCC);
-        for (int i = 0; i < model->NumMeshes; i++) {
-            if (model->Meshes[i]->Anim) {
-                Frames[frame].evaluate(model->Meshes[i]->Anim, CurrTime2);
+        tAnimMesh** mesh = model->Meshes;
+        for (int i = 0; i < model->NumMeshes; i++, mesh++) {
+            if ((*mesh)->Anim) {
+                Frames[frame].evaluate((*mesh)->Anim, CurrTime2);
                 Frames[frame].transform(&ComboXform[frame]);
                 frame++;
             }
@@ -792,8 +791,7 @@ INCLUDE_ASM("object/animobject", _GLOBAL_$I$__15cAnimObjectNodeiiP15tInstanceRec
 // The copy of the header's inline.
 INCLUDE_ASM("object/animobject", isInView__15cAnimObjectNode);
 
-// The copy of the inline defined above. 92.6%: retail loads the instance's model index before the model table
-// and clears FrameCount after the model is fetched.
+// The copy of the inline defined above.
 INCLUDE_ASM("object/animobject", createFrames__15cAnimObjectNode);
 
 // This file's copy of the frame class's empty inline destructor (calls go to 0x0016A558).

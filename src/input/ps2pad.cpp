@@ -76,7 +76,6 @@ int cPS2Device::GetInputBufferSize()
 
 INCLUDE_ASM("input/ps2pad", PadReadImpl__10cPS2DevicePv);
 #ifdef SKIP_ASM
-// 99.16%: only the large motor's countdown branch (retail fills its delay slot from the fall-through).
 // Steps the pad's set-up once and, when it is ready, reads the pad (if a buffer is given) and runs the motors.
 void cPS2Device::PadReadImpl(void* buffer)
 {

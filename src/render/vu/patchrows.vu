@@ -1,0 +1,27 @@
+; The memory rows of the patch programs (patchgrid.vu says what they hold), in one place for all four.
+
+    .equ    GUARD_BAND, 0
+    .equ    SCREEN_SCALE, 4
+    .equ    SCREEN_OFFSET, 5
+    .equ    COLOUR, 6
+    .equ    STRIP_TAG_1, 7
+    .equ    STRIP_TAG_2, 8
+    .equ    FAN_TAG_1, 9
+    .equ    FAN_TAG_2, 0xA
+    .equ    POWERS_8, 0xB
+    .equ    POWERS_6, 0x13
+    .equ    POWERS_4, 0x19
+    .equ    MAP_GRID, 0x1D
+    .equ    COORDS, 0x5D
+    .equ    U_LINES, 0xA1
+    .equ    V_LINES, 0xA9
+    .equ    POINTS, 0xB1
+    .equ    UVS, 0xF5
+    .equ    LAST_FAN, 0x139
+    .equ    POLYGON_A, 0x13A
+    .equ    POLYGON_B, 0x155
+    .equ    PACKET_1, 0x170
+    .equ    PACKET_2, 0x231
+    .equ    FAN_A, 0x2D4
+    .equ    FAN_B, 0x2F0
+    .equ    RETURN, 0x384
