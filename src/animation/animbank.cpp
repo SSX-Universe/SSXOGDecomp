@@ -326,7 +326,6 @@ cUnknown146910::cUnknown146910() : State(0)
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 98.9%: i and the state are in each other's saved registers.
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -335,13 +334,12 @@ cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
     cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
     (bank + Entries)->initClip(clip, state);
     state->Index = clip;
-    ASSERT(this);
     state->Bank = bank;
     short children = state->Unknown08->Children;
-    for (int next = clip + 1; i < children; i++, next++) {
+    for (; i < children; i++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
-        (bank + Entries)->initClip(next, child);
-        child->Index = next;
+        (bank + Entries)->initClip(clip + i + 1, child);
+        child->Index = clip + i + 1;
         child->Bank = bank;
         state->setChild(i, child);
     }
