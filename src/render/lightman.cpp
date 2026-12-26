@@ -2,7 +2,7 @@
 
 #include "math/matrix.h"
 #include "math/vector.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 INCLUDE_ASM("render/lightman", setLightMats__FP10tLightMatsRC8t4VectorT1T1T1T1T1T1);
 #ifdef SKIP_ASM

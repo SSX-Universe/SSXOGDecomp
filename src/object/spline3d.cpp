@@ -3,7 +3,7 @@
 #include "object/spline3d.h"
 #include "math/matrix.h"
 #include "object/nodereplay.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 // SSX Tricky's _Unknown/tu_00251390. In this game a segment's neighbours and a spline's first segment are references
 // that getSplineSegment turns into pointers on every use, and a segment says with two flags whether it is the last or
@@ -113,7 +113,7 @@ int cSplineCursor::isVisible()
     tSplineRecord* spline = reinterpret_cast<tSplineRecord*>(getRailResource(man, Index));
     t4Vector min(spline->BoundMin, 1.0f);
     t4Vector max(spline->BoundMax, 1.0f);
-    return D_00295E90.ClipBoxToView(min, max) != 1;
+    return gGraphicsMan.ClipBoxToView(min, max) != 1;
 }
 #endif
 
@@ -124,8 +124,8 @@ void cSplineCursor::draw(const tUnknown1FA108* colour)
 {
     cSplineSegment* segment = getFirstSegment();
     int numSegments = getSpline(&gCourseData.Resolver.RefMan, Index)->NumSegments;
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(0);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(0);
     for (int i = 0; i < numSegments; i++) {
         if (segment->isVisible()) {
             t4Vector position;
@@ -145,7 +145,7 @@ void cSplineCursor::draw(const tUnknown1FA108* colour)
                 vertices[j].A = static_cast<int>(colour->Unknown00 * 128.0f);
                 vertices[j].Position = position;
             }
-            D_00295E90.RenderLineStrip(10, vertices, 0);
+            gGraphicsMan.RenderLineStrip(10, vertices, 0);
         }
         segment = getSegment(&gCourseData.Resolver.RefMan, &segment->Unknown54);
     }
@@ -202,35 +202,35 @@ int cSplineSegment::isVisible() const
 {
     t4Vector min(BoundMin, 1.0f);
     t4Vector max(BoundMax, 1.0f);
-    return D_00295E90.ClipBoxToView(min, max) != 1;
+    return gGraphicsMan.ClipBoxToView(min, max) != 1;
 }
 #endif
 
 // This file's copies of three of the graphics manager's inline functions.
-INCLUDE_ASM("object/spline3d", spline3dSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("object/spline3d", spline3dSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::spline3dSetTexture(int textureId, int context)
+void cGraphicsMan::spline3dSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", spline3dSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("object/spline3d", spline3dSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::spline3dSetBlendMode(int value)
+void cGraphicsMan::spline3dSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/spline3d", spline3dRenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("object/spline3d", spline3dRenderLineStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
+void cGraphicsMan::spline3dRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
+    gPS2GraphicsMan.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif

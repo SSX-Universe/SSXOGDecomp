@@ -7,7 +7,7 @@
 #include "common.h"
 #include "math/vector.h"
 #include "intersect/aifwddiff.h" // tPatchRecord
-#include "render/unknown295e90.h" // tDrawMatrix
+#include "render/graphicsman.h" // tDrawMatrix
 
 
 // An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).

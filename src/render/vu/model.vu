@@ -1,7 +1,7 @@
 ; The model program: lights, projects and clips the triangle strips of world models, and draws strips of finished
 ; vertices. Program 5 of cPS2GraphicsMan::SetVu1Program. Three entries:
 ;
-;   Vu1DrawModelFirst   a model's first batch, behind its matrix and lights (cUnknown295E90::RenderModel sends those)
+;   Vu1DrawModelFirst   a model's first batch, behind its matrix and lights (cGraphicsMan::RenderModel sends those)
 ;   Vu1DrawModelNext    a further batch of the same model
 ;   Vu1DrawPointStrip   one strip whose vertices have a colour and float positions (cPS2GraphicsMan::RenderPointStrip)
 ;

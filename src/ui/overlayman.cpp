@@ -17,8 +17,8 @@
 #include "main/lessonman.h"
 #include "input/padcache.h"
 #include "render/font.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "sound/bxaudio.h"
 #include "render/bxps2tex.h"
 #include "util/bxps2memcard.h"
@@ -44,7 +44,7 @@ extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shap
 void setupPictures(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
 void startNearbyEmitters(cBoarder* boarder);
-void func_00131958(cUnknown295E90* graphics, float a, float b, float c);
+void func_00131958(cGraphicsMan* graphics, float a, float b, float c);
 }
 
 // Descriptive name (an inline of the original, inferred): the buttons newly pressed on a pad.
@@ -75,7 +75,7 @@ extern const unsigned short* D_002C5228;
 extern const unsigned short* D_002C522C;
 extern tResultsColour gResultsColumnColours[];
 extern tResultsColour gResultsRowColours[];
-extern int D_0027B810[];
+extern int gRoster[];
 extern const unsigned short* gPauseOptionTexts[];
 extern const unsigned short* gHiScoreTitles[];
 extern const unsigned short* gHiScoreColumnTitles[];
@@ -96,8 +96,8 @@ extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int D_002B6450[];
 extern cGameData gGameData;
 
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 float fSin(float angle);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
@@ -107,7 +107,7 @@ int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
-    return LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
+    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
 }
 
 // Retail takes the slot's address before it looks up the string.
@@ -177,9 +177,9 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
 {
     cFont* font;
     if (flags & 4) {
-        font = D_002852F8.getGame()->MenuFont;
+        font = gApplication.getGame()->MenuFont;
     } else {
-        font = D_002852F8.getGame()->TitleFont;
+        font = gApplication.getGame()->TitleFont;
     }
     gShapeRenderer.setColour(colour);
     float textWidth = font->textExtent(text, 0, scale);
@@ -280,22 +280,22 @@ cOverlayMan::cOverlayMan(int bucket) : cBxObjNode(bucket)
     Items[14]->SetUnknown04(false, false);
     void* file = FILESYNC_loadfileadr("data/textures/hud.ssh", 0x10);
     ASSERT(file);
-    int numb = D_00295E90.AddTexture(SHAPE_findentry(file, "numb"), "numb", 0);
-    int num2 = D_00295E90.AddTexture(SHAPE_findentry(file, "num2"), "num2", 0);
-    int blay = D_00295E90.AddTexture(SHAPE_findentry(file, "blay"), "blay", 0);
-    int tlay = D_00295E90.AddTexture(SHAPE_findentry(file, "tlay"), "tlay", 0);
-    int trak = D_00295E90.AddTexture(SHAPE_findentry(file, "trak"), "trak", 0);
-    int bost = D_00295E90.AddTexture(SHAPE_findentry(file, "bost"), "bost", 0);
-    if (D_002852F8.getGame()->LessonMan) {
+    int numb = gGraphicsMan.AddTexture(SHAPE_findentry(file, "numb"), "numb", 0);
+    int num2 = gGraphicsMan.AddTexture(SHAPE_findentry(file, "num2"), "num2", 0);
+    int blay = gGraphicsMan.AddTexture(SHAPE_findentry(file, "blay"), "blay", 0);
+    int tlay = gGraphicsMan.AddTexture(SHAPE_findentry(file, "tlay"), "tlay", 0);
+    int trak = gGraphicsMan.AddTexture(SHAPE_findentry(file, "trak"), "trak", 0);
+    int bost = gGraphicsMan.AddTexture(SHAPE_findentry(file, "bost"), "bost", 0);
+    if (gApplication.getGame()->LessonMan) {
         void* warmup;
         int wrm1;
         int wrm2;
         int wrm3;
         warmup = FILESYNC_loadfileadr("data/textures/warmup.ssh", 0x10);
         ASSERT(warmup);
-        wrm1 = D_00295E90.AddTexture(SHAPE_findentry(warmup, "wrm1"), "wrm1", 0);
-        wrm2 = D_00295E90.AddTexture(SHAPE_findentry(warmup, "wrm2"), "wrm2", 0);
-        wrm3 = D_00295E90.AddTexture(SHAPE_findentry(warmup, "wrm3"), "wrm3", 0);
+        wrm1 = gGraphicsMan.AddTexture(SHAPE_findentry(warmup, "wrm1"), "wrm1", 0);
+        wrm2 = gGraphicsMan.AddTexture(SHAPE_findentry(warmup, "wrm2"), "wrm2", 0);
+        wrm3 = gGraphicsMan.AddTexture(SHAPE_findentry(warmup, "wrm3"), "wrm3", 0);
         setupPictures(Items[0], numb, num2, blay, tlay, trak, bost, wrm1, wrm2, wrm3);
         REAL__MEM_free(warmup);
     } else {
@@ -381,7 +381,7 @@ void cOverlayMan::setActivePad(int pad)
 #ifdef SKIP_ASM
 extern "C" void renderBackForView(cScreenOverlay* overlay);
 extern "C" void renderFrontForView(cScreenOverlay* overlay);
-extern "C" void PopViewport(cUnknown295E90* manager);
+extern "C" void PopViewport(cGraphicsMan* manager);
 #endif
 
 INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
@@ -389,30 +389,30 @@ INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 // Draws every overlay over the screen: the first layers, then the second ones.
 void cOverlayMan::render()
 {
-    int layer = D_00295E90.getDrawLayer();
-    cUnknown295E90& graphics = D_00295E90;
+    int layer = gGraphicsMan.getDrawLayer();
+    cGraphicsMan& graphics = gGraphicsMan;
     ASSERT(graphics.mViewportStackIdx < 3);
     graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
     graphics.mViewportStackIdx++;
     graphics.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     graphics.CurrentView->identity();
-    D_002913B0.setView(*graphics.CurrentView);
-    D_00295E90.SetBlendMode(0);
+    gPS2GraphicsMan.setView(*graphics.CurrentView);
+    gGraphicsMan.SetBlendMode(0);
     gShapeRenderer.Depth = 0.15f;
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 2, 0.08f);
     for (int i = 0; i < 15; i++) {
-        D_00295E90.SetDrawLayer(4);
+        gGraphicsMan.SetDrawLayer(4);
         renderBackForView(Items[i]);
     }
     for (int j = 0; j < 15; j++) {
-        D_00295E90.SetDrawLayer(9);
+        gGraphicsMan.SetDrawLayer(9);
         renderFrontForView(Items[j]);
     }
-    PopViewport(&D_00295E90);
-    D_00295E90.SetPixelTest(1, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetDrawLayer(layer);
+    PopViewport(&gGraphicsMan);
+    gGraphicsMan.SetPixelTest(1, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -425,7 +425,7 @@ void cOverlayMan::update()
             Items[i]->updateOverlay();
         }
     }
-    startNearbyEmitters(D_002852F8.getGame()->getRider(0));
+    startNearbyEmitters(gApplication.getGame()->getRider(0));
 }
 #endif
 
@@ -544,7 +544,7 @@ void cScreenOverlay::hide(int arg)
 
 INCLUDE_ASM("ui/overlayman", renderBackForView);
 #ifdef SKIP_ASM
-extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
+extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float width, float height);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 extern tResultsColour gResultsColumnColours[];
@@ -565,13 +565,13 @@ extern int D_0028AD68[];
 const unsigned short* getUnquotedString(int id);
 extern int D_0027BC0C[];
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
-static inline void pushScreenView(cUnknown295E90& graphics)
+static inline void pushScreenView(cGraphicsMan& graphics)
 {
     ASSERT(graphics.mViewportStackIdx < 3);
     graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
     graphics.mViewportStackIdx++;
     float origin = 0.0f;
-    graphics.SetViewportWindow(origin, origin, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
+    graphics.SetViewportWindow(origin, origin, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
     ASSERT(origin == 0.0f); // compiled out; it keeps the zero in a register, as retail has it
     graphics.setOrtho(origin, origin, 640.0f, 480.0f, origin, 1000.0f);
 }
@@ -583,13 +583,13 @@ extern "C" void renderBackForView(cScreenOverlay* overlay)
     if (flags == 0) {
         return;
     }
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     int view = game->CurrentView;
     if (flags == 0xFFFFFFFFu) {
         if (view == game->NumViews - 1) {
-            pushScreenView(D_00295E90);
+            pushScreenView(gGraphicsMan);
             overlay->renderBack();
-            PopViewport(&D_00295E90);
+            PopViewport(&gGraphicsMan);
         }
     } else if (flags >> view & 1) {
         overlay->renderBack();
@@ -607,13 +607,13 @@ extern "C" void renderFrontForView(cScreenOverlay* overlay)
     if (flags == 0) {
         return;
     }
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     int view = game->CurrentView;
     if (flags == 0xFFFFFFFFu) {
         if (view == game->NumViews - 1) {
-            pushScreenView(D_00295E90);
+            pushScreenView(gGraphicsMan);
             overlay->renderFront();
-            PopViewport(&D_00295E90);
+            PopViewport(&gGraphicsMan);
         }
     } else if (flags >> view & 1) {
         overlay->renderFront();
@@ -878,7 +878,7 @@ extern "C" void drawPicture(cScreenOverlay* overlay, int picture, float x, float
     float height)
 {
     tOverlayPicture* info = getOverlayPicture(overlay, picture);
-    D_00295E90.BoarderRenderSetTexture(info->TextureId, 1);
+    gGraphicsMan.BoarderRenderSetTexture(info->TextureId, 1);
     float w = info->Width * width;
     float h = info->Height * height;
     float top = info->TexTop;
@@ -1030,7 +1030,7 @@ int cScreenOverlay::getPressed(int pad)
 {
     if (pad < 0) {
         for (int i = 0; i < gPadCache.NumPads; i++) {
-            if (D_002852F8.getGame()->AI->isPadInUse(i) && gPadCache.getKey(i)) {
+            if (gApplication.getGame()->AI->isPadInUse(i) && gPadCache.getKey(i)) {
                 pad = i;
                 break;
             }
@@ -1062,7 +1062,7 @@ int cScreenOverlay::getPressedRepeat(int pad)
         int i = 0;
         if (gPadCache.NumPads > 0) {
             do {
-                if (D_002852F8.getGame()->AI->isPadInUse(i)) {
+                if (gApplication.getGame()->AI->isPadInUse(i)) {
                     buttons = gPadCache.GetPad(i)->Buttons;
                     if (buttons != 0) {
                         pad = i;
@@ -1129,9 +1129,9 @@ INCLUDE_ASM("ui/overlayman", drawBackdrop__16cBackdropOverlay);
 #ifdef SKIP_ASM
 void cBackdropOverlay::drawBackdrop()
 {
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     tOverlayPicture* corner = getOverlayPicture(this, 0x4C);
     drawPicture(this, 0x4C, 660.0f, -20.0f, 8, 1.0f, 1.0f);
@@ -1142,7 +1142,7 @@ void cBackdropOverlay::drawBackdrop()
     drawPicture(this, 0x4E, 660.0f - width, height + -20.0f, 0, width, 520.0f - height);
     drawPicture(this, 0x4E, width + -20.0f, 500.0f - height, 0, 680.0f - (width + width), height);
     drawPanels();
-    D_00295E90.SetDepthMask(1);
+    gGraphicsMan.SetDepthMask(1);
 }
 #endif
 
@@ -1150,14 +1150,14 @@ INCLUDE_ASM("ui/overlayman", drawPanels__16cBackdropOverlay);
 #ifdef SKIP_ASM
 void cBackdropOverlay::drawPanels()
 {
-    D_00295E90.SetDrawLayer(4);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetDrawLayer(4);
+    gGraphicsMan.SetBlendMode(3);
     gShapeRenderer.setColour(0.3f, 1.0f, 1.0f, 1.0f);
     for (int i = 0; i < 5; i++) {
         drawPicture(this, 0x66, Panels[i].Unknown00[0], Panels[i].Unknown00[1], 0x20, Panels[i].Unknown00[2],
             Panels[i].Unknown00[2]);
     }
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     for (int j = 0; j < 3; j++) {
         gShapeRenderer.drawLine(Arrows[j].Unknown08[1], Arrows[j].Unknown08[0], Arrows[j].Unknown08[2],
                                  Arrows[j].Unknown08[0]);
@@ -1171,7 +1171,7 @@ void cBackdropOverlay::drawBox(float x, float y, float w, float h)
 {
     float bottom = y + h;
     float right = x + w;
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(3);
     tOverlayPicture* top = getOverlayPicture(this, 0x50);
     tOverlayPicture* end = getOverlayPicture(this, 0x51);
     float middle = h - (top->Height + end->Height);
@@ -1190,7 +1190,7 @@ INCLUDE_ASM("ui/overlayman", drawBar__16cBackdropOverlayiffff);
 void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float height)
 {
     float right = x + width;
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(3);
     tOverlayPicture* picture = getOverlayPicture(this, 0x54);
     if (flags & 1) {
         float scale = (height - 0.5f) / picture->Height;
@@ -1198,7 +1198,7 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.SetDrawLayer(D_00295E90.getDrawLayer() + 1);
+        gGraphicsMan.SetDrawLayer(gGraphicsMan.getDrawLayer() + 1);
         drawPicture(this, 0x55, x - 9.0f, y, 0, 0.7f, scale);
         drawPicture(this, 0x55, right + 9.0f, y, 0xB, 0.7f, scale);
     }
@@ -1224,7 +1224,7 @@ void cBackdropOverlay::setMessage(const unsigned short* line0, const unsigned sh
     UnknownD4 = prompt0;
     UnknownD8 = prompt2;
     UnknownDC = prompt1;
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     int width0 = line0 ? font->textExtent(line0, 0, 1.0f) : 0;
     int width1 = line1 ? font->textExtent(line1, 0, 1.0f) : 0;
     int prompts = prompt0 ? font->textExtent(prompt0, 0, 1.0f) + 40 : 0;
@@ -1259,17 +1259,17 @@ INCLUDE_ASM("ui/overlayman", drawPromptMessage__16cBackdropOverlay);
 // Draws the dialogue: its box, up to two lines of text and the answers, each with its button.
 void cBackdropOverlay::drawPromptMessage()
 {
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
-    int layer = D_00295E90.getDrawLayer();
-    D_00295E90.SetDrawLayer(0x12);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
+    int layer = gGraphicsMan.getDrawLayer();
+    gGraphicsMan.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
     drawPictureBox(this, left, top, UnknownE0, UnknownE4);
-    D_00295E90.SetDrawLayer(0x13);
+    gGraphicsMan.SetDrawLayer(0x13);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 20.0f;
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     int i = 0;
     const unsigned short** lines = &UnknownCC;
     for (; i < 2 && lines[i]; i++) {
@@ -1297,7 +1297,7 @@ void cBackdropOverlay::drawPromptMessage()
         font->textShadowed(x + 23.0f, y + 2.0f, UnknownD8);
         font->textExtent(UnknownD8, 0, 1.0f);
     }
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -1308,10 +1308,10 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 {
     float right = x + width;
     float bottom = y + height;
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.SetDepthMask(0);
+    gGraphicsMan.SetDepthMask(0);
     tOverlayPicture* top = getOverlayPicture(overlay, 0x50);
     tOverlayPicture* end = getOverlayPicture(overlay, 0x51);
     float middle = height - top->Height - end->Height;
@@ -1322,7 +1322,7 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
     drawPicture(overlay, 0x4F, right, y + end->Height, 1, 1.0f, middle);
     drawPicture(overlay, 0x51, right, y + end->Height, 7, 1.0f, 1.0f);
     drawPicture(overlay, 0x4E, x, y, 0, width, height);
-    D_00295E90.SetDepthMask(1);
+    gGraphicsMan.SetDepthMask(1);
 }
 #endif
 
@@ -1336,10 +1336,10 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
 {
     ASSERT(selected < count);
     const unsigned short* heading = title;
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     float line = font->MaxCharHeight + 4.0f;
     float height = count * line + 60.0f;
     int widest = 0;
@@ -1362,7 +1362,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
     overlay->UnknownBC = top;
     overlay->UnknownC0 = left;
     drawPictureBox(overlay, left + 45.0f, top, width - 90.0f, height);
-    int layer = D_00295E90.getDrawLayer();
+    int layer = gGraphicsMan.getDrawLayer();
     if (selected >= 0) {
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
@@ -1371,12 +1371,12 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         if (heading) {
             y += 30.0f;
         }
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
         gShapeRenderer.drawRect(x + 14.0f, y + -2.0f, barWidth - 25.0f, bar);
         float one = 1.0f;
         ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
-        D_00295E90.SetDrawLayer(layer + 1);
+        gGraphicsMan.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(one, one, one, one);
         drawPicture(overlay, arrow, x, y + bar * 0.35, 0x20, one, one);
     }
@@ -1396,7 +1396,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
         }
         font->textShadowed(x, y, texts[i]);
     }
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -1408,10 +1408,10 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
                               int count, int selected, int picture, float x, float y)
 {
     ASSERT(selected < count);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     int widest = 0;
     float line = font->MaxCharHeight + 4.0f;
     if (title) {
@@ -1424,7 +1424,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
             widest = width;
         }
     }
-    int layer = D_00295E90.getDrawLayer();
+    int layer = gGraphicsMan.getDrawLayer();
     float width = widest + 90.0f;
     if (selected >= 0) {
         float barHeight = font->MaxCharHeight;
@@ -1436,10 +1436,10 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         }
         float one = 1.0f;
         ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         gShapeRenderer.drawRect(barX + 14.0f, barY + -2.0f, barWidth, barHeight);
-        D_00295E90.SetDrawLayer(layer + 1);
+        gGraphicsMan.SetDrawLayer(layer + 1);
         gShapeRenderer.setColour(one, one, one, one);
         drawPicture(overlay, picture, barX, barY + barHeight * 0.35f, 0x20, one, one);
     }
@@ -1459,7 +1459,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
         }
         font->textShadowed(left, lineY, lines[j]);
     }
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -1577,8 +1577,8 @@ INCLUDE_ASM("ui/overlayman", setColumns__15cResultsOverlayf);
 // Lays out the 17 column positions: the first from x, each next one a step further.
 void cResultsOverlay::setColumns(float x)
 {
-    float width = D_002852F8.getGame()->MenuFont->MaxCharHeight;
-    float height = D_002852F8.getGame()->TitleFont->MaxCharHeight;
+    float width = gApplication.getGame()->MenuFont->MaxCharHeight;
+    float height = gApplication.getGame()->TitleFont->MaxCharHeight;
     D_002C5218 = x;
     gResultsRowPositions[0] = x + width + 4.0f;
     float step = height + 2.0f;
@@ -1605,17 +1605,17 @@ INCLUDE_ASM("ui/overlayman", drawResultsBackground__15cResultsOverlay);
 void cResultsOverlay::drawResultsBackground()
 {
     drawBackdrop();
-    D_00295E90.SetDrawLayer(5);
+    gGraphicsMan.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0);
-    drawPicture(this, D_0028AD68[D_0027B810[0x9D]], 40.0f, 70.0f, 4, 1.0f, 1.0f);
+    drawPicture(this, D_0028AD68[gRoster[0x9D]], 40.0f, 70.0f, 4, 1.0f, 1.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, 78.5f, 500.0f, 3.0f);
     drawPicture(this, 0x6C, 100.0f, 80.0f, 0x20, 0.5f, 0.5f);
-    cFont* font = D_002852F8.getGame()->MenuFont;
-    D_00295E90.SetDrawLayer(6);
+    cFont* font = gApplication.getGame()->MenuFont;
+    gGraphicsMan.SetDrawLayer(6);
     float line = font->MaxCharHeight;
     float spacing = line + 4.0f;
     if (NumPrompts > 0 && Selected >= 0) {
@@ -1630,7 +1630,7 @@ void cResultsOverlay::drawResultsBackground()
         float top = 450.0f - spacing * (NumPrompts - Selected - 1);
         float width = 640.0f - left;
         float one = 1.0f;
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.7f, 0.15686275f, 0.29411766f, 0.78431374f);
         ASSERT(one == 1.0f); // compiled out; it keeps the 1.0f in a register, as retail has it
         gShapeRenderer.drawRect(left + 14.0f, top + -2.0f, width, line);
@@ -1644,10 +1644,10 @@ INCLUDE_ASM("ui/overlayman", drawColumnDivider);
 #ifdef SKIP_ASM
 extern "C" void drawColumnDivider(cResultsOverlay* overlay)
 {
-    D_00295E90.SetDrawLayer(5);
+    gGraphicsMan.SetDrawLayer(5);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(3);
     gShapeRenderer.drawRect(308.5f, 80.0f, 3.0f, 400.0f);
 }
 #endif
@@ -1675,8 +1675,8 @@ void cResultsOverlay::renderFront()
 {
     ASSERT(NumRows < 17);
     ASSERT(NumPrompts < 6);
-    cFont* title = D_002852F8.getGame()->TitleFont;
-    cFont* menu = D_002852F8.getGame()->MenuFont;
+    cFont* title = gApplication.getGame()->TitleFont;
+    cFont* menu = gApplication.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     menu->textf(1.2f, 110.0f, 85.0f, gResultsTitle);
 
@@ -1772,7 +1772,7 @@ void cResultsOverlay::renderFront()
             y -= line;
         }
     }
-    void* extra = D_002852F8.getGame()->LessonMan;
+    void* extra = gApplication.getGame()->LessonMan;
     if (extra) {
         func_00130720(extra);
     }
@@ -1819,13 +1819,13 @@ void cPauseMenuOverlay::onShow(int arg)
             item->Value = gpBXAudio->CurrentSong;
             break;
         case 6:
-            item->Value = (int)(D_002852F8.getGame()->getBrightness() * 50.0f);
+            item->Value = (int)(gApplication.getGame()->getBrightness() * 50.0f);
             break;
         case 7:
-            item->Value = D_002852F8.getGame()->getHUDDetail();
+            item->Value = gApplication.getGame()->getHUDDetail();
             break;
         case 8:
-            item->Value = D_002852F8.getGame()->getSplitMode();
+            item->Value = gApplication.getGame()->getSplitMode();
             break;
         default:
             item->Value = 0;
@@ -1852,16 +1852,16 @@ void cPauseMenuOverlay::renderBack()
         drawBackdrop();
         return;
     }
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     if (menu->Unknown118) {
         (this->*menu->Unknown118)();
     }
     const unsigned short* title = text(0x1C8);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     float fontHeight = font->MaxCharHeight;
     float x = UnknownC0 + 28.0f;
     float y = UnknownBC + UnknownC8 - fontHeight - 5.0f;
-    D_00295E90.SetDrawLayer(0xE);
+    gGraphicsMan.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawPicture(this, 0x57, x, y + fontHeight * 0.35f, 0x20, 1.0f, 1.0f);
     font->textShadowed(UnknownC0 + 45.0f, y, title);
@@ -1930,12 +1930,12 @@ void cPauseMenuOverlay::updateOverlay()
         if (Unknown3FC) {
             gGameData.applyOptions();
             gGameData.clearAllNew();
-            D_002852F8.getGame()->IsLeaving = true;
+            gApplication.getGame()->IsLeaving = true;
         } else {
             for (int i = 0; i < 4; i++) {
                 gGameData.clearNew(i);
             }
-            D_002852F8.getGame()->restart();
+            gApplication.getGame()->restart();
         }
         popMenu();
         return;
@@ -1951,7 +1951,7 @@ INCLUDE_ASM("ui/overlayman", measureMenu__17cPauseMenuOverlayP10tPauseMenu);
 #ifdef SKIP_ASM
 void cPauseMenuOverlay::measureMenu(tPauseMenu* menu)
 {
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     float labels, values;
     values = labels = 0.0f;
     for (int i = 0; i < menu->Count; i++) {
@@ -2020,8 +2020,8 @@ void cPauseMenuOverlay::popMenu()
         (this->*menu->OnClose)(1);
     }
     if (--Depth < 0) {
-        D_002852F8.getGame()->OverlayMan->hideOverlay(6, -1);
-        if (D_002852F8.getGame()->IsLeaving != 1) {
+        gApplication.getGame()->OverlayMan->hideOverlay(6, -1);
+        if (gApplication.getGame()->IsLeaving != 1) {
             gpBXAudio->ResumeAudio();
         }
     } else {
@@ -2039,7 +2039,7 @@ INCLUDE_ASM("ui/overlayman", setupMainMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
 void cPauseMenuOverlay::setupMainMenu()
 {
-    int mode = D_0027B810[0x9E];
+    int mode = gRoster[0x9E];
     const unsigned short* title = text(0x1D2);
     const unsigned short* resume = text(0x1D3);
     const unsigned short* restart = text(0x1D4);
@@ -2152,7 +2152,7 @@ static inline void setPauseOptionQ(tPauseMenuItem& item, int type, const unsigne
 void cPauseMenuOverlay::setupOptionsMenu()
 {
     tPauseMenu* menu = &Menus[1];
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     const unsigned short* title = text(0x1C9);
     const unsigned short* first = text(0x1CA);
     const unsigned short* label0 = text(0x1CB);
@@ -2211,21 +2211,21 @@ INCLUDE_ASM("ui/overlayman", drawOptionsMenuBack__17cPauseMenuOverlay);
 void cPauseMenuOverlay::drawOptionsMenuBack()
 {
     tPauseMenu* menu = &Menus[1];
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetDrawLayer(0xC);
     drawPictureBox(this, menu->Unknown08 + 45.0f, menu->Unknown0C, menu->Unknown00 - 90.0f, menu->Unknown04);
     float height = font->MaxCharHeight;
     float line = height + 4.0f;
     float x = UnknownC0 + 28.0f;
     float width = UnknownC4 - menu->Unknown10 - 35.0f;
     float y = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
     gShapeRenderer.drawRect(x + 14.0f, y + -2.0f - 1.0f, width, height);
-    D_00295E90.SetDrawLayer(0xE);
+    gGraphicsMan.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
     drawPicture(this, 0x65, x, y + height * 0.3f, 0x20, 1.0f, 0.7f);
     y = menu->Unknown0C + 30.0f + 30.0f;
@@ -2257,8 +2257,8 @@ INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 void cPauseMenuOverlay::drawOptionsMenu()
 {
     tPauseMenu* menu = &Menus[1];
-    cFont* font = D_002852F8.getGame()->MenuFont;
-    D_00295E90.SetDrawLayer(0xE);
+    cFont* font = gApplication.getGame()->MenuFont;
+    gGraphicsMan.SetDrawLayer(0xE);
     float line = font->MaxCharHeight + 4.0f;
     int titleWidth = font->textExtent(menu->Unknown10C, 0, 1.0f);
     float x = menu->Unknown08 + menu->Unknown00 * 0.5f - titleWidth * 0.5f;
@@ -2395,13 +2395,13 @@ void cPauseMenuOverlay::updateOptionsMenu()
             ASSERT(this);
             return;
         case 6:
-            D_002852F8.getGame()->setBrightness(item->Value / 50.0f);
+            gApplication.getGame()->setBrightness(item->Value / 50.0f);
             break;
         case 7:
-            D_002852F8.getGame()->setHUDDetail(item->Value);
+            gApplication.getGame()->setHUDDetail(item->Value);
             break;
         case 8:
-            D_002852F8.getGame()->setSplitMode(item->Value != 0);
+            gApplication.getGame()->setSplitMode(item->Value != 0);
             break;
         }
         playConfirmSound();
@@ -2424,7 +2424,7 @@ INCLUDE_ASM("ui/overlayman", onShow__17cCountdownOverlayi);
 void cCountdownOverlay::onShow(int arg)
 {
     GoFrames = 90;
-    float time = D_002852F8.getGame()->AI->EventTimer * (1.0f / 60.0f);
+    float time = gApplication.getGame()->AI->EventTimer * (1.0f / 60.0f);
     int count = -static_cast<int>(time);
     Number = count + 1;
     Progress = 1.0f - time - count;
@@ -2435,15 +2435,15 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__17cCountdownOverlay);
 #ifdef SKIP_ASM
 void cCountdownOverlay::updateOverlay()
 {
-    if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
-        cAI* ai = D_002852F8.getGame()->AI;
+    if (!gApplication.getGame()->OverlayMan->isGamePaused()) {
+        cAI* ai = gApplication.getGame()->AI;
         if (ai->CurrentAIState == AIS_Countdown) {
             float time = ai->EventTimer * (1.0f / 60.0f);
             int count = -static_cast<int>(time);
             Number = count + 1;
             Progress = 1.0f - time - count;
         } else if (--GoFrames < 0) {
-            D_002852F8.getGame()->OverlayMan->hideOverlay(4, -1);
+            gApplication.getGame()->OverlayMan->hideOverlay(4, -1);
         } else {
             float left = GoFrames / 90.0f;
             Number = 0;
@@ -2458,10 +2458,10 @@ INCLUDE_ASM("ui/overlayman", renderBack__17cCountdownOverlay);
 #ifdef SKIP_ASM
 void cCountdownOverlay::renderBack()
 {
-    if (!D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+    if (!gApplication.getGame()->OverlayMan->isGamePaused()) {
         int done;
         ASSERT((unsigned int)Number < 10);
-        D_00295E90.SetDrawLayer(9);
+        gGraphicsMan.SetDrawLayer(9);
         if (Number == 0) {
             float alpha = 1.0f;
             if (Progress > 0.5f) {
@@ -2493,7 +2493,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__20cPopAsyncLoadOverlay);
 void cPopAsyncLoadOverlay::renderBack()
 {
     float time = Frames * (1.0f / 120.0f);
-    D_00295E90.SetDrawLayer(0x13);
+    gGraphicsMan.SetDrawLayer(0x13);
     float size = fSin(time * EA::Math::kPi) * 0.5f;
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     drawPicture(this, 0x66, 542.0f, 452.0f, 0x20, size, 0.5f);
@@ -2506,7 +2506,7 @@ INCLUDE_ASM("ui/overlayman", renderFront__20cPopAsyncLoadOverlay);
 #ifdef SKIP_ASM
 void cPopAsyncLoadOverlay::renderFront()
 {
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     font->textShadowed(560.0f, 440.0f, "Loading...");
 }
@@ -2586,7 +2586,7 @@ int getShowoffMedal(int score, int track);
 int getRaceMedal(int place);
 void cPopFinishOverlay::updateOverlay()
 {
-    if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+    if (gApplication.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
     for (int i = 0; i < 2; i++) {
@@ -2598,7 +2598,7 @@ void cPopFinishOverlay::updateOverlay()
             switch (gGameData.Roster.Mode) {
             case 3:
             case 5: {
-                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 tAIUnknown5894& run = rider->getUnknown83D0();
                 int score = run.Unknown70;
                 if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
@@ -2618,7 +2618,7 @@ void cPopFinishOverlay::updateOverlay()
             }
             case 2:
             case 8: {
-                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 Unknown3C[i] = kTrue;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
                 addPopLines(D_002B63E8, i);
@@ -2627,7 +2627,7 @@ void cPopFinishOverlay::updateOverlay()
             }
             case 4: {
                 Unknown3C[i] = kTrue;
-                cBoarder* rider = D_002852F8.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 int place = rider->RaceRanking;
                 int event = func_00154078(&gGameData);
                 if (event == 3) {
@@ -2652,26 +2652,26 @@ INCLUDE_ASM("ui/overlayman", renderBack__17cPopFinishOverlay);
 #ifdef SKIP_ASM
 void cPopFinishOverlay::renderBack()
 {
-    if (D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+    if (gApplication.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
-    cReplayOverlay* replay = D_002852F8.getGame()->OverlayMan->getReplayOverlay();
+    cReplayOverlay* replay = gApplication.getGame()->OverlayMan->getReplayOverlay();
     if (replay->Flags) {
         return;
     }
-    int view = D_002852F8.getGame()->CurrentView;
+    int view = gApplication.getGame()->CurrentView;
     if (Unknown2C[view] > 0) {
         return;
     }
-    D_00295E90.SetPixelTest(0, 2, 0.0f);
-    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    D_00295E90.SetDrawLayer(0xD);
+    gGraphicsMan.SetPixelTest(0, 2, 0.0f);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.SetDrawLayer(0xD);
     if (Unknown3C[view]) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         drawPopLines(this, gPopLines[view], 0x20, Unknown1C, Unknown20);
     } else {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        cGame* game = D_002852F8.getGame();
+        cGame* game = gApplication.getGame();
         cBoarder* rider = game->parseButtons()->Boarder;
         if (rider->FinishTime <= 0) {
             drawPicture(this, 0xE, Unknown1C, Unknown20, 0x20, Unknown24, Unknown28);
@@ -2686,12 +2686,12 @@ INCLUDE_ASM("ui/overlayman", renderFront__17cPopFinishOverlay);
 #ifdef SKIP_ASM
 void cPopFinishOverlay::renderFront()
 {
-    int view = D_002852F8.getGame()->CurrentView;
+    int view = gApplication.getGame()->CurrentView;
     if (Unknown2C[view] <= 0) {
         unsigned short* text = gViewPopText[view];
         if (text[0]) {
             float y = Unknown20 + Unknown28 * -40.0f;
-            cFont* font = D_002852F8.getGame()->TitleFont;
+            cFont* font = gApplication.getGame()->TitleFont;
             int width = font->textExtent(text, 0, Unknown28);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
             font->textShadowed(Unknown28, Unknown1C - width / 2, y, text);
@@ -2706,18 +2706,18 @@ INCLUDE_ASM("ui/overlayman", renderBack__17cBlackFadeOverlay);
 // Outside a replay, and in one only for the rider the camera follows.
 void cBlackFadeOverlay::renderBack()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cBoarder* rider = (*(game->Views + game->CurrentView)).Boarder;
     if (rider->FadeAlpha > 0.0f) {
-        if (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->isPlayback() ||
-            D_002852F8.getGame()->Replay->isCameraTarget(rider)) {
-            D_00295E90.SetDrawLayer(9);
-            D_00295E90.BoarderRenderSetTexture(-1, 1);
-            D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+        if (!gApplication.getGame()->Replay || !gApplication.getGame()->Replay->isPlayback() ||
+            gApplication.getGame()->Replay->isCameraTarget(rider)) {
+            gGraphicsMan.SetDrawLayer(9);
+            gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+            gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
             gShapeRenderer.setColour(rider->FadeAlpha, 1.0f, 1.0f, 1.0f);
-            D_00295E90.SetDepthMask(0);
+            gGraphicsMan.SetDepthMask(0);
             gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-            D_00295E90.SetDepthMask(1);
+            gGraphicsMan.SetDepthMask(1);
         }
     }
 }
@@ -3112,7 +3112,7 @@ void cRaceResultsOverlay::setupRaceResults()
     gResultsText[6] = kTrue;
 
     if (Medal != 3) {
-        int width = D_002852F8.getGame()->MenuFont->textExtent(gResultsCells[2][0], 0, 1.0f);
+        int width = gApplication.getGame()->MenuFont->textExtent(gResultsCells[2][0], 0, 1.0f);
         MedalX = (gResultsColumnPositions[3] + gResultsColumnPositions[2]) * 0.5f - width / 2 - 5.0f;
     }
 }
@@ -3288,11 +3288,11 @@ void cRaceResultsOverlay::renderBack()
     }
     results->drawResultsBackground();
     if (ShowsRiderNames) {
-        if (D_0027B810[0] == 2) {
+        if (gRoster[0] == 2) {
             ASSERT(Medal == 3);
             drawColumnDivider(results);
             if (NumWinners && cResultsOverlay::BlinkOn) {
-                D_00295E90.SetDrawLayer(7);
+                gGraphicsMan.SetDrawLayer(7);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
                 for (int i = 0; i < NumWinners; i++) {
                     drawPicture(this, 0x23, D_002B6428[Winners[i]], 118.0f, 0, 0.5f, 0.5f);
@@ -3302,12 +3302,12 @@ void cRaceResultsOverlay::renderBack()
             drawPicture(this, D_002B6418[Medal], MedalX, 117.0f, 8, 0.5f, 0.5f);
         }
     } else if (ShowsRaceMedal) {
-        D_00295E90.SetDrawLayer(5);
+        gGraphicsMan.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetBlendMode(3);
         gShapeRenderer.drawRect(100.0f, 260.0f, 540.0f, 3.0f);
-        D_00295E90.SetDrawLayer(6);
+        gGraphicsMan.SetDrawLayer(6);
         float y = 145.0f;
         for (int i = 0; i < 3; i++) {
             if (Medal == i && cResultsOverlay::BlinkOn) {
@@ -3332,8 +3332,8 @@ INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRide
 void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
     cUnknown19AA08 text;
-    const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x32);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x32);
+    cFont* font = gApplication.getGame()->MenuFont;
     text.setFont(font);
     text.init();
     text.setScale(1.0f, 1.0f);
@@ -3389,10 +3389,10 @@ void cRaceResultsOverlay::renderFront()
         return;
     }
     cResultsOverlay::renderFront();
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     if (ShowsRiderNames) {
-        if (D_0027B810[0] == 1) {
+        if (gRoster[0] == 1) {
             drawRiderName(gResultsRiders, 320.0f, 320.0f, 400.0f, 90.0f, 1);
         } else {
             drawRiderName(gResultsRiders, 135.0f, 355.0f, 160.0f, 90.0f, 2);
@@ -3420,7 +3420,7 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 void cRaceResultsOverlay::updateOverlay()
 {
-    if (D_002852F8.getGame()->AI->IsLoading) {
+    if (gApplication.getGame()->AI->IsLoading) {
         cResultsOverlay::NumPrompts = 0;
     } else {
         cResultsOverlay::NumPrompts = SavedNumPrompts;
@@ -3434,7 +3434,7 @@ void cRaceResultsOverlay::updateOverlay()
         if (mCanCancel) {
             gGameData.applyOptions();
             gGameData.clearAllNew();
-            D_002852F8.getGame()->IsLeaving = true;
+            gApplication.getGame()->IsLeaving = true;
         } else {
             SaveState = 0;
             ASSERT(this);
@@ -3467,7 +3467,7 @@ void cRaceResultsOverlay::updateOverlay()
         }
         gGameData.applyOptions();
         gGameData.clearAllNew();
-        D_002852F8.getGame()->IsLeaving = true;
+        gApplication.getGame()->IsLeaving = true;
         return;
     }
     int buttons = getPressed(-1);
@@ -3479,16 +3479,16 @@ void cRaceResultsOverlay::updateOverlay()
         tResultsPrompt* prompts = cResultsOverlay::Prompts;
         switch (prompts[cResultsOverlay::Selected].Type) {
         case 0:
-            D_002852F8.getGame()->AI->endRaceGoOn();
+            gApplication.getGame()->AI->endRaceGoOn();
             break;
         case 1:
-            D_002852F8.getGame()->AI->endWatchReplay();
+            gApplication.getGame()->AI->endWatchReplay();
             break;
         case 2:
-            D_002852F8.getGame()->AI->endRestartSameRace();
+            gApplication.getGame()->AI->endRestartSameRace();
             break;
         case 5:
-            D_002852F8.getGame()->AI->endRestart();
+            gApplication.getGame()->AI->endRestart();
             break;
         case 3:
             if (gGameData.takeSoundOptions()) {
@@ -3500,8 +3500,8 @@ void cRaceResultsOverlay::updateOverlay()
             }
             break;
         case 4:
-            D_002852F8.getGame()->OverlayMan->hideOverlay(1, -1);
-            D_002852F8.getGame()->OverlayMan->showOverlay(0xB, -1);
+            gApplication.getGame()->OverlayMan->hideOverlay(1, -1);
+            gApplication.getGame()->OverlayMan->showOverlay(0xB, -1);
             break;
         }
     } else if (buttons & 0x20001) {
@@ -3605,8 +3605,8 @@ void cViewHiScoresOverlay::updateOverlay()
         if (pressed & 0x800) {
             playConfirmSound();
             if (Prompts[Selected].Type == 0) {
-                D_002852F8.getGame()->OverlayMan->hideOverlay(0xB, -1);
-                D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
+                gApplication.getGame()->OverlayMan->hideOverlay(0xB, -1);
+                gApplication.getGame()->OverlayMan->showOverlay(1, -1);
             }
         } else if (pressed & 0x20001) {
             playMoveSound();
@@ -3727,7 +3727,7 @@ void cNextRaceOverlay::setupNextShowoff()
     const tCoursePart* row = gGameData.getRecords(1, gGameData.getRoster()->Track);
     unsigned short* heading = Heading;
     formatText(heading, text(0x4F), row->Entries[0].Value);
-    int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
+    int width = gApplication.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
     IconX = 100.0f;
     ShowsMedals = 1;
     HeadingX = 320.0f - width * 0.5f;
@@ -3788,7 +3788,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__16cNextRaceOverlay);
 void cNextRaceOverlay::renderBack()
 {
     drawResultsBackground();
-    int mode = D_0027B810[0x9E];
+    int mode = gRoster[0x9E];
     if (mode == 5 || mode == 3) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 35.0f / 255.0f);
         drawPicture(this, 0x26, IconX, 160.0f, 0, 0.7f, 0.7f);
@@ -3814,7 +3814,7 @@ INCLUDE_ASM("ui/overlayman", renderFront__16cNextRaceOverlay);
 void cNextRaceOverlay::renderFront()
 {
     cResultsOverlay::renderFront();
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     if (Heading[0]) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(1.1f, HeadingX, 125.0f,
@@ -3829,11 +3829,11 @@ void cNextRaceOverlay::renderFront()
     text.addText(Description);
     text.wrapText();
     text.drawCentred();
-    int mode = D_0027B810[0x9E];
+    int mode = gRoster[0x9E];
     if (mode == 5 || mode == 3) {
-        const unsigned short* first = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x47);
-        const unsigned short* second = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x48);
-        const unsigned short* third = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x49);
+        const unsigned short* first = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x47);
+        const unsigned short* second = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x48);
+        const unsigned short* third = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x49);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         float x = IconX + 60.0f;
         font->textShadowed(x, 182.0f, first);
@@ -3856,7 +3856,7 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__16cNextRaceOverlay);
 void cNextRaceOverlay::updateOverlay()
 {
     cResultsOverlay::updateOverlay();
-    if (D_002852F8.getGame()->AI->IsLoading == 0) {
+    if (gApplication.getGame()->AI->IsLoading == 0) {
         NumPrompts = 1;
     }
 }
@@ -4012,11 +4012,11 @@ void cUnlockedOverlay::renderBack()
 {
     drawResultsBackground();
     if (TwoColumns) {
-        float y = D_002852F8.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
-        D_00295E90.SetDrawLayer(5);
+        float y = gApplication.getGame()->TitleFont->MaxCharHeight + 85.0f + 3.0f + 6.0f;
+        gGraphicsMan.SetDrawLayer(5);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetBlendMode(3);
         gShapeRenderer.drawRect(308.5f, y, 3.0f, 480.0f - y);
     }
 }
@@ -4028,19 +4028,19 @@ INCLUDE_ASM("ui/overlayman", renderFront__16cUnlockedOverlay);
 void cUnlockedOverlay::renderFront()
 {
     cResultsOverlay::renderFront();
-    cFont* font = D_002852F8.getGame()->TitleFont;
+    cFont* font = gApplication.getGame()->TitleFont;
     int width = font->textExtent(text(0x6F), 0, 1.2f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
     font->textShadowed(1.2f, 320.0f - width * 0.5f, 85.0f, text(0x6F));
     float line = font->MaxCharHeight + 85.0f + 3.0f + 6.0f;
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(3);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, line - 1.5f, 518.0f, 3.0f);
     int* headed = &TwoColumns;
     if (*headed == 0) {
-        cFont* big = D_002852F8.getGame()->TitleFont;
-        cFont* small = D_002852F8.getGame()->MenuFont;
+        cFont* big = gApplication.getGame()->TitleFont;
+        cFont* small = gApplication.getGame()->MenuFont;
         if (Names[0]) {
             int nameWidth = big->textExtent(Names[0], 0, 1.2f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
@@ -4052,8 +4052,8 @@ void cUnlockedOverlay::renderFront()
             small->textShadowed(1.2f, 320.0f - detailWidth / 2, 145.0f, Details[0]);
         }
     } else {
-        cFont* big = D_002852F8.getGame()->TitleFont;
-        cFont* small = D_002852F8.getGame()->MenuFont;
+        cFont* big = gApplication.getGame()->TitleFont;
+        cFont* small = gApplication.getGame()->MenuFont;
         float x = 170.0f;
         for (int i = 0; i < 4; i++) {
             if (Names[i]) {
@@ -4070,7 +4070,7 @@ void cUnlockedOverlay::renderFront()
         }
     }
     if (HasOpenedUntracked) {
-        cFont* small = D_002852F8.getGame()->MenuFont;
+        cFont* small = gApplication.getGame()->MenuFont;
         float y = 345.0f;
         const unsigned short* lines[3] = { text(0x41), text(0x42), text(0x43) };
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -4088,7 +4088,7 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__16cUnlockedOverlay);
 void cUnlockedOverlay::updateOverlay()
 {
     cResultsOverlay::updateOverlay();
-    if (D_002852F8.getGame()->AI->IsLoading == 0) {
+    if (gApplication.getGame()->AI->IsLoading == 0) {
         NumPrompts = 1;
     }
     int pressed = getPressed(-1);
@@ -4096,8 +4096,8 @@ void cUnlockedOverlay::updateOverlay()
         if (pressed & 0x800) {
             playConfirmSound();
             if (Prompts[Selected].Type == 0) {
-                D_002852F8.getGame()->OverlayMan->hideOverlay(0xD, -1);
-                D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
+                gApplication.getGame()->OverlayMan->hideOverlay(0xD, -1);
+                gApplication.getGame()->OverlayMan->showOverlay(1, -1);
             }
         }
     }
@@ -4178,15 +4178,15 @@ int libc__strlen(const char* text);
 void cHiScoreRecordOverlay::renderBack()
 {
     drawResultsBackground();
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(3);
     drawPictureBox(this, 110.0f, 300.0f, 430.0f, 100.0f);
-    D_00295E90.SetDrawLayer(7);
-    if (D_002852F8.getGame()->AI->IsLoading == 0) {
+    gGraphicsMan.SetDrawLayer(7);
+    if (gApplication.getGame()->AI->IsLoading == 0) {
         drawPicture(this, 0x58, 540.0f, 430.0f, 0, 1.0f, 1.0f);
         drawPicture(this, 0x57, 540.0f, 450.0f, 0, 1.0f, 1.0f);
     }
     if (BlinkOn) {
-            cFont* font = D_002852F8.getGame()->TitleFont;
+            cFont* font = gApplication.getGame()->TitleFont;
         char letter[2];
         letter[0] = gNameEntryCharacters[CursorColumn + CursorRow * 14];
         letter[1] = 0;
@@ -4212,8 +4212,8 @@ INCLUDE_ASM("ui/overlayman", renderFront__21cHiScoreRecordOverlay);
 void cHiScoreRecordOverlay::renderFront()
 {
     cResultsOverlay::renderFront();
-    cFont* font = D_002852F8.getGame()->TitleFont;
-    cFont* menuFont = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->TitleFont;
+    cFont* menuFont = gApplication.getGame()->MenuFont;
     char letter[2];
     memset(letter, 0, 2);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -4238,7 +4238,7 @@ void cHiScoreRecordOverlay::renderFront()
         }
         y += 20.0f;
     }
-    if (D_002852F8.getGame()->AI->IsLoading == 0) {
+    if (gApplication.getGame()->AI->IsLoading == 0) {
         y = 432.0f;
         for (int i = 0; i < 2; i++) {
             menuFont->textShadowed(570.0f, y, D_002C5208[i]);
@@ -4334,11 +4334,11 @@ void cHiScoreRecordOverlay::updateOverlay()
                         unlocked++;
                     }
                 }
-                D_002852F8.getGame()->OverlayMan->hideOverlay(2, -1);
+                gApplication.getGame()->OverlayMan->hideOverlay(2, -1);
                 if (unlocked) {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(0xD, -1);
+                    gApplication.getGame()->OverlayMan->showOverlay(0xD, -1);
                 } else {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(1, -1);
+                    gApplication.getGame()->OverlayMan->showOverlay(1, -1);
                 }
             }
         }
@@ -4417,7 +4417,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__14cLessonOverlay);
 #ifdef SKIP_ASM
 void cLessonOverlay::renderBack()
 {
-    D_002852F8.getGame()->LessonMan->drawOverlay(this);
+    gApplication.getGame()->LessonMan->drawOverlay(this);
 }
 #endif
 
@@ -4425,7 +4425,7 @@ INCLUDE_ASM("ui/overlayman", renderBack__24cLessonControllerOverlay);
 #ifdef SKIP_ASM
 void cLessonControllerOverlay::renderBack()
 {
-    drawController(D_002852F8.getGame()->LessonMan, this);
+    drawController(gApplication.getGame()->LessonMan, this);
 }
 #endif
 
@@ -4441,8 +4441,8 @@ INCLUDE_ASM("ui/overlayman", drawRect__12cSaveOverlayRC5tARGBffff);
 #ifdef SKIP_ASM
 void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, float h)
 {
-    D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
 }
@@ -4458,17 +4458,17 @@ void cSaveOverlay::drawSaving()
     float height = 120.0f;
     float top = 180.0f;
     float left = 136.0f;
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetDrawLayer(0x10);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBox(96.0f, height, 448.0f, height);
     float half = 0.5f;
     height = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), 0x54)->Height * 0.8f;
-    D_00295E90.SetDrawLayer(0x11);
+    gGraphicsMan.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBar(1, left, top, 348.0f, height);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
     unsigned short text[256];
     float bottom = top + height;
     formatText(text, getUnquotedString(0x75), Unknown0E8);
@@ -4477,7 +4477,7 @@ void cSaveOverlay::drawSaving()
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     font->textShadowed(320.0f - width, 147.0f, text);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 14; i++, x += step) {
         gShapeRenderer.drawLine(x, top + 0.5f, x, bottom - 1.0f);
@@ -4497,9 +4497,9 @@ INCLUDE_ASM("ui/overlayman", drawCardWarning__12cSaveOverlay);
 #ifdef SKIP_ASM
 void cSaveOverlay::drawCardWarning()
 {
-    D_00295E90.SetDrawLayer(0x13);
+    gGraphicsMan.SetDrawLayer(0x13);
     cUnknown19AA08 box;
-    box.setFont(D_002852F8.getGame()->MenuFont);
+    box.setFont(gApplication.getGame()->MenuFont);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(128.0f, 336.0f, 384.0f, 96.0f);
@@ -4526,15 +4526,15 @@ void cSaveOverlay::drawSaveScreen()
         chosen = tARGB(0.4f, 1.0f, 0.8203125f, 0.0f);
         bar = tARGB(0.4f, 40.0f / 256.0f, 75.0f / 256.0f, 200.0f / 256.0f);
     }
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    cFont* font = gApplication.getGame()->MenuFont;
 
-    D_00295E90.SetDrawLayer(0xB);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(1);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetDrawLayer(0xB);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 383.0f, 48.0f);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(normal);
     gShapeRenderer.drawRect(0.0f, 48.0f, 512.0f, 1.0f);
 
@@ -4546,12 +4546,12 @@ void cSaveOverlay::drawSaveScreen()
     drawPicture(this, 0x4D, 512.0f - edge->Width, 48.0f, 0xB, edge->Width, 1.0f);
 
     tARGB clear(0.0f, 1.0f, 1.0f, 1.0f);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.drawLine(256.0f, 48.0f, 256.0f, 360.0f, normal, clear);
     gShapeRenderer.drawLine(385.0f, 0.0f, 385.0f, 43.2f);
     gShapeRenderer.drawLine(511.0f, 48.0f, 511.0f, 360.0f, normal, clear);
 
-    D_00295E90.SetDrawLayer(0xD);
+    gGraphicsMan.SetDrawLayer(0xD);
     font->textf(1.3f, 38.399998f, 19.2f, text(TitleText));
 
     // The results of these are not used.
@@ -4578,18 +4578,18 @@ void cSaveOverlay::drawSaveScreen()
     gShapeRenderer.setColour(normal);
     font->textShadowed(0.8f, 128.0f - nameWidth * 0.5f, 91.2f, name);
 
-    D_00295E90.SetDrawLayer(0xE);
+    gGraphicsMan.SetDrawLayer(0xE);
     float y = 168.0f;
     unsigned short title[0x80];
     for (int i = 0; i < cMCOverlayManager::Unknown16C->MaxFiles; i++) {
         getSlotText(i, title);
         if (i == cMCOverlayManager::Unknown2C) {
             if (textLength(title)) {
-                D_00295E90.SetDrawLayer(0xA);
-                D_00295E90.BoarderRenderSetTexture(-1, 1);
+                gGraphicsMan.SetDrawLayer(0xA);
+                gGraphicsMan.BoarderRenderSetTexture(-1, 1);
                 gShapeRenderer.setColour(bar);
                 gShapeRenderer.drawRect(217.6f, y - 10.5599995f, 292.4f, 36.0f);
-                D_00295E90.SetDrawLayer(0xE);
+                gGraphicsMan.SetDrawLayer(0xE);
                 gShapeRenderer.setColour(chosen);
             }
         }
@@ -4604,7 +4604,7 @@ void cSaveOverlay::drawSaveScreen()
     const unsigned short* first = text(0x7C);
     const unsigned short* third = text(0x79);
     const unsigned short* second = text(0x7B);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     float step = font->MaxCharHeight + 4.0f;
     float y1 = step * 2.0f + 340.8f;
     float y2 = step * 4.0f + 340.8f;
@@ -4626,8 +4626,8 @@ void cSaveOverlay::drawSaveScreen()
     drawPicture(this, 0x57, 503.2f, y3, 0, 1.0f, 1.0f);
 
     if (cMCOverlayManager::Unknown44 != 8) {
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.8f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
     }
@@ -4641,8 +4641,8 @@ INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
 {
-    D_00295E90.SetDrawLayer(0x12);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    gGraphicsMan.SetDrawLayer(0x12);
+    cFont* font = gApplication.getGame()->MenuFont;
     float width = font->textExtent(title, 0, 1.0f);
     if (width < 200.0f) {
         width = 200.0f;
@@ -4670,8 +4670,8 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float boxHeight = (lines + 4.0f) * lineHeight;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBox(left - 30.0f, top - lineHeight * 1.5f, boxWidth + 60.0f, boxHeight);
-    D_00295E90.SetDrawLayer(0x13);
-    D_00295E90.SetBlendMode(2);
+    gGraphicsMan.SetDrawLayer(0x13);
+    gGraphicsMan.SetBlendMode(2);
     text.draw();
     int yesPicture;
     int noPicture;
@@ -4722,8 +4722,8 @@ INCLUDE_ASM("ui/overlayman", drawMessage__12cSaveOverlayPCUs);
 // Draws a message in a box in the middle of the screen.
 void cSaveOverlay::drawMessage(const unsigned short* message)
 {
-    D_00295E90.SetDrawLayer(0x12);
-    cFont* font = D_002852F8.getGame()->MenuFont;
+    gGraphicsMan.SetDrawLayer(0x12);
+    cFont* font = gApplication.getGame()->MenuFont;
     float width = 0.0f;
     if (message) {
         width += font->textExtent(message, 0, 1.0f);
@@ -4769,65 +4769,65 @@ void c2DRender::overlaySetColour(const tARGB& colour)
 
 INCLUDE_ASM("ui/overlayman", overlaySetTexture);
 #ifdef SKIP_ASM
-// Copies of cUnknown295E90's inline forwarders (they belong in render/unknown295e90.h).
-extern "C" void overlaySetTexture(cUnknown295E90* graphics, int textureId, int context)
+// Copies of cGraphicsMan's inline forwarders (they belong in render/graphicsman.h).
+extern "C" void overlaySetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetTextureClamp);
 #ifdef SKIP_ASM
-extern "C" void overlaySetTextureClamp(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetTextureClamp(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetTextureClamp(value, 1);
+    gPS2GraphicsMan.SetTextureClamp(value, 1);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetDrawLayer);
 #ifdef SKIP_ASM
-extern "C" void overlaySetDrawLayer(cUnknown295E90* graphics, int layer)
+extern "C" void overlaySetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetPixelTest);
 #ifdef SKIP_ASM
-extern "C" void overlaySetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
+extern "C" void overlaySetPixelTest(cGraphicsMan* graphics, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetDepthMask);
 #ifdef SKIP_ASM
-extern "C" void overlaySetDepthMask(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetDepthMask(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetBlendMode);
 #ifdef SKIP_ASM
-extern "C" void overlaySetBlendMode(cUnknown295E90* graphics, int value)
+extern "C" void overlaySetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlayPopViewport);
 #ifdef SKIP_ASM
-extern "C" void overlayPopViewport(cUnknown295E90* graphics)
+extern "C" void overlayPopViewport(cGraphicsMan* graphics)
 {
     ASSERT(graphics);
     ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
-    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
+    cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -4838,7 +4838,7 @@ extern "C" void overlayPopViewport(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
+        cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -4846,7 +4846,7 @@ extern "C" void overlayPopViewport(cUnknown295E90* graphics)
         current.Bottom = bottom;
         current.ZNear = zNear;
         current.ZFar = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+        gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
                                  current.Left, current.Top, current.Right, current.Bottom);
     }
 }
@@ -4854,26 +4854,26 @@ extern "C" void overlayPopViewport(cUnknown295E90* graphics)
 
 INCLUDE_ASM("ui/overlayman", overlaySetViewportPerspective);
 #ifdef SKIP_ASM
-extern "C" void overlaySetViewportPerspective(cUnknown295E90* graphics, float a, float b, float c)
+extern "C" void overlaySetViewportPerspective(cGraphicsMan* graphics, float a, float b, float c)
 {
-    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
+    cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = b;
     view.ZFar = c;
     view.Fov = a;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, b, c, a);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, b, c, a);
 }
 #endif
 
 INCLUDE_ASM("ui/overlayman", overlaySetViewportWindow);
 #ifdef SKIP_ASM
-extern "C" void overlaySetViewportWindow(cUnknown295E90* graphics, float x, float y, float w, float h)
+extern "C" void overlaySetViewportWindow(cGraphicsMan* graphics, float x, float y, float w, float h)
 {
     graphics->ViewportStack[graphics->mViewportStackIdx].X = x;
     graphics->ViewportStack[graphics->mViewportStackIdx].Y = y;
     graphics->ViewportStack[graphics->mViewportStackIdx].W = w;
     graphics->ViewportStack[graphics->mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -5066,8 +5066,8 @@ INCLUDE_ASM("ui/overlayman", overlayFreeArray__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void overlayFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

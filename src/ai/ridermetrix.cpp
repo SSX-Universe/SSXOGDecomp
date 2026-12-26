@@ -1230,10 +1230,10 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
         bits->reps = 0;
     }
     cBoarder* rider = scoring->Rider;
-    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
+    if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback()) {
         return;
     }
-    if (D_002852F8.getGame()->LessonMan) {
+    if (gApplication.getGame()->LessonMan) {
         return;
     }
     int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Entry)->Unknown54;
@@ -1278,7 +1278,7 @@ bool cRiderMetrix::isCommentedOn()
     ASSERT(Rider);
     bool result = false;
     cBoarder* rider = Rider;
-    if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
+    if (gApplication.getGame()->isFocusRider(rider->AIIndex)) {
         result = false;
         if (Rider->FinishTime < 0) {
             result = true;

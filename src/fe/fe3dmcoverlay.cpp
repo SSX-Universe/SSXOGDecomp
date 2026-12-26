@@ -3,7 +3,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "sound/bxaudio.h"
 #include "main/memcard.h"
 #include "fe/fe3dscreen.h"
@@ -13,10 +13,10 @@ extern cGameData gGameData;
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
 #include "ui/textblock.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 #include "bx/appman.h"
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 extern c2DRender gShapeRenderer;
 extern "C" {
 void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, float scale,
@@ -137,9 +137,9 @@ INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::draw(cFont* font)
 {
-    int layer = D_00295E90.getDrawLayer();
+    int layer = gGraphicsMan.getDrawLayer();
     drawManagerState();
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -170,9 +170,9 @@ void cFE3DMCOverlay::drawLoadScreen()
     if (!mCanLoadFrom) {
         flags |= 8;
     }
-    const unsigned short* a = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7B);
-    const unsigned short* b = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xB3);
-    const unsigned short* d = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
+    const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7B);
+    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xB3);
+    const unsigned short* d = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x79);
     drawButtonLegend(this, flags, a, b, 0, d);
 }
 #endif
@@ -183,7 +183,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMenuLine);
 extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h,
                               float scale, float height, int right, int dim, int highlight)
 {
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     cUnknown19AA08 box;
     box.init();
     box.setFont(&overlay->Unknown174->Unknown400);
@@ -211,11 +211,11 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 // Draws the screen's title when the card asks for it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
-    D_00295E90.SetBlendMode(0);
+    gGraphicsMan.SetBlendMode(0);
     const unsigned short* title = 0;
     ASSERT(overlay->Unknown16C->Device >= 0);
     if (overlay->Unknown16C->func_00211DA0(overlay->Unknown16C->Device) == 2) {
-        title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7A);
+        title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7A);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -296,14 +296,14 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
     float y = count == 1 ? -10.0f : -40.0f;
     for (int i = 0; i < count; i++) {
         if (i == selected) {
-            D_00295E90.SetDrawLayer(0xB);
-            D_00295E90.BoarderRenderSetTexture(-1, 1);
-            D_00295E90.SetBlendMode(3);
+            gGraphicsMan.SetDrawLayer(0xB);
+            gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+            gGraphicsMan.SetBlendMode(3);
             if (textLength(titles[i])) {
                 drawFileSelectionBar(-130, static_cast<int>(y - 1.0f), 230, 21);
             }
-            D_00295E90.SetBlendMode(0);
-            D_00295E90.SetDrawLayer(0xC);
+            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.SetDrawLayer(0xC);
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 1);
         } else {
             drawMenuLine(overlay, titles[i], -130.0f, y, 230.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
@@ -336,10 +336,10 @@ void cFE3DMCOverlay::drawSaveScreen()
     if (!mCanLoadFrom) {
         flags |= 8;
     }
-    cUnknownTextTable* table = static_cast<cUnknownTextTable*>(D_002852F8.TextTable);
+    cTextTable* table = static_cast<cTextTable*>(gApplication.TextTable);
     const unsigned short* a = LOCALE_getstr(table, 0x7B);
-    const unsigned short* b = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7C);
-    const unsigned short* c = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x79);
+    const unsigned short* b = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7C);
+    const unsigned short* c = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x79);
     drawButtonLegend(this, flags, a, b, 0, c);
 }
 #endif
@@ -360,7 +360,7 @@ void cFE3DMCOverlay::drawCardWarning()
     box.Centred = 1;
     box.RightAligned = 0;
     box.setScale(0.95f, 0.75f);
-    box.addText(LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xAC));
+    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xAC));
     box.drawCentred();
 }
 #endif
@@ -370,7 +370,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMessage__14cFE3DMCOverlayPCUs);
 // Draws the text given in the box over the screen.
 void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 {
-    D_00295E90.SetDrawLayer(0x12);
+    gGraphicsMan.SetDrawLayer(0x12);
     cUnknown19AA08 box;
     box.init();
     box.setFont(&Unknown174->Unknown400);
@@ -627,30 +627,30 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void mcOverlaySetTexture(cUnknown295E90* graphics, int textureId, int context)
+void mcOverlaySetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void mcOverlaySetDrawLayer(cUnknown295E90* graphics, int layer)
+void mcOverlaySetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmcoverlay", mcOverlaySetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void mcOverlaySetBlendMode(cUnknown295E90* graphics, int value)
+void mcOverlaySetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif

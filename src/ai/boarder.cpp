@@ -31,14 +31,14 @@ extern cPathSys gPaths;
 #include "path/pathsys.h"
 extern cPathSys gPaths;
 
-// The part of the game's settings object (gGameData + 0x1278, D_0027B810 by its own symbol) that the mode is in.
+// The part of the game's settings object (gGameData + 0x1278, gRoster by its own symbol) that the mode is in.
 struct tBoarderSettings {
     /* 0x000 */ char Unknown000[0x274];
     /* 0x274 */ int Track;
     /* 0x278 */ int Mode;
 };
-extern tBoarderSettings D_0027B810;
-static inline int getMode() { return D_0027B810.Mode; }
+extern tBoarderSettings gRoster;
+static inline int getMode() { return gRoster.Mode; }
 
 // The part of the table of settings and records (gGameData) read here.
 struct tBoarderTable {
@@ -97,7 +97,7 @@ struct tBoarderAI {
 };
 void debug_printf(const char* format, ...);
 
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 // The items of the rider's model object, only what is used here: they take the rider's index.
 struct tRiderModelPartBase {
@@ -136,7 +136,7 @@ static inline tRiderRace& riderRace(tBoarderTable& table) { return reinterpret_c
 // The replay, through an inline that asserts the game after the load.
 static inline cReplay* getRiderReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -301,14 +301,14 @@ inline tUnknown1EE3E8::tUnknown1EE3E8()
     MEM_fill(Unknown65CC, -1, sizeof(Unknown65CC));
 }
 
-cBoarder::cBoarder() : Unknown6CF4(0), Unknown6CF8(0)
+cBoarder::cBoarder() : RiderAnim(0), HairAnim(0)
 {
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
     Position = position;
     t4Vector velocity(0.0f, 0.0f, 0.0f, 0.0f);
     Velocity = velocity;
     AirPredictor.setRider(this);
-    Unknown160 = 0.0f;
+    Speed = 0.0f;
     LaunchAmount = 0.0f;
     SphereTree.setBones(DefaultBones);
     Opacity = 1.0f;
@@ -370,16 +370,16 @@ INCLUDE_ASM("ai/boarder", dropModel__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::dropModel()
 {
-    while (!D_002852F8.Unknown6F4 && !D_002913B0.isRenderThreadIdle()) {
+    while (!gApplication.Unknown6F4 && !gPS2GraphicsMan.isRenderThreadIdle()) {
     }
     Model.reset();
-    if (Unknown6CF4) {
-        Unknown6CF4->reset();
-        Unknown6CF4 = 0;
+    if (RiderAnim) {
+        RiderAnim->reset();
+        RiderAnim = 0;
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->reset();
-        Unknown6CF8 = 0;
+    if (HairAnim) {
+        HairAnim->reset();
+        HairAnim = 0;
     }
 }
 #endif
@@ -434,8 +434,8 @@ void cBoarder::initAlways()
     putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     this->updateSkeleton();
 
-    ASSERT(D_002852F8.Game);
-    SnowDensity = D_002852F8.getGame()->SnowDensity;
+    ASSERT(gApplication.Game);
+    SnowDensity = gApplication.getGame()->SnowDensity;
     CurGrab = kIS_NoGrab;
     TweakState = 0;
     GrabHoldTicks = 0;
@@ -454,7 +454,7 @@ void cBoarder::initAlways()
     ChatterMag = 0.0f;
     GridCell = -1;
     PrevGridCell = -1;
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     const tSurfData* surface = &game->SnowCache->Unknown000[1];
     ASSERT(game);
     PowderDepth1G = surface->PowderDepth1G;
@@ -578,16 +578,16 @@ INCLUDE_ASM("ai/boarder", initAnimation);
 // some boards.
 extern "C" void initAnimation(cBoarder* rider)
 {
-    if (rider->Unknown6CF4) {
+    if (rider->RiderAnim) {
         return;
     }
-    ASSERT(!rider->Unknown6CF8);
+    ASSERT(!rider->HairAnim);
     if (rider->BoardKind == 2) {
-        rider->Unknown6CF4 = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimBoard2;
+        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimBoard2;
     } else {
-        rider->Unknown6CF4 = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
+        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
     }
-    rider->Unknown6CF4->setRider(reinterpret_cast<cUnknownRider*>(rider));
+    rider->RiderAnim->setRider(reinterpret_cast<cUnknownRider*>(rider));
 
     int kind = rider->Entry->IsGoofy;
     if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
@@ -595,7 +595,7 @@ extern "C" void initAnimation(cBoarder* rider)
         cSkelSequenceList* list = &hair->List;
         list->Rider = reinterpret_cast<cUnknownRider*>(rider);
         list->Player = hair;
-        rider->Unknown6CF8 = hair;
+        rider->HairAnim = hair;
         hair->Rider = reinterpret_cast<cUnknownRider*>(rider);
         hair->reset();
     }
@@ -606,11 +606,11 @@ INCLUDE_ASM("ai/boarder", updateAnimation__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::updateAnimation()
 {
-    if (Unknown6CF4) {
-        Unknown6CF4->updateAnimation(1.0f);
+    if (RiderAnim) {
+        RiderAnim->updateAnimation(1.0f);
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->updateAnimation(1.0f);
+    if (HairAnim) {
+        HairAnim->updateAnimation(1.0f);
     }
 }
 #endif
@@ -619,11 +619,11 @@ INCLUDE_ASM("ai/boarder", expireAnimation__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::expireAnimation()
 {
-    if (Unknown6CF4) {
-        Unknown6CF4->expireAnimation();
+    if (RiderAnim) {
+        RiderAnim->expireAnimation();
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->expireAnimation();
+    if (HairAnim) {
+        HairAnim->expireAnimation();
     }
 }
 #endif
@@ -636,7 +636,7 @@ void cBoarder::update()
     if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6C4C) == 0) {
         return;
     }
-    if (!D_002852F8.getGame()->isPaused()) {
+    if (!gApplication.getGame()->isPaused()) {
         ForwardDistance += Velocity * Forward * (TimeWarp / 60.0f);
         AirCycle.update();
         Brake.update();
@@ -648,7 +648,7 @@ void cBoarder::update()
         AnimLean.update();
         RailBoardTolScale.update();
 
-        const tSurfData* surface = surfaceOf(D_002852F8.getGame()->SnowCache, SurfaceType);
+        const tSurfData* surface = surfaceOf(gApplication.getGame()->SnowCache, SurfaceType);
         float target;
         if (MotionState == MS_Ground) {
             target = surface->RideHeight;
@@ -697,17 +697,17 @@ void cBoarder::update()
             float slower = TerminalVelocity - 3.472222f;
             TerminalVelocity = limit < slower ? slower : limit;
         }
-        if (Unknown160 > TerminalVelocity) {
-            Velocity *= TerminalVelocity / Unknown160;
-            Unknown160 = TerminalVelocity;
+        if (Speed > TerminalVelocity) {
+            Velocity *= TerminalVelocity / Speed;
+            Speed = TerminalVelocity;
         }
-        getScoring()->addSpeed(Unknown160);
+        getScoring()->addSpeed(Speed);
 
         PrevEventMask = EventMask;
         EventMask = 0;
         updateTrackPath();
         updateAIPath();
-        float now = D_002852F8.getGame()->SnowDensity;
+        float now = gApplication.getGame()->SnowDensity;
         if (EventMask & 0x100000) {
             now = 0.0f;
         }
@@ -734,7 +734,7 @@ void cBoarder::update()
         if (ControlState != 0x17) {
             updateHairAnim();
         }
-        if (D_002852F8.getGame()->AI->CurrentAIState != 1 && D_002852F8.getGame()->AI->CurrentAIState != 5) {
+        if (gApplication.getGame()->AI->CurrentAIState != 1 && gApplication.getGame()->AI->CurrentAIState != 5) {
             checkOpponentCollisions();
         }
         updateLeanOffset();
@@ -754,14 +754,14 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     state.StateMarker = 0xDEADBEF8;
     data->write(reinterpret_cast<const char*>(&state), 0x380);
     int players[2];
-    players[0] = Unknown6CF4 != 0;
-    players[1] = Unknown6CF8 != 0;
+    players[0] = RiderAnim != 0;
+    players[1] = HairAnim != 0;
     data->write(reinterpret_cast<const char*>(players), 8);
-    if (Unknown6CF4) {
-        Unknown6CF4->writeToReplayFrame(data);
+    if (RiderAnim) {
+        RiderAnim->writeToReplayFrame(data);
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->writeToReplayFrame(data);
+    if (HairAnim) {
+        HairAnim->writeToReplayFrame(data);
     }
     AirPredictor.writeToReplayFrame(data);
     getScoring()->writeToReplayFrame(data);
@@ -798,12 +798,12 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     int players[2];
     data->read(reinterpret_cast<char*>(players), 8);
     if (players[0]) {
-        ASSERT(Unknown6CF4 != 0);
-        Unknown6CF4->readFromReplayFrame(data);
+        ASSERT(RiderAnim != 0);
+        RiderAnim->readFromReplayFrame(data);
     }
     if (players[1]) {
-        ASSERT(Unknown6CF8 != 0);
-        Unknown6CF8->readFromReplayFrame(data);
+        ASSERT(HairAnim != 0);
+        HairAnim->readFromReplayFrame(data);
     }
     AirPredictor.readFromReplayFrame(data);
     getScoring()->readFromReplayFrame(data);
@@ -853,7 +853,7 @@ void cBoarder::updateAIPath()
     PathParam = AIPath->intersectPath(Position, &PathPos, &PathDistXY, &AIPathIntersect);
     IntersectPos = AIPath->getPathPos(PathParam + 800.0f, 0);
     if (FinishTime < 0) {
-        if (PathDistXY > 500.0f && reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown18 % 60 == 0) {
+        if (PathDistXY > 500.0f && reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown18 % 60 == 0) {
             checkAIPathSwitch(0);
         } else if (AIPath->getLength() - 200.0f < PathParam) {
             checkAIPathSwitch(1);
@@ -889,7 +889,7 @@ void cBoarder::updateTrackPath()
     }
     if (FinishTime < 0) {
         cEventPath* previous = TrackPath;
-        if (distance > 500.0f && D_002852F8.getGame()->AI->Tick % 60 == 0) {
+        if (distance > 500.0f && gApplication.getGame()->AI->Tick % 60 == 0) {
             checkTrackPathSwitch(0);
         } else if (TrackPath->getLength() - 200.0f < along) {
             checkTrackPathSwitch(1);
@@ -1083,7 +1083,7 @@ void cBoarder::resetToPath(float time)
     if (race.Mode == 0 && race.Count >= 2) {
         float sum = -DistanceLeft;
         for (int i = 0; i < race.Count; i++) {
-            sum += D_002852F8.getGame()->getRider(i)->DistanceLeft;
+            sum += gApplication.getGame()->getRider(i)->DistanceLeft;
         }
         startReset(sum / (race.Count - 1), time);
         return;
@@ -1134,7 +1134,7 @@ void cBoarder::func_00119220(float height, int avoid)
         tNearRider riders[6];
         int count = 0;
         for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
-            cBoarder* other = D_00337C58->Unknown730->func_001814A8(i);
+            cBoarder* other = gpApplication->Unknown730->func_001814A8(i);
             if (other != this && ~(other->Unknown140 - Unknown350) < 1000.0f) {
                 riders[count].Rider = other;
                 riders[count].IsPassed = 0;
@@ -1246,7 +1246,7 @@ void cBoarder::func_00119220(float height, int avoid)
     }
     putAt(Unknown350, direction, heading, height, 0);
     if (Unknown38 >= 0) {
-        D_00337C58->Unknown730->func_00181D40(Unknown38)->Unknown10->func_00173A60();
+        gpApplication->Unknown730->func_00181D40(Unknown38)->Unknown10->func_00173A60();
     }
 }
 #endif
@@ -1268,7 +1268,7 @@ void cBoarder::putAtPath(float height)
     direction.Vector.Z = 0.0f;
     putAt(PathPos, direction, heading, height, 0);
     if (ViewIndex >= 0) {
-        restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
+        restartView(gApplication.getGame()->func_00181D40(ViewIndex)->Camera);
     }
 }
 #endif
@@ -1346,7 +1346,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
     direction.Vector.Z = 0.0f;
     putAt(PathPos, direction, heading, second, 0);
     if (ViewIndex >= 0) {
-        restartView(D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera);
+        restartView(gApplication.getGame()->func_00181D40(ViewIndex)->Camera);
     }
 }
 #endif
@@ -1356,7 +1356,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
 #ifdef SKIP_ASM
 void cBoarder::func_0011A020(float first, float second, int index)
 {
-    float value = D_00337C58->Unknown730->func_001814A8(index)->Unknown374 + first;
+    float value = gpApplication->Unknown730->func_001814A8(index)->Unknown374 + first;
     if (value < 0.0f) {
         value = 0.0f;
     }
@@ -1391,7 +1391,7 @@ void cBoarder::func_0011A098(const t4Matrix& start)
     float angle = EA::Math::fATan2(direction.Vector.Y, direction.Vector.X);
     putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), angle, 0.0f, 0);
     if (Unknown38 >= 0) {
-        (D_00337C58->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
+        (gpApplication->Unknown730->Views + Unknown38)->Unknown10->func_00177DB0();
     }
 }
 #endif
@@ -1414,12 +1414,12 @@ INCLUDE_ASM("ai/boarder", flagEventPathEvent__8cBoarderP14tPathEventNode);
 // What a path event does to the rider.
 void cBoarder::flagEventPathEvent(tPathEventNode* event)
 {
-    if (D_002852F8.getGame()->LessonMan) {
+    if (gApplication.getGame()->LessonMan) {
         if (event->Type == 0x16) {
-            D_002852F8.getGame()->LessonMan->playCue(event->Arg);
+            gApplication.getGame()->LessonMan->playCue(event->Arg);
         }
         if (event->Type == 0xA) {
-            D_002852F8.getGame()->LessonMan->onFinishLine();
+            gApplication.getGame()->LessonMan->onFinishLine();
         }
         return;
     }
@@ -1438,7 +1438,7 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
             gpBXAudio->SayRankingChange(this, PrevRanking, RaceRanking);
             PrevRanking = RaceRanking;
         }
-        if (D_002852F8.getGame()->isFocusRider(AIIndex)) {
+        if (gApplication.getGame()->isFocusRider(AIIndex)) {
             switch (event->Type) {
             case 1:
                 gpBXAudio->MUSIC_Event(0);
@@ -1470,7 +1470,7 @@ void cBoarder::flagEventPathEvent(tPathEventNode* event)
             }
             switch (event->Type) {
             case 0xB:
-                if (D_0027B810.Track != 4 || LapsLeft == 3) {
+                if (gRoster.Track != 4 || LapsLeft == 3) {
                     gpBXAudio->SayPathRemark(0xB);
                 }
                 break;
@@ -1520,7 +1520,7 @@ INCLUDE_ASM("ai/boarder", waitAtGate__8cBoarderi);
 #ifdef SKIP_ASM
 void cBoarder::waitAtGate(int flag)
 {
-    D_002852F8.getGame()->OverlayMan->showOverlay(0, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(0, -1);
     if (flag) {
         setControlState(8);
     } else {
@@ -1605,21 +1605,21 @@ INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
 void cBoarder::putAtGate(int flag)
 {
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     if (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28) {
         ASSERT(player);
         IsRidingFakie = 1;
         setDirection(player, IsRidingFakie, 3.1415927f);
     }
     if (flag) {
-        Unknown6CF4->play(0, 0, 5);
+        RiderAnim->play(0, 0, 5);
         GateRock.set(1.0f);
         KneeOffset = getStartGateKneeOffset();
     } else {
-        Unknown6CF4->play(0xE, 0, 5);
+        RiderAnim->play(0xE, 0, 5);
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->startIdle();
+    if (HairAnim) {
+        HairAnim->startIdle();
     }
 }
 #endif
@@ -1628,11 +1628,11 @@ INCLUDE_ASM("ai/boarder", stopRider__8cBoarderi);
 #ifdef SKIP_ASM
 void cBoarder::stopRider(int arg)
 {
-    if (Unknown6CF4) {
-        Unknown6CF4->reset();
+    if (RiderAnim) {
+        RiderAnim->reset();
     }
-    if (Unknown6CF8) {
-        Unknown6CF8->reset();
+    if (HairAnim) {
+        HairAnim->reset();
     }
     reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 = kFalse;
     setControlState(1);
@@ -1722,7 +1722,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
     Unknown5AE0 = this;
     Unknown700.setOwner(this);
     Unknown700.setBox(Unknown6E0);
-    D_00337C58->Unknown730->Unknown30->func_0014FA70(&Unknown700);
+    gpApplication->Unknown730->Unknown30->func_0014FA70(&Unknown700);
 }
 #endif
 #endif
@@ -1765,7 +1765,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
     Handler = this;
     BroadPhaseBox.setOwner(this);
     BroadPhaseBox.setBox(BoxCorners);
-    D_002852F8.getGame()->OverlapMan->addBox(&BroadPhaseBox);
+    gApplication.getGame()->OverlapMan->addBox(&BroadPhaseBox);
 }
 #endif
 
@@ -2132,7 +2132,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
 {
     Position = position;
     Velocity = velocity;
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     TerminalVelocity = 0.0f;
     resetOrientation();
     rotateOrientation(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), heading);
@@ -2185,24 +2185,24 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     Position.Vector.Z += height;
     AirPredictor.reset();
     if (!flag) {
-        if (Unknown6CF4) {
-            Unknown6CF4->reset();
+        if (RiderAnim) {
+            RiderAnim->reset();
         }
-        if (Unknown6CF8) {
-            Unknown6CF8->reset();
+        if (HairAnim) {
+            HairAnim->reset();
         }
     }
     if (entryOf(Entry)->Unknown28) {
         IsRidingFakie = 1;
-        if (Unknown6CF4) {
-            Unknown6CF4->HeadingOffset = minradian(3.1415927f);
-            Unknown6CF4->IsFlipped = kTrue;
+        if (RiderAnim) {
+            RiderAnim->HeadingOffset = minradian(3.1415927f);
+            RiderAnim->IsFlipped = kTrue;
         }
     } else {
         IsRidingFakie = 0;
-        if (Unknown6CF4) {
-            Unknown6CF4->HeadingOffset = minradian(0.0f);
-            Unknown6CF4->IsFlipped = kFalse;
+        if (RiderAnim) {
+            RiderAnim->HeadingOffset = minradian(0.0f);
+            RiderAnim->IsFlipped = kFalse;
         }
     }
     if (flag) {
@@ -2211,8 +2211,8 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     } else if (height > 0.0f) {
         setMotionState(1);
         setControlState(13);
-        if (Unknown6CF4) {
-            Unknown6CF4->play(0x52, 0, 5);
+        if (RiderAnim) {
+            RiderAnim->play(0x52, 0, 5);
         }
         AirPredictor.startLaunchIntoAir();
         TweakState = 3;
@@ -2373,23 +2373,23 @@ INCLUDE_ASM("ai/boarder", updateHairAnim__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::updateHairAnim()
 {
-    if (!Unknown6CF8 || ControlState == 1) {
+    if (!HairAnim || ControlState == 1) {
         return;
     }
-    if (D_002852F8.getGame()->AI->Tick % 18 != 0) {
+    if (gApplication.getGame()->AI->Tick % 18 != 0) {
         return;
     }
-    float speed = Unknown160;
+    float speed = Speed;
     if (speed < 138.88889f) {
-        Unknown6CF8->startIdle();
+        HairAnim->startIdle();
         return;
     }
     float forward = Velocity * copyYAxis(RiderMatrix);
     if (speed < 833.3333f) {
         if (forward < 0.0f) {
-            Unknown6CF8->startBackwardSlow();
+            HairAnim->startBackwardSlow();
         } else {
-            Unknown6CF8->startForwardSlow();
+            HairAnim->startForwardSlow();
         }
         return;
     }
@@ -2399,20 +2399,20 @@ void cBoarder::updateHairAnim()
     float upSize = fabsf(up);
     if (sideSize < upSize && upSize > 416.66666f) {
         if (up < 0.0f) {
-            Unknown6CF8->startFalling();
+            HairAnim->startFalling();
         } else {
-            Unknown6CF8->startRising();
+            HairAnim->startRising();
         }
     } else if (upSize < sideSize && sideSize > 416.66666f) {
         if (side < 0.0f) {
-            Unknown6CF8->startSideNegative();
+            HairAnim->startSideNegative();
         } else {
-            Unknown6CF8->startSidePositive();
+            HairAnim->startSidePositive();
         }
     } else if (forward < 0.0f) {
-        Unknown6CF8->startBackwardFast();
+        HairAnim->startBackwardFast();
     } else {
-        Unknown6CF8->startForwardFast();
+        HairAnim->startForwardFast();
     }
 }
 #endif
@@ -2498,7 +2498,7 @@ void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
         gpBXAudio->CheerFinish(this);
-        cGame* current = D_002852F8.getGame();
+        cGame* current = gApplication.getGame();
         int mode = getMode();
         FinishTime = static_cast<int>(reinterpret_cast<tBoarderAI*>(current->AI)->Unknown14 * 100.0f);
         if ((mode == 3 || mode == 5) && FinishTime == 0) {
@@ -2506,11 +2506,11 @@ void cBoarder::doFinishEvent()
         }
         ASSERT(FinishTime >= 0);
         if (ViewIndex >= 0) {
-            cGame* game = D_002852F8.getGame();
+            cGame* game = gApplication.getGame();
             if (game->LessonMan == 0) {
                 cReplay* replay = game->Replay;
                 if (!replay || !replay->isPlayback()) {
-                    D_002852F8.getGame()->OverlayMan->showOverlay(7, ViewIndex);
+                    gApplication.getGame()->OverlayMan->showOverlay(7, ViewIndex);
                 }
             }
         }
@@ -2675,15 +2675,15 @@ void cBoarder::flagEventPathCheckpoint(int amount)
             return;
         }
         NumCheckpoints++;
-        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown8C; i++) {
-            cBoarder* other = D_002852F8.getGame()->getRider(i);
+        for (int i = 0; i < reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown8C; i++) {
+            cBoarder* other = gApplication.getGame()->getRider(i);
             if (other != this && other->NumCheckpoints >= NumCheckpoints) {
                 return;
             }
         }
         float value = amount;
         getScoring()->evCheckpoint(1, value);
-        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
+        reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 += value;
     } else if (getMode() == 2 || getMode() == 4) {
         int points = getLead();
         getScoring()->evCheckpoint(0, points);
@@ -2697,7 +2697,7 @@ void cBoarder::flagEventTimeBonus(float value)
 {
     if (getMode() == 3 || getMode() == 5) {
         getScoring()->addTimeBonus(value);
-        reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 += value;
+        reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 += value;
     }
     gpBXAudio->PlayTimeBonusSound(value);
 }
@@ -2789,7 +2789,7 @@ int cBoarder::getRaceTime()
 {
     int value = FinishTime;
     if (value < 0) {
-        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown14 * 100.0f);
+        value = EA::Math::floatToInt(reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown14 * 100.0f);
     }
     return value > -1 ? value : 0;
 }
@@ -2880,16 +2880,16 @@ void cBoarder::SetTextureClamp(cBoarder* other)
     if (Unknown118 == 0) {
         Unknown118 = 1;
         Unknown128 = false;
-        Unknown11C = D_00337C58->Unknown730->Unknown1C->Tick;
+        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
         Unknown120 = other->Unknown460;
     } else if (Unknown120 == other->Unknown460) {
-        Unknown11C = D_00337C58->Unknown730->Unknown1C->Tick;
+        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
         Unknown128 = false;
     } else {
         func_0011EF00(0);
         Unknown118 = 1;
         Unknown128 = false;
-        Unknown11C = D_00337C58->Unknown730->Unknown1C->Tick;
+        Unknown11C = gpApplication->Unknown730->Unknown1C->Tick;
         Unknown120 = other->Unknown460;
     }
     if (Slots[Unknown120].Unknown10 >= 80.98926f) {
@@ -2954,7 +2954,7 @@ void cBoarder::func_0011EF00(int which)
 void cBoarder::func_0011EFD8()
 {
     if (Unknown118 != 0 && Unknown124 == kContactMedium && !Unknown128
-        && Unknown11C + 360.44952f < D_00337C58->Unknown730->Unknown1C->Tick) {
+        && Unknown11C + 360.44952f < gpApplication->Unknown730->Unknown1C->Tick) {
         func_0011EF00(0);
     }
 }
@@ -2986,9 +2986,9 @@ INCLUDE_ASM("ai/boarder", getLead__8cBoarder);
 #ifdef SKIP_ASM
 int cBoarder::getLead()
 {
-    int count = reinterpret_cast<tBoarderAI*>(D_002852F8.getGame()->AI)->Unknown8C;
+    int count = reinterpret_cast<tBoarderAI*>(gApplication.getGame()->AI)->Unknown8C;
     for (int i = 0; i < count; i++) {
-        cBoarder* other = D_002852F8.getGame()->getRider(i);
+        cBoarder* other = gApplication.getGame()->getRider(i);
         if ((RaceRanking == 0 && other->RaceRanking == 1) || (RaceRanking > 0 && other->RaceRanking == 0)) {
             float target = getTotalPathDistance();
             float otherRemaining = target - other->getDistanceLeft();
@@ -3041,7 +3041,7 @@ bool cBoarder::isRecord()
 void cBoarder::func_0011F3B8(int flag, float value)
 {
     if (flag) {
-        Unknown2C = D_00337C58->Unknown730->Unknown1C->Tick;
+        Unknown2C = gpApplication->Unknown730->Unknown1C->Tick;
         Unknown34 = value;
         Unknown30 = -1;
     } else {
@@ -3058,7 +3058,7 @@ void cBoarder::func_0011F3F8(int flag)
 {
     if (flag) {
         Unknown2C = -1;
-        Unknown30 = D_00337C58->Unknown730->Unknown1C->Tick;
+        Unknown30 = gpApplication->Unknown730->Unknown1C->Tick;
     } else {
         Unknown30 = -1;
     }
@@ -3681,8 +3681,8 @@ INCLUDE_ASM("ai/boarder", boarderFreeBlock__FPv);
 // The unit's copy of operator delete.
 void boarderFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

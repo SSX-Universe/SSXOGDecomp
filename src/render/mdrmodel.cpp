@@ -6,7 +6,7 @@
 #include "string.h"
 #include "object/railmannode.h" // tUVScrollModel, tWorldMaterial
 #include "object/objunknown346488.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 // A model loaded from an .mdr file and drawn as a world model is: the class is named in its allocation
 // ("cMdrModel_128"); the file's name isn't known. SSX Tricky has no counterpart. The functions from 0x21A870 on are
@@ -19,7 +19,7 @@ int sprintf(char* out, const char* format, ...); // libc
 int addShapeTextures(cCourseData* world, const char* name); // the first texture of a loaded .ssh
 extern cCourseData gCourseData;
 
-// This game's graphics objects, as far as this file calls them (render/unknown295e90.h has the classes; it is not
+// This game's graphics objects, as far as this file calls them (render/graphicsman.h has the classes; it is not
 // used here because object/railmannode.h, which has the model's types, comes with declarations of its own).
 
 
@@ -207,10 +207,10 @@ INCLUDE_ASM("render/mdrmodel", renderInstance__9cMdrModelPC15tInstanceRecordPC8t
 #ifdef SKIP_ASM
 void cMdrModel::renderInstance(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    D_002913B0.SetVu1Program(5, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
-    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
-    D_002913B0.SetVu1Program(0, 0);
+    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -218,9 +218,9 @@ INCLUDE_ASM("render/mdrmodel", drawModel__9cMdrModelPC15tInstanceRecordPC8t4Matr
 #ifdef SKIP_ASM
 void cMdrModel::drawModel(const tInstanceRecord* inst, const t4Matrix* matrix)
 {
-    D_002913B0.SetVu1Program(5, 0);
-    D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
+    gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(File), Materials, inst, matrix, 0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 

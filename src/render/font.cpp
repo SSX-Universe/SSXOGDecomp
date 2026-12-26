@@ -8,7 +8,7 @@
 #include "stdarg.h"
 #include "string.h"
 #include "bxassert.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "util/menu.h"
 
 // The rest of cFont (the constructors, loadFont and purge are the unit before). SSX Tricky's render/font has the
@@ -233,7 +233,7 @@ void cFont::downloadTexture(const SHAPE* shape)
         palette[i * 4 + 3] = (i << 7) / 15;
     }
 
-    TextureID = D_00295E90.AddTexture(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
+    TextureID = gGraphicsMan.AddTexture(pixels, TextureWidth, TextureHeight, 0, 4, "font", palette, 1, 0);
     delete[] pixels;
     delete[] palette;
 }
@@ -450,14 +450,14 @@ void cFont::text(float x, float y, const char* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    D_00295E90.BoarderRenderSetTexture(TextureID, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.BoarderRenderSetTexture(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
     float scaleU = 1.0f / TextureHeight;
     float scaleV = 1.0f / TextureWidth;
-    D_002913B0.computeNetMatrix();
-    unsigned long* start = D_002913B0.VifPtr;
+    gPS2GraphicsMan.computeNetMatrix();
+    unsigned long* start = gPS2GraphicsMan.VifPtr;
     unsigned long* out = start + 10;
     int count = 0;
     for (; *str; str++) {
@@ -469,13 +469,13 @@ void cFont::text(float x, float y, const char* str, float scale)
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
                             gShapeRenderer.Depth, 1.0f);
-            t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
+            t4Vector projected = gPS2GraphicsMan.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
             projected.y() *= inverseW;
             projected.w() = inverseW;
-            t4Vector extent(D_002913B0.ScreenMatrix.M[0][0] * half.Vector.X * inverseW,
-                            D_002913B0.ScreenMatrix.M[1][1] * half.Vector.Y * inverseW, 0.0f, 0.0f);
+            t4Vector extent(gPS2GraphicsMan.ScreenMatrix.M[0][0] * half.Vector.X * inverseW,
+                            gPS2GraphicsMan.ScreenMatrix.M[1][1] * half.Vector.Y * inverseW, 0.0f, 0.0f);
             t4Vector topLeft = projected - extent;
             t4Vector bottomRight = projected + extent;
             *out++ = floatBits(uv0.Vector.X) | static_cast<long>(floatBits(uv0.Vector.Y)) << 32;
@@ -492,7 +492,7 @@ void cFont::text(float x, float y, const char* str, float scale)
     int green = static_cast<int>(gShapeRenderer.Colour.G * 128.0f);
     int blue = static_cast<int>(gShapeRenderer.Colour.B * 128.0f);
     int alpha = static_cast<int>(gShapeRenderer.Colour.A * 128.0f);
-    D_002913B0.VifPtr = out + 2;
+    gPS2GraphicsMan.VifPtr = out + 2;
     start[0] = 0x10000000 | (count * 2 + 4);
     start[1] = 0;
     start[2] = 0;
@@ -503,7 +503,7 @@ void cFont::text(float x, float y, const char* str, float scale)
     start[7] = static_cast<unsigned long>(red) | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 | static_cast<unsigned long>(alpha) << 24 | static_cast<unsigned long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
-    D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
+    gPS2GraphicsMan.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif
 
@@ -516,14 +516,14 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
 {
     float scaleX = scale * ScaleX;
     float scaleY = scale * ScaleY;
-    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    D_00295E90.BoarderRenderSetTexture(TextureID, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.BoarderRenderSetTexture(TextureID, 1);
     x += OffsetX * scaleX;
     y += OffsetY * scaleY;
     float scaleU = 1.0f / TextureHeight;
     float scaleV = 1.0f / TextureWidth;
-    D_002913B0.computeNetMatrix();
-    unsigned long* start = D_002913B0.VifPtr;
+    gPS2GraphicsMan.computeNetMatrix();
+    unsigned long* start = gPS2GraphicsMan.VifPtr;
     unsigned long* out = start + 10;
     int count = 0;
     for (; *str; str++) {
@@ -535,13 +535,13 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
             t2Vector half(glyph->width * scaleX * 0.5f, glyph->height * scaleY * 0.5f);
             t4Vector centre(x + glyph->xoffset * scaleX + half.Vector.X, y + glyph->yoffset * scaleY + half.Vector.Y,
                             gShapeRenderer.Depth, 1.0f);
-            t4Vector projected = D_002913B0.ScreenNetMatrix.matrix() * centre;
+            t4Vector projected = gPS2GraphicsMan.ScreenNetMatrix.matrix() * centre;
             float inverseW = 1.0f / projected.w();
             projected.x() *= inverseW;
             projected.y() *= inverseW;
             projected.w() = inverseW;
-            t4Vector extent(D_002913B0.ScreenMatrix.M[0][0] * half.Vector.X * inverseW,
-                            D_002913B0.ScreenMatrix.M[1][1] * half.Vector.Y * inverseW, 0.0f, 0.0f);
+            t4Vector extent(gPS2GraphicsMan.ScreenMatrix.M[0][0] * half.Vector.X * inverseW,
+                            gPS2GraphicsMan.ScreenMatrix.M[1][1] * half.Vector.Y * inverseW, 0.0f, 0.0f);
             t4Vector topLeft = projected - extent;
             t4Vector bottomRight = projected + extent;
             *out++ = floatBits(uv0.Vector.X) | static_cast<long>(floatBits(uv0.Vector.Y)) << 32;
@@ -558,7 +558,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     int green = static_cast<int>(gShapeRenderer.Colour.G * 128.0f);
     int blue = static_cast<int>(gShapeRenderer.Colour.B * 128.0f);
     int alpha = static_cast<int>(gShapeRenderer.Colour.A * 128.0f);
-    D_002913B0.VifPtr = out + 2;
+    gPS2GraphicsMan.VifPtr = out + 2;
     start[0] = 0x10000000 | (count * 2 + 4);
     start[1] = 0;
     start[2] = 0;
@@ -569,7 +569,7 @@ void cFont::text(float x, float y, const unsigned short* str, float scale)
     start[7] = static_cast<unsigned long>(red) | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 | static_cast<unsigned long>(alpha) << 24 | static_cast<unsigned long>(floatBits(1.0f)) << 32;
     start[8] = static_cast<unsigned long>(count) | (1UL << 15) | (1UL << 58) | (4UL << 60);
     start[9] = 0x5252;
-    D_002913B0.mDrawStateMan->AddDMA(start, out, 0);
+    gPS2GraphicsMan.mDrawStateMan->AddDMA(start, out, 0);
 }
 #endif
 
@@ -600,23 +600,23 @@ void cFont::textCentredShadowed(float x, float y, float value, const unsigned sh
 #endif
 
 // This file's copies of two of the graphics manager's inline functions.
-INCLUDE_ASM("render/font", fontSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("render/font", fontSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::fontSetTexture(int textureId, int context)
+void cGraphicsMan::fontSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("render/font", fontSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("render/font", fontSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::fontSetBlendMode(int value)
+void cGraphicsMan::fontSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
@@ -625,8 +625,8 @@ INCLUDE_ASM("render/font", fontFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void fontFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -640,8 +640,8 @@ INCLUDE_ASM("render/font", fontFreeArray__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void fontFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

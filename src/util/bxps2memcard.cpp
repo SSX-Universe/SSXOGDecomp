@@ -7,7 +7,7 @@
 #include "string.h"
 #include "util/bxps2memcard.h"
 
-class cUnknownTextTable;
+class cTextTable;
 
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
@@ -18,16 +18,16 @@ unsigned short* copyText(unsigned short* dest, const unsigned short* src); // co
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
 void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
 const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
 // layout, so it is not included here.)
-struct tUnknown2852F8 {
+struct tApplicationView {
     /* 0x000 */ int Unknown000;
-    /* 0x004 */ cUnknownTextTable* TextTable;
+    /* 0x004 */ cTextTable* TextTable;
     /* 0x008 */ char Unknown008[0x780];
 };
-extern tUnknown2852F8 D_002852F8;
+extern tApplicationView gApplication;
 
 // What the last sceMcGetInfo returned (the card's type, free space and format flag) and the result of the last
 // libmc call. Tricky's D_00345F4C, D_00345F50, D_00345F58 and D_00345F54.
@@ -848,7 +848,7 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
         if (!IsAvailable(device) || State == 3) {
             widenText(text, "");
         } else {
-            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
+            copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8C));
         }
         return;
     }
@@ -857,10 +857,10 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
     case -7:
     case -5 ... -3:
     case -1:
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8E));
         break;
     case -2:
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8C));
         break;
     case 0: {
         USTR_asciisprintf(text, "(%d KB Free)", GetFreeSpace(device) >? 0); // the maximum (a g++ operator)
@@ -912,15 +912,15 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
     if (State == 3 || isReadingDir()) {
         widenText(text, "");
     } else if (!IsAvailable(Device)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x7E));
     } else if (!IsFormatted(Device)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x91));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x91));
     } else if (Files[slot].Broken) {
         copyText(text, Files[slot].Title);
     } else if (Files[slot].Disabled) {
         copyText(text, getUnquotedString(0xB7));
     } else if (!HasFileName(slot)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x7E));
     } else {
         copyText(text, Files[slot].Title);
     }
@@ -953,7 +953,7 @@ INCLUDE_ASM("util/bxps2memcard", SetBrokenFile__11cPS2MemCardi);
 void cPS2MemCard::SetBrokenFile(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
-    copyText(Files[slot].Title, LOCALE_getstr(D_002852F8.TextTable, 0xC9));
+    copyText(Files[slot].Title, LOCALE_getstr(gApplication.TextTable, 0xC9));
     Files[slot].Broken = 1;
 }
 #endif
@@ -1429,8 +1429,8 @@ INCLUDE_ASM("util/bxps2memcard", memCardFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls it.
 void memCardFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

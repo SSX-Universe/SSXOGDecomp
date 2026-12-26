@@ -14,7 +14,7 @@ public:
     void putAt(const t4Vector& position, const t4Vector& arg2, float arg4, float arg5, int arg3);
 
     /* 0x0000 */ char Unknown0000[0x6CF4];
-    /* 0x6CF4 */ cRiderAnim* Unknown6CF4; // its animation player
+    /* 0x6CF4 */ cRiderAnim* RiderAnim; // its animation player
 };
 
 #endif
@@ -45,12 +45,12 @@ void CamAnimation::start(int rider, bool flag, const t4Vector& position, float v
     Angle = value;
     Index = 0;
     Rider = rider;
-    cBoarder* boarder = D_002852F8.getGame()->getRider(rider);
+    cBoarder* boarder = gApplication.getGame()->getRider(rider);
     int animation = Animations->Ids[Index];
     if (animation) {
-        if (boarder->Unknown6CF4) {
+        if (boarder->RiderAnim) {
             IsPlaying = kTrue;
-            boarder->Unknown6CF4->play(animation, 0, 5);
+            boarder->RiderAnim->play(animation, 0, 5);
         }
     } else {
         IsPlaying = kFalse;
@@ -62,18 +62,18 @@ INCLUDE_ASM("camera/camanimation", update__12CamAnimation);
 #ifdef SKIP_ASM
 void CamAnimation::update()
 {
-    cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
+    cBoarder* boarder = gApplication.getGame()->getRider(Rider);
     if (IsPlaced) {
         t4Vector zero(0.0f, 0.0f, 0.0f, 0.0f);
         boarder->putAt(Position, zero, Angle, 0.0f, 1);
     }
-    if (boarder->Unknown6CF4) {
-        if (boarder->Unknown6CF4->getClipProgress() >= 1.0f) {
+    if (boarder->RiderAnim) {
+        if (boarder->RiderAnim->getClipProgress() >= 1.0f) {
             Index++;
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            boarder->Unknown6CF4->play(Animations->Ids[Index], 0, 5);
+            boarder->RiderAnim->play(Animations->Ids[Index], 0, 5);
         }
     }
 }
@@ -83,8 +83,8 @@ INCLUDE_ASM("camera/camanimation", isDone__12CamAnimation);
 #ifdef SKIP_ASM
 bool CamAnimation::isDone()
 {
-    cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
-    if (boarder && boarder->Unknown6CF4 && boarder->Unknown6CF4->getClipProgress() < 1.0f) {
+    cBoarder* boarder = gApplication.getGame()->getRider(Rider);
+    if (boarder && boarder->RiderAnim && boarder->RiderAnim->getClipProgress() < 1.0f) {
         return false;
     }
     return true;
@@ -106,8 +106,8 @@ INCLUDE_ASM("camera/camanimation", camAnimationFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void camAnimationFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

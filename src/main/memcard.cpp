@@ -14,8 +14,8 @@ void formatText(unsigned short* dest, const unsigned short* format, ...);
 unsigned short* widenText(unsigned short* dest, const char* src);
 extern "C" int sprintf(char* dest, const char* format, ...);
 extern "C" int MEM_checksum(const void* data, int size); // a checksum of the block
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // What the save holds: its last two words mark and check it.
@@ -25,7 +25,7 @@ struct tMemCardSettingsBlock {
     int Magic;
 };
 extern cGameData gGameData;
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 struct tMemCardTrackName {
     char Unknown00[8];
     const char* Unknown08;
@@ -89,7 +89,7 @@ void cMCOverlayManager::setTitleString(int slot)
     char title[0x40];
     if (Unknown00 == 0) {
         char name[0x10];
-        libc__strcpy_newlib_(name, (gVenueRecords + D_0027B810.Track)->Unknown08);
+        libc__strcpy_newlib_(name, (gVenueRecords + gRoster.Track)->Unknown08);
         sprintf(title, "SSX Replay%d %s", slot + 1, name);
     } else {
         strcpy(title, "SSX Game/Options");
@@ -366,7 +366,7 @@ void cMCOverlayManager::getSlotText(int slot, unsigned short* title)
         Unknown16C->GetTitleString(slot, title);
     } else {
         if (Unknown16C->IsFileSlotDisabled(slot)) {
-            copyText(title, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x7E));
+            copyText(title, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7E));
         } else {
             Unknown16C->GetTitleString(slot, title);
         }
@@ -1905,8 +1905,8 @@ INCLUDE_ASM("main/memcard", memcardFreeBlock__FPv);
 // The same code as operator delete, once more.
 void memcardFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

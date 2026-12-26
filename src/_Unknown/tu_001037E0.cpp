@@ -37,7 +37,7 @@ static inline const tRiderScoreState* getScoreState(const cBoarder* rider)
 {
     return reinterpret_cast<const tRiderScoreState*>(reinterpret_cast<const char*>(rider) + 0x8370);
 }
-extern tRaceSettingsView D_0027B810;
+extern tRaceSettingsView gRoster;
 extern cPathSys gPaths;
 extern "C" void SORT_shell(int count, int* keys, int* order);
 
@@ -97,7 +97,7 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     int i;
     int order[6];
     int keys[6];
-    int mode = D_0027B810.Mode;
+    int mode = gRoster.Mode;
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         order[i] = i;
         const tScoreView* score = &getScoreState(ai.Boarders[i])->View;

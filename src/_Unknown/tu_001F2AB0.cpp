@@ -36,7 +36,7 @@ struct tSpeechRiderInfo {
 // Descriptive name: the game's replay (as in sound/bxspeech).
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -294,7 +294,7 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 void cBXAudio::SayPathRemark(int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
-        if (D_002852F8.getGame()->AI->getNumRiders() != 1) {
+        if (gApplication.getGame()->AI->getNumRiders() != 1) {
             int tracks = 0;
             int kinds = 0;
             int events = 0;

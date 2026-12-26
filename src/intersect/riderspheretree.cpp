@@ -8,7 +8,7 @@
 #include "render/bxps2tex.h"
 #include "render/ps2graphicsman.h"
 #include "string.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 extern const float D_002BD400[18]; // the masses of a boarder's collision spheres
 
@@ -536,10 +536,10 @@ INCLUDE_ASM("intersect/riderspheretree", Draw__C18cBoarderSphereTree);
 // Draws the bounding sphere (blue) and the active spheres (red).
 void cBoarderSphereTree::Draw() const
 {
-    D_00295E90.DrawSphere(boundCen, boundRad, tARGB(1.0f, 0.0f, 0.0f, 1.0f), -1);
+    gGraphicsMan.DrawSphere(boundCen, boundRad, tARGB(1.0f, 0.0f, 0.0f, 1.0f), -1);
     for (int i = 0; i < Count; i++) {
         if (sphMask & (1 << i)) {
-            D_00295E90.DrawSphere(Spheres[i].Center, Spheres[i].Radius, tARGB(1.0f, 1.0f, 0.0f, 0.0f), -1);
+            gGraphicsMan.DrawSphere(Spheres[i].Center, Spheres[i].Radius, tARGB(1.0f, 1.0f, 0.0f, 0.0f), -1);
         }
     }
 }
@@ -561,8 +561,8 @@ INCLUDE_ASM("intersect/riderspheretree", riderSphereTreeFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls it.
 void riderSphereTreeFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

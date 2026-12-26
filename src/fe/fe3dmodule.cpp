@@ -5,7 +5,7 @@
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "realmem.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "sound/bxaudio.h"
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
@@ -13,7 +13,7 @@
 #include "ai/ai.h"
 #include "main/gametable.h"
 #include "math/eamath.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 extern cGameData gGameData;
 void setTweenTime(float value, float period);
 extern float gTweenTime;
@@ -31,9 +31,9 @@ struct tFE3DHistory { // a screen to go back to; descriptive name
 extern tFE3DHistory gFE3DHistory[];
 class cCourseData;
 extern cCourseData gCourseData;
-extern cUnknown295E90 D_00295E90;
+extern cGraphicsMan gGraphicsMan;
 extern "C" void freeCourse(cCourseData* table);
-extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 t3Vector matrixToAngles(const tDrawMatrix* matrix);
 float arcTangent2(float y, float x);
 void wrapAngle(float* angle);
@@ -77,8 +77,8 @@ cBoarder* __8cBoarder(void* memory);
 }
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-extern "C" void func_00131838(cUnknown295E90* graphics);
-extern "C" void PopViewport(cUnknown295E90* manager);
+extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void PopViewport(cGraphicsMan* manager);
 extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
@@ -189,7 +189,7 @@ tFE3DModule::tFE3DModule()
     Unknown36C = 0.7853982f;
     Camera.Position = t3Vector(0.0f, -5000.0f, 5000.0f);
     UnknownScreen48C = 0;
-    D_002913B0.Widescreen = kFalse;
+    gPS2GraphicsMan.Widescreen = kFalse;
     UnknownScreen488 = 0;
     Camera.Yaw = 0.0f;
     Camera.Pitch = 0.0f;
@@ -244,8 +244,8 @@ INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 int tFE3DModule::run()
 {
     if (gGameData.Unknown1670 & 1) {
-        D_002852F8.func_001839D0(1);
-        D_002852F8.func_001839D0(0);
+        gApplication.func_001839D0(1);
+        gApplication.func_001839D0(0);
     }
     loadFrontEnd(this);
     ASSERT(!(gGameData.Unknown1670 & 4));
@@ -253,12 +253,12 @@ int tFE3DModule::run()
     Unknown4 = 0;
     if (!D_002C48B0) {
         D_002C48B0 = 1;
-        D_002852F8.endLoadModule();
+        gApplication.endLoadModule();
         blankForMovie();
         playMovie("data/video/big_5_7.mpc");
-        D_002852F8.func_001839D0(1);
+        gApplication.func_001839D0(1);
         playMovie("data/video/ssx_5_7.mpc");
-        D_002852F8.func_001839D0(0);
+        gApplication.func_001839D0(0);
         restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
@@ -274,10 +274,10 @@ int tFE3DModule::run()
         UnknownScreen488 = screen;
         screen->activate();
     }
-    D_002852F8.endLoadModule();
-    D_00295E90.ModuleUploadTextures();
-    D_002852F8.func_001839D0(1);
-    Unknown8 = D_002852F8.Unknown6DC;
+    gApplication.endLoadModule();
+    gGraphicsMan.ModuleUploadTextures();
+    gApplication.func_001839D0(1);
+    Unknown8 = gApplication.Unknown6DC;
     int first = 1;
     while (1) {
         gAnimBankMan.updateStreaming();
@@ -302,7 +302,7 @@ int tFE3DModule::run()
                 }
                 UnknownScreen488->animate();
             }
-        } while (!Unknown0 && (first || !D_002913B0.IsFrameReady()));
+        } while (!Unknown0 && (first || !gPS2GraphicsMan.IsFrameReady()));
         if (Unknown0) {
             break;
         }
@@ -310,7 +310,7 @@ int tFE3DModule::run()
         SYNCTASK_run(0);
         renderFrontEnd(this);
     }
-    D_002852F8.func_001839D0(0);
+    gApplication.func_001839D0(0);
     return Unknown4;
 }
 
@@ -433,8 +433,8 @@ static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
 {
-    int frames = D_002852F8.Unknown6DC - module->Unknown8;
-    module->Unknown8 = D_002852F8.Unknown6DC;
+    int frames = gApplication.Unknown6DC - module->Unknown8;
+    module->Unknown8 = gApplication.Unknown6DC;
     float& rate = module->UnknownC;
     if (frames > 0) {
         rate = rate * 0.95f + 60.0f / frames * 0.05f;
@@ -445,10 +445,10 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     if (!module->Unknown484) {
         return;
     }
-    float width = D_00295E90.getWidth();
-    float height = D_00295E90.getHeight();
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    func_00131958(&D_00295E90, module->Unknown36C, 1.0f, 7500.0f);
+    float width = gGraphicsMan.getWidth();
+    float height = gGraphicsMan.getHeight();
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    func_00131958(&gGraphicsMan, module->Unknown36C, 1.0f, 7500.0f);
     t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
     const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->Unknown498.Current->Object->Unknown50);
     t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
@@ -471,41 +471,41 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
         view.translate(t4Vector(-eye, 1.0f));
     }
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
     *reinterpret_cast<t3Vector*>(module->Unknown498.Current->Object->UnknownFC) = angles;
-    D_00295E90.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(0);
     listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
     clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
-    func_00131838(&D_00295E90);
+    func_00131838(&gGraphicsMan);
     tLightMats lights;
     setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
                  t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-    int saved = D_00295E90.getAlphaSort();
-    D_00295E90.SetAlphaSort(2, 0);
+    int saved = gGraphicsMan.getAlphaSort();
+    gGraphicsMan.SetAlphaSort(2, 0);
     gShapeRenderer.setDepth(2.0f);
-    D_00295E90.SetDrawLayer(8);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetDrawLayer(8);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
     renderObjectList(&module->Unknown4C8, &lights);
     module->UnknownScreen488->update();
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetDrawLayer(0xC);
     module->UnknownScreen488->draw(&module->Unknown434);
     module->UnknownScreen488->drawHelp();
-    D_00295E90.pushView();
-    D_00295E90.pushMatrix();
-    float flatWidth = D_00295E90.getWidth();
-    float flatHeight = D_00295E90.getHeight();
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
-    D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
-    D_00295E90.CurrentView->identity();
-    D_002913B0.setView(*D_00295E90.CurrentView);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.pushView();
+    gGraphicsMan.pushMatrix();
+    float flatWidth = gGraphicsMan.getWidth();
+    float flatHeight = gGraphicsMan.getHeight();
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
+    gGraphicsMan.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
+    gGraphicsMan.CurrentView->identity();
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
     switch (module->Unknown4EC) {
     case 1:
         module->Unknown4F0 -= frames / 60.0f * 8.0f;
@@ -513,17 +513,17 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             debug_printf("Load Next Screen called\n");
             module->Unknown4EC = 3;
             module->switchScreen();
-            module->Unknown8 = D_002852F8.Unknown6DC;
+            module->Unknown8 = gApplication.Unknown6DC;
         }
         module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
         if (module->Unknown4F4) {
-            D_00295E90.SetDrawLayer(0x13);
-            D_00295E90.SetBlendMode(3);
-            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.SetBlendMode(3);
+            gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
             gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            setFade(&D_002913B0, 1.0f - module->Unknown4F0);
+            setFade(&gPS2GraphicsMan, 1.0f - module->Unknown4F0);
         }
         break;
     case 3:
@@ -541,13 +541,13 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         }
         module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
         if (module->Unknown4F4) {
-            D_00295E90.SetDrawLayer(0x13);
-            D_00295E90.SetBlendMode(3);
-            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.SetBlendMode(3);
+            gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
             gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            setFade(&D_002913B0, hermite(1.0f, 0.0f, 0.0f, -1.0f, module->Unknown4F0));
+            setFade(&gPS2GraphicsMan, hermite(1.0f, 0.0f, 0.0f, -1.0f, module->Unknown4F0));
         }
         break;
     case 2:
@@ -556,10 +556,10 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             black.R = 0.0f;
             black.G = 0.0f;
             black.B = 0.0f;
-            setClearColour(&D_002913B0, black);
+            setClearColour(&gPS2GraphicsMan, black);
         }
         module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
-        setFade(&D_002913B0, 0.0f);
+        setFade(&gPS2GraphicsMan, 0.0f);
         setLightMats(&lights, t4Vector(module->Unknown4F0, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                      t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                      t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
@@ -567,10 +567,10 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
         module->Unknown4F4 = 0;
         break;
     }
-    PopViewport(&D_00295E90);
-    D_00295E90.popMatrix();
-    D_00295E90.SetAlphaSort(saved, 0);
-    D_00295E90.ModuleDrawFrame();
+    PopViewport(&gGraphicsMan);
+    gGraphicsMan.popMatrix();
+    gGraphicsMan.SetAlphaSort(saved, 0);
+    gGraphicsMan.ModuleDrawFrame();
 }
 
 #endif
@@ -635,11 +635,11 @@ INCLUDE_ASM("fe/fe3dmodule", drawFrameRate);
 // Draws the frame rate.
 extern "C" void drawFrameRate(tFE3DModule* module)
 {
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, 640.0f, 480.0f);
+    gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     matrix->identity();
-    D_002913B0.setView(*matrix);
+    gPS2GraphicsMan.setView(*matrix);
     tRGB colour(0.859375f, 0.15625f, 0.05859375f);
     gShapeRenderer.setColour(colour);
     text__5cFontiiPCce(&module->Unknown3CC, 10, 34,
@@ -714,7 +714,7 @@ struct tFECourse {
 };
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
-    D_00295E90.ModuleInitTextures(0);
+    gGraphicsMan.ModuleInitTextures(0);
     loadCourse(&gCourseData, -1);
     for (int i = 0; i < reinterpret_cast<tFECourse&>(gCourseData).getNumGroups(); i++) {
         tFEGroup* group = reinterpret_cast<tFECourse&>(gCourseData).getSection(i);
@@ -746,7 +746,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     locale->ScaleY = 1.0f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     module->Unknown468 =
-        D_00295E90.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
+        gGraphicsMan.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
         tUnknown1E9478 loader;
@@ -768,7 +768,7 @@ void tFE3DModule::unloadFrontEnd()
     freeCourse(&gCourseData);
     Unknown4C8.remAll();
     Unknown498.remAll();
-    D_00295E90.ModulePurgeTextures();
+    gGraphicsMan.ModulePurgeTextures();
     if (UnknownScreen488) {
         UnknownScreen488->deactivate();
         delete UnknownScreen488;
@@ -1089,107 +1089,107 @@ void c2DRender::setColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModulePurgeTextures__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModulePurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModulePurgeTextures()
+void cGraphicsMan::ModulePurgeTextures()
 {
-    D_002913B0.PurgeTextures();
+    gPS2GraphicsMan.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModuleUploadTextures__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModuleUploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModuleUploadTextures()
+void cGraphicsMan::ModuleUploadTextures()
 {
-    D_002913B0.UploadTextures();
+    gPS2GraphicsMan.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModuleInitTextures__14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", ModuleInitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModuleInitTextures(int value)
+void cGraphicsMan::ModuleInitTextures(int value)
 {
-    D_002913B0.InitTextures(value);
+    gPS2GraphicsMan.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void moduleSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void moduleSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetTextureClamp__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetTextureClamp__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void moduleSetTextureClamp(cUnknown295E90* graphics, int value)
+void moduleSetTextureClamp(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetTextureClamp(value, 1);
+    gPS2GraphicsMan.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetAlphaSort__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void moduleSetAlphaSort(cUnknown295E90* graphics, int value, int value2)
+void moduleSetAlphaSort(cGraphicsMan* graphics, int value, int value2)
 {
-    D_002913B0.SetAlphaSort(value, value2);
+    gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void moduleSetDrawLayer(cUnknown295E90* graphics, int layer)
+void moduleSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetPixelTest__FP14cUnknown295E90iif);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void moduleSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
+void moduleSetPixelTest(cGraphicsMan* graphics, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetDepthMask__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void moduleSetDepthMask(cUnknown295E90* graphics, int value)
+void moduleSetDepthMask(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dmodule", moduleSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void moduleSetBlendMode(cUnknown295E90* graphics, int value)
+void moduleSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", moduleApplyView__FP14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", moduleApplyView__FP12cGraphicsMan);
 #ifdef SKIP_ASM
-void moduleApplyView(cUnknown295E90* graphics)
+void moduleApplyView(cGraphicsMan* graphics)
 {
-    D_002913B0.ApplyView();
+    gPS2GraphicsMan.ApplyView();
 }
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", modulePopViewport);
 #ifdef SKIP_ASM
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
-extern "C" void modulePopViewport(cUnknown295E90* graphics)
+extern "C" void modulePopViewport(cGraphicsMan* graphics)
 {
     ASSERT(graphics);
     ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
-    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
+    cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1200,7 +1200,7 @@ extern "C" void modulePopViewport(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
+        cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1208,42 +1208,42 @@ extern "C" void modulePopViewport(cUnknown295E90* graphics)
         current.Bottom = bottom;
         current.ZNear = zNear;
         current.ZFar = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+        gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
                                  current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportPerspective__14cUnknown295E90fff);
+INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModuleSetViewportPerspective(float fov, float zNear, float zFar)
+void cGraphicsMan::ModuleSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
     view.Fov = fov;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dmodule", ModuleSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModuleSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ModuleSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", ModuleDrawFrame__14cUnknown295E90);
+INCLUDE_ASM("fe/fe3dmodule", ModuleDrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModuleDrawFrame()
+void cGraphicsMan::ModuleDrawFrame()
 {
-    D_002913B0.DrawFrame();
+    gPS2GraphicsMan.DrawFrame();
 }
 #endif
 
@@ -1255,8 +1255,8 @@ INCLUDE_ASM("fe/fe3dmodule", moduleFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void moduleFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

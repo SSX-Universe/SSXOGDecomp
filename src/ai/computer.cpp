@@ -23,7 +23,7 @@ struct tComputerSettings {
     /* 0x000 */ char Unknown000[0x278];
     /* 0x278 */ int Mode;
 };
-extern tComputerSettings D_0027B810;
+extern tComputerSettings gRoster;
 
 // Descriptive name: whether a roll of 0 to 99, less 16, comes out below a rider's skill.
 static inline bool rollSkill(int skill)
@@ -234,7 +234,7 @@ INCLUDE_ASM("ai/computer", getGateCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
 void cComputer::getGateCmd(tControlCmd* cmd)
 {
-    float left = -D_002852F8.getGame()->AI->EventTimer;
+    float left = -gApplication.getGame()->AI->EventTimer;
     if (left < (mAccuracy == 1.0f ? 30.0f : mAccuracy / 3.2585914f * 30.0f)) {
         cmd->GateCmd.Anticipate = kFullStick;
         return;
@@ -263,7 +263,7 @@ void cComputer::getPrewindCmd(tControlCmd* cmd)
     for (int i = 0; i < count; i++) {
         if (events[i]->Type == 14) {
             if (mask & 0x4000) {
-                if (Unknown160 < mDesiredSpeed - 138.88889f) {
+                if (Speed < mDesiredSpeed - 138.88889f) {
                     cmd->PrewindCmd.BoostHeld = 1;
                 }
                 cmd->PrewindCmd.JumpHeld = 1;
@@ -508,14 +508,14 @@ bool cComputer::checkForPunching(int* side)
     if (ExtraAnim == kExtraAnim_PunchLeft || ExtraAnim == kExtraAnim_PunchRight) {
         return false;
     }
-    if (D_002852F8.getGame()->AI->Tick % 60 != 0) {
+    if (gApplication.getGame()->AI->Tick % 60 != 0) {
         return false;
     }
     float roll = _AIrand() % 100;
     if (20.0f < roll * (mAccuracy != 1.0f ? 1.0f - mAccuracy / 61.050213f : 0.0f)) {
         return false;
     }
-    if (D_0027B810.Mode == 0) {
+    if (gRoster.Mode == 0) {
         int skill = Entry->Stats[1];
         if (!(static_cast<int>(_AIrand() % 100 - 90) < skill)) {
             return false;
@@ -526,7 +526,7 @@ bool cComputer::checkForPunching(int* side)
             return false;
         }
     }
-    for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (i != AIIndex && Slots[i].XYDist < 200.0f) {
             float across = minradian(Heading - Slots[i].Theta);
             if (0.523598790f < EA::Math::fAbs(across) && EA::Math::fAbs(across) < 2.61799383f) {
@@ -548,11 +548,11 @@ bool cComputer::checkForTargets(int* value)
             mTargetID = -1;
         }
     }
-    if (mTargetID < 0 && PathDistXY < 450.0f && D_002852F8.getGame()->AI->Tick % 12 == 0) {
+    if (mTargetID < 0 && PathDistXY < 450.0f && gApplication.getGame()->AI->Tick % 12 == 0) {
         float best = 1e10f;
-        for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
+        for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
             if (i != AIIndex) {
-                cBoarder* other = D_002852F8.getGame()->getRider(i);
+                cBoarder* other = gApplication.getGame()->getRider(i);
                 if (other->Entry->Unknown50 == Entry->Unknown50 && other->Entry->Unknown50 != 8) {
                     continue;
                 }
@@ -582,7 +582,7 @@ INCLUDE_ASM("ai/computer", checkForAttack__9cComputeri);
 #ifdef SKIP_ASM
 bool cComputer::checkForAttack(int index)
 {
-    if (D_0027B810.Mode == 0) {
+    if (gRoster.Mode == 0) {
         return true;
     }
     if (Slots[index].Unknown0C > reinterpret_cast<tComputerEntry*>(Entry)->Unknown1C * 0.0f) {
@@ -640,7 +640,7 @@ bool cComputer::checkForReset()
         mWanderTime++;
     } else if (MotionState == MS_Railslide && mBadHeadingTime > 0) {
         return true;
-    } else if (D_0027B810.Mode == 0) {
+    } else if (gRoster.Mode == 0) {
         if (PathDistXY < 1500.0f) {
             mWanderTime = 0;
         } else {
@@ -719,7 +719,7 @@ void cComputer::setupCrouch(tControlCmd* cmd)
     } else {
         scale = mAccuracy / 2.211699f;
     }
-    if (Unknown160 < 833.3333f) {
+    if (Speed < 833.3333f) {
         scale = 1.0f;
     }
     cmd->CruiseCmd.CruiseCrouch = static_cast<int>(scale * 31.0f);
@@ -737,7 +737,7 @@ void cComputer::setupRecklessCrouch(tControlCmd* cmd)
     } else {
         scale = mAccuracy / 2.211699f;
     }
-    if (Unknown160 < 833.3333f) {
+    if (Speed < 833.3333f) {
         scale = 1.0f;
     }
     cmd->CruiseCmd.CruiseCrouch = static_cast<int>(scale * 31.0f);
@@ -775,7 +775,7 @@ INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
 #ifdef SKIP_ASM
 void cComputer::updateSkill()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     if (game->AI->Tick % 60 == 0) {
         int index = CheckID;
         if (index < 0) {
@@ -947,8 +947,8 @@ INCLUDE_ASM("ai/computer", computerFreeBlock);
 // This file's copy of the memory header's inline that frees a block.
 extern "C" void computerFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

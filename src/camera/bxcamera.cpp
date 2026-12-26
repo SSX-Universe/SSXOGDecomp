@@ -245,9 +245,9 @@ extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider)
     }
     camera->Targets[0].Boarder = rider;
     int count = 0;
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        if (D_002852F8.getGame()->getRider(i) != camera->Targets[0].Boarder) {
-            camera->Targets[count + 1].Boarder = D_002852F8.getGame()->getRider(i);
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        if (gApplication.getGame()->getRider(i) != camera->Targets[0].Boarder) {
+            camera->Targets[count + 1].Boarder = gApplication.getGame()->getRider(i);
             count++;
         }
     }
@@ -260,8 +260,8 @@ INCLUDE_ASM("camera/bxcamera", getTargetRider__9cBxCamerai);
 int cBxCamera::getTargetRider(int target)
 {
     const tCamTarget& entry = Targets[target]; // looked up once, before the search: the match needs it
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        if (entry.Boarder == D_002852F8.getGame()->getRider(i)) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        if (entry.Boarder == gApplication.getGame()->getRider(i)) {
             return i;
         }
     }
@@ -288,7 +288,7 @@ void cBxCamera::updateTargets()
         LastTargets[i] = Targets[i];
     }
     HasTargets = 1;
-    for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+    for (i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         Targets[i].followRider(Restart);
     }
     if (Targets[0].Boarder) {
@@ -939,11 +939,11 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
     *second = -1;
     *before = -1;
     *after = -1;
-    for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x24) == 0) {
+    for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x24) == 0) {
             *first = i;
         }
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x24) == 1) {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x24) == 1) {
             *second = i;
         }
     }
@@ -952,14 +952,14 @@ extern "C" void findRidersBeside(int* first, int* second, int* before, int* afte
         float nearestRight = 1000.0f;
         int left = -1;
         int right = -1;
-        t3vect side = !(riderForward(D_002852F8.getGame()->getRider(*first)) % t3Vector(0.0f, 0.0f, 1.0f));
-        for (int j = 0; j < D_002852F8.getGame()->AI->NumberOfRidersAllocated;
+        t3vect side = !(riderForward(gApplication.getGame()->getRider(*first)) % t3Vector(0.0f, 0.0f, 1.0f));
+        for (int j = 0; j < gApplication.getGame()->AI->NumberOfRidersAllocated;
              j++) {
             if (j == *second || j == *first) {
                 continue;
             }
             t3Vector delta;
-            t4Vector offset = riderPlace(D_002852F8.getGame()->getRider(j)) - riderPlace(D_002852F8.getGame()->getRider(*first));
+            t4Vector offset = riderPlace(gApplication.getGame()->getRider(j)) - riderPlace(gApplication.getGame()->getRider(*first));
             const float* f = reinterpret_cast<const float*>(&offset);
             delta.Vector.X = f[0];
             delta.Vector.Y = f[1];
@@ -1022,7 +1022,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
         }
     }
     int count = 0;
-    for (i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
+    for (i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (!used[i]) {
             others[count++] = i;
         }
@@ -1068,7 +1068,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 const char* suffix = 0;
                 switch (*reinterpret_cast<int*>(
                             *reinterpret_cast<char**>(
-                                    reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider)) + 0x394) +
+                                    reinterpret_cast<char*>(gApplication.getGame()->getRider(rider)) + 0x394) +
                             0x40)) {
                 case 3:
                 case 11:
@@ -1112,7 +1112,7 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
                 float angle = scene.getAngle(i);
                 if (scene.isPlaced(i)) {
                     t4Vector still(0.0f, 0.0f, 0.0f, 0.0f);
-                    D_002852F8.getGame()->getRider(rider)->putAt(position, still, angle, 0.0f, 1);
+                    gApplication.getGame()->getRider(rider)->putAt(position, still, angle, 0.0f, 1);
                 }
                 t4Vector place = position;
                 Resources[i].start(rider, scene.isPlaced(i), place, angle);
@@ -1136,12 +1136,12 @@ void cBxCamera::stopScene()
             if ((*(Resources + i)).IsPlaying) {
                 int& count = raceCount(gGameData);
                 for (int j = 0; j < count; j++) {
-                    cBoarder* rider = D_002852F8.getGame()->getRider(j);
-                    if (rider->Unknown6CF4) {
-                        rider->Unknown6CF4->reset();
+                    cBoarder* rider = gApplication.getGame()->getRider(j);
+                    if (rider->RiderAnim) {
+                        rider->RiderAnim->reset();
                     }
-                    if (rider->Unknown6CF8) {
-                        rider->Unknown6CF8->reset();
+                    if (rider->HairAnim) {
+                        rider->HairAnim->reset();
                     }
                 }
                 (*(Resources + i)).IsPlaying = kFalse;
@@ -1257,7 +1257,7 @@ void cBxCamera::update()
 
     SinceLanding += 1.0f / 60.0f;
     int running = IsScripted;
-    if (!D_002852F8.getGame()->Replay || isLive(D_002852F8.getGame()->Replay) || Restart) {
+    if (!gApplication.getGame()->Replay || isLive(gApplication.getGame()->Replay) || Restart) {
         updateScript();
         updatePath();
         updateScene();
@@ -1463,8 +1463,8 @@ INCLUDE_ASM("camera/bxcamera", bxCameraFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void bxCameraFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -504,8 +504,8 @@ INCLUDE_ASM("bx/asyncbigfile", asyncBigFileFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls this one or the next.
 void asyncBigFileFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -519,8 +519,8 @@ INCLUDE_ASM("bx/asyncbigfile", asyncBigFileFreeArray__FPv);
 // The same code again.
 void asyncBigFileFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

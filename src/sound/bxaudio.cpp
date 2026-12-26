@@ -161,7 +161,7 @@ static inline void makeLower(char* text)
 // result is.
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -271,7 +271,7 @@ INCLUDE_ASM("sound/bxaudio", Calc3DPos__8cBXAudioPC20cBankMonitorInstanceP11SNDP
 // Gives the sound its direction as its view's camera hears it, and returns the square of its distance in metres.
 float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opts)
 {
-    cGame* game = D_002852F8.Game;
+    cGame* game = gApplication.Game;
     if (game == 0) {
         return 1.0f;
     }
@@ -307,17 +307,17 @@ INCLUDE_ASM("sound/bxaudio", GetFocusRider__8cBXAudio);
 #ifdef SKIP_ASM
 cBoarder* cBXAudio::GetFocusRider()
 {
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        cGame* game = D_002852F8.getGame();
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        cGame* game = gApplication.getGame();
         if (game->Replay && game->Replay->isPlayback()) {
             if (game->Replay->isCameraTarget(game->getRider(i))) {
-                return D_002852F8.getGame()->getRider(i);
+                return gApplication.getGame()->getRider(i);
             }
-        } else if (D_002852F8.getGame()->isFocusRider(i)) {
-            return D_002852F8.getGame()->getRider(i);
+        } else if (gApplication.getGame()->isFocusRider(i)) {
+            return gApplication.getGame()->getRider(i);
         }
     }
-    return D_002852F8.getGame()->getRider(0);
+    return gApplication.getGame()->getRider(0);
 }
 #endif
 
@@ -327,7 +327,7 @@ INCLUDE_ASM("sound/bxaudio", Update__8cBXAudiof);
 void cBXAudio::Update(float time)
 {
     cController::Update(time);
-    if (D_002852F8.Game == 0) {
+    if (gApplication.Game == 0) {
         return;
     }
     UpdateJumpFade();
@@ -372,7 +372,7 @@ void cBXAudio::Update(float time)
     case 5:
         return;
     case 6: {
-        int numRiders = D_002852F8.getGame()->AI->getNumRiders();
+        int numRiders = gApplication.getGame()->AI->getNumRiders();
         if (numRiders >= 2) {
             int level = 99 - (GetFocusRider()->RaceRanking - 1) * 99 / (numRiders - 1);
             level = SNDOPTS_MAX(SNDOPTS_MIN(level, 99), 0);
@@ -519,8 +519,8 @@ int cBXAudio::CameraInRange(const t4Vector& Pos, float Dist)
 {
     float rangeSq = Dist * 100.0f;
     rangeSq *= rangeSq;
-    for (int view = 0; view < D_002852F8.getGame()->NumViews; view++) {
-        t4vect* camera = &D_002852F8.getGame()->func_00181D40(view)->View.Position;
+    for (int view = 0; view < gApplication.getGame()->NumViews; view++) {
+        t4vect* camera = &gApplication.getGame()->func_00181D40(view)->View.Position;
         t3Vector offset(camera->Vector.X - Pos.Vector.X, camera->Vector.Y - Pos.Vector.Y,
                         camera->Vector.Z - Pos.Vector.Z);
         if (offset.Vector.X * offset.Vector.X + offset.Vector.Y * offset.Vector.Y + offset.Vector.Z * offset.Vector.Z <
@@ -538,8 +538,8 @@ int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
 {
     float rangeSq = Dist * 100.0f;
     rangeSq *= rangeSq;
-    for (int view = 0; view < D_002852F8.getGame()->NumViews; view++) {
-        t4vect* camera = &D_002852F8.getGame()->func_00181D40(view)->View.Position;
+    for (int view = 0; view < gApplication.getGame()->NumViews; view++) {
+        t4vect* camera = &gApplication.getGame()->func_00181D40(view)->View.Position;
         t3Vector offset(camera->Vector.X - Pos.Vector.X, camera->Vector.Y - Pos.Vector.Y,
                         camera->Vector.Z - Pos.Vector.Z);
         if (offset.Vector.X * offset.Vector.X + offset.Vector.Y * offset.Vector.Y + offset.Vector.Z * offset.Vector.Z <
@@ -557,7 +557,7 @@ INCLUDE_ASM("sound/bxaudio", GetClosestCamera__8cBXAudioP6t4vect);
 int cBXAudio::GetClosestCamera(t4vect* Pos)
 {
     const t4Vector& pos = *static_cast<t4Vector*>(Pos);
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     t3Vector toFirst = asVector3(game->Views[0].View.Position - pos);
     ASSERT(Pos);
     t3Vector toSecond = asVector3(game->Views[1].View.Position - pos);
@@ -579,7 +579,7 @@ int cBXAudio::GetClosestCamera(const cBoarder* rider)
     if (rider->Driver == kDriver_Player) {
         return rider->ViewIndex;
     }
-    if (D_002852F8.getGame()->NumViews == 1) {
+    if (gApplication.getGame()->NumViews == 1) {
         return 0;
     }
     return GetClosestCamera(const_cast<t4vect*>(static_cast<const t4vect*>(&rider->Position)));
@@ -658,8 +658,8 @@ INCLUDE_ASM("sound/bxaudio", BeginAllRiderSound__8cBXAudio);
 void cBXAudio::BeginAllRiderSound()
 {
     StopAllRiderSounds();
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        BeginRiderSound(D_002852F8.getGame()->getRider(i));
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        BeginRiderSound(gApplication.getGame()->getRider(i));
     }
     BeginWind();
 }
@@ -744,8 +744,8 @@ void cBXAudio::InGameInit()
     SPEECH_Init();
     SPEECH_CreateChannel(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
     char speaker[0x40];
-    int speakerCourse = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(speaker, getModelEntryName(&D_002852F8.ModelNames, speakerCourse));
+    int speakerCourse = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    libc__strcpy_newlib_(speaker, getModelEntryName(&gApplication.ModelNames, speakerCourse));
     char* p = speaker;
     while (*p) {
         *p = toUpper(*p);
@@ -759,8 +759,8 @@ void cBXAudio::InGameInit()
 
     int length = 0;
     char course[0x40];
-    int courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
+    int courseNumber = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    libc__strcpy_newlib_(course, getModelEntryName(&gApplication.ModelNames, courseNumber));
     if (course[0]) {
         char* p = course;
         do {
@@ -770,9 +770,9 @@ void cBXAudio::InGameInit()
         } while (*p);
     }
     SetSectionSongs(course);
-    D_002852F8.getGame()->DebugMenu->SoundMenu.fillSongList();
-    courseNumber = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(course, getModelEntryName(&D_002852F8.ModelNames, courseNumber));
+    gApplication.getGame()->DebugMenu->SoundMenu.fillSongList();
+    courseNumber = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    libc__strcpy_newlib_(course, getModelEntryName(&gApplication.ModelNames, courseNumber));
     makeLower(course + length);
 
     char basePath[0x20];
@@ -838,7 +838,7 @@ void cBXAudio::InGameInit()
     ResumeAudio();
     UnloadLoadingScreenBank();
     if (gGameData.getMode() == 6) {
-        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(D_002852F8.getGame()->LessonMan)->Unknown40;
+        cBoarder* rider = reinterpret_cast<tAudioUnknownGame2C*>(gApplication.getGame()->LessonMan)->Unknown40;
         switch (reinterpret_cast<tAudioRiderCharacter*>(rider->Entry)->Unknown24) {
         default:
         case 3:
@@ -1277,8 +1277,8 @@ INCLUDE_ASM("sound/bxaudio", StartAmbience__8cBXAudioi);
 void cBXAudio::StartAmbience(int flag)
 {
     char name[0x40];
-    int course = reinterpret_cast<tAudioGameCourse*>(D_002852F8.getGame())->Unknown08;
-    libc__strcpy_newlib_(name, getModelEntryName(&D_002852F8.ModelNames, course));
+    int course = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
+    libc__strcpy_newlib_(name, getModelEntryName(&gApplication.ModelNames, course));
     makeLower(name);
     FileParser file("data/config/intromus.inf", 0x10);
     char path[0x40];
@@ -1570,7 +1570,7 @@ void cBXAudio::RiderCollision(cBoarder* rider, cBoarder* other)
         return;
     }
     if (!PlayHistoryExists(reinterpret_cast<int>(rider))) {
-        int vol = interpolateSoundCurve(3, static_cast<int>(rider->Unknown160 + other->Unknown160));
+        int vol = interpolateSoundCurve(3, static_cast<int>(rider->Speed + other->Speed));
         SFX_Begin(1, 0x52);
         OPTS_Vol(vol);
         OPTS_VolControl(&Unknown8B6E4);
@@ -1655,7 +1655,7 @@ INCLUDE_ASM("sound/bxaudio", Punch__8cBXAudioP8cBoarderT1);
 void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 {
     if (GetFocusRider() == puncher) {
-        int now = D_002852F8.Unknown6DC;
+        int now = gApplication.Unknown6DC;
         if (now - gLastPunchSoundTick > 120) {
             SFX_Begin(1, 0x5B);
             OPTS_VolControl(&Unknown8B6E4);
@@ -2819,8 +2819,8 @@ INCLUDE_ASM("sound/bxaudio", bxAudioFreeBlock__FPv);
 // The same code as operator delete (the block goes back to the pool it lies in).
 void bxAudioFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -2834,8 +2834,8 @@ INCLUDE_ASM("sound/bxaudio", bxAudioFreeArray__FPv);
 // The same code as operator delete (the block goes back to the pool it lies in).
 void bxAudioFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

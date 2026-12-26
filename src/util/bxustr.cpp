@@ -6,23 +6,23 @@
 #include <stdarg.h>
 #include "bxassert.h"
 
-class cUnknownTextTable;
+class cTextTable;
 
 extern "C" {
 // Formats into a 16-bit buffer from an argument list (Tricky's USTR_vsprintf).
 int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
 }
 int libc__strlen(const char* text); // the length of a text
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
 // layout, so it is not included here.)
-struct tUnknown2852F8 {
+struct tApplicationView {
     /* 0x000 */ int Unknown000;
-    /* 0x004 */ cUnknownTextTable* TextTable;
+    /* 0x004 */ cTextTable* TextTable;
     /* 0x008 */ char Unknown008[0x780];
 };
-extern tUnknown2852F8 D_002852F8;
+extern tApplicationView gApplication;
 
 int textLength(const unsigned short* string);
 unsigned short* copyText(unsigned short* dest, const unsigned short* src);
@@ -115,7 +115,7 @@ INCLUDE_ASM("util/bxustr", getUnquotedString__Fi);
 // The text of a string id without the double quotes around it (it writes the end into the table's text).
 unsigned short* getUnquotedString(int id)
 {
-    unsigned short* text = const_cast<unsigned short*>(LOCALE_getstr(D_002852F8.TextTable, id));
+    unsigned short* text = const_cast<unsigned short*>(LOCALE_getstr(gApplication.TextTable, id));
     if (*text == '"') {
         text++;
     }

@@ -60,7 +60,7 @@ extern "C" int isAnyPressed(cInput* input, int button);
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -113,9 +113,9 @@ INCLUDE_ASM("ai/player", __7cPlayerii);
 #ifdef SKIP_ASM
 cPlayer::cPlayer(int bucket) : cBoarderHandler(bucket)
 {
-    if (D_002852F8.getGame()->Replay) {
-        ReplayCache = D_002852F8.getGame()->Replay->addCache();
-        Snapshots = D_002852F8.getGame()->Replay->addSnapShot(D_002852F8.getGame()->AI->NumberOfPlayersAllocated);
+    if (gApplication.getGame()->Replay) {
+        ReplayCache = gApplication.getGame()->Replay->addCache();
+        Snapshots = gApplication.getGame()->Replay->addSnapShot(gApplication.getGame()->AI->NumberOfPlayersAllocated);
     } else {
         ReplayCache = 0;
         Snapshots = 0;
@@ -129,10 +129,10 @@ INCLUDE_ASM("ai/player", _$_7cPlayer);
 cPlayer::~cPlayer()
 {
     if (ReplayCache) {
-        D_002852F8.getGame()->Replay->removeCache(static_cast<cReplayCache*>(ReplayCache));
+        gApplication.getGame()->Replay->removeCache(static_cast<cReplayCache*>(ReplayCache));
     }
     if (Snapshots) {
-        D_002852F8.getGame()->Replay->removeSnapShot(Snapshots);
+        gApplication.getGame()->Replay->removeSnapShot(Snapshots);
     }
     delete Rumble;
 }
@@ -154,8 +154,8 @@ void cPlayer::getControlCmd(tControlCmd* cmd)
         int control = ControlState;
         record->Motion = MotionState;
         record->Control = control;
-    } else if (D_002852F8.getGame()->OverlayMan->isInputBlocked() &&
-               (!D_002852F8.getGame()->Replay || !D_002852F8.getGame()->Replay->AutoReplay)) {
+    } else if (gApplication.getGame()->OverlayMan->isInputBlocked() &&
+               (!gApplication.getGame()->Replay || !gApplication.getGame()->Replay->AutoReplay)) {
         if (ControlState == CS_Spin || ControlState == CS_Air) {
             cmd->SpinCmd.GrabID = kIS_NoGrab;
         }
@@ -724,8 +724,8 @@ INCLUDE_ASM("ai/player", playerFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void playerFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

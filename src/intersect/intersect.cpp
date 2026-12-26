@@ -15,7 +15,7 @@
 // one file in this game.
 
 #ifdef SKIP_ASM
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 t4Vector intersectTransformVector(const t4Matrix& m, const t4Vector& v);
@@ -135,7 +135,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
             }
             tPS2INode* node = group->Nodes;
             for (int i = 0; i < gCourseData.getNumNodes(); i++, node++) {
-                int numModels = D_0027B810.getMode() == 3 || D_0027B810.getMode() == 5 ? node->NumModelsAndGems : node->NumModels;
+                int numModels = gRoster.getMode() == 3 || gRoster.getMode() == 5 ? node->NumModelsAndGems : node->NumModels;
                 if ((!node->NumPatches && !numModels) || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
                 }
@@ -213,7 +213,7 @@ float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tInte
                 if (node->isEmpty() || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
                 }
-                int numModels = D_0027B810.Mode == 3 || D_0027B810.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
+                int numModels = gRoster.Mode == 3 || gRoster.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
                 for (int j = 0; j < numModels; j++) {
                     tInstanceRecord* inst = &group->Instances[getRef(group->Refs, node->FirstModel, j).Index];
                     if ((inst->m_iFlags & 0x20) && ~getSurfaceType(inst) == 0 &&
@@ -441,8 +441,8 @@ INCLUDE_ASM("intersect/intersect", intersectFreeBlock__FPv);
 // This file's two copies of the inline that frees a block: to the pool it came from, or to REAL.
 void intersectFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -455,8 +455,8 @@ INCLUDE_ASM("intersect/intersect", intersectFreeArray__FPv);
 #ifdef SKIP_ASM
 void intersectFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

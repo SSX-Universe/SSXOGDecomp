@@ -178,7 +178,7 @@ extern cBXAudio* gpBXAudio;
 // Tricky's: a module here has four virtual functions and draws from the vertical-blank handler while the main
 // thread loads. Only cLoadModule's name is known (Tricky's RTTI); the others are named after their constructors.
 
-class cUnknownTextTable;
+class cTextTable;
 class cLoadModule;
 
 // The module the vertical-blank handler draws, or 0 (0x2C58B4). It is volatile: retail does not move its reads

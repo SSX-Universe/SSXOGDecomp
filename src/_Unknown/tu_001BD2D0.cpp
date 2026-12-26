@@ -3,7 +3,7 @@
 #include "bxassert.h"
 #include "math/matrix.h"
 #include "math/vector.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2D0);
@@ -34,28 +34,28 @@ extern "C" void func_001BD2F0() {}
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD2F8);
 #ifdef SKIP_ASM
 // Starts a frame on the first view (descriptive account).
-extern "C" void func_001BD2F8(cUnknown295E90* graphics)
+extern "C" void func_001BD2F8(cGraphicsMan* graphics)
 {
     graphics->mViewStackIdx = 0;
     graphics->CurrentView = graphics->ViewStack;
     graphics->mViewportStackIdx = 0;
-    D_002913B0.Init();
+    gPS2GraphicsMan.Init();
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD318);
 #ifdef SKIP_ASM
-extern "C" void func_001BD318(cUnknown295E90* graphics)
+extern "C" void func_001BD318(cGraphicsMan* graphics)
 {
-    D_002913B0.Purge();
+    gPS2GraphicsMan.Purge();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP14cUnknown295E90RC8t4Vectorfff);
+INCLUDE_ASM("_Unknown/tu_001BD2D0", func_001BD328__FP12cGraphicsManRC8t4Vectorfff);
 #ifdef SKIP_ASM
 // Makes the current matrix the view from a position: turned back by pitch, yaw and roll, then moved there. It starts
 // not from the identity but from the matrix that exchanges y and z (the world's z is up, the view's y).
-void func_001BD328(cUnknown295E90* graphics, const t4Vector& position, float pitch, float yaw, float roll)
+void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll)
 {
 #define VIEW_MATRIX reinterpret_cast<t4Matrix*>(graphics->CurrentView)
     tDrawMatrix* view = graphics->CurrentView;

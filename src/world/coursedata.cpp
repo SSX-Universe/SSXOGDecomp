@@ -5,7 +5,7 @@
 #include "intersect/worldinttypes.h"
 #include "math/eamath.h"
 #include "object/scriptnode.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "bxassert.h"
 #include "filesys.h"
 #include "realmem.h"
@@ -25,7 +25,7 @@ char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h" // the three colours the static initialiser builds before the course data
 #endif
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 #include "bx/appman.h"
 #include "path/pathsys.h"
 #include "render/ps2bezierman.h"
@@ -49,7 +49,7 @@ void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
-extern cPS2GraphicsMan D_002913B0;
+extern cPS2GraphicsMan gPS2GraphicsMan;
 
 // A script of the .wfx file.
 struct tWorldScriptEntry {
@@ -167,22 +167,22 @@ extern "C" void loadCourse(cCourseData* table, int course)
         sprintf(aip, "data/feart/track/bxfe3d.aip");
         sprintf(ssh, "data/feart/track/bxfe3d.ssh");
     } else {
-        sprintf(big, "|data/models/%s.big", D_002852F8.getCourseName(course));
-        sprintf(wdx, "|data/models/%s.wdx", D_002852F8.getCourseName(course));
-        sprintf(wdf, "|data/models/%s.wdf", D_002852F8.getCourseName(course));
-        sprintf(wdr, "|data/models/%s.wdr", D_002852F8.getCourseName(course));
-        sprintf(wdv, "|data/models/%s.wdv", D_002852F8.getCourseName(course));
-        sprintf(wds, "|data/models/%s.wds", D_002852F8.getCourseName(course));
-        sprintf(wfx, "|data/models/%s.wfx", D_002852F8.getCourseName(course));
-        sprintf(aip, "|data/models/%s.aip", D_002852F8.getCourseName(course));
-        sprintf(ssh, "|data/models/%s.ssh", D_002852F8.getCourseName(course));
-        sprintf(lightSsh, "|data/models/%sl.ssh", D_002852F8.getCourseName(course));
+        sprintf(big, "|data/models/%s.big", gApplication.getCourseName(course));
+        sprintf(wdx, "|data/models/%s.wdx", gApplication.getCourseName(course));
+        sprintf(wdf, "|data/models/%s.wdf", gApplication.getCourseName(course));
+        sprintf(wdr, "|data/models/%s.wdr", gApplication.getCourseName(course));
+        sprintf(wdv, "|data/models/%s.wdv", gApplication.getCourseName(course));
+        sprintf(wds, "|data/models/%s.wds", gApplication.getCourseName(course));
+        sprintf(wfx, "|data/models/%s.wfx", gApplication.getCourseName(course));
+        sprintf(aip, "|data/models/%s.aip", gApplication.getCourseName(course));
+        sprintf(ssh, "|data/models/%s.ssh", gApplication.getCourseName(course));
+        sprintf(lightSsh, "|data/models/%sl.ssh", gApplication.getCourseName(course));
     }
     int cacheSize = 0x28;
-    if (D_002852F8.Unknown6F0) {
+    if (gApplication.Unknown6F0) {
         cacheSize = 1;
     } else {
-        switch (D_0027B810.Track) {
+        switch (gRoster.Track) {
         case 0:
         case 3:
         case 4:
@@ -255,14 +255,14 @@ extern "C" void loadCourse(cCourseData* table, int course)
         loadTableShapes(table, lightSsh);
     }
     loadCourseScripts(table, wfx);
-    if (!D_002852F8.Unknown6F0) {
+    if (!gApplication.Unknown6F0) {
         gPaths.loadPaths(aip);
         tUnknown165520* boxes = new ("SoundBoxes", 0x80000000) tUnknown165520;
         ASSERT(boxes);
         table->SoundBoxes = boxes;
         loadBoxGrid(boxes, wds);
     }
-    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
+    reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8)->InitTables(*reinterpret_cast<short*>(reinterpret_cast<char*>(table->Header) + 0x44));
 }
 #endif
 
@@ -272,8 +272,8 @@ INCLUDE_ASM("world/coursedata", freeCourse);
 // 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
-    reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8)->PurgeTables();
-    if (!D_002852F8.Unknown6F0) {
+    reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8)->PurgeTables();
+    if (!gApplication.Unknown6F0) {
         gPaths.purgePaths();
         table->SoundBoxes->purge();
         delete table->SoundBoxes;
@@ -488,7 +488,7 @@ void startGroupInstances(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (getMode(&D_0027B810) == 3 || getMode(&D_0027B810) == 5) {
+            if (getMode(&gRoster) == 3 || getMode(&gRoster) == 5) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
@@ -523,7 +523,7 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
+            if (gRoster.Mode == 3 || gRoster.Mode == 5) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
@@ -545,7 +545,7 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
         if (node->NumModelsAndGems) {
             tGroupRef* refs = &group->Refs[node->FirstModel];
             int count = node->NumModels;
-            if (getMode(&D_0027B810) == 3 || getMode(&D_0027B810) == 5) {
+            if (getMode(&gRoster) == 3 || getMode(&gRoster) == 5) {
                 count = node->NumModelsAndGems;
             }
             for (int j = 0; j < count; j++) {
@@ -625,7 +625,7 @@ INCLUDE_ASM("world/coursedata", clipGroups);
 // Descriptive name: whether a box is out of the view.
 static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
 {
-    if (D_002913B0.ClipBoxToView(min, max) == 1) {
+    if (gPS2GraphicsMan.ClipBoxToView(min, max) == 1) {
         return true;
     }
     return false;
@@ -641,7 +641,7 @@ extern "C" void clipGroups(cCourseData* table)
         t4Vector max;
         min = t4Vector(header->BBoxMin, 1.0f);
         max = t4Vector(header->BBoxMax, 1.0f);
-        if (D_002913B0.ClipBoxToView(min, max) == 1) {
+        if (gPS2GraphicsMan.ClipBoxToView(min, max) == 1) {
             group->InView = 0;
             continue;
         }
@@ -734,7 +734,7 @@ int addShapeTextures(cCourseData* table, const char* name)
         SHAPE_name(file, i, shapeName);
         SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
-            int texture = D_00295E90.AddTexture(shape, shapeName, 0);
+            int texture = gGraphicsMan.AddTexture(shape, shapeName, 0);
             if (first == -1) {
                 first = texture;
             }
@@ -761,7 +761,7 @@ int loadShapeTextures(cCourseData* table, const char* name)
         SHAPE_name(file, i, shapeName);
         SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(file, i));
         if (shape) {
-            int texture = D_00295E90.AddTexture(shape, shapeName, 0);
+            int texture = gGraphicsMan.AddTexture(shape, shapeName, 0);
             if (first == -1) {
                 first = texture;
             }
@@ -975,8 +975,8 @@ INCLUDE_ASM("world/coursedata", courseDataFreeBlock__FPv);
 // use both delete and delete[] have two).
 void courseDataFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -989,8 +989,8 @@ INCLUDE_ASM("world/coursedata", courseDataFreeArray__FPv);
 #ifdef SKIP_ASM
 void courseDataFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

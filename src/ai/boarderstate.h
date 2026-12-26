@@ -216,7 +216,7 @@ public:
     /* 0x0B8 */ char UnknownPad0B8[8]; // alignment
     /* 0x0C0 */ t4Vector Position; // checked. the position; descriptive name
     /* 0x0D0 */ t4Vector Velocity; // checked. the velocity
-    /* 0x0E0 */ float Unknown160; // checked. the speed
+    /* 0x0E0 */ float Speed; // checked; descriptive name
     /* 0x0E4 */ float DigForce; // checked (GetDigForce, the audio)
     /* 0x0E8 */ float ForwardDistance; // checked; descriptive name
     /* 0x0EC */ float WalkTurn; // checked; descriptive name

@@ -121,7 +121,7 @@ INCLUDE_ASM("object/animobject", _$_15cAnimObjectNode);
 cAnimObjectNode::~cAnimObjectNode()
 {
     if (Bounds) {
-        D_002852F8.getGame()->getBroadPhase()->removeBox(&Bounds->Box);
+        gApplication.getGame()->getBroadPhase()->removeBox(&Bounds->Box);
         delete Bounds;
     }
     if (Frames) {
@@ -153,7 +153,7 @@ void cAnimObjectNode::updateBounds()
 {
     Bounds->Min = Bounds->Center - Bounds->Extent;
     Bounds->Max = Bounds->Center + Bounds->Extent;
-    D_002852F8.getGame()->getBroadPhase()->updateBox(&Bounds->Box);
+    gApplication.getGame()->getBroadPhase()->updateBox(&Bounds->Box);
 }
 #endif
 
@@ -161,7 +161,7 @@ INCLUDE_ASM("object/animobject", update__15cAnimObjectNode);
 #ifdef SKIP_ASM
 void cAnimObjectNode::update()
 {
-    if (D_002852F8.getGame()->isPaused()) {
+    if (gApplication.getGame()->isPaused()) {
         return;
     }
     if (Bounds) {
@@ -298,14 +298,14 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
         }
     }
     if (!hasBounds()) {
-        D_002913B0.SetVu1Program(5, 0);
-        D_00295E90.SetPixelTest(0, 2, 0.01f);
-        D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        gPS2GraphicsMan.SetVu1Program(5, 0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
-        D_002913B0.SetVu1Program(0, 0);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
+        gPS2GraphicsMan.SetVu1Program(0, 0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
     } else {
         tLightMats lights;
         t4Vector colours[3];
@@ -318,13 +318,13 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
         setLightMats(&lights, ambient, directions[0], colours[0], directions[1], colours[1], directions[2],
                       colours[2]);
         turnLightMats(&lights, transform);
-        D_002913B0.SetVu1Program(5, 0);
-        D_00295E90.SetPixelTest(0, 2, 0.01f);
-        D_00295E90.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
+        gPS2GraphicsMan.SetVu1Program(5, 0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+        gGraphicsMan.RenderModel(reinterpret_cast<tUVScrollModel*>(model), getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
-        D_002913B0.SetVu1Program(0, 0);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
+        gPS2GraphicsMan.SetVu1Program(0, 0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
     }
 }
 #endif
@@ -444,7 +444,7 @@ void cAnimObjectNode::makeBounds()
     Bounds->Max = instancePosition(Instance) + t4Vector(extent, extent, extent, 0.0f);
     Bounds->Box.setOwner(this);
     Bounds->Box.setBounds(&Bounds->Min, &Bounds->Max);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&Bounds->Box);
+    gApplication.getGame()->getBroadPhase()->addBox(&Bounds->Box);
     Instance->m_iFlags &= ~0x60u;
 }
 #endif
@@ -490,7 +490,7 @@ INCLUDE_ASM("object/animobject", update__14cAnimDeltaNode);
 #ifdef SKIP_ASM
 void cAnimDeltaNode::update()
 {
-    if (D_002852F8.getGame()->isPaused()) {
+    if (gApplication.getGame()->isPaused()) {
         return;
     }
     tickScriptDelay();
@@ -584,7 +584,7 @@ INCLUDE_ASM("object/animobject", update__14cAnimComboNode);
 #ifdef SKIP_ASM
 void cAnimComboNode::update()
 {
-    if (D_002852F8.getGame()->isPaused()) {
+    if (gApplication.getGame()->isPaused()) {
         return;
     }
     // cAnimObjectNode::tickScriptDelay(), written out: retail reaches the members straight from this object.
@@ -850,11 +850,11 @@ extern "C" void func_0019F5A8(void* self, int flags)
 
 // This file's copy of the graphics manager's inline that forwards to the object behind it (util/menu.cpp has
 // another, menuSetPixelTest); nothing calls it.
-INCLUDE_ASM("object/animobject", animObjectSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("object/animobject", animObjectSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::animObjectSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::animObjectSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -863,8 +863,8 @@ INCLUDE_ASM("object/animobject", animObjectFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void animObjectFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -878,8 +878,8 @@ INCLUDE_ASM("object/animobject", animObjectFreeArray__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void animObjectFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

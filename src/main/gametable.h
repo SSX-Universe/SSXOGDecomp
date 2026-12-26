@@ -222,7 +222,7 @@ enum tGameMode {
     kGameMode9 = 9
 };
 
-// The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
+// The part of the table from 0x1278, gRoster by its own symbol (0x290 bytes: the replay saves it as one
 // block): the race being set up. SSX Tricky's tRaceRoster; the second name of a member is the one Tricky's
 // offsets give it, which src/ai still uses.
 struct tRaceRoster {

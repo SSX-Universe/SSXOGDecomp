@@ -7,8 +7,8 @@
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "sound/bxaudio.h"
 int getSelectedIndex(cFE3DWidget* item);
 #include "render/bxps2tex.h" // tARGB
@@ -23,7 +23,7 @@ struct tFE3DChoice { // descriptive name
 extern tFE3DChoice D_00281118[2];
 extern cBXAudio* gpBXAudio;
 extern c2DRender gShapeRenderer;
-extern cUnknown295E90 D_00295E90;
+extern cGraphicsMan gGraphicsMan;
 extern int D_002810E8[];
 extern int D_00281128[];
 extern int D_00281148[];
@@ -38,9 +38,9 @@ void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned 
 #include "string.h"
 extern cPadCache gPadCache;
 extern const int D_002B0BA0[][18];
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
-#define TEXT(id) LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id)
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id);
+#define TEXT(id) LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id)
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
@@ -73,7 +73,7 @@ inline cFE3DListWidget::cFE3DListWidget(const char* label, const char* text, flo
     : cFE3DWidget(label)
 {
     cFE3DListBase* list = this;
-    list->Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    list->Unknown0 = gApplication.Unknown6DC / 60.0f;
     Unknown38 = text;
     Unknown30 = 0;
     Unknown3C = a;
@@ -117,9 +117,9 @@ int isMemoryCardOverlayLoaded(const int* object);
 extern "C" int checkCheatCodes(int* out);
 void toggleCheat(int arg);
 float getTweenValue();
-extern "C" void PopViewport(cUnknown295E90* manager); // goes back to the view before
+extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern float D_00280F28[];
-extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
@@ -488,7 +488,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCc
 void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align)
 {
     ASSERT(font);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     drawTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
@@ -511,7 +511,7 @@ void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tAR
     const unsigned short* text, int align)
 {
     ASSERT(font);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
     gShapeRenderer.setColour(colour);
@@ -524,9 +524,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawColourRect);
 // Fills a rectangle in the colour given.
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
-    D_00295E90.SetDrawLayer(0xC);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
 }
@@ -610,16 +610,16 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     } else {
         colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
     }
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     if (Unknown0) {
         drawText(font, scale, x - 5, y, colour, Unknown0, Unknown18);
     } else {
         drawWideText(font, scale, x - 5, y, colour, WideLabel, Unknown18);
     }
     if (UnknownC && Font) {
-        D_00295E90.SetDrawLayer(0xB);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.SetDrawLayer(0xB);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetBlendMode(3);
         drawSelectionBar(x - 100, y - 1, 200, 19);
     }
 }
@@ -905,7 +905,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
 {
-    reinterpret_cast<cFE3DScreen*>(static_cast<cFE3DListBase*>(this))->setTweenClock(D_002852F8.Unknown6DC / 60.0f);
+    reinterpret_cast<cFE3DScreen*>(static_cast<cFE3DListBase*>(this))->setTweenClock(gApplication.Unknown6DC / 60.0f);
     if (isInTweenWindow(0.0f, Unknown30 / 3.0f, 0.0f)) {
         float value;
         float period;
@@ -1032,10 +1032,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DPopup::draw(cFont* font)
 {
-    ASSERT(D_00295E90.mViewportStackIdx < 3);
-    cUnknown295E90::tView* view = &D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
+    ASSERT(gGraphicsMan.mViewportStackIdx < 3);
+    cGraphicsMan::tView* view = &gGraphicsMan.ViewportStack[gGraphicsMan.mViewportStackIdx];
     view[1] = view[0];
-    D_00295E90.mViewportStackIdx++;
+    gGraphicsMan.mViewportStackIdx++;
     if (Unknown4) {
         for (cFE3DWidget* item = UnknownC; item; item = item->Unknown20) {
             item->purge();
@@ -1047,7 +1047,7 @@ void cFE3DPopup::draw(cFont* font)
             y += Unknown2C;
         }
     }
-    PopViewport(&D_00295E90);
+    PopViewport(&gGraphicsMan);
 }
 #endif
 
@@ -1072,7 +1072,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedText);
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
                               float scale)
 {
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
     drawTextAligned(font, scale, x + 2, y + 2, text, align);
@@ -1087,7 +1087,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedWideText);
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
                               float scale)
 {
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     gShapeRenderer.setColour(colour.A, 0.0f, 0.0f, 0.0f);
     cFont* font = static_cast<cFE3DWidget*>(widget)->Font;
     drawWideTextAligned(font, scale, x + 2, y + 2, text, align);
@@ -1546,9 +1546,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DGamePopupi);
 int cFE3DGamePopup::input(int buttons)
 {
     int result = cFE3DPopup::input(buttons);
-    tRGB colour = D_002913B0.GetRGBScale();
-    D_002913B0.SetFilterBrightness(*Unknown194.Value + 0.5f);
-    D_002913B0.SetRGBScale(colour);
+    tRGB colour = gPS2GraphicsMan.GetRGBScale();
+    gPS2GraphicsMan.SetFilterBrightness(*Unknown194.Value + 0.5f);
+    gPS2GraphicsMan.SetRGBScale(colour);
     return result;
 }
 #endif
@@ -1752,43 +1752,43 @@ void c2DRender::setColour(const tARGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void modeScreenSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void modeScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void modeScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
+void modeScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void modeScreenSetBlendMode(cUnknown295E90* graphics, int value)
+void modeScreenSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenPopViewport);
 #ifdef SKIP_ASM
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
-extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
+extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
 {
     ASSERT(graphics);
     ASSERT(graphics->mViewportStackIdx > 0);
     graphics->mViewportStackIdx--;
-    cUnknown295E90::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
+    cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
@@ -1799,7 +1799,7 @@ extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
+        cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -1807,34 +1807,34 @@ extern "C" void modeScreenPopViewport(cUnknown295E90* graphics)
         current.Bottom = bottom;
         current.ZNear = zNear;
         current.ZFar = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+        gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
                                  current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportPerspective__14cUnknown295E90fff);
+INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModeScreenSetViewportPerspective(float fov, float zNear, float zFar)
+void cGraphicsMan::ModeScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
     view.Fov = fov;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ModeScreenSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ModeScreenSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -2302,8 +2302,8 @@ INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenFreeBlock__FPv);
 #ifdef SKIP_ASM
 void modeScreenFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

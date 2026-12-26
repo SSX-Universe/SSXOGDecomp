@@ -42,7 +42,7 @@ struct tOutfitStep {
 };
 extern tOutfitStep* gBoardsByThreshold[8];
 extern tRiderDef gRiderRecords[];
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 
 
 // A piece of news for the results screens (gNews; descriptive names).

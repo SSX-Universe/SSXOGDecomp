@@ -3,7 +3,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
 #include "object/counternode.h"
@@ -12,8 +12,8 @@ extern cGameData gGameData;
 #include "bxassert.h"
 #include "realmem.h"
 #include "main/loadmodules.h"
-#include "render/unknown337fe8.h"
-extern cUnknown295E90 D_00295E90;
+#include "render/2drender.h"
+extern cGraphicsMan gGraphicsMan;
 extern c2DRender gShapeRenderer;
 extern int D_00284118[];
 extern int D_00284DF0[];
@@ -68,7 +68,7 @@ int USTR_length(const unsigned short* text);
 void textShadowed__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void copyObjectTexture(cFE3DScreen* screen, int from, int to);
 void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
-void PopViewport(cUnknown295E90* manager);
+void PopViewport(cGraphicsMan* manager);
 }
 #endif
 
@@ -87,9 +87,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
     if (gGameData.Unknown073C) {
-        D_002913B0.Widescreen = kTrue;
+        gPS2GraphicsMan.Widescreen = kTrue;
     } else {
-        D_002913B0.Widescreen = kFalse;
+        gPS2GraphicsMan.Widescreen = kFalse;
     }
 }
 #endif
@@ -139,31 +139,31 @@ void cFE3DLoadScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
     if (UnknownB3C->Unknown4EC == 2) {
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetBlendMode(3);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-400.0f, -300.0f, 800.0f, 600.0f);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void flipbookSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void flipbookSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void flipbookSetBlendMode(cUnknown295E90* graphics, int value)
+void flipbookSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
@@ -300,7 +300,7 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
         for (int i = 0; i < 10; i++) {
             SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, UnknownBAC + i));
             ASSERT(shape);
-            D_00295E90.SetNewTextureData(shape, gTrickPageTextureIds[i]);
+            gGraphicsMan.SetNewTextureData(shape, gTrickPageTextureIds[i]);
         }
     }
 }
@@ -712,7 +712,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", process__23cFE3DCharFlipbookScreen);
 // they have been read; then the input.
 int cFE3DCharFlipbookScreen::process()
 {
-    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
+    setTweenClock(gApplication.Unknown6DC / 60.0f);
     if (isInTweenWindow(0.0f, 5.0f, 0.0f)) {
         float value;
         float period;
@@ -776,7 +776,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     cUnknown19AA08 count;
     cFE3DScreen::draw(shown);
     UnknownB3C->func_001686C0(shown);
-    D_00295E90.SetDrawLayer(0xF);
+    gGraphicsMan.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
         hideObject(D_00284EA8[i].Object);
         if (D_00284EA8[i].Second != -1) {
@@ -900,7 +900,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         UnknownC98 += 1.0f / 60.0f;
         drawLoadingNotice(this);
     }
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
 }
 #endif
 
@@ -909,25 +909,25 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 {
-    __typeof__(D_00295E90.ViewportStack)& stack = D_00295E90.ViewportStack;
-    ASSERT(D_00295E90.mViewportStackIdx < 3);
-    stack[D_00295E90.mViewportStackIdx + 1] = stack[D_00295E90.mViewportStackIdx];
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
-    D_00295E90.mViewportStackIdx++;
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    __typeof__(gGraphicsMan.ViewportStack)& stack = gGraphicsMan.ViewportStack;
+    ASSERT(gGraphicsMan.mViewportStackIdx < 3);
+    stack[gGraphicsMan.mViewportStackIdx + 1] = stack[gGraphicsMan.mViewportStackIdx];
+    float width = gPS2GraphicsMan.FrameWidth;
+    float height = gPS2GraphicsMan.FrameHeight;
+    gGraphicsMan.mViewportStackIdx++;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = &screen->UnknownB3C->Unknown400;
     textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
     float turn = fCos(screen->UnknownC98 * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
-    D_00295E90.BoarderRenderSetTexture(screen->UnknownB3C->Unknown468, 1);
+    gGraphicsMan.BoarderRenderSetTexture(screen->UnknownB3C->Unknown468, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawTexturedRect(x + 2.0f, 356.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawTexturedRect(x, 354.5f, turn, 45.0f, 0.44313726f, 0.36862746f, 0.68235296f, 0.8f);
-    PopViewport(&D_00295E90);
+    PopViewport(&gGraphicsMan);
 }
 #endif
 
@@ -949,34 +949,34 @@ int cFE3DCharFlipbookScreen::isChoiceLocked()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", _GLOBAL_$I$__15cFE3DLoadScreenP11tFE3DModule);
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void playerScreenSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void playerScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void playerScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
+void playerScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::PopViewport()
+void cGraphicsMan::PopViewport()
 {
     ASSERT(this);
     ASSERT(mViewportStackIdx > 0);
     mViewportStackIdx--;
-    cUnknown295E90::tView& view = ViewportStack[mViewportStackIdx];
+    cGraphicsMan::tView& view = ViewportStack[mViewportStackIdx];
     SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
         func_00131958(view.Fov, view.ZNear, view.ZFar);
@@ -987,7 +987,7 @@ void cUnknown295E90::PopViewport()
         float bottom = view.Bottom;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
-        cUnknown295E90::tView& current = ViewportStack[mViewportStackIdx];
+        cGraphicsMan::tView& current = ViewportStack[mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
@@ -995,34 +995,34 @@ void cUnknown295E90::PopViewport()
         current.Bottom = bottom;
         current.ZNear = zNear;
         current.ZFar = zFar;
-        D_002913B0.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
+        gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
                                  current.Left, current.Top, current.Right, current.Bottom);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__14cUnknown295E90fff);
+INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetViewportPerspective(float fov, float zNear, float zFar)
+void cGraphicsMan::SetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
     view.Fov = fov;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", PlayerScreenSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("_Unknown/tu_0017EA00", PlayerScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::PlayerScreenSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::PlayerScreenSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 

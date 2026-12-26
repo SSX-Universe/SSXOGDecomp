@@ -3,7 +3,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "bxassert.h"
 #include "eeasm.h"
 #include "fe/fe3dscreen.h"
@@ -26,7 +26,7 @@ extern int gMovieSavedDisplayMode; // the display mode the movie screen replaces
 extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index);
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+    gPS2GraphicsMan.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
                          (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
                          (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
@@ -112,9 +112,9 @@ void blankForMovie()
 {
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
-    D_002913B0.FilterEnabled = kFalse;
-    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x214);
-    SetDisplayMode(&D_002913B0, 2);
+    gPS2GraphicsMan.FilterEnabled = kFalse;
+    gMovieSavedDisplayMode = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x214);
+    SetDisplayMode(&gPS2GraphicsMan, 2);
 }
 #endif
 
@@ -125,8 +125,8 @@ void restoreAfterMovie()
 {
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(black);
-    D_002913B0.FilterEnabled = kTrue;
-    SetDisplayMode(&D_002913B0, gMovieSavedDisplayMode);
+    gPS2GraphicsMan.FilterEnabled = kTrue;
+    SetDisplayMode(&gPS2GraphicsMan, gMovieSavedDisplayMode);
 }
 #endif
 
@@ -173,7 +173,7 @@ void uploadMovieFrame(const int* size, int address)
         columns = 40;
     }
     for (int i = 0; i < columns; i++) {
-        D_002913B0.UploadImage(i << 4, 0, 0x10, height, address);
+        gPS2GraphicsMan.UploadImage(i << 4, 0, 0x10, height, address);
         SYNCTASK_run(0);
         address += rows << 10;
     }
@@ -271,7 +271,7 @@ int playMovie(const char* name)
             SYNCTASK_run(0);
         }
         EE_READ_COUNT(start);
-        func_001712C0(&D_002913B0, 1);
+        func_001712C0(&gPS2GraphicsMan, 1);
         EE_READ_COUNT(end);
         checkMovieSkip();
     }
@@ -409,7 +409,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     UnknownB38 = 4;
     UnknownB90 = 0;
-    UnknownBA8 = D_002852F8.Unknown6DC;
+    UnknownBA8 = gApplication.Unknown6DC;
     D_002C4910 = 0;
     UnknownBA4 = new ("CharSel", 0x80000010) cFE3DPopup17A710(UnknownB3C, this, 1, 1, 0, -0x28, 0xF);
 }
@@ -489,7 +489,7 @@ void cFE3DCharSelScreen::addScreenEntries()
         addObject(0x12C, 8);
     }
     addScreenObjects(1, 0xFF);
-    int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002852F8) + 0x10);
+    int players = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gApplication) + 0x10);
     if (players < 4) if (!(players < 0)) {
         setEntries(D_00280F38, UnknownB3C->Unknown46C, -1);
     }

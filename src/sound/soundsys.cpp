@@ -69,8 +69,8 @@ INCLUDE_ASM("sound/soundsys", soundSysFreeBlock__FPv);
 // the destructor calls __builtin_delete.
 void soundSysFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

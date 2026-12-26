@@ -134,7 +134,7 @@ INCLUDE_ASM("bx/blockman", _GLOBAL_$I$__9cBlockMan);
 // The first pool, constructed here; the second (gBlockMan) has no constructor call. realmem.h declares both as
 // plain tMemPool for its C interface, so the object is defined under another C++ name with retail's symbol.
 // To be removed when the pools are declared as cBlockMan in a header of the game's own.
-cBlockMan BlockManPool asm("D_00298590");
+cBlockMan BlockManPool asm("gMemPool");
 #endif
 
 INCLUDE_ASM("bx/blockman", blockManFreeBlock__FPv);
@@ -143,8 +143,8 @@ INCLUDE_ASM("bx/blockman", blockManFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls it.
 void blockManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

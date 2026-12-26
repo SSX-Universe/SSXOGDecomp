@@ -43,8 +43,8 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 #include "bxassert.h"
 #include "ui/overlaycolours.h"
 
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 extern tRiderDef gRiderRecords[];
 extern tBoardDef kBoardDefs[];
@@ -56,12 +56,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
+    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return LOCALE_getstr(static_cast<cUnknownTextTable*>(app->TextTable), id);
+    return LOCALE_getstr(static_cast<cTextTable*>(app->TextTable), id);
 }
 
 #endif
@@ -111,214 +111,214 @@ INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::shuffleTips()
 {
-    gTips[0].Text = getTextOf(&D_002852F8, 0x1EB);
+    gTips[0].Text = getTextOf(&gApplication, 0x1EB);
     gTips[0].Mask = 0x71;
     gTips[0].Order = BXrand();
-    gTips[1].Text = getTextOf(&D_002852F8, 0x1FB);
+    gTips[1].Text = getTextOf(&gApplication, 0x1FB);
     gTips[1].Mask = 0x71;
     gTips[1].Order = BXrand();
-    gTips[2].Text = getTextOf(&D_002852F8, 0x202);
+    gTips[2].Text = getTextOf(&gApplication, 0x202);
     gTips[2].Mask = 0x71;
     gTips[2].Order = BXrand();
-    gTips[3].Text = getTextOf(&D_002852F8, 0x1F6);
+    gTips[3].Text = getTextOf(&gApplication, 0x1F6);
     gTips[3].Mask = 0x71;
     gTips[3].Order = BXrand();
-    gTips[4].Text = getTextOf(&D_002852F8, 0x1FF);
+    gTips[4].Text = getTextOf(&gApplication, 0x1FF);
     gTips[4].Mask = 0x71;
     gTips[4].Order = BXrand();
-    gTips[5].Text = getTextOf(&D_002852F8, 0x206);
+    gTips[5].Text = getTextOf(&gApplication, 0x206);
     gTips[5].Mask = 0x71;
     gTips[5].Order = BXrand();
-    gTips[6].Text = getTextOf(&D_002852F8, 0x207);
+    gTips[6].Text = getTextOf(&gApplication, 0x207);
     gTips[6].Mask = 0x71;
     gTips[6].Order = BXrand();
-    gTips[7].Text = getTextOf(&D_002852F8, 0x208);
+    gTips[7].Text = getTextOf(&gApplication, 0x208);
     gTips[7].Mask = 0x71;
     gTips[7].Order = BXrand();
-    gTips[8].Text = getTextOf(&D_002852F8, 0x209);
+    gTips[8].Text = getTextOf(&gApplication, 0x209);
     gTips[8].Mask = 0x71;
     gTips[8].Order = BXrand();
-    gTips[9].Text = getTextOf(&D_002852F8, 0x20A);
+    gTips[9].Text = getTextOf(&gApplication, 0x20A);
     gTips[9].Mask = 0x71;
     gTips[9].Order = BXrand();
-    gTips[10].Text = getTextOf(&D_002852F8, 0x20B);
+    gTips[10].Text = getTextOf(&gApplication, 0x20B);
     gTips[10].Mask = 0x71;
     gTips[10].Order = BXrand();
-    gTips[11].Text = getTextOf(&D_002852F8, 0x20C);
+    gTips[11].Text = getTextOf(&gApplication, 0x20C);
     gTips[11].Mask = 0x71;
     gTips[11].Order = BXrand();
-    gTips[12].Text = getTextOf(&D_002852F8, 0x20D);
+    gTips[12].Text = getTextOf(&gApplication, 0x20D);
     gTips[12].Mask = 0x71;
     gTips[12].Order = BXrand();
-    gTips[13].Text = getTextOf(&D_002852F8, 0x20E);
+    gTips[13].Text = getTextOf(&gApplication, 0x20E);
     gTips[13].Mask = 0x71;
     gTips[13].Order = BXrand();
-    gTips[14].Text = getTextOf(&D_002852F8, 0x20F);
+    gTips[14].Text = getTextOf(&gApplication, 0x20F);
     gTips[14].Mask = 0x71;
     gTips[14].Order = BXrand();
-    gTips[15].Text = getTextOf(&D_002852F8, 0x210);
+    gTips[15].Text = getTextOf(&gApplication, 0x210);
     gTips[15].Mask = 0x71;
     gTips[15].Order = BXrand();
-    gTips[16].Text = getTextOf(&D_002852F8, 0x211);
+    gTips[16].Text = getTextOf(&gApplication, 0x211);
     gTips[16].Mask = 0x71;
     gTips[16].Order = BXrand();
-    gTips[17].Text = getTextOf(&D_002852F8, 0x212);
+    gTips[17].Text = getTextOf(&gApplication, 0x212);
     gTips[17].Mask = 0x71;
     gTips[17].Order = BXrand();
-    gTips[18].Text = getTextOf(&D_002852F8, 0x213);
+    gTips[18].Text = getTextOf(&gApplication, 0x213);
     gTips[18].Mask = 0x71;
     gTips[18].Order = BXrand();
-    gTips[19].Text = getTextOf(&D_002852F8, 0x214);
+    gTips[19].Text = getTextOf(&gApplication, 0x214);
     gTips[19].Mask = 0x71;
     gTips[19].Order = BXrand();
-    gTips[20].Text = getTextOf(&D_002852F8, 0x215);
+    gTips[20].Text = getTextOf(&gApplication, 0x215);
     gTips[20].Mask = 0x71;
     gTips[20].Order = BXrand();
-    gTips[21].Text = getTextOf(&D_002852F8, 0x216);
+    gTips[21].Text = getTextOf(&gApplication, 0x216);
     gTips[21].Mask = 0x71;
     gTips[21].Order = BXrand();
-    gTips[22].Text = getTextOf(&D_002852F8, 0x205);
+    gTips[22].Text = getTextOf(&gApplication, 0x205);
     gTips[22].Mask = 0x71;
     gTips[22].Order = BXrand();
-    gTips[23].Text = getTextOf(&D_002852F8, 0x1FD);
+    gTips[23].Text = getTextOf(&gApplication, 0x1FD);
     gTips[23].Mask = 0x71;
     gTips[23].Order = BXrand();
-    gTips[24].Text = getTextOf(&D_002852F8, 0x1FC);
+    gTips[24].Text = getTextOf(&gApplication, 0x1FC);
     gTips[24].Mask = 0x71;
     gTips[24].Order = BXrand();
-    gTips[25].Text = getTextOf(&D_002852F8, 0x1FA);
+    gTips[25].Text = getTextOf(&gApplication, 0x1FA);
     gTips[25].Mask = 0x71;
     gTips[25].Order = BXrand();
-    gTips[26].Text = getTextOf(&D_002852F8, 0x1F8);
+    gTips[26].Text = getTextOf(&gApplication, 0x1F8);
     gTips[26].Mask = 0x71;
     gTips[26].Order = BXrand();
-    gTips[27].Text = getTextOf(&D_002852F8, 0x217);
+    gTips[27].Text = getTextOf(&gApplication, 0x217);
     gTips[27].Mask = 0x21;
     gTips[27].Order = BXrand();
-    gTips[28].Text = getTextOf(&D_002852F8, 0x1E8);
+    gTips[28].Text = getTextOf(&gApplication, 0x1E8);
     gTips[28].Mask = 0x21;
     gTips[28].Order = BXrand();
-    gTips[29].Text = getTextOf(&D_002852F8, 0x21F);
+    gTips[29].Text = getTextOf(&gApplication, 0x21F);
     gTips[29].Mask = 0x72;
     gTips[29].Order = BXrand();
-    gTips[30].Text = getTextOf(&D_002852F8, 0x1F5);
+    gTips[30].Text = getTextOf(&gApplication, 0x1F5);
     gTips[30].Mask = 0x72;
     gTips[30].Order = BXrand();
-    gTips[31].Text = getTextOf(&D_002852F8, 0x1F7);
+    gTips[31].Text = getTextOf(&gApplication, 0x1F7);
     gTips[31].Mask = 0x72;
     gTips[31].Order = BXrand();
-    gTips[32].Text = getTextOf(&D_002852F8, 0x218);
+    gTips[32].Text = getTextOf(&gApplication, 0x218);
     gTips[32].Mask = 0x72;
     gTips[32].Order = BXrand();
-    gTips[33].Text = getTextOf(&D_002852F8, 0x21A);
+    gTips[33].Text = getTextOf(&gApplication, 0x21A);
     gTips[33].Mask = 0x72;
     gTips[33].Order = BXrand();
-    gTips[34].Text = getTextOf(&D_002852F8, 0x21B);
+    gTips[34].Text = getTextOf(&gApplication, 0x21B);
     gTips[34].Mask = 0x72;
     gTips[34].Order = BXrand();
-    gTips[35].Text = getTextOf(&D_002852F8, 0x21C);
+    gTips[35].Text = getTextOf(&gApplication, 0x21C);
     gTips[35].Mask = 0x72;
     gTips[35].Order = BXrand();
-    gTips[36].Text = getTextOf(&D_002852F8, 0x21D);
+    gTips[36].Text = getTextOf(&gApplication, 0x21D);
     gTips[36].Mask = 0x72;
     gTips[36].Order = BXrand();
-    gTips[37].Text = getTextOf(&D_002852F8, 0x21E);
+    gTips[37].Text = getTextOf(&gApplication, 0x21E);
     gTips[37].Mask = 0x72;
     gTips[37].Order = BXrand();
-    gTips[38].Text = getTextOf(&D_002852F8, 0x220);
+    gTips[38].Text = getTextOf(&gApplication, 0x220);
     gTips[38].Mask = 0x22;
     gTips[38].Order = BXrand();
-    gTips[39].Text = getTextOf(&D_002852F8, 0x200);
+    gTips[39].Text = getTextOf(&gApplication, 0x200);
     gTips[39].Mask = 0x22;
     gTips[39].Order = BXrand();
-    gTips[40].Text = getTextOf(&D_002852F8, 0x203);
+    gTips[40].Text = getTextOf(&gApplication, 0x203);
     gTips[40].Mask = 0x22;
     gTips[40].Order = BXrand();
-    gTips[41].Text = getTextOf(&D_002852F8, 0x1F9);
+    gTips[41].Text = getTextOf(&gApplication, 0x1F9);
     gTips[41].Mask = 0x74;
     gTips[41].Order = BXrand();
-    gTips[42].Text = getTextOf(&D_002852F8, 0x1FE);
+    gTips[42].Text = getTextOf(&gApplication, 0x1FE);
     gTips[42].Mask = 0x74;
     gTips[42].Order = BXrand();
-    gTips[43].Text = getTextOf(&D_002852F8, 0x201);
+    gTips[43].Text = getTextOf(&gApplication, 0x201);
     gTips[43].Mask = 0x74;
     gTips[43].Order = BXrand();
-    gTips[44].Text = getTextOf(&D_002852F8, 0x204);
+    gTips[44].Text = getTextOf(&gApplication, 0x204);
     gTips[44].Mask = 0x74;
     gTips[44].Order = BXrand();
-    gTips[45].Text = getTextOf(&D_002852F8, 0x221);
+    gTips[45].Text = getTextOf(&gApplication, 0x221);
     gTips[45].Mask = 0x74;
     gTips[45].Order = BXrand();
-    gTips[46].Text = getTextOf(&D_002852F8, 0x222);
+    gTips[46].Text = getTextOf(&gApplication, 0x222);
     gTips[46].Mask = 0x74;
     gTips[46].Order = BXrand();
-    gTips[47].Text = getTextOf(&D_002852F8, 0x223);
+    gTips[47].Text = getTextOf(&gApplication, 0x223);
     gTips[47].Mask = 0x74;
     gTips[47].Order = BXrand();
-    gTips[48].Text = getTextOf(&D_002852F8, 0x224);
+    gTips[48].Text = getTextOf(&gApplication, 0x224);
     gTips[48].Mask = 0x74;
     gTips[48].Order = BXrand();
-    gTips[49].Text = getTextOf(&D_002852F8, 0x225);
+    gTips[49].Text = getTextOf(&gApplication, 0x225);
     gTips[49].Mask = 0x74;
     gTips[49].Order = BXrand();
-    gTips[50].Text = getTextOf(&D_002852F8, 0x226);
+    gTips[50].Text = getTextOf(&gApplication, 0x226);
     gTips[50].Mask = 0x74;
     gTips[50].Order = BXrand();
-    gTips[51].Text = getTextOf(&D_002852F8, 0x227);
+    gTips[51].Text = getTextOf(&gApplication, 0x227);
     gTips[51].Mask = 0x74;
     gTips[51].Order = BXrand();
-    gTips[52].Text = getTextOf(&D_002852F8, 0x228);
+    gTips[52].Text = getTextOf(&gApplication, 0x228);
     gTips[52].Mask = 0x74;
     gTips[52].Order = BXrand();
-    gTips[53].Text = getTextOf(&D_002852F8, 0x229);
+    gTips[53].Text = getTextOf(&gApplication, 0x229);
     gTips[53].Mask = 0x74;
     gTips[53].Order = BXrand();
-    gTips[54].Text = getTextOf(&D_002852F8, 0x22A);
+    gTips[54].Text = getTextOf(&gApplication, 0x22A);
     gTips[54].Mask = 0x74;
     gTips[54].Order = BXrand();
-    gTips[55].Text = getTextOf(&D_002852F8, 0x22B);
+    gTips[55].Text = getTextOf(&gApplication, 0x22B);
     gTips[55].Mask = 0x74;
     gTips[55].Order = BXrand();
-    gTips[56].Text = getTextOf(&D_002852F8, 0x22C);
+    gTips[56].Text = getTextOf(&gApplication, 0x22C);
     gTips[56].Mask = 0x74;
     gTips[56].Order = BXrand();
-    gTips[57].Text = getTextOf(&D_002852F8, 0x22D);
+    gTips[57].Text = getTextOf(&gApplication, 0x22D);
     gTips[57].Mask = 0x74;
     gTips[57].Order = BXrand();
-    gTips[58].Text = getTextOf(&D_002852F8, 0x22E);
+    gTips[58].Text = getTextOf(&gApplication, 0x22E);
     gTips[58].Mask = 0x74;
     gTips[58].Order = BXrand();
-    gTips[59].Text = getTextOf(&D_002852F8, 0x22F);
+    gTips[59].Text = getTextOf(&gApplication, 0x22F);
     gTips[59].Mask = 0x74;
     gTips[59].Order = BXrand();
-    gTips[60].Text = getTextOf(&D_002852F8, 0x1EC);
+    gTips[60].Text = getTextOf(&gApplication, 0x1EC);
     gTips[60].Mask = 0x74;
     gTips[60].Order = BXrand();
-    gTips[61].Text = getTextOf(&D_002852F8, 0x1ED);
+    gTips[61].Text = getTextOf(&gApplication, 0x1ED);
     gTips[61].Mask = 0x74;
     gTips[61].Order = BXrand();
-    gTips[62].Text = getTextOf(&D_002852F8, 0x1EE);
+    gTips[62].Text = getTextOf(&gApplication, 0x1EE);
     gTips[62].Mask = 0x74;
     gTips[62].Order = BXrand();
-    gTips[63].Text = getTextOf(&D_002852F8, 0x1EF);
+    gTips[63].Text = getTextOf(&gApplication, 0x1EF);
     gTips[63].Mask = 0x74;
     gTips[63].Order = BXrand();
-    gTips[64].Text = getTextOf(&D_002852F8, 0x1F0);
+    gTips[64].Text = getTextOf(&gApplication, 0x1F0);
     gTips[64].Mask = 0x74;
     gTips[64].Order = BXrand();
-    gTips[65].Text = getTextOf(&D_002852F8, 0x1F1);
+    gTips[65].Text = getTextOf(&gApplication, 0x1F1);
     gTips[65].Mask = 0x74;
     gTips[65].Order = BXrand();
-    gTips[66].Text = getTextOf(&D_002852F8, 0x1F2);
+    gTips[66].Text = getTextOf(&gApplication, 0x1F2);
     gTips[66].Mask = 0x74;
     gTips[66].Order = BXrand();
-    gTips[67].Text = getTextOf(&D_002852F8, 0x219);
+    gTips[67].Text = getTextOf(&gApplication, 0x219);
     gTips[67].Mask = 0x74;
     gTips[67].Order = BXrand();
-    gTips[68].Text = getTextOf(&D_002852F8, 0x1F3);
+    gTips[68].Text = getTextOf(&gApplication, 0x1F3);
     gTips[68].Mask = 0x14;
     gTips[68].Order = BXrand();
-    gTips[69].Text = getTextOf(&D_002852F8, 0x1F4);
+    gTips[69].Text = getTextOf(&gApplication, 0x1F4);
     gTips[69].Mask = 0x44;
     gTips[69].Order = BXrand();
     int* order = &gTips[69].Order;
@@ -1661,7 +1661,7 @@ void cGameData::endRace()
     if (getMode() == 3 || getMode() == 5) {
         for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
-                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
+                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
                 }
             }
@@ -1825,7 +1825,7 @@ void cGameData::setupLesson()
             break;
         }
     }
-    switch (D_002852F8.Language) {
+    switch (gApplication.Language) {
     case 1:
     default:
         setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
@@ -2075,7 +2075,7 @@ void cGameData::loadReplayFile()
 {
     if (Unknown195C != 0) {
         char* data = Unknown195C + 0x290;
-        D_002852F8.getGame()->Replay->load(&data);
+        gApplication.getGame()->Replay->load(&data);
         freeReplayFile();
     }
 }

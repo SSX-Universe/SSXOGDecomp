@@ -7,8 +7,8 @@
 #include "input/padcache.h"
 #include "render/font.h"
 #include "stdio.h"
-#include "render/unknown337fe8.h"
-#include "render/unknown295e90.h"
+#include "render/2drender.h"
+#include "render/graphicsman.h"
 #include "realmem.h"
 #include "bx/appman.h"
 
@@ -25,14 +25,14 @@ void drawBox(tRect rect, tRGB colour, int);
 // This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
 // for blocks outside them.
 extern "C" {
-extern tMemPool D_00298590;
+extern tMemPool gMemPool;
 extern tMemPool gBlockMan;
 void MemPool_Free(tMemPool* pool, void* block);
 }
 
-// This game's pad cache is an object of its own; Tricky reaches it through the application (D_00337C58->Pads).
+// This game's pad cache is an object of its own; Tricky reaches it through the application (gpApplication->Pads).
 extern cPadCache gPadCache;
-// The language is D_002852F8.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
+// The language is gApplication.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
 extern const char* const D_002B4B38[3];
@@ -508,7 +508,7 @@ void cMenuSys::input()
 {
     int key = gPadCache.findKey(0);
     Key = static_cast<tMenuKeys>(key);
-    if (D_002852F8.Language == 1) {
+    if (gApplication.Language == 1) {
         if (key == kMenuKeySelect || key == 100) {
             Key = kMenuKeyBack;
         }
@@ -1732,9 +1732,9 @@ INCLUDE_ASM("util/menu", preRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::preRender()
 {
-    SavedDrawLayer = D_00295E90.getDrawLayer();
-    D_00295E90.SetDrawLayer(0xC);
-    D_00295E90.SetPixelTest(2, 2, 0.08f);
+    SavedDrawLayer = gGraphicsMan.getDrawLayer();
+    gGraphicsMan.SetDrawLayer(0xC);
+    gGraphicsMan.SetPixelTest(2, 2, 0.08f);
 }
 #endif
 
@@ -1742,8 +1742,8 @@ INCLUDE_ASM("util/menu", postRender__5cMenu);
 #ifdef SKIP_ASM
 void cMenu::postRender()
 {
-    D_00295E90.SetDrawLayer(SavedDrawLayer);
-    D_00295E90.SetPixelTest(1, 2, 0.08f);
+    gGraphicsMan.SetDrawLayer(SavedDrawLayer);
+    gGraphicsMan.SetPixelTest(1, 2, 0.08f);
 }
 #endif
 
@@ -1754,9 +1754,9 @@ INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
-    D_00295E90.SetDrawLayer(0xB);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
+    gGraphicsMan.SetDrawLayer(0xB);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(colour, 0.5f);
     gShapeRenderer.drawRect(rect);
     tRGB light(clampTo(0.0f, colour.R * 1.4f, 1.0f), clampTo(0.0f, colour.G * 1.4f, 1.0f),
@@ -1768,7 +1768,7 @@ void drawBox(tRect rect, tRGB colour, int)
     gShapeRenderer.setColour(dark, 0.5f);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     gShapeRenderer.drawLine(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
 }
 #endif
 
@@ -1788,8 +1788,8 @@ INCLUDE_ASM("util/menu", renderUpArrow__5cMenuRC5tRect);
 void cMenu::renderUpArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + rect.H - 4.0f, rect.X + rect.W * 0.5f, rect.Y + 4.0f);
     gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + 4.0f, rect.X + rect.W - 4.0f, rect.Y + rect.H - 4.0f);
@@ -1803,8 +1803,8 @@ INCLUDE_ASM("util/menu", renderDownArrow__5cMenuRC5tRect);
 void cMenu::renderDownArrow(const tRect& rect)
 {
     drawBox(rect, kFocusItemBoxColour, 1);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.setColour(kItemTextColour);
     gShapeRenderer.drawLine(rect.X + 4.0f, rect.Y + 4.0f, rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f);
     gShapeRenderer.drawLine(rect.X + rect.W * 0.5f, rect.Y + rect.H - 4.0f, rect.X + rect.W - 4.0f, rect.Y + 4.0f);
@@ -1957,8 +1957,8 @@ void cColorMenuItem::render(tRect rect)
     ASSERT(font);
     font->text(valueX - font->textExtent(text, 0, 1.0f), rect.Y + 1, text);
 
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     tRect bar(barX, rect.Y + rect.H - 13, 0xB6, 11);
     tRGB from = *Color;
     tRGB to = *Color;
@@ -1992,8 +1992,8 @@ void cRGBTitleMenuItem::render(tRect rect)
 {
     textRender(rect, Caption, 0, 0);
     gShapeRenderer.setColour(*Color);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(GM_BLEND_OPAQUE);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     gShapeRenderer.drawRect(tRect(rect.X + rect.W - 0x21, rect.Y + 4, 0x17, 0x17));
 }
 #endif
@@ -2019,39 +2019,39 @@ void c2DRender::menuSetColourStruct(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("util/menu", menuSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("util/menu", menuSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::menuSetTexture(int textureId, int context)
+void cGraphicsMan::menuSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("util/menu", menuSetDrawLayer__14cUnknown295E90i);
+INCLUDE_ASM("util/menu", menuSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::menuSetDrawLayer(int layer)
+void cGraphicsMan::menuSetDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("util/menu", menuSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("util/menu", menuSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::menuSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::menuSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("util/menu", menuSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("util/menu", menuSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::menuSetBlendMode(int value)
+void cGraphicsMan::menuSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
@@ -2154,8 +2154,8 @@ INCLUDE_ASM("util/menu", menuFreeBlock__FPv);
 // The same code as operator delete, once more: the block goes back to the pool it lies in.
 void menuFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

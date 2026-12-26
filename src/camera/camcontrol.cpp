@@ -27,7 +27,7 @@ struct tCamRidersView {
 };
 static inline int riderCount()
 {
-    return reinterpret_cast<tCamRidersView*>(D_002852F8.getGame()->AI)->Count;
+    return reinterpret_cast<tCamRidersView*>(gApplication.getGame()->AI)->Count;
 }
 
 // A name for each camera mode, ended by mode 13.
@@ -48,7 +48,7 @@ extern int gNumPlayerCameras; // the players' cameras
 extern cBxCamera* gPlayerCameras[];
 extern CamAnimation gUnusedCamAnimations[8]; // of the riders a camera scene places
 extern cBxCamera gReplayCamera; // the replay camera
-extern char D_0027B810[];
+extern char gRoster[];
 extern cMenuSys gMenuSystem;
 
 extern "C" {
@@ -114,7 +114,7 @@ INCLUDE_ASM("camera/camcontrol", loadCameraFiles__Fv);
 void loadCameraFiles()
 {
     const char* name = 0;
-    switch (*reinterpret_cast<int*>(D_0027B810 + 0x274)) {
+    switch (*reinterpret_cast<int*>(gRoster + 0x274)) {
     case 0:
         name = "data/camera/snowdrea.cm2";
         break;
@@ -158,7 +158,7 @@ INCLUDE_ASM("camera/camcontrol", update__11cCamControl);
 void cCamControl::update()
 {
     loadPendingCameraFiles();
-    if (gMenuSystem.isActive() || D_002852F8.getGame()->OverlayMan->isGamePaused()) {
+    if (gMenuSystem.isActive() || gApplication.getGame()->OverlayMan->isGamePaused()) {
         return;
     }
     if (gReplayCameraOn) {
@@ -182,7 +182,7 @@ void startReplayCamera(int on)
     if (on) {
         int followed = 0;
         for (int i = 0; i < riderCount(); i++) {
-            cBoarder* rider = D_002852F8.getGame()->getRider(i);
+            cBoarder* rider = gApplication.getGame()->getRider(i);
             if (rider == gPlayerCameras[0]->getRider()) {
                 followed = i;
             }
@@ -292,7 +292,7 @@ void setReplayCamera(float a, float b, float c, float d, int rider, int update)
     data->Values->Pitch = b;
     data->Values->Distance = c;
     look->Values->FieldOfView = d;
-    setCameraRider(&gReplayCamera, D_002852F8.getGame()->getRider(rider));
+    setCameraRider(&gReplayCamera, gApplication.getGame()->getRider(rider));
     gReplayCameraRider = rider;
     if (update) {
         restartView(&gReplayCamera);
@@ -421,8 +421,8 @@ INCLUDE_ASM("camera/camcontrol", camControlFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void camControlFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

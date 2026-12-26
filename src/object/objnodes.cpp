@@ -11,8 +11,8 @@
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "realmem.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "render/font.h"
 #include "render/ps2bezierman.h"
 #include "object/counternode.h"
@@ -52,8 +52,8 @@ struct tFenceSourceEntry {
     tFenceSourceModel* Model;
     int Unknown04;
 };
-extern "C" void func_00131838(cUnknown295E90* graphics);
-extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 extern c2DRender gShapeRenderer;
 
 class cCourseData;
@@ -157,7 +157,7 @@ INCLUDE_ASM("object/objnodes", renderGame__FP5cGame);
 // Descriptive name: the states that are a race.
 static inline bool isRacing(int state) { return state != 0 && state < 10; }
 
-// 90.7%: checked against the assembly; the behaviour is the same; registers, the address of D_002852F8 and layout
+// 90.7%: checked against the assembly; the behaviour is the same; registers, the address of gApplication and layout
 // differ.
 // Draws the frame: every view in turn, then the fade, the frame rate and the menu.
 void renderGame(cGame* game)
@@ -165,7 +165,7 @@ void renderGame(cGame* game)
     if (game->FrameRate < 0.0f) {
         game->FrameRate = 30.0f;
     }
-    int now = D_002852F8.Unknown6DC;
+    int now = gApplication.Unknown6DC;
     int ticks = now - game->LastDrawTick;
     game->LastDrawTick = now;
     if (ticks > 0) {
@@ -186,63 +186,63 @@ void renderGame(cGame* game)
     }
 
     float range = 30000.0f;
-    cReplay* replay = D_002852F8.getGame()->Replay;
+    cReplay* replay = gApplication.getGame()->Replay;
     if (replay && isRacing(replay->State)) {
         float limit = game->CourseConf->FarClip;
         if (!(limit < range)) {
             range = limit;
         }
-    } else if (D_002852F8.getGame()->AI->CurrentAIState == AIS_PreRace) {
+    } else if (gApplication.getGame()->AI->CurrentAIState == AIS_PreRace) {
         float limit = game->CourseConf->FarClip;
         range = limit < 30000.0f ? 30000.0f : limit;
     } else if (cCourseConf* course = game->CourseConf) {
         range = game->NumViews < 2 ? course->FarClip : course->SplitFarClip;
     }
 
-    D_00295E90.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(0);
     float fade = 0.0f;
-    D_002913B0.ClearFlareQueues();
+    gPS2GraphicsMan.ClearFlareQueues();
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
-        D_00295E90.SetViewportWindow(game->Views[i].Window);
-        func_00131958(&D_00295E90, game->Views[game->CurrentView].View.Unknown50,
+        gGraphicsMan.SetViewportWindow(game->Views[i].Window);
+        func_00131958(&gGraphicsMan, game->Views[game->CurrentView].View.Unknown50,
                       game->Views[game->CurrentView].View.Unknown54, range);
-        *D_00295E90.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
-        D_002913B0.setView(*D_00295E90.CurrentView);
-        func_00131838(&D_00295E90);
-        D_00295E90.SetBlendMode(0);
-        int layer = D_00295E90.getDrawLayer();
-        D_00295E90.SetDrawLayer(3);
+        *gGraphicsMan.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
+        gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
+        func_00131838(&gGraphicsMan);
+        gGraphicsMan.SetBlendMode(0);
+        int layer = gGraphicsMan.getDrawLayer();
+        gGraphicsMan.SetDrawLayer(3);
         renderObjectBuckets(game);
-        D_00295E90.SetDrawLayer(layer);
-        layer = D_00295E90.getDrawLayer();
-        D_00295E90.SetDrawLayer(2);
-        D_002852F8.Unknown6D8->DrawPatches();
-        D_00295E90.SetDrawLayer(layer);
+        gGraphicsMan.SetDrawLayer(layer);
+        layer = gGraphicsMan.getDrawLayer();
+        gGraphicsMan.SetDrawLayer(2);
+        gApplication.Unknown6D8->DrawPatches();
+        gGraphicsMan.SetDrawLayer(layer);
         float amount = game->Views[game->CurrentView].View.Unknown58;
         if (fade < amount) {
             fade = amount;
         }
     }
 
-    cOverlayMan* overlays = D_002852F8.getGame()->OverlayMan;
+    cOverlayMan* overlays = gApplication.getGame()->OverlayMan;
     if (overlays->isGamePaused()) {
         fptoui(128.0f);
-        D_002913B0.RGBAScale[3] = 128;
+        gPS2GraphicsMan.RGBAScale[3] = 128;
     } else {
         float amount = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
         amount = amount < 0.0f ? 0.0f : (amount > 1.0f ? 1.0f : amount);
-        D_002913B0.RGBAScale[3] = fptoui((1.0f - amount) * 128.0f);
+        gPS2GraphicsMan.RGBAScale[3] = fptoui((1.0f - amount) * 128.0f);
     }
 
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
-    D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
+    gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
 
-    if (D_002852F8.Unknown784) {
-        int layer = D_00295E90.getDrawLayer();
-        D_00295E90.SetDrawLayer(0x13);
-        D_00295E90.SetDepthMask(1);
-        D_00295E90.SetPixelTest(2, 2, 0.08f);
+    if (gApplication.Unknown784) {
+        int layer = gGraphicsMan.getDrawLayer();
+        gGraphicsMan.SetDrawLayer(0x13);
+        gGraphicsMan.SetDepthMask(1);
+        gGraphicsMan.SetPixelTest(2, 2, 0.08f);
         tRGB yellow;
         *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 0.002f;
         yellow.R = 1.0f;
@@ -250,9 +250,9 @@ void renderGame(cGame* game)
         yellow.B = 0.0f;
         gShapeRenderer.setColour(yellow);
         game->TitleFont->textShadowed(10.0f, 100.0f, "FPS=%4.2f", game->FrameRate);
-        D_00295E90.SetPixelTest(1, 2, 0.08f);
-        D_00295E90.SetDepthMask(0);
-        D_00295E90.SetDrawLayer(layer);
+        gGraphicsMan.SetPixelTest(1, 2, 0.08f);
+        gGraphicsMan.SetDepthMask(0);
+        gGraphicsMan.SetDrawLayer(layer);
     }
 
     if (gMenuSystem.isActive()) {
@@ -262,7 +262,7 @@ void renderGame(cGame* game)
     if (node) {
         node->render();
     }
-    D_00295E90.ModuleDrawFrame();
+    gGraphicsMan.ModuleDrawFrame();
 }
 #endif
 
@@ -289,13 +289,13 @@ static inline cGame* gameOf(cApplication* app)
 // Updates the course data for the current view. As in retail, a game skips the test of the course's settings.
 void cTerrainObjNode::render()
 {
-    cApplication& app = D_002852F8;
+    cApplication& app = gApplication;
     cGame* game = app.Game;
-    ASSERT(&D_002852F8);
+    ASSERT(&gApplication);
     const t4Vector* position = currentViewPosition(game);
     float range = 30000.0f;
     if (game || checkedGame(game, position)->CourseConf) {
-        cGame* now = gameOf(&D_002852F8);
+        cGame* now = gameOf(&gApplication);
         __typeof__(now->CourseConf) conf = now->CourseConf;
         ASSERT(conf);
         range = now->NumViews >= 2 ? conf->SplitFarClip : conf->FarClip;
@@ -323,7 +323,7 @@ template <class T> inline const char* courseName(T& app, int course) { return ge
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, "|data/models/%s_sky", courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, "|data/models/%s_sky", courseName(gApplication, gApplication.getGame()->CourseIndex));
     load(path, 1, 0);
 }
 #endif
@@ -359,7 +359,7 @@ void cUnknown2B6DB0::render()
     matrix.Rows[1].w() = 0.0f;
     matrix.Rows[2].w() = 0.0f;
     matrix.Rows[3].w() = 1.0f;
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     const float* position = reinterpret_cast<const float*>(&game->Views[game->CurrentView].View.Position);
     reinterpret_cast<float*>(&matrix.Rows[3])[0] = position[0];
     reinterpret_cast<float*>(&matrix.Rows[3])[1] = position[1];
@@ -367,16 +367,16 @@ void cUnknown2B6DB0::render()
     reinterpret_cast<float*>(&matrix.Rows[3])[3] = position[3];
     tLightMats lights;
     clearLightMats(&lights);
-    int layer = D_00295E90.getDrawLayer();
-    D_00295E90.SetDrawLayer(0);
-    D_00295E90.SetTextureClamp(1);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
+    int layer = gGraphicsMan.getDrawLayer();
+    gGraphicsMan.SetDrawLayer(0);
+    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
     drawModel(reinterpret_cast<const tInstanceRecord*>(&matrix), reinterpret_cast<const t4Matrix*>(&lights));
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetTextureClamp(0);
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -557,99 +557,99 @@ void objNodeSetColour(c2DRender* renderer, const t3Vector& colour)
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetTextureClamp__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetTextureClamp__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetTextureClamp(int value)
+void cGraphicsMan::objNodesSetTextureClamp(int value)
 {
-    D_002913B0.SetTextureClamp(value, 1);
+    gPS2GraphicsMan.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetDrawLayer__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetDrawLayer(int layer)
+void cGraphicsMan::objNodesSetDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("object/objnodes", objNodesSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::objNodesSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetDepthMask__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetDepthMask__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetDepthMask(int value)
+void cGraphicsMan::objNodesSetDepthMask(int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("object/objnodes", objNodesSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetBlendMode(int value)
+void cGraphicsMan::objNodesSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", ApplyView__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", ApplyView__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::ApplyView()
+void cGraphicsMan::ApplyView()
 {
-    D_002913B0.ApplyView();
+    gPS2GraphicsMan.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", setPerspective__14cUnknown295E90fff);
+INCLUDE_ASM("object/objnodes", setPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
 // A perspective view of the current rectangle.
-void cUnknown295E90::setPerspective(float fov, float zNear, float zFar)
+void cGraphicsMan::setPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
     view.Fov = fov;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("object/objnodes", objNodesSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::objNodesSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", objNodesDrawFrame__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", objNodesDrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::objNodesDrawFrame()
+void cGraphicsMan::objNodesDrawFrame()
 {
-    D_002913B0.DrawFrame();
+    gPS2GraphicsMan.DrawFrame();
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", SetViewportWindow__14cUnknown295E90RC5tRect);
+INCLUDE_ASM("object/objnodes", SetViewportWindow__12cGraphicsManRC5tRect);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetViewportWindow(const tRect& rect)
+void cGraphicsMan::SetViewportWindow(const tRect& rect)
 {
     SetViewportWindow(rect.X, rect.Y, rect.W, rect.H);
 }
 #endif
 
-INCLUDE_ASM("object/objnodes", getMatrixStack__14cUnknown295E90);
+INCLUDE_ASM("object/objnodes", getMatrixStack__12cGraphicsMan);
 #ifdef SKIP_ASM
-tDrawMatrix* cUnknown295E90::getMatrixStack()
+tDrawMatrix* cGraphicsMan::getMatrixStack()
 {
     return reinterpret_cast<tDrawMatrix*>(reinterpret_cast<char*>(this) + 0x40);
 }
@@ -709,8 +709,8 @@ INCLUDE_ASM("object/objnodes", objNodesFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void objNodesFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -724,8 +724,8 @@ INCLUDE_ASM("object/objnodes", objNodesFreeArray__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void objNodesFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

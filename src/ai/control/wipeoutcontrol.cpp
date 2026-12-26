@@ -41,7 +41,7 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", update__22cWipeOutRecoverControlRC11tCo
 #ifdef SKIP_ASM
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
-    int anim = Unknown6CF4->CurrentAnimID;
+    int anim = RiderAnim->CurrentAnimID;
     if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
         setControlState(CS_Cruise);
         setMotionState(MS_Ground);

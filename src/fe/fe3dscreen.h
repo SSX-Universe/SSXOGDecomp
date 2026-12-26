@@ -15,7 +15,7 @@
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "main/memcard.h"
-#include "render/unknown295e90.h" // tDrawMatrix
+#include "render/graphicsman.h" // tDrawMatrix
 #include "animation/riderload.h" // tPartFlags
 
 class cFont;
@@ -572,7 +572,7 @@ public:
     void releasePulse()
     {
         if (UnknownB30) {
-            float time = D_002852F8.Unknown6DC / 60.0f;
+            float time = gApplication.Unknown6DC / 60.0f;
             UnknownB30 = kFalse;
             Unknown8 = time - Unknown0 - 0.25f;
         }

@@ -6,8 +6,8 @@
 #include "ai/ai.h"
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "bx/appman.h"
 #include "bxassert.h"
 #include "ui/textblock.h"
@@ -19,7 +19,7 @@ void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 #include "main/memcard.h"
 #include "sound/bxaudio.h"
 extern cGameData gGameData;
-extern tRaceRoster D_0027B810; // gGameData.Roster by its own symbol
+extern tRaceRoster gRoster; // gGameData.Roster by its own symbol
 extern cBXAudio* gpBXAudio;
 #include "input/padcache.h"
 #include "math/matrix.h"
@@ -284,7 +284,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     UnknownB6C = 0;
     UnknownB68 = -1;
     for (i = 0; list[i] != -1; i++) {
-        if (list[i] == D_0027B810.Mode) {
+        if (list[i] == gRoster.Mode) {
             UnknownB68 = i;
         }
         UnknownB6C++;
@@ -457,7 +457,7 @@ void cFE3DTrackSelectScreen::updateModeItems()
     for (int i = 0; i < 4; i++) {
         switch (gTrackSelectMode) {
         case 0:
-            if (i < UnknownB6C && (*(UnknownB70 + i)) == D_0027B810.Mode) {
+            if (i < UnknownB6C && (*(UnknownB70 + i)) == gRoster.Mode) {
                 ASSERT(i >= 0); // compiled out; only so do the saved registers come out as retail's
                 UnknownB78[i]->selectItem(0);
             } else {
@@ -465,7 +465,7 @@ void cFE3DTrackSelectScreen::updateModeItems()
             }
             break;
             case 1:
-            if (!(i < 3 && i == D_0027B810.Unknown28C)) {
+            if (!(i < 3 && i == gRoster.Unknown28C)) {
                 UnknownB78[i]->selectItem(1);
             } else {
                 UnknownB78[i]->selectItem(0);
@@ -481,7 +481,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", moveRankObjects__22cFE3DTrackSelectScreen);
 // In the two race modes, moves the three rank objects out of the way of the item under the cursor.
 void cFE3DTrackSelectScreen::moveRankObjects()
 {
-    if (D_0027B810.Mode == 3 || D_0027B810.Mode == 5) {
+    if (gRoster.Mode == 3 || gRoster.Mode == 5) {
         int id = getCursorId(0);
         if (id == 0x18C) {
             offsetObject(0x1A8, t4Vector(0.0f, -33.0f, 92.0f, 0.0f));
@@ -600,7 +600,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
         }
         tGameMode mode = static_cast<tGameMode>(UnknownB70[UnknownB68]);
         ASSERT(this);
-        D_0027B810.Mode = mode;
+        gRoster.Mode = mode;
         updateCourseMarks();
         changed = 1;
     }
@@ -883,7 +883,7 @@ int cFE3DTrackSelectScreen::getHelpChoice()
 {
     if (!UnknownB54) {
         if (gTrackSelectMode == 0) {
-            switch (D_0027B810.Mode) {
+            switch (gRoster.Mode) {
             case 2:
             case 4:
                 return 0;
@@ -896,7 +896,7 @@ int cFE3DTrackSelectScreen::getHelpChoice()
                 return 3;
             }
         } else if (gTrackSelectMode == 1) {
-            switch (D_0027B810.Unknown28C) {
+            switch (gRoster.Unknown28C) {
             case 0:
                 return 4;
             case 1:
@@ -905,7 +905,7 @@ int cFE3DTrackSelectScreen::getHelpChoice()
                 return 6;
             }
         }
-    } else if (D_0027B810.Mode == 6) {
+    } else if (gRoster.Mode == 6) {
         return 3;
     }
     return -1;
@@ -1191,7 +1191,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", isClipFinished__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::isClipFinished()
 {
-    return Unknown334->UnknownB3C->Unknown364[Unknown298]->Unknown6CF4->isClipFinished();
+    return Unknown334->UnknownB3C->Unknown364[Unknown298]->RiderAnim->isClipFinished();
 }
 #endif
 
@@ -1209,7 +1209,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", playStateClip__16cFE3DBoardObject);
 void cFE3DBoardObject::playStateClip()
 {
     cBoarder* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
-    if (!rider->Unknown6CF4 && !rider->Model.InUse) {
+    if (!rider->RiderAnim && !rider->Model.InUse) {
         return;
     }
     int state = Unknown290;
@@ -1320,7 +1320,7 @@ void cFE3DBoardObject::playStateClip()
         }
         break;
     }
-    rider->Unknown6CF4->play(clip, 0, 5);
+    rider->RiderAnim->play(clip, 0, 5);
 }
 #endif
 
@@ -1330,7 +1330,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", playRandomStateClip__16cFE3DBoardObject);
 void cFE3DBoardObject::playRandomStateClip()
 {
     cBoarder* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
-    if (!rider->Unknown6CF4 && !rider->Model.InUse) {
+    if (!rider->RiderAnim && !rider->Model.InUse) {
         return;
     }
     int state = 0;
@@ -1416,7 +1416,7 @@ void cFE3DBoardObject::playRandomStateClip()
         }
         break;
     }
-    rider->Unknown6CF4->play(clip, 0, 5);
+    rider->RiderAnim->play(clip, 0, 5);
 }
 #endif
 
@@ -1478,11 +1478,11 @@ struct tBoardCamera {
 };
 extern tBoardCamera D_00283CC0[];
 extern tBoardCamera D_00283D60[];
-void func_001BD328(cUnknown295E90* graphics, const t4Vector& position, float pitch, float yaw, float roll);
+void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tRiderModelPose* pose);
-extern "C" void func_00131838(cUnknown295E90* graphics);
-extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
+extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
@@ -1506,17 +1506,17 @@ void cFE3DBoardObject::draw()
     if (!static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB3C->Unknown364[Unknown298]->Model.InUse) {
         return;
     }
-    D_00295E90.pushMatrix();
-    func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
+    gGraphicsMan.pushMatrix();
+    func_00131958(&gGraphicsMan, 0.3926991f, 10.0f, 5000.0f);
     const tBoardCamera* cameras = static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB38 == 5
                                       ? D_00283D60
                                       : D_00283CC0;
     const tBoardCamera* camera = &cameras[Unknown29C];
     t4Vector vector(camera->X, camera->Y, camera->Z, 1.0f);
-    func_001BD328(&D_00295E90, vector, camera->Pitch, camera->Yaw, 0.0f);
+    func_001BD328(&gGraphicsMan, vector, camera->Pitch, camera->Yaw, 0.0f);
     if (!Unknown2C0) {
         if (Unknown2E4) {
-            int elapsed = (D_002852F8.Unknown6DC - Unknown2E8) % 120;
+            int elapsed = (gApplication.Unknown6DC - Unknown2E8) % 120;
             Unknown2C4 = Unknown2EC + Unknown2E4 * elapsed * 2 * 3.1415927f / 120.0f;
         }
         if (differs(Unknown300, Unknown2B0)) {
@@ -1541,7 +1541,7 @@ void cFE3DBoardObject::draw()
     t4Matrix boardMatrix;
     if (!Unknown2C0) {
         if (Unknown2F0) {
-            int elapsed = (D_002852F8.Unknown6DC - Unknown2F8) % 120;
+            int elapsed = (gApplication.Unknown6DC - Unknown2F8) % 120;
             Unknown2E0 = Unknown2FC + Unknown2F0 * elapsed * 2 * 3.1415927f / 120.0f;
         }
         if (differs(Unknown320, Unknown2D0)) {
@@ -1560,12 +1560,12 @@ void cFE3DBoardObject::draw()
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown330);
     model->poseBoard(&boardMatrix);
     model->poseMeshes(2);
-    func_00131838(&D_00295E90);
+    func_00131838(&gGraphicsMan);
     static_cast<cFE3DRiderScreen*>(Unknown334)->drawRider(rider, Unknown2C0, 0);
     static_cast<cFE3DRiderScreen*>(Unknown334)->drawPreview(rider, Unknown2C0);
-    D_00295E90.popMatrix();
-    D_002913B0.SetVu1Program(0, 0);
-    func_00131838(&D_00295E90);
+    gGraphicsMan.popMatrix();
+    gPS2GraphicsMan.SetVu1Program(0, 0);
+    func_00131838(&gGraphicsMan);
 }
 
 #endif
@@ -1577,9 +1577,9 @@ void cFE3DBoardObject::updateBoardClip()
 {
     cBoarder* rider = Unknown334->UnknownB3C->Unknown364[Unknown298];
     if (rider->Model.InUse) {
-        if (rider->Unknown6CF4) {
-            rider->Unknown6CF4->updateAnimation(1.0f);
-            rider->Unknown6CF4->expireAnimation();
+        if (rider->RiderAnim) {
+            rider->RiderAnim->updateAnimation(1.0f);
+            rider->RiderAnim->expireAnimation();
         }
         return;
     }
@@ -1592,9 +1592,9 @@ void cFE3DBoardObject::updateBoardClip()
             playRandomStateClip();
             float from = Unknown2C4;
             Unknown2FC = Unknown2E0;
-            Unknown2E8 = D_002852F8.Unknown6DC;
+            Unknown2E8 = gApplication.Unknown6DC;
             Unknown2EC = from;
-            Unknown2F8 = D_002852F8.Unknown6DC;
+            Unknown2F8 = gApplication.Unknown6DC;
         }
     }
 }
@@ -1696,9 +1696,9 @@ void cFE3DRiderScreen::draw(cFont* font)
     if (!UnknownB50) {
         UnknownB54.draw(font, 0x2D, -0x3A, 0.8f);
         float x = UnknownB8C * 8.8f + -17.0f;
-        D_00295E90.SetDrawLayer(0xC);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetDrawLayer(0xC);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         tARGB colour;
         colour.A = 1.0f;
         colour.R = 1.0f;
@@ -1788,22 +1788,22 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_00295E90.getDrawLayer();
+    int layer = gGraphicsMan.getDrawLayer();
     float ambient;
     if (!shadow) {
         if (locked) {
             ambient = 0.0f;
-            D_00295E90.SetBlendMode(1);
-            D_00295E90.SetDrawLayer(0xC);
+            gGraphicsMan.SetBlendMode(1);
+            gGraphicsMan.SetDrawLayer(0xC);
         } else {
             ambient = 1.0f;
-            D_00295E90.SetBlendMode(0);
-            D_00295E90.SetDrawLayer(0xD);
+            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.SetDrawLayer(0xD);
         }
     } else {
         ambient = 0.3f;
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.SetDrawLayer(0xD);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetDrawLayer(0xD);
     }
     float level = brightness * 0.4f;
     tLightMats lights;
@@ -1811,19 +1811,19 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.707f, -0.707f, 0.0f, 0.0f),
                  t4Vector(0.0f, brightness, brightness, brightness), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
-    D_002913B0.SetLightMats(lights);
-    D_00295E90.SetPixelTest(1, 0, 0.08f);
-    D_00295E90.SetDepthMask(0);
+    gPS2GraphicsMan.SetLightMats(lights);
+    gGraphicsMan.SetPixelTest(1, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
     tUnknown1EE3E8* mesh = &rider->Model;
     mesh->drawParts(board);
     if (!board) {
         mesh->drawBlended();
     }
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetDrawLayer(layer);
     clearLightMats(&lights);
-    D_002913B0.SetLightMats(lights);
+    gPS2GraphicsMan.SetLightMats(lights);
 }
 
 #endif
@@ -1908,7 +1908,7 @@ static inline void turnPitch(cFE3DBoardObject* board, int way)
 {
     if (board->Unknown2E4 != way) {
         board->Unknown2EC = board->Unknown2C4;
-        board->Unknown2E8 = D_002852F8.Unknown6DC;
+        board->Unknown2E8 = gApplication.Unknown6DC;
         board->Unknown2E4 = way;
     }
 }
@@ -1917,7 +1917,7 @@ static inline void turnYaw(cFE3DBoardObject* board, tBoardTurn way)
     board->Unknown2F4 = kFalse;
     if (board->Unknown2F0 != way) {
         board->Unknown2FC = board->Unknown2E0;
-        board->Unknown2F8 = D_002852F8.Unknown6DC;
+        board->Unknown2F8 = gApplication.Unknown6DC;
         board->Unknown2F0 = way;
     }
 }
@@ -2057,11 +2057,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                     if (buttons & 0x80004) {
                         UnknownBB8 = 0;
                         index++;
-                        UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+                        UnknownBB4 = gApplication.Unknown6DC + 0x18;
                     } else if (buttons & 0x100008) {
                         UnknownBB4 = 0;
                         index--;
-                        UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+                        UnknownBB8 = gApplication.Unknown6DC + 0x18;
                     }
                     if (index >= 4) {
                         index = 0;
@@ -2086,7 +2086,7 @@ int cFE3DCharCustScreen::onInput(int arg)
                         }
                         UnknownBB0 = UnknownBB0 != 1 ? kTrue : kFalse;
                         cFE3DBoardObject* board = UnknownB90;
-                        board->Unknown2F8 = D_002852F8.Unknown6DC;
+                        board->Unknown2F8 = gApplication.Unknown6DC;
                         board->Unknown2FC = board->Unknown2E0;
                         board->Unknown2F4 = kTrue;
                         board->Unknown2F0 = static_cast<tBoardTurn>(1);
@@ -2119,11 +2119,11 @@ int cFE3DCharCustScreen::onInput(int arg)
                     if (buttons & 0x80004) {
                         UnknownBB8 = 0;
                         index++;
-                        UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+                        UnknownBB4 = gApplication.Unknown6DC + 0x18;
                     } else if (buttons & 0x100008) {
                         UnknownBB4 = 0;
                         index--;
-                        UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+                        UnknownBB8 = gApplication.Unknown6DC + 0x18;
                     }
                     if (index >= 11) {
                         index = 0;
@@ -2430,10 +2430,10 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, fl
         box.Centred = 0;
         box.RightAligned = 1;
     }
-    if (D_002852F8.Unknown6DC < until) {
+    if (gApplication.Unknown6DC < until) {
         box.TextColour = tARGB(1.0f, 1.0f, 0.0f, 0.0f);
     } else {
-        float pulse = fCos((D_002852F8.Unknown6DC % 180) / 60.0f * 3.14159274f);
+        float pulse = fCos((gApplication.Unknown6DC % 180) / 60.0f * 3.14159274f);
         box.TextColour = tARGB(EA::Math::fAbs(pulse) * 0.4f + 0.6f, 1.0f, 1.0f, 1.0f);
     }
     box.draw();
@@ -2456,7 +2456,7 @@ void cFE3DCharCustScreen::draw(cFont* font)
             UnknownBC8->draw(font);
         }
         UnknownB3C->func_001686C0(font);
-        D_00295E90.SetDrawLayer(0xE);
+        gGraphicsMan.SetDrawLayer(0xE);
         switch (getCursorId(player)) {
         case 0x175:
             if (UnknownBB0) {
@@ -2473,7 +2473,7 @@ void cFE3DCharCustScreen::draw(cFont* font)
             }
             break;
         }
-        D_00295E90.SetDrawLayer(0xC);
+        gGraphicsMan.SetDrawLayer(0xC);
         UnknownBD4.draw(font, -0x2D, 0x76, 0.8f);
         if (UnknownBD0 == 2) {
             const unsigned short* a = getUnquotedString(0x177);
@@ -2593,68 +2593,68 @@ cFE3DPopup17E728::~cFE3DPopup17E728()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void custScreenSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void custScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void custScreenSetDrawLayer(cUnknown295E90* graphics, int layer)
+void custScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetPixelTest__FP14cUnknown295E90iif);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void custScreenSetPixelTest(cUnknown295E90* graphics, int value, int value2, float f)
+void custScreenSetPixelTest(cGraphicsMan* graphics, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDepthMask__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void custScreenSetDepthMask(cUnknown295E90* graphics, int value)
+void custScreenSetDepthMask(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void custScreenSetBlendMode(cUnknown295E90* graphics, int value)
+void custScreenSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenApplyView__FP14cUnknown295E90);
+INCLUDE_ASM("_Unknown/tu_00177900", custScreenApplyView__FP12cGraphicsMan);
 #ifdef SKIP_ASM
-void custScreenApplyView(cUnknown295E90* graphics)
+void custScreenApplyView(cGraphicsMan* graphics)
 {
-    D_002913B0.ApplyView();
+    gPS2GraphicsMan.ApplyView();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", CustScreenSetViewportPerspective__14cUnknown295E90fff);
+INCLUDE_ASM("_Unknown/tu_00177900", CustScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
-void cUnknown295E90::CustScreenSetViewportPerspective(float fov, float zNear, float zFar)
+void cGraphicsMan::CustScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
     tView& view = ViewportStack[mViewportStackIdx];
     view.IsOrthographic = 0;
     view.ZNear = zNear;
     view.ZFar = zFar;
     view.Fov = fov;
-    D_002913B0.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
+    gPS2GraphicsMan.SetViewportPerspective(view.X, view.Y, view.W, view.H, zNear, zFar, fov);
 }
 #endif
 
@@ -2671,7 +2671,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", flashLeftArrow__19cFE3DCharCustScreen);
 void cFE3DCharCustScreen::flashLeftArrow()
 {
     UnknownBB4 = 0;
-    UnknownBB8 = D_002852F8.Unknown6DC + 0x18;
+    UnknownBB8 = gApplication.Unknown6DC + 0x18;
 }
 #endif
 
@@ -2680,7 +2680,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", flashRightArrow__19cFE3DCharCustScreen);
 void cFE3DCharCustScreen::flashRightArrow()
 {
     UnknownBB8 = 0;
-    UnknownBB4 = D_002852F8.Unknown6DC + 0x18;
+    UnknownBB4 = gApplication.Unknown6DC + 0x18;
 }
 #endif
 

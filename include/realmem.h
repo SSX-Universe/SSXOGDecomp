@@ -27,7 +27,7 @@ struct tMemPool {
     /* 0x8 */ struct tBlockGroup* Groups;
     /* 0xC */ int NumGroups;
 };
-extern struct tMemPool D_00298590;
+extern struct tMemPool gMemPool; // descriptive name
 extern struct tMemPool gBlockMan;
 
 // Allocates from the pool (unnamed in the pool's header; 0x002107C8).
@@ -68,7 +68,7 @@ inline void* gameAlloc(unsigned int size, const char* name, int flags, unsigned 
     // This game's version: the first pool for bit 0x40000000, the second for either of the bits 0x0C000000.
     void* block;
     if (flags & 0x40000000) {
-        block = MemPool_Alloc(&D_00298590, size, flags, name, 0, 0);
+        block = MemPool_Alloc(&gMemPool, size, flags, name, 0, 0);
     } else if (flags & 0x0C000000) {
         block = blockManAlloc(&gBlockMan, size, flags, name, 0, 0);
     } else {

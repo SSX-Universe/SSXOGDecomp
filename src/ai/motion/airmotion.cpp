@@ -60,7 +60,7 @@ INCLUDE_ASM("ai/motion/airmotion", resolve__10cAirMotion);
 void cAirMotion::resolve()
 {
     predictFlight(TimeWarp * (1.0f / 60.0f), Position, Velocity);
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     AirPredictor.updateTimes();
     int surface = AirPredictor.getUnknown40();
     if (surface != -1) {
@@ -84,7 +84,7 @@ void cAirMotion::resolve()
         closing = GroundNormal * Velocity;
         if (closing < 0.0f && updateGround()) {
             closing = GroundNormal * Velocity;
-            if (SnowOffset < getSurface(D_002852F8.getGame()->SnowCache, SurfaceType)->AirHeight * 0.5f) {
+            if (SnowOffset < getSurface(gApplication.getGame()->SnowCache, SurfaceType)->AirHeight * 0.5f) {
                 inAir = false;
                 if (SnowOffset < 0.0f) {
                     Position = SurfacePos;
@@ -122,7 +122,7 @@ void cAirMotion::resolve()
                     Rotation = multiply(turn, Rotation);
                     updateOrientationImplicit();
                     Velocity -= info.Inorm * closing;
-                    Unknown160 = ~Velocity;
+                    Speed = ~Velocity;
                 } else {
                     tAIUnknownWipeOut wipeOut;
                     wipeOut.Unknown00 = info.Ipos;
@@ -158,7 +158,7 @@ void cAirMotion::resolve()
             if (first > 0.436332315f) {
                 Velocity *= first * -0.260324538f + 1.11358798f;
             }
-            Unknown160 = ~Velocity;
+            Speed = ~Velocity;
             bool steep = GroundNormal.Vector.Z < 0.7f;
             flagEventBoostPowerUp(evLand(getScoring(), 0, fakie, steep));
             Handler->addLanding(closing);
@@ -188,55 +188,55 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool leaning = lean < -0.7853982f;
     bool hard = fall < -2777.1052f;
     setMotionState(2);
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         Crouch.set(1.0f);
         Brake.clear();
         Lean.clear();
-        Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
+        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
         setControlState(CS_LandNormal);
     } else if (BoardKind == 2) {
         if (backwards) {
             IsRidingFakie ^= 1;
             player->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
             rotateOrientation(Up, 3.1415927f);
-            Unknown6CF4->changeHeadingOffset(-3.1415927f);
+            RiderAnim->changeHeadingOffset(-3.1415927f);
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-                Unknown6CF4->play(kAID_L_FAKIE, 0, 5);
+                RiderAnim->play(kAID_L_FAKIE, 0, 5);
             } else {
-                Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
+                RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
             }
             setControlState(CS_LandHard);
         } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-            Unknown6CF4->play(kAID_L_FAKIE, 0, 5);
+            RiderAnim->play(kAID_L_FAKIE, 0, 5);
             setControlState(CS_LandHard);
         } else if (hard) {
-            Unknown6CF4->play(kAID_L_ATOMIC, 0, 5);
+            RiderAnim->play(kAID_L_ATOMIC, 0, 5);
             setControlState(CS_LandHard);
         } else if (leaning) {
-            Unknown6CF4->play(kAID_L_TAIL, 0, 5);
+            RiderAnim->play(kAID_L_TAIL, 0, 5);
             setControlState(CS_LandHard);
         } else {
-            Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
             setControlState(CS_LandNormal);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                Unknown6CF4->play(kAID_L_TAILBWD, 0, 5);
+                RiderAnim->play(kAID_L_TAILBWD, 0, 5);
             } else {
-                Unknown6CF4->play(kAID_L_ATOMICBWD, 0, 5);
+                RiderAnim->play(kAID_L_ATOMICBWD, 0, 5);
             }
         } else if (leaning) {
-            Unknown6CF4->play(kAID_L_TAIL, 0, 5);
+            RiderAnim->play(kAID_L_TAIL, 0, 5);
         } else {
-            Unknown6CF4->play(kAID_L_ATOMIC, 0, 5);
+            RiderAnim->play(kAID_L_ATOMIC, 0, 5);
         }
         setControlState(CS_LandHard);
     } else {
-        Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
+        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
         setControlState(CS_LandNormal);
     }
 }

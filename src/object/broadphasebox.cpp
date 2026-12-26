@@ -185,7 +185,7 @@ INCLUDE_ASM("object/broadphasebox", addHit__10cPadRumbleRC8t4VectorT1);
 void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 {
     float level = bracket(0.0f, velocity * normal * -1.3888888f, 2.0f);
-    if (level > 0.3f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
+    if (level > 0.3f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {
         Pad->setSmallMotor(1, static_cast<int>(bracket(0.02f, level * 1.6666666f, 0.1f) * 60.0f));
     }
     if (Level < level) {
@@ -198,7 +198,7 @@ INCLUDE_ASM("object/broadphasebox", addAmount__10cPadRumblef);
 #ifdef SKIP_ASM
 void cPadRumble::addAmount(float amount)
 {
-    if (amount > 0.5f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
+    if (amount > 0.5f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {
         Pad->setSmallMotor(1, static_cast<int>(bracket(0.02f, amount * 1.6666666f, 0.1f) * 60.0f));
     }
     Level = bracket(Level, amount + 0.8f, 2.0f);
@@ -209,7 +209,7 @@ INCLUDE_ASM("object/broadphasebox", update__10cPadRumble);
 #ifdef SKIP_ASM
 void cPadRumble::update()
 {
-    if (Level > 0.0f && !(D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback())) {
+    if (Level > 0.0f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {
         Pad->setLargeMotor(2, Level > 1.0f ? 1.0f : Level);
         Level = Level * 0.98333335f - 0.025f;
         if (Level <= 0.0f) {

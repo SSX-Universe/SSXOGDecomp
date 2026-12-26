@@ -15,7 +15,7 @@
 #include "bx/appman.h"
 #include "object/railmannode.h"
 #include "render/ps2graphicsman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/objunknown346488.h"
 
 // What a script asks for to animate an object, in this game's layout (Tricky's has a 0xC-byte header, ints for
@@ -192,7 +192,7 @@ public:
         }
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        return D_00295E90.ClipBoxToView(min, max) != 1;
+        return gGraphicsMan.ClipBoxToView(min, max) != 1;
     }
     void createFrames(); // makes the frames of the meshes that have an animation
     // Descriptive name: the instance's model.

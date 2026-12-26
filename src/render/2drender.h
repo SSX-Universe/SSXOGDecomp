@@ -1,8 +1,8 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
 // util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-#ifndef RENDER_UNKNOWN337FE8_H
-#define RENDER_UNKNOWN337FE8_H
+#ifndef RENDER_2DRENDER_H
+#define RENDER_2DRENDER_H
 
 #include "bxassert.h"
 #include "render/bxps2tex.h"
@@ -91,4 +91,4 @@ public:
 
 extern c2DRender gShapeRenderer;
 
-#endif /* RENDER_UNKNOWN337FE8_H */
+#endif /* RENDER_2DRENDER_H */

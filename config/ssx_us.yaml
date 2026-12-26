@@ -158,7 +158,7 @@ segments:
       - [0xb82c0, cpp, ui/hudoverlay] # descriptive
       - [0xbe2d0, cpp, _Unknown/tu_001BD2D0]
       - [0xbe888, cpp, render/lightman]
-      - [0xbeb68, cpp, render/unknown295e90] # descriptive
+      - [0xbeb68, cpp, render/graphicsman] # descriptive
       - [0xc0300, cpp, object/objnodes] # descriptive
       - [0xc1bb8, cpp, render/bxshadow]
       - [0xc2be0, cpp, visualfx/snowfall]

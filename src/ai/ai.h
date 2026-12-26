@@ -51,7 +51,7 @@ class cAIWorld;
 class cComputer;
 class cPlayer;
 class cInput;
-class cUnknownTextTable;
+class cTextTable;
 class tSequenceAnim;
 
 // The AI's states: Tricky's names without its lesson-selection state (the handlers in cAI are in this order).

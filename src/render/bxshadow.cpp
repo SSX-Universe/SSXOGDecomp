@@ -4,7 +4,7 @@
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "render/ps2bezierman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "render/bxshadow.h"
 
 // The bones and the corners of the board that the shadow has to cover.
@@ -18,7 +18,7 @@ struct tShadowSettings {
     int Unknown000;
     char Unknown004[0x278];
 };
-extern tShadowSettings D_0027B810;
+extern tShadowSettings gRoster;
 
 // The operators below are SSX 3's (t3vect's in the PSP build); retail has them in line here.
 static inline t3Vector operator-(const t3Vector& v) { return t3Vector(-v.Vector.X, -v.Vector.Y, -v.Vector.Z); }
@@ -216,7 +216,7 @@ INCLUDE_ASM("render/bxshadow", AddShadow__13cPlayerShadow);
 #ifdef SKIP_ASM
 void cPlayerShadow::AddShadow()
 {
-    cPS2BezierMan* patches = reinterpret_cast<cPS2BezierMan*>(D_002852F8.Unknown6D8);
+    cPS2BezierMan* patches = reinterpret_cast<cPS2BezierMan*>(gApplication.Unknown6D8);
     t4Vector position(mProjPos, 1.0f);
     patches->QueueProjectiveTexture(&position, reinterpret_cast<const tDrawMatrix*>(&mCProjMat),
                         reinterpret_cast<const tDrawMatrix*>(&mUVProjMat), mLockTexture, 1.0f);
@@ -228,7 +228,7 @@ INCLUDE_ASM("render/bxshadow", __13cPlayerShadow);
 cPlayerShadow::cPlayerShadow()
 {
     mLockTexture = -1;
-    if (D_0027B810.Unknown000 == 1) {
+    if (gRoster.Unknown000 == 1) {
         mShadowTexWidth = 0x100;
         mShadowTexHeight = 0x100;
     } else {
@@ -243,7 +243,7 @@ INCLUDE_ASM("render/bxshadow", LockShadowTexture__13cPlayerShadow);
 void cPlayerShadow::LockShadowTexture()
 {
     if (mLockTexture < 0) {
-        mLockTexture = D_00295E90.AddLockedFrameTexture(mShadowTexWidth, mShadowTexHeight, 1);
+        mLockTexture = gGraphicsMan.AddLockedFrameTexture(mShadowTexWidth, mShadowTexHeight, 1);
     }
 }
 #endif

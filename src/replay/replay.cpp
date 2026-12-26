@@ -49,7 +49,7 @@ static inline int riderCount(cGame* game)
 // Descriptive name: whether a save was made with the number of riders there are now.
 static inline bool hasSameRiders(const tReplayManSaveHeader* header)
 {
-    return header->Players == riderCount(D_002852F8.getGame());
+    return header->Players == riderCount(gApplication.getGame());
 }
 
 // Descriptive name: the frame a highlight starts at.
@@ -258,12 +258,12 @@ cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
         if (insert) {
             frame->HoldCount = kTrue;
         }
-        D_002852F8.getGame()->OverlapMan->sortEdges();
-        D_002852F8.getGame()->OverlapMan->sortPairs();
+        gApplication.getGame()->OverlapMan->sortEdges();
+        gApplication.getGame()->OverlapMan->sortPairs();
         return frame;
     }
-    D_002852F8.getGame()->OverlapMan->sortEdges();
-    D_002852F8.getGame()->OverlapMan->sortPairs();
+    gApplication.getGame()->OverlapMan->sortEdges();
+    gApplication.getGame()->OverlapMan->sortPairs();
     return 0;
 }
 #endif
@@ -499,13 +499,13 @@ void cReplay::stepFrame(int restart)
             }
         }
         restoreFrame(PlaybackFrame);
-        D_002852F8.getGame()->OverlayMan->hideOverlay(7, -1);
-        D_002852F8.getGame()->OverlayMan->hideOverlay(4, -1);
-        D_002852F8.getGame()->AI->resetAllEffects();
+        gApplication.getGame()->OverlayMan->hideOverlay(7, -1);
+        gApplication.getGame()->OverlayMan->hideOverlay(4, -1);
+        gApplication.getGame()->AI->resetAllEffects();
         if (AutoReplay && Playlist) {
             int player = AutoPlaylist.getCurrent()->Unknown10;
             ASSERT(static_cast<unsigned int>(player) < 4);
-            cBoarder* rider = replayViewRider(D_002852F8.getGame(), player);
+            cBoarder* rider = replayViewRider(gApplication.getGame(), player);
             float x, y, z, roll;
             int mode;
             getReplayCamera(&x, &y, &z, &roll, &mode);
@@ -518,7 +518,7 @@ void cReplay::stepFrame(int restart)
         if (Playlist) {
             startFade();
         }
-        D_002852F8.getGame()->PostAI->poseRiders();
+        gApplication.getGame()->PostAI->poseRiders();
         return;
     }
     if (PlaybackTick >= EndRecordTick) {
@@ -536,7 +536,7 @@ void cReplay::stepFrame(int restart)
     if (Playlist && PlaybackTick >= Playlist->getEndTick()) {
         if (!Playlist->next()) {
             if (AutoReplay) {
-                cGame* game = D_002852F8.getGame();
+                cGame* game = gApplication.getGame();
                 Player = game->LeaderView;
                 if (Player < 0) {
                     Player = 0;
@@ -545,7 +545,7 @@ void cReplay::stepFrame(int restart)
                 PlaybackTick = 0;
                 rewind();
                 stepFrame(1);
-                cBoarder* rider = replayViewRider(D_002852F8.getGame(), Player);
+                cBoarder* rider = replayViewRider(gApplication.getGame(), Player);
                 float x, y, z, roll;
                 int mode;
                 getReplayCamera(&x, &y, &z, &roll, &mode);
@@ -562,10 +562,10 @@ void cReplay::stepFrame(int restart)
         applyCamera();
     }
     if (PlaybackTick % SaveFrameTicks == 0) {
-        D_002852F8.getGame()->PostAI->poseRiders();
+        gApplication.getGame()->PostAI->poseRiders();
     } else if (PlaybackTick % 10 == 0) {
-        D_002852F8.getGame()->OverlapMan->sortEdges();
-        D_002852F8.getGame()->OverlapMan->sortPairs();
+        gApplication.getGame()->OverlapMan->sortEdges();
+        gApplication.getGame()->OverlapMan->sortPairs();
     }
     PlaybackTick++;
 }
@@ -846,7 +846,7 @@ INCLUDE_ASM("replay/replay", update__7cReplay);
 // The replay's step, once a frame.
 void cReplay::update()
 {
-    if (D_002852F8.getGame()->isPausedOrInMenu()) {
+    if (gApplication.getGame()->isPausedOrInMenu()) {
         return;
     }
     if (ShowError > 0) {
@@ -862,8 +862,8 @@ void cReplay::update()
         gBucketMan.purgeBucket(3);
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
-        D_002852F8.getGame()->AIWorld->clear();
-        func_00104210(D_002852F8.getGame()->AIWorld);
+        gApplication.getGame()->AIWorld->clear();
+        func_00104210(gApplication.getGame()->AIWorld);
         initCameras();
         State = 12;
         break;
@@ -881,8 +881,8 @@ void cReplay::update()
             if (RecordTick % SaveFrameTicks == 0) {
                 saveFrame(0, RecordTick, 0);
             } else if (RecordTick % 10 == 0 && !startSnapShots()) {
-                D_002852F8.getGame()->OverlapMan->sortEdges();
-                D_002852F8.getGame()->OverlapMan->sortPairs();
+                gApplication.getGame()->OverlapMan->sortEdges();
+                gApplication.getGame()->OverlapMan->sortPairs();
             }
             if (!ReplayError) {
                 EndRecordTick++;
@@ -907,7 +907,7 @@ void cReplay::update()
     case 9: {
         ASSERT(Loaded || EndReplay);
         reinterpret_cast<cUnknown18A0E0*>(&AutoPlaylist)->func_0018A0E0();
-        Player = D_002852F8.getGame()->LeaderView;
+        Player = gApplication.getGame()->LeaderView;
         if (Player < 0) {
             Player = 0;
         }
@@ -1159,12 +1159,12 @@ void cReplay::stopReplay()
         Playlist = 0;
         restoreFrame(frame);
         if (EndReplay) {
-            D_002852F8.getGame()->PostAI->poseRiders();
+            gApplication.getGame()->PostAI->poseRiders();
             State = 13;
         } else {
             freeReplayFrame(SaveFrame);
             SaveFrame = 0;
-            D_002852F8.getGame()->PostAI->poseRiders();
+            gApplication.getGame()->PostAI->poseRiders();
             State = 0;
         }
     }
@@ -1523,10 +1523,10 @@ INCLUDE_ASM("replay/replay", updateControlCmd__12cReplayCacheR11tControlCmd);
 bool cReplayCache::updateControlCmd(tControlCmd& cmd)
 {
     bool ret = false;
-    switch (D_002852F8.getGame()->Replay->State) {
+    switch (gApplication.getGame()->Replay->State) {
     case kGameRecording:
-        if (D_002852F8.getGame()->Replay->EndReplay || D_002852F8.getGame()->Replay->Loaded
-            || D_002852F8.getGame()->Replay->ReplayError) {
+        if (gApplication.getGame()->Replay->EndReplay || gApplication.getGame()->Replay->Loaded
+            || gApplication.getGame()->Replay->ReplayError) {
             break;
         }
         addControlCmd(cmd);
@@ -1567,7 +1567,7 @@ extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const t
     tReplayCmdBlock* block = initContinuationCmdBlock(
         static_cast<tReplayCmdBlock*>(operator new(sizeof(tReplayCmdBlock), "CmdFrameList", 0x28000000)), cache, &cmd);
     if (!block) {
-        replayFull(D_002852F8.getGame()->Replay);
+        replayFull(gApplication.getGame()->Replay);
     }
     return block;
 }
@@ -1590,7 +1590,7 @@ extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
     int index = cache->RecordCursor % 200;
     if ((cache->RecordCursor - 1) % 200 == 199) {
         if (cache->RecordCursor >= 0x6338) {
-            replayFull(D_002852F8.getGame()->Replay);
+            replayFull(gApplication.getGame()->Replay);
             return;
         }
         tReplayCmdBlock* block = newContinuationCmdBlock(cache, cmd);
@@ -1800,7 +1800,7 @@ tReplayFrameBlock* cBxReplayFrame::allocBlock()
 {
     tReplayFrameBlock* block = new ("ReplayBlock", 0x28000000) tReplayFrameBlock;
     if (block == 0) {
-        D_002852F8.getGame()->Replay->freeOneReplayFrame();
+        gApplication.getGame()->Replay->freeOneReplayFrame();
         block = new ("ReplayBlock", 0x08000000) tReplayFrameBlock;
     }
     block->Next = 0;
@@ -2348,7 +2348,7 @@ void cHighlightRecorder::freeHighlights()
         if (Highlights[i]) {
             Highlights[i]->purge();
             ASSERT(Player >= 0 && Player < 4);
-            D_002852F8.getGame()->Replay->freeHighlight(Player, Highlights[i]);
+            gApplication.getGame()->Replay->freeHighlight(Player, Highlights[i]);
             Highlights[i] = 0;
         }
     }
@@ -2370,7 +2370,7 @@ INCLUDE_ASM("replay/replay", update__18cHighlightRecorder);
 int cHighlightRecorder::update()
 {
     if (Current == 1) {
-        if (D_002852F8.getGame()->Replay->ReplayError) {
+        if (gApplication.getGame()->Replay->ReplayError) {
             cancel();
         } else {
             dropCurrent();
@@ -2378,7 +2378,7 @@ int cHighlightRecorder::update()
             return 1;
         }
     } else if (Current == 3) {
-        if (D_002852F8.getGame()->Replay->ReplayError) {
+        if (gApplication.getGame()->Replay->ReplayError) {
             cancel();
         } else {
             Current = 0;
@@ -2409,7 +2409,7 @@ void cHighlightRecorder::dropCurrent()
     if (HeldFrame) {
         HeldFrame->purge();
         ASSERT(Player >= 0 && Player < 4);
-        D_002852F8.getGame()->Replay->freeHighlight(Player, HeldFrame);
+        gApplication.getGame()->Replay->freeHighlight(Player, HeldFrame);
         HeldFrame = 0;
     }
 }
@@ -2420,8 +2420,8 @@ INCLUDE_ASM("replay/replay", begin__18cHighlightRecorder);
 // Starts marking a snapshot, if the replay is recording.
 void cHighlightRecorder::begin()
 {
-    if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback() &&
-        !D_002852F8.getGame()->Replay->EndReplay) {
+    if (!gApplication.getGame()->Replay->ReplayError && !gApplication.getGame()->Replay->isPlayback() &&
+        !gApplication.getGame()->Replay->EndReplay) {
         if (Current != 0) {
             cancel();
         } else {
@@ -2436,7 +2436,7 @@ INCLUDE_ASM("replay/replay", end__18cHighlightRecorder);
 // Ends the marking of a snapshot.
 void cHighlightRecorder::end()
 {
-    if (!D_002852F8.getGame()->Replay->ReplayError && !D_002852F8.getGame()->Replay->isPlayback()) {
+    if (!gApplication.getGame()->Replay->ReplayError && !gApplication.getGame()->Replay->isPlayback()) {
         if (Current != 2) {
             cancel();
         } else {
@@ -2452,7 +2452,7 @@ INCLUDE_ASM("replay/replay", holdSlot__18cHighlightRecorderP12cReplayFrame);
 void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 {
     ASSERT(Player >= 0 && Player < 4);
-    HeldFrame = D_002852F8.getGame()->Replay->allocHighlight(frame->FrameStartTick, Player);
+    HeldFrame = gApplication.getGame()->Replay->allocHighlight(frame->FrameStartTick, Player);
     if (HeldFrame == 0) {
         frame->clearFrame();
         cancel();
@@ -2484,7 +2484,7 @@ void cHighlightRecorder::keepHighlight()
             }
             if (Highlights[worst]->Unknown08 < HeldFrame->Unknown08) {
                 Highlights[worst]->purge();
-                D_002852F8.getGame()->Replay->freeHighlight(player, Highlights[worst]);
+                gApplication.getGame()->Replay->freeHighlight(player, Highlights[worst]);
                 Highlights[worst] = HeldFrame;
                 HeldFrame = 0;
                 return;
@@ -2558,7 +2558,7 @@ bool cHighlightRecorder::load(char** data)
     ASSERT(save.Marker == 0x11111114);
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Player) < 4);
-        Highlights[i] = D_002852F8.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
+        Highlights[i] = gApplication.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
         ASSERT(this);
         Highlights[i]->load(data);
     }
@@ -2573,7 +2573,7 @@ INCLUDE_ASM("replay/replay", purge__10cHighlight);
 void cHighlight::purge()
 {
     if (Frame) {
-        D_002852F8.getGame()->Replay->freeReplayFrame(Frame);
+        gApplication.getGame()->Replay->freeReplayFrame(Frame);
         Frame = 0;
     }
 }
@@ -2585,7 +2585,7 @@ INCLUDE_ASM("replay/replay", setDuration__10cHighlight);
 void cHighlight::setDuration()
 {
     ASSERT(Frame != 0);
-    Unknown04 = D_002852F8.getGame()->Replay->RecordTick - Frame->FrameStartTick + 0x3C;
+    Unknown04 = gApplication.getGame()->Replay->RecordTick - Frame->FrameStartTick + 0x3C;
 }
 #endif
 
@@ -2610,7 +2610,7 @@ void cHighlight::save(char** data)
         save.Tick = Frame->FrameStartTick;
         save.Unknown04 = Unknown04;
         save.Unknown08 = Unknown08;
-        save.Index = D_002852F8.getGame()->Replay->getFrameIndex(Frame);
+        save.Index = gApplication.getGame()->Replay->getFrameIndex(Frame);
         save.Player = Unknown10;
     } else {
         save.Tick = 0xFFFFFFFF;
@@ -2633,7 +2633,7 @@ bool cHighlight::load(char** data)
     MEM_copy(&save, src, sizeof(save));
     ASSERT(save.Marker == 0x11111115);
     if (save.Index != -1) {
-        Frame = D_002852F8.getGame()->Replay->getFrame(save.Index);
+        Frame = gApplication.getGame()->Replay->getFrame(save.Index);
     } else {
         Frame = 0;
     }
@@ -2650,7 +2650,7 @@ void cReplay::startAutoReplay()
 {
     if (!AutoReplay && State != kStartAutoReplay) {
         State = kStartAutoReplay;
-        stopScript(reinterpret_cast<cBxCamera**>(D_002852F8.getGame())[0xA0 / 4]);
+        stopScript(reinterpret_cast<cBxCamera**>(gApplication.getGame())[0xA0 / 4]);
         gpBXAudio->BeginAllRiderSound();
     }
 }
@@ -2694,7 +2694,7 @@ void cReplay::func_00198A88()
 {
     Playlist = 0;
     if (!SaveFrame) {
-        if (!D_002852F8.getGame()->Replay->Loaded) {
+        if (!gApplication.getGame()->Replay->Loaded) {
             endHighlight();
             SaveFrame = saveFrame(0, RecordTick, 0);
         }
@@ -2708,7 +2708,7 @@ INCLUDE_ASM("replay/replay", getReplaySaveSize);
 extern "C" int getReplaySaveSize(cReplay* replay)
 {
     int size = sizeof(tReplayManSaveHeader);
-    for (int player = 0; player < riderCount(D_002852F8.getGame()); player++) {
+    for (int player = 0; player < riderCount(gApplication.getGame()); player++) {
         size += sizeof(cCameraTrack);
     }
     for (cReplayFrame* frame = replay->FirstFrame; frame; frame = frame->Next) {
@@ -2861,7 +2861,7 @@ void cReplay::writeHeaderStart()
     header->ReplayError = ReplayError;
     header->RecordTick = RecordTick;
     header->EndRecordTick = EndRecordTick;
-    header->Players = riderCount(D_002852F8.getGame());
+    header->Players = riderCount(gApplication.getGame());
     header->Version = 0x12300003;
     header->Player = Player;
     for (int i = 0; i < 4; i++) {
@@ -2889,7 +2889,7 @@ INCLUDE_ASM("replay/replay", writeCamerasStart__7cReplay);
 void cReplay::writeCamerasStart()
 {
     WriteIndex = 0;
-    WriteIndexMax = riderCount(D_002852F8.getGame());
+    WriteIndexMax = riderCount(gApplication.getGame());
     WriteSrc = 0;
     WriteSrcSize = 0;
     WriteState++;
@@ -3170,7 +3170,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     header->ReplayError = replay->ReplayError;
     header->RecordTick = replay->RecordTick;
     header->EndRecordTick = replay->EndRecordTick;
-    header->Players = riderCount(D_002852F8.getGame());
+    header->Players = riderCount(gApplication.getGame());
     header->SlotCounts = replay->NumHighlights; // GCC 2.9 copies whole arrays, as retail does here
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = 0x12300003;
@@ -3219,7 +3219,7 @@ bool cReplay::load(char** data)
     Player = header->Player;
     LastFrame = 0;
     SaveFrame = 0;
-    for (int player = 0; player < riderCount(D_002852F8.getGame()); player++) {
+    for (int player = 0; player < riderCount(gApplication.getGame()); player++) {
         MEM_copy(&CameraTracks[player], *data, sizeof(cCameraTrack));
         *data += sizeof(cCameraTrack);
     }
@@ -3258,9 +3258,9 @@ bool cReplay::load(char** data)
     State = 8;
     Playlist = 0;
     Cmd = static_cast<tReplayCommand>(1);
-    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->AI) + 0x8C);
+    for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->AI) + 0x8C);
          rider++) {
-        char* boarder = reinterpret_cast<char*>(D_002852F8.getGame()->getRider(rider));
+        char* boarder = reinterpret_cast<char*>(gApplication.getGame()->getRider(rider));
         (*reinterpret_cast<cBoarderRender**>(boarder + 0x8584))->updateLights();
     }
     return true;
@@ -3680,8 +3680,8 @@ INCLUDE_ASM("replay/replay", replayDataFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void replayDataFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -3695,8 +3695,8 @@ INCLUDE_ASM("replay/replay", replayDataFreeArray__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void replayDataFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -3,7 +3,7 @@
 #include "common.h"
 #include "bxassert.h"
 #ifdef SKIP_ASM
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #endif
 #ifdef SKIP_ASM
 #include "ai/boardspray.h"
@@ -298,7 +298,7 @@ INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowStripsP8cBoarderRC8t4VectorT2T2
 void cSnowStrips::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                           const t4Vector& b)
 {
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
     if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f || b.Vector.Z < 0.3f) {
         return;
     }
@@ -332,7 +332,7 @@ INCLUDE_ASM("ai/boarderrender", addLanding__11cSnowStripsP8cBoarderf);
 // Throws up a strip from a landing.
 void cSnowStrips::addLanding(cBoarder* boarder, float amount)
 {
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
     if (boarder->HitType == tUnknown2E0_2 || surface->StripOpacity < 0.02f) {
         return;
     }
@@ -358,7 +358,7 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
     strip.Colour = boarder->Handler->TotalLight;
     strip.Position = boarder->SurfacePos + 3.0f * normal;
     strip.Velocity = throwVelocity(flat, normal);
-    shapeArch(strip, speed, normal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
+    shapeArch(strip, speed, normal, up, side, bracket(0.2f, ~flat / boarder->Speed, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
@@ -370,9 +370,9 @@ void cSnowStrips::update(cBoarder* boarder)
     RecentTrail *= 0.6666666f;
     float lean = EA::Math::fAbs(boarder->Brake.X); // named: the match needs it
     if (boarder->HitType != tUnknown2E0_2 && lean > 0.7f && boarder->MotionState == MS_Ground) {
-        const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+        const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
         if (NextStripTime <= 0.0f || surface->StripOpacity < 0.02f) {
-            float speed = boarder->Unknown160 * 0.5396713f;
+            float speed = boarder->Speed * 0.5396713f;
             if (speed > 71.93751f) {
                 if (speed > kStripMaxSpeed) {
                     speed = kStripMaxSpeed;
@@ -448,12 +448,12 @@ INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 void cSnowStrips::render()
 {
     if (NumStrips != 0) {
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
-        D_00295E90.SetTextureClamp(0);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.SetDepthMask(1);
-        D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.SetAlphaSort(2, 0);
+        gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[3], 1);
+        gGraphicsMan.SetTextureClamp(0);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetDepthMask(1);
+        gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+        gGraphicsMan.SetAlphaSort(2, 0);
         for (int i = 0; i < NumStrips; i++) {
             tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
             if (strip.Age > strip.Life) {
@@ -461,7 +461,7 @@ void cSnowStrips::render()
             }
             t4Vector min = strip.Position - t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
             t4Vector max = strip.Position + t4Vector(1000.0f, 1000.0f, 1000.0f, 0.0f);
-            if (D_00295E90.ClipBoxToView(min, max) == 1) {
+            if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
                 continue;
             }
             tBoarderRenderVector colour = strip.Colour;
@@ -506,13 +506,13 @@ void cSnowStrips::render()
                     previous[k] = point;
                 }
                 lastV = v;
-                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+                gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
-        D_00295E90.SetDepthMask(0);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.SetAlphaSort(0, 0);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.SetDepthMask(0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetAlphaSort(0, 0);
+        gGraphicsMan.SetBlendMode(3);
     }
 }
 #endif
@@ -619,7 +619,7 @@ void cSnowBursts::update(cBoarder* boarder)
 {
     Strips.update(boarder);
     if (boarder->HitType != tUnknown2E0_2 && fabsf(boarder->Brake.X) > 0.7f &&
-        boarder->MotionState == MS_Ground && boarder->Unknown160 > 277.77777f) {
+        boarder->MotionState == MS_Ground && boarder->Speed > 277.77777f) {
         Strength = minFloat(Strength + 0.05f, 1.0f);
     }
     if (Strength > 0.0f) {
@@ -659,13 +659,13 @@ INCLUDE_ASM("ai/boarderrender", render__11cSnowBursts);
 void cSnowBursts::render()
 {
     Strips.render();
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetBlendMode(5);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetBlendMode(5);
+    gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumBursts; i++) {
         tBoardSprayParticle99B0& particle = Bursts[(OldestBurst + i) % 30];
-        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown44), 1);
+        gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader, particle.Unknown44), 1);
         float size;
         if (particle.Unknown40 < 0.2f) {
             particle.Unknown20.Values[0] = particle.Unknown40 * particle.Unknown48 / 0.2f;
@@ -677,13 +677,13 @@ void cSnowBursts::render()
         }
         // where the particle is drawn
         t4Vector position = particle.Unknown00 + (size * 0.9f) * particle.Unknown10;
-        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown30[0], particle.Unknown30[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown20));
     }
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetBlendMode(3);
 }
 #endif
 
@@ -774,16 +774,16 @@ INCLUDE_ASM("ai/boarderrender", render__10cSnowPuffs);
 // Draws the first ring's particles.
 void cSnowPuffs::render()
 {
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetBlendMode(5);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetBlendMode(5);
+    gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tBoardSprayParticle0& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown5C) {
             continue;
         }
-        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown40), 1);
+        gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader, particle.Unknown40), 1);
         float size = maxFloat(particle.Unknown64 / particle.Unknown5C * particle.Unknown00, particle.Unknown60);
         if (particle.Unknown00 < particle.Unknown58) {
             particle.Unknown48.Values[0] = particle.Unknown44 * particle.Unknown00 / particle.Unknown58;
@@ -793,13 +793,13 @@ void cSnowPuffs::render()
         }
         // where the particle is drawn
         t4Vector position = particle.Unknown20 + (size * 0.5f) * particle.Unknown30;
-        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(particle.Unknown48));
     }
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetBlendMode(3);
 }
 #endif
 
@@ -858,7 +858,7 @@ void cPowderPuffs::update(cBoarder* boarder)
         (boarder->SurfaceType != 3 && boarder->SurfaceType != 4)) {
         return;
     }
-    int count = static_cast<int>(boarder->Unknown160 / 1270.69507f + 0.5f);
+    int count = static_cast<int>(boarder->Speed / 1270.69507f + 0.5f);
     if (count <= 0) {
         count = 1;
     }
@@ -880,7 +880,7 @@ void cPowderPuffs::update(cBoarder* boarder)
         particle.Unknown1C = BXrand() & 3;
         particle.Unknown20 = 0.1699688f;
         particle.Unknown24 = 0.0f;
-        particle.Unknown28 = frand(0.8f, 1.2f) * 0.44652596f * (boarder->Unknown160 / 972.222168f > 1.0f ? 1.0f : boarder->Unknown160 / 972.222168f);
+        particle.Unknown28 = frand(0.8f, 1.2f) * 0.44652596f * (boarder->Speed / 972.222168f > 1.0f ? 1.0f : boarder->Speed / 972.222168f);
         particle.Unknown2C = frand(0.8f, 1.2f) * 18.493296f;
         particle.Unknown30 = frand(0.8f, 1.2f) * 113.950874f;
     }
@@ -892,16 +892,16 @@ INCLUDE_ASM("ai/boarderrender", render__12cPowderPuffs);
 // Draws the sixth ring's particles.
 void cPowderPuffs::render()
 {
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetBlendMode(5);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetBlendMode(5);
+    gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumPuffs; i++) {
         tBoardSprayParticleB600& particle = Puffs[(OldestPuff + i) % 64];
         if (particle.Unknown00 > particle.Unknown28) {
             continue;
         }
-        D_00295E90.BoarderRenderSetTexture(getPuffTexture(D_002852F8.getGame()->EffectsLoader, particle.Unknown1C), 1);
+        gGraphicsMan.BoarderRenderSetTexture(getPuffTexture(gApplication.getGame()->EffectsLoader, particle.Unknown1C), 1);
         float size = maxFloat(particle.Unknown30 / particle.Unknown28 * particle.Unknown00, particle.Unknown2C);
         if (particle.Unknown00 < particle.Unknown24) {
             Colour.Values[0] = particle.Unknown20 * particle.Unknown00 / particle.Unknown24;
@@ -912,13 +912,13 @@ void cPowderPuffs::render()
         // where the particle is drawn
         t4Vector position = Centre + (particle.Unknown14 - particle.Unknown00 * 200.0f) * Forward +
                             particle.Unknown18 * Side + (size * 0.5f) * Up;
-        D_00295E90.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
+        gGraphicsMan.DrawSprite(position, t2Vector(size, size), particle.Unknown04[0], particle.Unknown04[1],
                                  reinterpret_cast<const tARGB&>(Colour));
     }
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetBlendMode(3);
 }
 #endif
 
@@ -982,10 +982,10 @@ void cCarveSpray::update(cBoarder* boarder)
     if (boarder->IsRidingFakie) {
         lean = -lean;
     }
-    const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+    const tSurfData* surface = surfaceAt(gApplication.getGame()->SnowCache, boarder->SurfaceType);
     const t4Vector& axis = copyRow(boarder->BoardMatrix, 0);
     t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->StripTilt : -surface->StripTilt) * boarder->GroundNormal);
-    float speed = boarder->Unknown160;
+    float speed = boarder->Speed;
     t4Vector position = boarder->SurfacePos;
     float push = surface->StripPush * speed * lean;
     float amount = surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f) < 0.0f ? 0.0f :
@@ -1079,12 +1079,12 @@ INCLUDE_ASM("ai/boarderrender", render__11cCarveSpray);
 void cCarveSpray::render()
 {
     if (NumPoints != 0) {
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[3], 1);
-        D_00295E90.SetTextureClamp(0);
-        D_00295E90.SetBlendMode(5);
-        D_00295E90.SetDepthMask(1);
-        D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.SetAlphaSort(2, 0);
+        gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[3], 1);
+        gGraphicsMan.SetTextureClamp(0);
+        gGraphicsMan.SetBlendMode(5);
+        gGraphicsMan.SetDepthMask(1);
+        gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+        gGraphicsMan.SetAlphaSort(2, 0);
         const tBoardSprayParticle1C20& newest = Points[NewestPoint];
         float fade = (0.9f - newest.Unknown94) * (1.0f / 0.9f); // the share of its life the newest has left
         // the newest particle's colour as the GS takes it
@@ -1114,7 +1114,7 @@ void cCarveSpray::render()
             fan[count].Position = newest.Unknown00[i];
             count++;
         }
-        D_00295E90.boarderrenderRenderStrip(count, fan, 0);
+        gGraphicsMan.boarderrenderRenderStrip(count, fan, 0);
         tBxVertex vertices[150];
         for (int band = 1; band < 4; band++) {
             int count = 0;
@@ -1146,19 +1146,19 @@ void cCarveSpray::render()
                 count++;
                 if (particle->Unknown9C) {
                     if (count >= 3) {
-                        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+                        gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
                     }
                     count = 0;
                 }
             }
             if (count >= 3) {
-                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+                gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
             }
         }
-        D_00295E90.SetDepthMask(0);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.SetAlphaSort(0, 0);
-        D_00295E90.SetBlendMode(3);
+        gGraphicsMan.SetDepthMask(0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetAlphaSort(0, 0);
+        gGraphicsMan.SetBlendMode(3);
     }
 }
 #endif
@@ -1208,12 +1208,12 @@ struct tSpraySurfaceView {
 static inline const tSpraySurfaceView* surfaceRecord(int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return reinterpret_cast<const tSpraySurfaceView*>(&D_002852F8.getGame()->SnowCache->Unknown000[surface]);
+    return reinterpret_cast<const tSpraySurfaceView*>(&gApplication.getGame()->SnowCache->Unknown000[surface]);
 }
 
 static inline int particleTexture(int index)
 {
-    cEffectsLoader* textures = D_002852F8.getGame()->EffectsLoader;
+    cEffectsLoader* textures = gApplication.getGame()->EffectsLoader;
     ASSERT(static_cast<unsigned int>(index) < 34);
     return textures->Textures[index];
 }
@@ -1252,13 +1252,13 @@ void cBoardEmitters::update(cBoarder* boarder)
 
     if (boarder->MotionState == MS_Ground && boarder->HitType != tUnknown2E0_2) {
         throwing = boarder->Velocity;
-        rate = boarder->Unknown160 * 0.006f;
+        rate = boarder->Speed * 0.006f;
         float lean = boarder->Lean.X; // which way and how far the board is leaning
         if (boarder->IsRidingFakie) {
             lean = -lean;
         }
         IsInAir = 0;
-        throwing += up * (lean * 1.1f * boarder->Unknown160);
+        throwing += up * (lean * 1.1f * boarder->Speed);
         rate += lean * lean * 149.0f * rate;
         float across = throwing * up; // how much of it goes along the board's up
         if (fabsf(across) < 450.0f) {
@@ -1292,7 +1292,7 @@ void cBoardEmitters::update(cBoarder* boarder)
             AirRate *= 0.94666666f;
         }
         IsInAir = 1;
-        float share = boarder->Unknown160 / 277.77777f;
+        float share = boarder->Speed / 277.77777f;
         rate = AirRate * (share > 1.0f ? 1.0f : share);
         throwing = boarder->Velocity;
         texture = 13;
@@ -1368,7 +1368,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         IsSparking = 1;
         float sparkRate = 50.0f;
         float sparkLife = 0.25f;
-        float widening = 2.0f; // how much the sparks' boarder->Unknown160 counts
+        float widening = 2.0f; // how much the sparks' boarder->Speed counts
         if (frand(0.0f, 1.0f) < 1.0f / 60.0f) {
             GlowLight = tBoarderRenderVector(0.0f, 0.8f, 0.6f, 0.2f);
             sparkRate = 1050.0f;
@@ -1382,7 +1382,7 @@ void cBoardEmitters::update(cBoarder* boarder)
                 OldestEmitter = (OldestEmitter + 1) % 40;
             }
             int index = (OldestEmitter + NumEmitters++) % kMaxEmitters;
-            float spread = widening * (boarder->Unknown160 < 1666.6666f ? boarder->Unknown160 : 1666.6666f);
+            float spread = widening * (boarder->Speed < 1666.6666f ? boarder->Speed : 1666.6666f);
             float upSpread = minFloat(spread * 0.35f, 1111.1111f);
                 Emitters[index].Unknown000.init(count, 7, 0.025f, 0.007f, t4Vector(0.0f, 0.0f, -2000.0f, 0.0f), 12.0f);
             Emitters[index].Unknown000.randomize();
@@ -1418,21 +1418,21 @@ INCLUDE_ASM("ai/boarderrender", render__14cBoardEmitters);
 // Draws the emitters of the ring.
 void cBoardEmitters::render()
 {
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetAlphaSort(2, 0);
     for (int i = 0; i < NumEmitters; i++) {
         tBoardSprayParticle4B60& particle = Emitters[(OldestEmitter + i) % 40];
         if (*reinterpret_cast<const int*>(&particle.Unknown000)) {
-            D_00295E90.BoarderRenderSetTexture(particle.Unknown140, 1);
-            D_00295E90.SetBlendMode(particle.Unknown144);
-            D_00295E90.RenderParticleEmitter(particle.Unknown000);
+            gGraphicsMan.BoarderRenderSetTexture(particle.Unknown140, 1);
+            gGraphicsMan.SetBlendMode(particle.Unknown144);
+            gGraphicsMan.RenderParticleEmitter(particle.Unknown000);
         }
     }
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetBlendMode(3);
 }
 #endif
 
@@ -1630,9 +1630,9 @@ void cBoardTrailRing::update(cBoarder* boarder)
     if (boarder->Brake.X == 0.0f) {
         width *= 1.0f - EA::Math::fAbs(tilt) * 0.85f;
     }
-    float speed = boarder->Unknown160;
+    float speed = boarder->Speed;
     if (distance > 110.141884f || ramp == 0.0f ||
-        (boarder->Unknown160 > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
+        (boarder->Speed > 138.88889f && (EA::Math::fAbs(width - LastWidth) > 10.0799465f || move * LastDirection < 0.99604887f))) {
         t4Vector offset = half(width, side);
         t4Vector centre = above(boarder);
         LastPosition = boarder->SurfacePos;
@@ -1708,23 +1708,23 @@ void cBoardTrailRing::render()
     if (NumRecords < 2) {
         return;
     }
-    int layer = D_00295E90.getDrawLayer();
-    D_00295E90.SetDrawLayer(2);
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[23], 1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetAlphaSort(2, 0);
-    D_00295E90.SetTextureClamp(1);
-    D_00295E90.SetBlendMode(4);
+    int layer = gGraphicsMan.getDrawLayer();
+    gGraphicsMan.SetDrawLayer(2);
+        gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[23], 1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetTextureClamp(1);
+    gGraphicsMan.SetBlendMode(4);
     renderSide(0);
-    D_00295E90.SetBlendMode(8);
+    gGraphicsMan.SetBlendMode(8);
     renderSide(1);
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetTextureClamp(0);
-    D_00295E90.SetDrawLayer(layer);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetTextureClamp(0);
+    gGraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
@@ -1733,7 +1733,7 @@ INCLUDE_ASM("ai/boarderrender", renderSide__15cBoardTrailRingi);
 // Draws one side of the trail as strips; the texture's narrow end is at the fainter edge.
 void cBoardTrailRing::renderSide(int side)
 {
-    const float* view = reinterpret_cast<const float*>(D_00295E90.CurrentView);
+    const float* view = reinterpret_cast<const float*>(gGraphicsMan.CurrentView);
     t4Vector offset = 10.0f * t4Vector(view[2], view[6], view[10], 0.0f);
     int brightness = side ? 0x80 : -0x40;
     int count = 0;
@@ -1849,14 +1849,14 @@ void cBoardTrailRing::renderSide(int side)
         odd = !odd;
         if (Records[index].IsEnd) {
             if (count >= 3) {
-                D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+                gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
             }
             count = 0;
         }
         index--;
     }
     if (count >= 3) {
-        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+        gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
     }
 }
 #endif
@@ -1953,12 +1953,12 @@ INCLUDE_ASM("ai/boarderrender", render__16cPlayerIndicator);
 // Draws the indicator: a strip through the four points, as wide on the screen at any distance within a range.
 void cPlayerIndicator::render()
 {
-    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[33], 1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetAlphaSort(2, 0);
-    D_00295E90.SetBlendMode(3);
-    t4Matrix view = D_00295E90.CurrentView->matrix();
+    gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[33], 1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetAlphaSort(2, 0);
+    gGraphicsMan.SetBlendMode(3);
+    t4Matrix view = gGraphicsMan.CurrentView->matrix();
     t4Vector seen = Unknown020 * view;
     float size;
     if (seen.Vector.Z <= 0.0f) {
@@ -1982,11 +1982,11 @@ void cPlayerIndicator::render()
     Vertices[5].Position = Unknown020 + side + up;
     Vertices[6].Position = Unknown030 - side + up;
     Vertices[7].Position = Unknown030 + side + up;
-    D_00295E90.DrawMenuStrip(8, Vertices, 0);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
+    gGraphicsMan.DrawMenuStrip(8, Vertices, 0);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
 }
 #endif
 
@@ -1999,7 +1999,7 @@ void cBoardSpray::update(cBoarder* boarder)
     Emitters.update(boarder);
     Bursts.update(boarder);
     Powder.update(boarder);
-    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
+    cGame* game = gApplication.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.update(boarder);
     }
@@ -2015,7 +2015,7 @@ void cBoardSpray::render()
     Emitters.render();
     Bursts.render();
     Powder.render();
-    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
+    cGame* game = gApplication.getGame(); // never read; retail loads it here
     if (game->NumViews < 2 || game->AI->NumberOfRidersAllocated < 3) {
         Trail.render();
     }
@@ -2123,7 +2123,7 @@ void cBoarderRender::update()
             settings.StartSizeR = 0.0f;
             settings.EndSize = 2.5005205f;
             settings.EndSizeR = 0.0f;
-            settings.TextureId = D_002852F8.getGame()->EffectsLoader->Textures[20];
+            settings.TextureId = gApplication.getGame()->EffectsLoader->Textures[20];
 
             t3Vector toe0;
             t3Vector foot0;
@@ -2132,7 +2132,7 @@ void cBoarderRender::update()
             toe0 = getMatrixPosition(DefaultBones[11]);
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
-            HandParticles[0] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
+            HandParticles[0] = gApplication.getGame()->ParticleMan->addSlot(&settings);
             ASSERT(HandParticles[0] >= 0);
 
             t3Vector toe1;
@@ -2142,23 +2142,23 @@ void cBoarderRender::update()
             toe1 = getMatrixPosition(DefaultBones[7]);
             direction1 = normalized(foot1 - toe1);
             settings.Position = t4Vector(foot1 + scaled3(direction1, 3.0679526f), 1.0f);
-            HandParticles[1] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
+            HandParticles[1] = gApplication.getGame()->ParticleMan->addSlot(&settings);
         }
     } else if (HasHandParticles) {
         HasHandParticles = 0;
         debug_printf("deleting 0 = %d\n", HandParticles[0]);
-        D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0]);
+        gApplication.getGame()->ParticleMan->updateSlot(HandParticles[0]);
         HandParticles[0] = -1;
         debug_printf("deleting 1 = %d\n", HandParticles[1]);
-        D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1]);
+        gApplication.getGame()->ParticleMan->updateSlot(HandParticles[1]);
         HandParticles[1] = -1;
     }
-    if (!D_002852F8.getGame()->isPaused()) {
+    if (!gApplication.getGame()->isPaused()) {
         Spray->update(this);
         updateStreamers();
         if (HasHandParticles) {
             for (int i = 0; i < 2; i++) {
-                tParticleSettings* settings = D_002852F8.getGame()->ParticleMan->getSettings(HandParticles[i]);
+                tParticleSettings* settings = gApplication.getGame()->ParticleMan->getSettings(HandParticles[i]);
                 ASSERT(settings);
                 settings->Brightness = HandGlow.X;
             }
@@ -2172,7 +2172,7 @@ void cBoarderRender::update()
                 t4Vector position = front0 + 3.0679526f * heading0;
                 t4Vector unused; // retail leaves room for a vector here
                 t4Vector velocity = Velocity * (1.0f / 60.0f);
-                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0], position, velocity);
+                gApplication.getGame()->ParticleMan->updateSlot(HandParticles[0], position, velocity);
             }
 
             t4Vector back1;
@@ -2185,7 +2185,7 @@ void cBoarderRender::update()
                 t4Vector position = front1 + 3.0679526f * heading1;
                 t4Vector unused; // retail leaves room for a vector here
                 t4Vector velocity = Velocity * (1.0f / 60.0f);
-                D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1], position, velocity);
+                gApplication.getGame()->ParticleMan->updateSlot(HandParticles[1], position, velocity);
             }
         }
     }
@@ -2223,7 +2223,7 @@ INCLUDE_ASM("ai/boarderrender", updateStreamers__14cBoarderRender);
 // Records the trails: the board's every third tick while he is fast or boosting, the other one in two controls.
 void cBoarderRender::updateStreamers()
 {
-    if (D_002852F8.getGame()->AI->Tick % 3 == 0) {
+    if (gApplication.getGame()->AI->Tick % 3 == 0) {
         if (BoostWarp > 0.0f || SpeedBoostSec > 0.0f) {
             if (SpeedBoostSec > 0.0f) {
                 HandStreamer.setColour(0.0f, OverlayRed);
@@ -2240,7 +2240,7 @@ void cBoarderRender::updateStreamers()
             HandStreamer.remove();
         }
     }
-    cGame* game = D_002852F8.getGame(); // never read; retail loads it here
+    cGame* game = gApplication.getGame(); // never read; retail loads it here
     if (ControlState == 16 || ControlState == 19) {
         getBoardPoints(BoardStreamer.next());
         BoardStreamer.add();
@@ -2257,13 +2257,13 @@ void fSinCos(float angle, float* sine, float* cosine);
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::updateLOD()
 {
-    t4Vector position = D_00295E90.CurrentView->matrix() * Position;
+    t4Vector position = gGraphicsMan.CurrentView->matrix() * Position;
     float distance = position.Vector.Z;
     float sine;
     float cosine;
-    fSinCos(D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx].Fov, &sine, &cosine);
+    fSinCos(gGraphicsMan.ViewportStack[gGraphicsMan.mViewportStackIdx].Fov, &sine, &cosine);
     distance *= sine / cosine;
-    float size = distance * 0.05f / D_002852F8.getGame()->Unknown6C;
+    float size = distance * 0.05f / gApplication.getGame()->Unknown6C;
     if (size < 26.020023f) {
         ModelLOD = 0;
         SecondLOD = 0;
@@ -2304,15 +2304,15 @@ void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()
 {
-    if (!Model.InUse || D_002852F8.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
+    if (!Model.InUse || gApplication.getGame()->AI->CurrentAIState == 6 || Opacity == 0.0f) {
         return;
     }
-    cReplay* replay = D_002852F8.getGame()->Replay;
+    cReplay* replay = gApplication.getGame()->Replay;
     bool early = replay && isRunning(replay);
-    bool paused = D_002852F8.getGame()->isPaused();
-    bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
-    if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
-        cGame* game = D_002852F8.getGame();
+    bool paused = gApplication.getGame()->isPaused();
+    bool countdown = gApplication.getGame()->AI->CurrentAIState == 1;
+    if (!paused && !early && !countdown && !cBoarderState::ViewIndex && gApplication.getGame()->NumViews == 1) {
+        cGame* game = gApplication.getGame();
         // &game->Views[game->CurrentView], added up in retail's order.
         tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
                                                        reinterpret_cast<unsigned int>(game) + 0x90);
@@ -2334,9 +2334,9 @@ void cBoarderHandler::renderEffects()
         func_001E6620(&other, &newest);
     }
     Spray->render();
-    if (D_002852F8.getGame()->NumViews >= 2 && D_002852F8.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
+    if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
         getUnknown41C(this) == 1) {
-        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
+        cGame* game = gApplication.getGame(); // never read; retail loads it here
         if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
         }
@@ -2355,7 +2355,7 @@ void cBoarderHandler::renderEffects()
     max.Vector.X = position.Vector.X + radius;
     max.Vector.Y = position.Vector.Y + radius;
     max.Vector.Z = position.Vector.Z + 250.0f;
-    if (D_00295E90.ClipBoxToView(min, max) == 1) {
+    if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
         return;
     }
 
@@ -2378,27 +2378,27 @@ void cBoarderHandler::renderEffects()
                   reinterpret_cast<const t4Vector&>(LightDirections[1]), reinterpret_cast<const t4Vector&>(LightColours[1]),
                   reinterpret_cast<const t4Vector&>(LightDirections[2]), reinterpret_cast<const t4Vector&>(LightColours[2]));
     if (Opacity < 0.95f) {
-        D_00295E90.SetBlendMode(1);
-        D_00295E90.SetAlphaSort(0, 0);
+        gGraphicsMan.SetBlendMode(1);
+        gGraphicsMan.SetAlphaSort(0, 0);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
-        D_00295E90.SetPixelTest(1, 0, 0.08f);
+        gGraphicsMan.SetPixelTest(1, 0, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
-        useLights(&D_002913B0, &lights);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.SetAlphaSort(2, 0);
+        useLights(&gPS2GraphicsMan, &lights);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetAlphaSort(2, 0);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
-        D_00295E90.SetAlphaSort(0, 0);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetAlphaSort(0, 0);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
     } else {
-        useLights(&D_002913B0, &lights);
-        D_00295E90.SetBlendMode(3);
+        useLights(&gPS2GraphicsMan, &lights);
+        gGraphicsMan.SetBlendMode(3);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
     }
 
-    if (D_002852F8.Game) {
+    if (gApplication.Game) {
         if (!HasShadow) {
             HasShadow = 1;
             t3Vector middle;
@@ -2414,13 +2414,13 @@ void cBoarderHandler::renderEffects()
             light.Vector.Z = -1.0f;
             Shadow->CalculateShadowProjection(middle, reinterpret_cast<const t3Vector&>(Up), light,
                                                   DefaultBones, BoardCorners.Rows);
-            int previous = D_00295E90.getDrawLayer();
-            D_00295E90.SetDrawLayer(1);
-            D_00295E90.LockFrameToTexture(Shadow->mLockTexture);
-            D_00295E90.SetPixelTest(2, 0, 0.08f);
-            D_00295E90.SetDepthMask(1);
-            D_00295E90.SetBlendMode(0);
-            D_00295E90.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
+            int previous = gGraphicsMan.getDrawLayer();
+            gGraphicsMan.SetDrawLayer(1);
+            gGraphicsMan.LockFrameToTexture(Shadow->mLockTexture);
+            gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+            gGraphicsMan.SetDepthMask(1);
+            gGraphicsMan.SetBlendMode(0);
+            gGraphicsMan.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
             if (getUnknown424() == 2) {
                 height = SnowOffset >= 0.0f ? 0.0f : SnowOffset < -5.0f ? -5.0f : SnowOffset;
@@ -2429,15 +2429,15 @@ void cBoarderHandler::renderEffects()
             tARGB colour(1.0f, shade, shade, shade);
             tARGB colour2(1.0f, 0.3f, 0.3f, 0.3f);
             drawColouredRider(&Model, Shadow, &colour, &colour2);
-            D_00295E90.RestoreFrameLock();
-            D_00295E90.SetPixelTest(0, 2, 0.08f);
-            D_00295E90.SetDepthMask(0);
-            D_00295E90.SetDrawLayer(previous);
+            gGraphicsMan.RestoreFrameLock();
+            gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+            gGraphicsMan.SetDepthMask(0);
+            gGraphicsMan.SetDrawLayer(previous);
         }
         Shadow->AddShadow();
     }
-    D_00295E90.SetBlendMode(3);
-    D_002913B0.SetVu1Program(0, 0);
+    gGraphicsMan.SetBlendMode(3);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2515,122 +2515,122 @@ INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__11cSnowStrips);
 INCLUDE_ASM("ai/boarderrender", _$_11cBoardSpray);
 
 
-INCLUDE_ASM("ai/boarderrender", RestoreFrameLock__14cUnknown295E90);
+INCLUDE_ASM("ai/boarderrender", RestoreFrameLock__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::RestoreFrameLock()
+void cGraphicsMan::RestoreFrameLock()
 {
-    D_002913B0.RestoreFrameLock();
+    gPS2GraphicsMan.RestoreFrameLock();
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", ShadowClearLockTexture__14cUnknown295E90iRC5tARGB);
+INCLUDE_ASM("ai/boarderrender", ShadowClearLockTexture__12cGraphicsManiRC5tARGB);
 #ifdef SKIP_ASM
-void cUnknown295E90::ShadowClearLockTexture(int textureId, const tARGB& colour)
+void cGraphicsMan::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     ASSERT(textureId < 2000);
-    D_002913B0.ShadowClearLockTexture(textureId, colour);
+    gPS2GraphicsMan.ShadowClearLockTexture(textureId, colour);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", LockFrameToTexture__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", LockFrameToTexture__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::LockFrameToTexture(int index)
+void cGraphicsMan::LockFrameToTexture(int index)
 {
     ASSERT(index < 2000);
-    D_002913B0.LockFrameToTexture(index);
+    gPS2GraphicsMan.LockFrameToTexture(index);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", BoarderRenderSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("ai/boarderrender", BoarderRenderSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::BoarderRenderSetTexture(int textureId, int context)
+void cGraphicsMan::BoarderRenderSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetTextureClamp__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetTextureClamp__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetTextureClamp(int value)
+void cGraphicsMan::SetTextureClamp(int value)
 {
-    D_002913B0.SetTextureClamp(value, 1);
+    gPS2GraphicsMan.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetAlphaSort__14cUnknown295E90ii);
+INCLUDE_ASM("ai/boarderrender", SetAlphaSort__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetAlphaSort(int value, int value2)
+void cGraphicsMan::SetAlphaSort(int value, int value2)
 {
-    D_002913B0.SetAlphaSort(value, value2);
+    gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetDrawLayer__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetDrawLayer(int layer)
+void cGraphicsMan::SetDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("ai/boarderrender", SetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetPixelTest(int value, int value2, float f)
+void cGraphicsMan::SetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetDepthMask__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetDepthMask__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetDepthMask(int value)
+void cGraphicsMan::SetDepthMask(int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", SetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("ai/boarderrender", SetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetBlendMode(int value)
+void cGraphicsMan::SetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", boarderrenderRenderStrip__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("ai/boarderrender", boarderrenderRenderStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::boarderrenderRenderStrip(int numVertices, const tBxVertex* vertices, int unknown)
+void cGraphicsMan::boarderrenderRenderStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.RenderPointStrip(numVertices, vertices);
+    gPS2GraphicsMan.RenderPointStrip(numVertices, vertices);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", DrawMenuStrip__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("ai/boarderrender", DrawMenuStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown)
+void cGraphicsMan::DrawMenuStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.DrawMenuStrip(numVertices, vertices);
+    gPS2GraphicsMan.DrawMenuStrip(numVertices, vertices);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", DrawSprite__14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+INCLUDE_ASM("ai/boarderrender", DrawSprite__12cGraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void cUnknown295E90::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
+void cGraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                      const t2Vector& uv1, const tARGB& colour)
 {
-    D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
+    gPS2GraphicsMan.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderrender", RenderParticleEmitter__14cUnknown295E90RC16tParticleEmitter);
+INCLUDE_ASM("ai/boarderrender", RenderParticleEmitter__12cGraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
-void cUnknown295E90::RenderParticleEmitter(const tParticleEmitter& emitter)
+void cGraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
-    D_002913B0.RenderParticleEmitter(emitter);
+    gPS2GraphicsMan.RenderParticleEmitter(emitter);
 }
 #endif
 
@@ -2769,8 +2769,8 @@ INCLUDE_ASM("ai/boarderrender", boarderRenderFreeBlock__FPv);
 // The unit's copy of operator delete.
 void boarderRenderFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

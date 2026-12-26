@@ -11,12 +11,12 @@
 #include "render/ps2graphicsman.h"
 #include "bx/appman.h"
 #include "render/bxps2tex.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
 #include "main/game.h"
 
 // tParticleData and tNodeEffect are object/railmannode.h's (as in Tricky), copied here: that header can't be
-// included in this file yet, because it declares D_00295E90 as Tricky's array of that address, and in this game
+// included in this file yet, because it declares gGraphicsMan as Tricky's array of that address, and in this game
 // 0x00295E90 is the graphics manager. Its tNodeEffect also still has Tricky's address in the name of the render
 // function (func_001D8BC8; render here). Remove these two once the header is corrected.
 
@@ -509,7 +509,7 @@ INCLUDE_ASM("render/particle", render__11tNodeEffect);
 // Draws the emitter unless its bounds are outside the view (SSX 3's cStaticEmitter::render).
 void tNodeEffect::render()
 {
-    if (D_00295E90.ClipBoxToView(BoundBox.MinPoint, BoundBox.MaxPoint) == 1) {
+    if (gGraphicsMan.ClipBoxToView(BoundBox.MinPoint, BoundBox.MaxPoint) == 1) {
         return;
     }
     // The effect's blend mode as the graphics manager numbers them: 0 and 5 change places, and so do 1 and 3
@@ -524,14 +524,14 @@ void tNodeEffect::render()
     } else if (blendMode == 3) {
         blendMode = 1;
     }
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetBlendMode(blendMode);
-    D_00295E90.BoarderRenderSetTexture(
-        D_002852F8.getGame()->EffectsLoader->get(TextureId), 1);
-    D_00295E90.RenderParticleEmitter(Emitter);
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetBlendMode(blendMode);
+    gGraphicsMan.BoarderRenderSetTexture(
+        gApplication.getGame()->EffectsLoader->get(TextureId), 1);
+    gGraphicsMan.RenderParticleEmitter(Emitter);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
 }
 #endif
 

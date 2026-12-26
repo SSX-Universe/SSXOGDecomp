@@ -73,11 +73,11 @@ void cComputer::followPathCruise(tControlCmd* input)
     input->CruiseCmd.CruiseTurn = static_cast<int>(calcTurn(IntersectPos) * 31.0f);
     int marked;
     if (checkForSpeedZone(&mDesiredSpeed, &marked)) {
-        if (mDesiredSpeed + 138.88889f < Unknown160) {
+        if (mDesiredSpeed + 138.88889f < Speed) {
             if (marked) {
                 input->CruiseCmd.CruiseBrake = kFullStick;
             }
-        } else if (Unknown160 < scaleByAccuracy(mAccuracy, mDesiredSpeed - 138.88889f)) {
+        } else if (Speed < scaleByAccuracy(mAccuracy, mDesiredSpeed - 138.88889f)) {
             if (marked) {
                 setupRecklessCrouch(input);
             } else {
@@ -128,9 +128,9 @@ void cComputer::jumpSetupCruise(tControlCmd* input)
     if (passed && PathDistXY < 153.10213f && EA::Math::fAbs(turn) < 0.53616524f) {
         setupPrewindState(left, right);
         input->CruiseCmd.JumpPressed = 1;
-    } else if (Unknown160 < mDesiredSpeed - 138.88889f) {
+    } else if (Speed < mDesiredSpeed - 138.88889f) {
         setupRecklessCrouch(input);
-    } else if (mDesiredSpeed + 138.88889f < Unknown160) {
+    } else if (mDesiredSpeed + 138.88889f < Speed) {
         input->CruiseCmd.CruiseBrake = kFullStick;
     }
 }
@@ -143,12 +143,12 @@ void cComputer::attackTargetCruise(tControlCmd* input)
 {
     int index = mTargetID;
     ASSERT(input);
-    cBoarder* target = D_002852F8.getGame()->getRider(index);
+    cBoarder* target = gApplication.getGame()->getRider(index);
     float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
         turn = calcTurn(IntersectPos);
-        if (200.0f < Slots[mTargetID].XYDist && target->Unknown160 + 277.77777f < Unknown160) {
+        if (200.0f < Slots[mTargetID].XYDist && target->Speed + 277.77777f < Speed) {
             input->CruiseCmd.CruiseBrake = kFullStick;
         }
     } else {
@@ -160,9 +160,9 @@ void cComputer::attackTargetCruise(tControlCmd* input)
             } else {
                 setupCrouch(input);
             }
-        } else if (Unknown160 < target->Unknown160 - 277.77777f) {
+        } else if (Speed < target->Speed - 277.77777f) {
             setupCrouch(input);
-        } else if (target->Unknown160 + 277.77777f < Unknown160) {
+        } else if (target->Speed + 277.77777f < Speed) {
             input->CruiseCmd.CruiseBrake = kFullStick;
         }
         turn = calcTurn(point);
@@ -190,19 +190,19 @@ INCLUDE_ASM("ai/cmpturn", avoidTargetCruise__9cComputerP11tControlCmd);
 void cComputer::avoidTargetCruise(tControlCmd* input)
 {
     int index = mTargetID;
-    cBoarder* target = D_002852F8.getGame()->getRider(index);
+    cBoarder* target = gApplication.getGame()->getRider(index);
     float angle = minradian(Slots[mTargetID].Theta - PathHeading);
     float turn;
     if (1.5707964f < EA::Math::fAbs(angle)) {
         turn = calcTurn(IntersectPos);
-        if (Unknown160 < target->Unknown160) {
+        if (Speed < target->Speed) {
             setupRecklessCrouch(input);
         } else {
             setupCrouch(input);
         }
     } else {
         float limit = EA::Math::fATan2(150.0f, Slots[mTargetID].XYDist);
-        if (limit < EA::Math::fAbs(angle) || Unknown160 <= target->Unknown160) {
+        if (limit < EA::Math::fAbs(angle) || Speed <= target->Speed) {
             turn = calcTurn(IntersectPos);
             setupCrouch(input);
         } else {

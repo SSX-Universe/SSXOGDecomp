@@ -5,11 +5,11 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/instanceid.h"
 #include "object/counternode.h"
 #include "realmem.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 #include "bx/appman.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
@@ -81,7 +81,7 @@ cFE3DObject::cFE3DObject()
     UnknownF4 = 1.0f;
     UnknownF0 = 1.0f;
     AnimTime = 1.0f;
-    UnknownB4 = D_002852F8.Unknown6DC;
+    UnknownB4 = gApplication.Unknown6DC;
     PlayFlags = 0;
     Unknown280 = 0;
     UnknownEC = 0;
@@ -110,13 +110,13 @@ INCLUDE_ASM("fe/fe3dobject", pushScreenView__Fv);
 // Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
 void pushScreenView()
 {
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
-    D_00295E90.pushMatrix();
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
-    D_00295E90.CurrentView->identity();
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    float width = gPS2GraphicsMan.FrameWidth;
+    float height = gPS2GraphicsMan.FrameHeight;
+    gGraphicsMan.pushMatrix();
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    gGraphicsMan.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
+    gGraphicsMan.CurrentView->identity();
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
     D_0028AD40[0] = 0.01f;
 }
 #endif
@@ -125,7 +125,7 @@ INCLUDE_ASM("fe/fe3dobject", popScreenView__Fv);
 #ifdef SKIP_ASM
 void popScreenView()
 {
-    D_00295E90.popMatrix();
+    gGraphicsMan.popMatrix();
 }
 #endif
 
@@ -206,7 +206,7 @@ void cFE3DObject::advanceAnim(float step)
             playNextAnim(this);
             return;
         } else if (flags & 2) {
-            UnknownB4 = D_002852F8.Unknown6DC;
+            UnknownB4 = gApplication.Unknown6DC;
         } else if (flags & 0x10) {
             AnimTime += step;
             if (AnimEnd <= AnimTime) {
@@ -315,7 +315,7 @@ int cFE3DObject::queueAnim(int id, int frames, int type)
         Instance = findInstance(id);
         playRange(0.0f, -1.0f, frames);
         PlayFlags = flags;
-        UnknownB4 = D_002852F8.Unknown6DC;
+        UnknownB4 = gApplication.Unknown6DC;
         return 1;
     } else {
         if (++NumQueued >= 0x15) {
@@ -666,10 +666,10 @@ extern "C" void renderObjectList(cFE3DList* list, const tLightMats* lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_00295E90.getDrawLayer();
-        D_00295E90.SetDrawLayer(list->Current->Layer);
+        int layer = gGraphicsMan.getDrawLayer();
+        gGraphicsMan.SetDrawLayer(list->Current->Layer);
         list->Current->Object->render(lights);
-        D_00295E90.SetDrawLayer(layer);
+        gGraphicsMan.SetDrawLayer(layer);
         list->toNext();
     }
 }
@@ -679,7 +679,7 @@ INCLUDE_ASM("fe/fe3dobject", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::updateAnims()
 {
-    float time = D_002852F8.Unknown6DC;
+    float time = gApplication.Unknown6DC;
     toHead();
     while (Current) {
         Current->Object->advanceAnim(0.1f);
@@ -872,19 +872,19 @@ INCLUDE_ASM("fe/fe3dobject", setDrawLayer__11cFE3DObjecti);
 #ifdef SKIP_ASM
 void cFE3DObject::setDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", ObjectSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dobject", ObjectSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ObjectSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ObjectSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1581,8 +1581,8 @@ INCLUDE_ASM("fe/fe3dobject", objectFreeBlock__FPv);
 #ifdef SKIP_ASM
 void objectFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

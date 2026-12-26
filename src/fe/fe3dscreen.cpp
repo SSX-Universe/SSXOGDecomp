@@ -8,9 +8,9 @@
 #include "fe/fe3dmodule.h"
 #include "object/counternode.h"
 #include "render/font.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "bxassert.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 extern int D_00280EC8[];
 extern float D_00280F28[];
 float getTweenValue();
@@ -32,9 +32,9 @@ void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, i
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
-extern cApplication D_002852F8;
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
+extern cApplication gApplication;
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int textLength(const unsigned short* text);
 void blankForMovie();
 void playMovie(const char* name);
@@ -137,7 +137,7 @@ static inline void focusView(cFE3DModelView* view)
     view->onGainFocus();
 }
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
-    : cFE3DListBase(D_002852F8.Unknown6DC / 60.0f), Unknown8(0.0f), UnknownC(1.0f), Unknown10(0), Unknown14(0), Unknown518(0), UnknownB48(D_002852F8.Unknown6DC / 60.0f)
+    : cFE3DListBase(gApplication.Unknown6DC / 60.0f), Unknown8(0.0f), UnknownC(1.0f), Unknown10(0), Unknown14(0), Unknown518(0), UnknownB48(gApplication.Unknown6DC / 60.0f)
 {
     UnknownB3C = module;
     Unknown544 = 1;
@@ -446,19 +446,19 @@ INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::draw(cFont* font)
 {
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    float width = gPS2GraphicsMan.FrameWidth;
+    float height = gPS2GraphicsMan.FrameHeight;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    gGraphicsMan.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     matrix->identity();
-    D_002913B0.setView(*matrix);
+    gPS2GraphicsMan.setView(*matrix);
     {
         tRGB white(1.0f, 1.0f, 1.0f);
         gShapeRenderer.setColour(white);
     }
     if (Unknown10) {
-        D_00295E90.SetDrawLayer(0x12);
+        gGraphicsMan.SetDrawLayer(0x12);
         cUnknown19AA08 box;
         box.init();
         box.setFont(&UnknownB3C->Unknown400);
@@ -513,15 +513,15 @@ void cFE3DScreen::draw(cFont* font)
             box.setLineFlags(0, 1);
             box.drawCentred();
         }
-        D_00295E90.SetDrawLayer(0x10);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetDrawLayer(0x10);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
     hideNotice();
     if (Unknown518) {
-        D_00295E90.SetDrawLayer(0x13);
+        gGraphicsMan.SetDrawLayer(0x13);
         cUnknown19AA08 notice;
         notice.init();
         notice.setFont(&UnknownB3C->Unknown400);
@@ -653,14 +653,14 @@ INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {
-    D_00295E90.SetDrawLayer(0xC);
+    gGraphicsMan.SetDrawLayer(0xC);
     drawHelpColumn(UnknownB28, -139, -61, 191, 97, 1.0f, 0.75f, 0);
     if (isObjectShown(0x362)) {
-        D_00295E90.SetDrawLayer(0xF);
+        gGraphicsMan.SetDrawLayer(0xF);
         drawHelpColumn(UnknownB2C, -211, 170, 344, 40, 0.8f, 0.65f, 0);
     }
     if (UnknownB38 && UnknownB38 != 8) {
-        D_00295E90.SetDrawLayer(0xF);
+        gGraphicsMan.SetDrawLayer(0xF);
         if (!Unknown10) if (!Unknown14) {
             if (isChoiceLocked() || isSelectDisabled()) {
                 drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
@@ -1513,7 +1513,7 @@ INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::animate()
 {
-    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
+    setTweenClock(gApplication.Unknown6DC / 60.0f);
     for (int i = 0; i < 2; i++) {
         if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
             float value;
@@ -1623,7 +1623,7 @@ INCLUDE_ASM("fe/fe3dscreen", setCursorObject__11cFE3DScreenii);
 void cFE3DScreen::setCursorObject(int id, int list)
 {
     UnknownB3C->Unknown4C8.setCursor(id, list);
-    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0;
+    Unknown8 = gApplication.Unknown6DC / 60.0f - Unknown0;
     UnknownC = 1.0f;
 }
 #endif
@@ -1740,13 +1740,13 @@ void cFE3DScreen::readInput(int player)
         if (Unknown544) {
             int slot = player + 1;
             if (held == Unknown520[0][slot]) {
-                if (D_002852F8.Unknown6DC - Unknown520[1][slot] >= 8) {
-                    Unknown520[1][slot] = D_002852F8.Unknown6DC;
+                if (gApplication.Unknown6DC - Unknown520[1][slot] >= 8) {
+                    Unknown520[1][slot] = gApplication.Unknown6DC;
                     pressed |= held;
                 }
             } else {
                 Unknown520[0][slot] = held & 0x1E000F;
-                Unknown520[1][slot] = D_002852F8.Unknown6DC + 0x17;
+                Unknown520[1][slot] = gApplication.Unknown6DC + 0x17;
             }
         }
         pressed = filterButtons(pressed, held);
@@ -1876,7 +1876,7 @@ INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
+        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
     if (*text == '"') {
         text++;
     }
@@ -1907,43 +1907,43 @@ void c2DRender::ScreenSetColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dscreen", screenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void screenSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void screenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", screenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void screenSetDrawLayer(cUnknown295E90* graphics, int layer)
+void screenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", screenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void screenSetBlendMode(cUnknown295E90* graphics, int value)
+void screenSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", ScreenSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dscreen", ScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ScreenSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ScreenSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -2126,8 +2126,8 @@ INCLUDE_ASM("fe/fe3dscreen", screenFreeBlock);
 // Frees a block to the pool it came from.
 extern "C" void screenFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

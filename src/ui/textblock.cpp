@@ -7,7 +7,7 @@
 #include "realmem.h"
 #include "math/eamath.h"
 #include "render/font.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 #include "ui/textblock.h"
 #include "ui/overlaytextcolours.h"
 
@@ -334,8 +334,8 @@ INCLUDE_ASM("ui/textblock", textBlockFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void textBlockFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -349,8 +349,8 @@ INCLUDE_ASM("ui/textblock", textBlockFreeArray__FPv);
 // A second copy of the same code.
 void textBlockFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

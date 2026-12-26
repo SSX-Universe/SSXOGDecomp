@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 extern "C" char Vu1DrawParticles[]; // the VU1 programs' starts, by their addresses in micro memory
 extern "C" char Vu1DrawSnowBox[];
@@ -21,7 +21,7 @@ static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, 
 void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
     SetVu1Program(6, 0);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetAlphaSort(2, 0);
     unsigned long** vifPtr = &VifPtr;
     unsigned long* start = *vifPtr;
     start[0] = 0x10000017;
@@ -37,7 +37,7 @@ void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
     unsigned long* end = *vifPtr;
     *vifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
-    D_00295E90.SetAlphaSort(0, 0);
+    gGraphicsMan.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }
 #endif
@@ -48,7 +48,7 @@ INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tS
 void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 {
     SetVu1Program(7, 0);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.SetAlphaSort(2, 0);
     unsigned long** vifPtr = &VifPtr;
     unsigned long* start = *vifPtr;
     start[0] = 0x1000000C;
@@ -64,61 +64,61 @@ void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
     unsigned long* end = *vifPtr;
     *vifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
-    D_00295E90.SetAlphaSort(0, 0);
+    gGraphicsMan.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06C8__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06C8__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E06C8(cUnknown295E90*, int textureId, int context)
+void func_001E06C8(cGraphicsMan*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void func_001E06E8(cUnknown295E90*, int value, int value2)
+void func_001E06E8(cGraphicsMan*, int value, int value2)
 {
-    D_002913B0.SetAlphaSort(value, value2);
+    gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06F8__FP14cUnknown295E90iif);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06F8__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void func_001E06F8(cUnknown295E90*, int value, int value2, float f)
+void func_001E06F8(cGraphicsMan*, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0708__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0708__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E0708(cUnknown295E90*, int value)
+void func_001E0708(cGraphicsMan*, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0718__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0718__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E0718(cUnknown295E90*, int value)
+void func_001E0718(cGraphicsMan*, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0728__FP14cUnknown295E90RC16tParticleEmitter);
+INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0728__FP12cGraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
-void func_001E0728(cUnknown295E90*, const tParticleEmitter& emitter)
+void func_001E0728(cGraphicsMan*, const tParticleEmitter& emitter)
 {
-    D_002913B0.RenderParticleEmitter(emitter);
+    gPS2GraphicsMan.RenderParticleEmitter(emitter);
 }
 #endif
 
@@ -127,8 +127,8 @@ INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0738__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void func_001E0738(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

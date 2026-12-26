@@ -148,8 +148,8 @@ INCLUDE_ASM("intersect/spheretreebufcache", sphereBufCacheFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls it.
 void sphereBufCacheFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
