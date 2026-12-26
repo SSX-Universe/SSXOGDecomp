@@ -5,7 +5,7 @@
 extern int gMemReserve;         // bytes left to the rest of the program
 extern const char D_002C5A28[]; // the main class's name
 extern void* gDefaultHeap;       // the memory the classes were set up in
-extern char D_002D8807[];      // the end of the program
+extern char end;                // the end of the program (the linker's symbol; the assembler never puts it on $gp)
 extern "C" {
 void* func_002645C0(void); // the end of memory
 void* func_00259AC0(int size);
@@ -19,11 +19,10 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
 
 INCLUDE_ASM("mem/meminit", MEM_initall);
 #ifdef SKIP_ASM
-// 93.0%: retail loads gMemReserve first but subtracts the program's end first
 // Sets up the main memory class in all the free memory.
 extern "C" int MEM_initall(void)
 {
-    int size = reinterpret_cast<int>(func_002645C0()) - gMemReserve - reinterpret_cast<int>(D_002D8807);
+    int size = reinterpret_cast<int>(func_002645C0()) - reinterpret_cast<int>(&end) - gMemReserve;
     REAL_addexit(MEM_shutdown);
     void* memory = func_00259AC0(size);
 
