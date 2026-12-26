@@ -398,6 +398,13 @@ inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
     *this *= old;
 }
 
+// Descriptive name: a row of a matrix by value, its numbers read one by one.
+static inline t4Vector copyRow(const t4Matrix& m, int row)
+{
+    const float* values = &m.Rows[row].Vector.X;
+    return t4Vector(values[0], values[1], values[2], values[3]);
+}
+
 // The first three rows, copied component by component (descriptive names).
 static inline t4Vector copyXAxis(const t4Matrix& m)
 {

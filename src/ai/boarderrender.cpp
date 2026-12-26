@@ -383,8 +383,7 @@ void cSnowStrips::update(cBoarder* boarder)
                 tSnowStrip& strip = Strips[NewestStrip];
                 const t4Vector& normal = boarder->GroundNormal;
                 t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
-                t4Vector across(boarder->BoardMatrix.Rows[0].Vector.X, boarder->BoardMatrix.Rows[0].Vector.Y, boarder->BoardMatrix.Rows[0].Vector.Z,
-                                boarder->BoardMatrix.Rows[0].Vector.W);
+                t4Vector across = copyRow(boarder->BoardMatrix, 0);
                 across = !(across - (across * normal) * normal);
                 t4Vector forward = !flat;
                 t4Vector side = forward % normal;
@@ -945,6 +944,12 @@ void cCarveSpray::reset()
 
 INCLUDE_ASM("ai/boarderrender", update__11cCarveSprayP8cBoarder);
 #ifdef SKIP_ASM
+// Descriptive names: the rider's handler as a new wave reads it. Retail loads it after the wave's members are stored, so
+// GCC couldn't tell the two apart; a union member gives that.
+union tHandlerWord {
+    cBoarderHandler* Handler;
+    int Word;
+};
 // Descriptive name: the vector, pointing the other way when flip is set.
 static inline t4Vector flipped(const t4Vector& v, int flip)
 {
@@ -972,18 +977,19 @@ void cCarveSpray::update(cBoarder* boarder)
             particle.Unknown40[j] += acceleration * (1.0f / 60.0f);
         }
     }
-    float lean = boarder->Lean.X * (1.0f - EA::Math::fAbs(boarder->Brake.X));
+    float lean = boarder->Lean.X;
+    lean *= 1.0f - EA::Math::fAbs(boarder->Brake.X);
     if (boarder->IsRidingFakie) {
         lean = -lean;
     }
-    const t4Matrix& board = boarder->BoardMatrix;
-    t4Vector axis(board.Rows[0].Vector.X, board.Rows[0].Vector.Y, board.Rows[0].Vector.Z, board.Rows[0].Vector.W);
-    t4Vector position = boarder->SurfacePos;
     const tSurfData* surface = surfaceAt(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+    const t4Vector& axis = copyRow(boarder->BoardMatrix, 0);
     t4Vector edge = !((axis % boarder->GroundNormal) + (lean > 0.0f ? surface->StripTilt : -surface->StripTilt) * boarder->GroundNormal);
     float speed = boarder->Unknown160;
+    t4Vector position = boarder->SurfacePos;
     float push = surface->StripPush * speed * lean;
-    float amount = maxFloat(surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f), 0.0f);
+    float amount = surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f) < 0.0f ? 0.0f :
+                   surface->StripOpacity * (EA::Math::fAbs(lean) - 0.2f);
     if (IsActive) {
         if (Width != 0.0f && (push < 0.0f) != (Width < 0.0f)) {
             IsActive = 0;
@@ -1008,11 +1014,11 @@ void cCarveSpray::update(cBoarder* boarder)
             }
         }
     } else if (boarder->MotionState == MS_Ground && EA::Math::fAbs(lean) > 0.3f && boarder->HitType != tUnknown2E0_2) {
-        Direction = edge;
         Width = 0.0f;
-        Alpha = amount;
         NumAdded = 0;
-        addParticle(boarder->Handler->TotalLight, 1);
+        Direction = edge;
+        Alpha = amount;
+        addParticle(reinterpret_cast<tHandlerWord*>(&boarder->Handler)->Handler->TotalLight, 1);
         placeNewest(position, flipped(axis, boarder->IsRidingFakie), Direction, boarder->Velocity, Width, 0.0f);
         LastPosition = position;
         addParticle(boarder->Handler->TotalLight, 0);
@@ -1563,9 +1569,9 @@ void cBoardTrailRing::update(cBoarder* boarder)
                 index--;
             }
         }
-        HasCurrent = false;
-        TrailFade = 0.0f;
         ASSERT(static_cast<unsigned int>(NextRecord) < 100);
+        TrailFade = 0.0f;
+        HasCurrent = false;
         Records[NextRecord].Unknown28 = Records[NextRecord].Unknown20 = Records[NextRecord].Unknown24 =
             Records[NextRecord].LeftAlpha = Records[NextRecord].RightAlpha = TrailFade;
         return;
@@ -1669,9 +1675,9 @@ void cBoardTrailRing::update(cBoarder* boarder)
     }
     t4Vector offset = half(length, edge);
     t4Vector centre = above(boarder);
-    Current.Width = length * textureScale;
     Current.Left = centre + offset;
     Current.Right = centre - offset;
+    Current.Width = length * textureScale;
     Current.LeftAlpha = left * TrailFade;
     Current.RightAlpha = right * TrailFade;
     if (NumRecords >= 2) {
@@ -2126,6 +2132,7 @@ void cBoarderRender::update()
             direction0 = normalized(foot0 - toe0);
             settings.Position = t4Vector(foot0 + scaled3(direction0, 3.0679526f), 1.0f);
             HandParticles[0] = D_002852F8.getGame()->ParticleMan->addSlot(&settings);
+            ASSERT(HandParticles[0] >= 0);
 
             t3Vector toe1;
             t3Vector foot1;
@@ -2150,7 +2157,9 @@ void cBoarderRender::update()
         updateStreamers();
         if (HasHandParticles) {
             for (int i = 0; i < 2; i++) {
-                D_002852F8.getGame()->ParticleMan->getSettings(HandParticles[i])->Brightness = HandGlow.X;
+                tParticleSettings* settings = D_002852F8.getGame()->ParticleMan->getSettings(HandParticles[i]);
+                ASSERT(settings);
+                settings->Brightness = HandGlow.X;
             }
             t4Vector back0;
             t4Vector front0;
@@ -2160,6 +2169,7 @@ void cBoarderRender::update()
             heading0 = !(front0 - back0);
             {
                 t4Vector position = front0 + 3.0679526f * heading0;
+                t4Vector unused; // retail leaves room for a vector here
                 t4Vector velocity = Velocity * (1.0f / 60.0f);
                 D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[0], position, velocity);
             }
@@ -2172,6 +2182,7 @@ void cBoarderRender::update()
             heading1 = !(front1 - back1);
             {
                 t4Vector position = front1 + 3.0679526f * heading1;
+                t4Vector unused; // retail leaves room for a vector here
                 t4Vector velocity = Velocity * (1.0f / 60.0f);
                 D_002852F8.getGame()->ParticleMan->updateSlot(HandParticles[1], position, velocity);
             }
@@ -2276,9 +2287,15 @@ void cBoarderRender::updateLOD()
 
 INCLUDE_ASM("ai/boarderrender", renderEffects__15cBoarderHandler);
 #ifdef SKIP_ASM
-// 87.6%: checked against the assembly; the behaviour is the same; retail takes the rows of the matrices at 0x75F0
-// and 0x7630 through kept addresses and copies the lighting matrices with
-// offsets from the draw state (same values to the same places).
+// 99.4%: one branch-likely in the tilt of the view, and the order of two additions before it
+// Descriptive names: two small inlines of the original, inferred.
+static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
+{
+    graphics->LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&mats->Matrix0);
+    graphics->LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&mats->Matrix1);
+}
+static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
+
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
 void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
@@ -2291,7 +2308,7 @@ void cBoarderHandler::renderEffects()
         return;
     }
     cReplay* replay = D_002852F8.getGame()->Replay;
-    bool early = replay && replay->State && replay->State < 10;
+    bool early = replay && isRunning(replay);
     bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
@@ -2322,8 +2339,7 @@ void cBoarderHandler::renderEffects()
         }
     }
 
-    t4Matrix& stance = RiderMatrix;
-    t4Vector position = rowOf(stance, 3);
+    t4Vector position = getMatrixPosition(RiderMatrix);
     float radius = 50.0f;
     if (FinishTime >= 0) {
         radius = 100.0f;
@@ -2344,7 +2360,7 @@ void cBoarderHandler::renderEffects()
     if (*reinterpret_cast<const int*>(&Entry->Unknown60)) {
         *reinterpret_cast<tDrawMatrix*>(&DefaultBones[19]) = *reinterpret_cast<const tDrawMatrix*>(&DefaultBones[1]);
         t4Matrix& body = DefaultBones[19];
-        t4Vector moved = rowOf(body, 3) - rowOf(body, 1) * 15.0f + rowOf(body, 0) * 30.0f;
+        t4Vector moved = getMatrixPosition(body) - copyYAxis(body) * 15.0f + copyXAxis(body) * 30.0f;
         body.Rows[3].Vector.X = moved.Vector.X;
         body.Rows[3].Vector.Y = moved.Vector.Y;
         body.Rows[3].Vector.Z = moved.Vector.Z;
@@ -2365,8 +2381,7 @@ void cBoarderHandler::renderEffects()
         Model.drawBlended();
         D_00295E90.SetPixelTest(1, 0, 0.08f);
         lights.Matrix1.Rows[3].Vector.W = Opacity * 128.0f;
-        D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
-        D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
+        useLights(&D_002913B0, &lights);
         D_00295E90.SetBlendMode(3);
         D_00295E90.SetAlphaSort(2, 0);
         Model.drawLevel(ModelLOD);
@@ -2374,25 +2389,26 @@ void cBoarderHandler::renderEffects()
         D_00295E90.SetAlphaSort(0, 0);
         D_00295E90.SetPixelTest(0, 2, 0.08f);
     } else {
-        D_002913B0.LightMats.Matrix[0] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix0);
-        D_002913B0.LightMats.Matrix[1] = *reinterpret_cast<const tDrawMatrix*>(&lights.Matrix1);
+        useLights(&D_002913B0, &lights);
         D_00295E90.SetBlendMode(3);
         Model.drawLevel(ModelLOD);
         Model.drawBlended();
     }
 
-    if (D_002852F8.getGame()) {
+    if (D_002852F8.Game) {
         if (!HasShadow) {
             HasShadow = 1;
-            t4Matrix& left = DefaultBones[15];
-            t4Matrix& right = DefaultBones[18];
-            t4Vector centre = (rowOf(left, 3) + rowOf(right, 3)) * 0.5f;
             t3Vector middle;
-            middle = centre;
             t3Vector light;
-            light.Vector.Z = -1.0f;
+            {
+                t4Vector centre = (getMatrixPosition(DefaultBones[15]) + getMatrixPosition(DefaultBones[18])) * 0.5f;
+                middle.Vector.X = centre.Vector.X;
+                middle.Vector.Y = centre.Vector.Y;
+                middle.Vector.Z = centre.Vector.Z;
+            }
             light.Vector.X = 0.0f;
             light.Vector.Y = 0.0f;
+            light.Vector.Z = -1.0f;
             Shadow->CalculateShadowProjection(middle, reinterpret_cast<const t3Vector&>(Up), light,
                                                   DefaultBones, BoardCorners.Rows);
             int previous = D_00295E90.getDrawLayer();
