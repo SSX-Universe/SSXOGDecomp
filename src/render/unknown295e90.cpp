@@ -367,12 +367,12 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
 
 INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
-// 89.9%: retail starts on the mesh's rotation and scale before the packet's header; two spilled registers
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.
 void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
                                    tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
 {
+    ASSERT(rotations);
     if (model->Flags & 1) {
         return;
     }
@@ -402,11 +402,10 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
             D_002913B0.SetAlphaSort(0, 0);
         }
         unsigned long* start = *vifPtr;
-        start[0] = 0x1000000C;
-        start[1] = 0;
-        start[2] = 0;
-        *vifPtr = start + 4;
-        start[3] = 0x6C0B800000000000UL;
+        *(*vifPtr)++ = 0x1000000C;
+        *(*vifPtr)++ = 0;
+        *(*vifPtr)++ = 0;
+        *(*vifPtr)++ = 0x6C0B800000000000UL;
         t4Matrix a = scaleRows(*rotations[i], t4Vector(scale.Vector.X, scale.Vector.Y, scale.Vector.Z, 1.0f));
         rows = reinterpret_cast<const tDrawMatrix&>(a);
         const unsigned long* longs = reinterpret_cast<const unsigned long*>(&rows);
