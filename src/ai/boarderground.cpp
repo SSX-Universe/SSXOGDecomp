@@ -65,27 +65,6 @@ static inline void getChange(const tFlight& flight, tFlight& change)
     change.Velocity = fall + drag;
 }
 
-// Descriptive name: a vector copied component by component.
-static inline void copyParts(t4vect& to, const t4Vector& from)
-{
-    to.Vector.X = from.Vector.X;
-    to.Vector.Y = from.Vector.Y;
-    to.Vector.Z = from.Vector.Z;
-    to.Vector.W = from.Vector.W;
-}
-// SSX 3's t4Matrix::preRotate as this game has it: turns the matrix about its own place, the place copied component
-// by component.
-static inline void preRotate(t4Matrix& matrix, const t4Vector& axis, float angle)
-{
-    t4Matrix old(matrix);
-    ASSERT(axis.w() == 0.0f);
-    t4Vector offset = getMatrixPosition(old);
-    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
-    copyParts(old.Rows[3], origin);
-    matrix.setRotation(axis, angle);
-    copyParts(matrix.Rows[3], offset);
-    matrix *= old;
-}
 // The operator* of math/matrix.h writing straight into its destination: retail has no copy after the product.
 static inline void multiplyInto(t4vect& result, const t4Matrix& m, const t4Vector& v)
 {
@@ -474,9 +453,9 @@ void cBoarder::poseBoard(t4Matrix& matrix, float)
                 length = 0.99999f;
             }
             if (DampGroundNormal * row > 0.0f) {
-                preRotate(matrix, axis, -EA::Math::fACos(length));
+                matrix.preRotate(axis, -EA::Math::fACos(length));
             } else {
-                preRotate(matrix, axis, EA::Math::fACos(length));
+                matrix.preRotate(axis, EA::Math::fACos(length));
             }
         }
         if (ChatterMag > 0.0f) {

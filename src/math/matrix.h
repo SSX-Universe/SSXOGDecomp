@@ -389,17 +389,6 @@ inline void t4Matrix::rotate(const t4Vector& axis, float angle)
     *this *= rotation;
 }
 
-inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
-{
-    t4Matrix old(*this);
-    t4Vector offset = old.getOffset();
-    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
-    old.Rows[3].quad() = origin.quad();
-    setRotation(axis, angle);
-    Rows[3].quad() = offset.quad();
-    *this *= old;
-}
-
 // Descriptive name: a row of a matrix by value, its numbers read one by one.
 static inline t4Vector copyRow(const t4Matrix& m, int row)
 {
@@ -429,6 +418,29 @@ static inline t4Vector copyZAxis(const t4Matrix& m)
 inline t4Vector getMatrixPosition(const t4Matrix& m)
 {
     return t4Vector(m.Rows[3].Vector.X, m.Rows[3].Vector.Y, m.Rows[3].Vector.Z, m.Rows[3].Vector.W);
+}
+
+// Descriptive name: a vector copied component by component.
+static inline void copyParts(t4vect& to, const t4Vector& from)
+{
+    to.Vector.X = from.Vector.X;
+    to.Vector.Y = from.Vector.Y;
+    to.Vector.Z = from.Vector.Z;
+    to.Vector.W = from.Vector.W;
+}
+
+inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
+{
+    t4Matrix old(*this);
+    t4Vector offset = getMatrixPosition(old);
+    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
+    copyParts(old.Rows[3], origin);
+    setRotation(axis, angle);
+    Rows[3].Vector.X = offset.Vector.X;
+    Rows[3].Vector.Y = offset.Vector.Y;
+    Rows[3].Vector.Z = offset.Vector.Z;
+    Rows[3].Vector.W = offset.Vector.W;
+    *this *= old;
 }
 
 #endif /* MATH_MATRIX_H */
