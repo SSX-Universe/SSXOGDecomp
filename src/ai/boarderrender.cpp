@@ -347,17 +347,18 @@ void cSnowStrips::addLanding(cBoarder* boarder, float amount)
         NumStrips++;
     }
     NewestStrip = (NewestStrip + 4) % 5;
+    const t4Vector& normal = boarder->GroundNormal;
     tSnowStrip& strip = Strips[NewestStrip];
-    t4Vector flat = boarder->Velocity - boarder->GroundNormal * (boarder->Velocity * boarder->GroundNormal);
-    t4Vector side = !(flat % boarder->GroundNormal);
-    t4Vector up = boarder->GroundNormal % side;
+    t4Vector flat = boarder->Velocity - normal * (boarder->Velocity * normal);
+    t4Vector side = !(flat % normal);
+    t4Vector up = normal % side;
     strip.Age = 0.0f;
     strip.Life = (speed * (0.8f / 490.53189f) + 0.2f) * kStripLife;
     strip.NumPoints = 25;
     strip.Colour = boarder->Handler->TotalLight;
-    strip.Position = boarder->SurfacePos + 3.0f * boarder->GroundNormal;
-    strip.Velocity = throwVelocity(flat, boarder->GroundNormal);
-    shapeArch(strip, speed, boarder->GroundNormal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
+    strip.Position = boarder->SurfacePos + 3.0f * normal;
+    strip.Velocity = throwVelocity(flat, normal);
+    shapeArch(strip, speed, normal, up, side, bracket(0.2f, ~flat / boarder->Unknown160, 0.8f), surface->StripOpacity * 0.8f, 0.4f);
 }
 #endif
 
@@ -1486,6 +1487,7 @@ float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direct
 
 INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
+// 99.5%: the registers of the fade and of the lean; retail keeps each in a second one
 // Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
