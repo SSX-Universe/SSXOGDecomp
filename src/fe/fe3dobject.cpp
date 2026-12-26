@@ -50,8 +50,6 @@ void c2DRender::setColour(float r, float g, float b)
 
 INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 #ifdef SKIP_ASM
-// 84.7%: checked against the assembly; the behaviour is the same; retail stores the three zero floats through a
-// float register, and the order
 cFE3DObject::cFE3DObject()
     : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -77,12 +75,12 @@ cFE3DObject::cFE3DObject()
     Flags = 1;
     UnknownB0 = 0;
     NumQueued = 0;
-    AnimTime = 1.0f;
     Alpha = 1.0f;
     UnknownB8 = 1.0f;
     UnknownF8 = 1.0f;
     UnknownF4 = 1.0f;
     UnknownF0 = 1.0f;
+    AnimTime = 1.0f;
     UnknownB4 = D_002852F8.Unknown6DC;
     PlayFlags = 0;
     Unknown280 = 0;
@@ -91,10 +89,8 @@ cFE3DObject::cFE3DObject()
     Unknown24C = 0;
     Unknown278 = 0;
     Unknown27C = 1;
-    Unknown110 = 0.0f;
+    Unknown110 = Unknown90 = Unknown94 = 0.0f;
     Unknown248 = 10;
-    Unknown94 = 0.0f;
-    Unknown90 = 0.0f;
     reset();
 }
 #endif
@@ -495,15 +491,15 @@ cFE3DList::~cFE3DList()
 
 INCLUDE_ASM("fe/fe3dobject", addNode__9cFE3DListP15tInstanceRecordi);
 #ifdef SKIP_ASM
-// 96.20%: the behaviour is the same; the order of the list's stores
 // Adds a node holding a new object for the instance.
 void cFE3DList::addNode(tInstanceRecord* inst, int value)
 {
     Current = new ("objlink", 0x80000010) cFE3DLink;
     Current->Object = new ("3DObj", 0x80000010) cFE3DObject;
-    Current->Next = 0;
     Current->Object->Instance = inst;
+    Current->Next = 0;
     Current->Previous = 0;
+    ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     Current->Object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
     Current->Object->Id = value;
     Current->init();
@@ -520,8 +516,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     if (!Head && !Tail) {
         Tail = Current;
         Head = Current;
-        Current->Next = 0;
-        Current->Previous = 0;
+        Current->Next = Current->Previous = 0;
     } else {
         Tail->Next = Current;
         Current->Next = 0;

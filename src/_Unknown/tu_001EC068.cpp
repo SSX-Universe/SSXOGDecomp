@@ -60,6 +60,8 @@ struct tUnknown1EF6C0 : tUnknown1EF740 {
 };
 struct tUnknown1EF560Owner : tUnknown1EF740 {
     tUnknown1EF560Owner();
+    // The constructor again, in line, for createOwners, as for the items.
+    tUnknown1EF560Owner(int) { Count = 0; Items = 0; }
     virtual ~tUnknown1EF560Owner();
     virtual void setPool(int pool);
     virtual void addTextureTags(int arg);
@@ -810,7 +812,7 @@ void tUnknown1EE3E8::applyPoseBlends()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", createOwners__14tUnknown1EE3E8i);
 #ifdef SKIP_ASM
-// 63.9%: checked against the assembly; retail has the owner's constructor in line, here it is the out-of-line copy
+// 91.4%: the virtual call's operands are made in another order
 // Makes count owners in the pool.
 void tUnknown1EE3E8::createOwners(int count)
 {
@@ -819,7 +821,7 @@ void tUnknown1EE3E8::createOwners(int count)
     Owners = reinterpret_cast<tUnknown1EF560Owner*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(
         static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
     for (int i = 0; i < count; i++) {
-        new (&Owners[i]) tUnknown1EF560Owner;
+        new (&Owners[i]) tUnknown1EF560Owner(0);
         Owners[i].setPool(Unknown00);
         Owners[i].Unknown10 = Unknown65CC;
     }
