@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for EA's
-// libraries. Layouts, offsets and placeholder names are Tricky's: only what a matching function of
-// this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 #ifndef USTR_H
 #define USTR_H
 
@@ -21,7 +20,6 @@ void USTR_format2(unsigned short* output, const unsigned short* format, const un
 unsigned short* format_uint(unsigned short* end, unsigned int value, unsigned int base,
                               const unsigned short* digits);
 unsigned short* format_int(unsigned short* end, int value, unsigned int base, const unsigned short* digits);
-unsigned short* format_double(unsigned short* end, double value, int decimals);
 void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...);
 }

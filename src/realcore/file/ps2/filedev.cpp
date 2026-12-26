@@ -1,15 +1,13 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
+#include "util/discfilesys.h"
 #include "filesys_state.h"
 #include "filesys_internal.h"
 #include "string.h"
 #include "synctask.h"
 
 extern "C" {
-int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
-int startDiscFileRead__FiPcii(int handle, char* data, int offset, int size);
-int getDiscFileInfo__FiPcPi(int handle, char* a1, int* a2);
 }
 #endif
 
@@ -107,7 +105,7 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 
     FILEDEV_resolvename(path, name, &device);
     if (device == 1) {
-        if (findDiscFileIndex__FPCciPi(name, mode, handle) == 0) {
+        if (findDiscFileIndex(name, mode, handle) == 0) {
             return 0;
         }
         *handle |= 0x1000000;
@@ -166,7 +164,7 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     int handle = fd & 0xFFFFFF;
 
     if (device == 1) {
-        return startDiscFileRead__FiPcii(handle, static_cast<char*>(data), offset, size);
+        return startDiscFileRead(handle, static_cast<char*>(data), offset, size);
     }
     if (device == 2 && gReadRequest.pending == 0) {
         gReadRequest.pending = 1;
@@ -201,7 +199,7 @@ extern "C" int FILEDEV_getsize(int handle)
     int fd = handle & 0xFFFFFF;
 
     if (device == 1) {
-        size = getDiscFileInfo__FiPcPi(fd, 0, 0);
+        size = getDiscFileInfo(fd, 0, 0);
     } else if (device == 2) {
         size = sceLseek(fd, 0, 2);
     }

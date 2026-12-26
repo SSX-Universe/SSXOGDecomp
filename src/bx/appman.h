@@ -108,5 +108,4 @@ public:
 // to its game pointer), where SSX Tricky's goes through the pointer above.
 extern cApplication gApplication; // descriptive name
 
-
 #endif /* BX_APPMAN_H */

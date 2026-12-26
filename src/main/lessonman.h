@@ -8,7 +8,6 @@
 #include "ai/trickname.h"
 #include "bx/bxobjnode.h"
 #include "input/input.h"
-#include "ai/trickinfo.h"
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "main/gametable.h"

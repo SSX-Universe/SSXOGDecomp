@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 // Descriptive file name (the real one isn't known).
 #ifndef AI_BOARDERHANDLER_H
 #define AI_BOARDERHANDLER_H
@@ -28,7 +27,6 @@ class cPlayerIndicator;
 // control classes have cRider: the pointer to the shared rider comes after the class's own state. The offsets in the
 // comments are the ones in the class; the handler's offset of each is in its type-info record at 0x3677D8.
 
-
 // The saved states. Each derives from cReplayRecordHeader (their type info).
 class cAirMotionState : public cReplayRecordHeader {
 public:
@@ -45,7 +43,6 @@ public:
     /* 0x08 */ float RailLeanAngle; // how far the rider leans on the rail, in degrees or radians (SSX 3's RailLeanAngle)
     /* 0x0C */ float RailTime; // the time on the rail in seconds (SSX 3's RailTime)
 };
-
 
 class cWipeoutMotionState : public cReplayRecordHeader {
 public:
@@ -663,7 +660,5 @@ public:
     void clearStreamers();
     void render();
 };
-
-void func_00106DC0(cBoarder* rider); // empty
 
 #endif /* AI_BOARDERHANDLER_H */

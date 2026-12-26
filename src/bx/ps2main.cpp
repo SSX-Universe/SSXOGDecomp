@@ -21,6 +21,7 @@
 #include "sound/bxaudio.h"
 #include "stdio.h"
 #include "stdlib.h"
+#include "bx/ps2main.h"
 
 // The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
 // the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
@@ -45,7 +46,6 @@ extern void (*gAbortHandler)(const char* format, ...); // the library's abort ha
 extern const char* gAbortFile; // where an abort was raised: the file and the line, when known
 extern int gAbortLine;
 
-void debug_printf(const char* format, ...); // the file's printing function
 void abortHandler(const char* format, ...);
 void setBootColour(unsigned int colour); // empty here (descriptive: it marks each step with a colour)
 void func_0018A278(int argc, char** argv);

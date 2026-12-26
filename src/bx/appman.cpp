@@ -32,6 +32,7 @@
 #include "stdio.h"
 #include "ustr.h"
 #include "util/bxustr.h"
+#include "codec.h"
 
 extern "C" {
 

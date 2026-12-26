@@ -1,13 +1,10 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for EA's
-// libraries. Layouts, offsets and placeholder names are Tricky's: only what a matching function of
-// this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 #ifndef FILESYS_STATE_H
 #define FILESYS_STATE_H
 
 // The file system's own types and internal calls (realcore/file/ps2/filesys.cpp). Names from SSX 3; the layouts are
 // Tricky's.
-
-#include "mutex.h"
 
 // What an operation does (PSP names and values, through SSX 3).
 enum FILEOPTYPE {

@@ -9,7 +9,6 @@
 #include "intersect/aifwddiff.h" // tPatchRecord
 #include "render/graphicsman.h" // tDrawMatrix
 
-
 // An entry of the queue at 0x40 (QueueProjectiveTexture's arguments).
 struct tQueuedEntry {
     /* 0x00 */ t4Vector Vector;

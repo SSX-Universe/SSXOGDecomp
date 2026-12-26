@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied for EA's
-// libraries. Layouts, offsets and placeholder names are Tricky's: only what a matching function of
-// this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 #ifndef MEMCLASS_H
 #define MEMCLASS_H
 
@@ -60,17 +59,13 @@ int MEM_validateclass(int classID);
 // Writes a block's header, end mark and name; returns the length of it all.
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev, MEMBLOCK* next);
 // Changes the size of a block in place, as far as the free memory after it allows. Returns data.
-void* _MEM_resize(void* data, int size);
-
 
 int MEMCLASS_remove(int classID);
 int MEM_totalunused(void);
 
 // Setting up and removing the classes (tu_002CD798.cpp).
 void* libc__malloc(unsigned int size);
-
 }
-
 
 // The bytes a block of the class of flags takes after its data: the class's extra, and the name when the class
 // keeps names. MEM_blockinfosize is its out of line form; retail has it inlined in the allocator.

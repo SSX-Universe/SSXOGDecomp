@@ -983,7 +983,6 @@ public:
 //@methods cFE3DRiderScreen
 };
 
-
 // "FE3DStartScreen" (vtable 0x2B1080, size 0xB60; constructor 0x177940).
 class cFE3DStartScreen : public cFE3DScreen {
 public:

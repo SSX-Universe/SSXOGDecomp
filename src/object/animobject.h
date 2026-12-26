@@ -63,7 +63,6 @@ void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& d
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);
 
-
 // Animating course objects. The state precedes the controller in each replay constructor.
 class cAnimObjectNodeState : public cReplayRecordHeader {
 public:

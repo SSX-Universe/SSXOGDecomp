@@ -55,16 +55,6 @@ class cTextTable;
 // Descriptive name: the right stick's four ways.
 enum { kStickButtons = PAD_RJOY_UP | PAD_RJOY_DOWN | PAD_RJOY_LEFT | PAD_RJOY_RIGHT };
 #include "main/gametable.h"
-extern "C" {
-void drawDialogue(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected,
-                  int arg);
-}
-// Descriptive name: the part of a picture's record this unit reads.
-struct tPictureSize {
-    char Unknown00[8];
-    float Width;
-    float Height;
-};
 // Descriptive names: a picture of the full button list from the list's middle, and a text of it with the lines from it
 // to its button.
 struct tHelpPicture {
@@ -85,7 +75,6 @@ struct tHelpText {
 extern tHelpPicture kReplayHelpPictures[13];
 extern tHelpText kReplayHelpTexts[18];
 extern "C" {
-tPictureSize* getOverlayPicture(cScreenOverlay* overlay, int index);
 extern "C" void beginTimelineView(cReplayControlOverlay* overlay);
 }
 // Descriptive name: the pad of a player (cPlayer's input at 0x8A0 starts with it).
@@ -1233,7 +1222,7 @@ void cReplayControlOverlay::drawHelp()
                 drawPicture(this, PICTURE_HELP_LINE, x, y, PICTURE_FROM_RIGHT, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
-                    tPictureSize* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
+                    tOverlayPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
                     if (kReplayHelpTexts[i].PictureFlags == 0) {
@@ -1254,7 +1243,7 @@ void cReplayControlOverlay::drawHelp()
                 drawPicture(this, PICTURE_HELP_LINE, x, y, 0, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
                     float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
-                    tPictureSize* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
+                    tOverlayPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
                     if (kReplayHelpTexts[i].PictureFlags == 0) {

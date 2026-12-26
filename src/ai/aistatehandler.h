@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 // Descriptive file name. The handlers aren't in ai/ai.h because that's an interface header (#pragma interface): the unit
 // that implements it emits the vtable of every class in it, and retail has none for cAIStateHandler itself.
 #ifndef AI_AISTATEHANDLER_H
@@ -111,12 +110,6 @@ public:
     virtual void OnUpdate(cAI& ai);
 };
 class cRestartLessonHandler : public cAIStateHandler {
-public:
-    virtual void OnGainState(cAI& ai);
-    virtual void OnLoseState(cAI& ai);
-    virtual void OnUpdate(cAI& ai);
-};
-class cSelectLessonHandler : public cAIStateHandler { // not in this game's cAI
 public:
     virtual void OnGainState(cAI& ai);
     virtual void OnLoseState(cAI& ai);

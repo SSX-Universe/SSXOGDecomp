@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 // Descriptive file name (the real one isn't known).
 // Included by ai/ai.h, after the types that the rider's members need. The rider's type info and inline functions are
 // in ai/boarder
@@ -99,7 +98,6 @@ public:
     // Descriptive name: retail forms the address of the counts before it reads one (cTrickTriggerNode), as a
     // function in line that returns them does.
     tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(&RiderMetrix.SpinDegs); } // descriptive name
-
 
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).
     cRiderMetrix* getScoring() { return &RiderMetrix; }

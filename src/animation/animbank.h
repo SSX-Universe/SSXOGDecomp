@@ -300,7 +300,6 @@ public:
     /* 0x23C */ cSequenceExpire* Expire;
 };
 
-
 // A stack of 150 free objects (vtable pointer at 0x8; the objects themselves at 0xC, in the derived classes).
 class cAnimPool {
 public:

@@ -39,7 +39,6 @@ extern int mutex;               // the mutex that guards the requests
 extern int (*gType1EUnpacker)(const void* data, void* dest); // unpacks type 0x1E, when set
 
 extern "C" {
-int unpackRefPack__FPCUcPci(const void* data, void* dest, int flag);
 
 void filequeuerequest(REQUESTQUEUE* queue, REQUESTSTRUCTtag* req);
 void releaserequest(REQUESTSTRUCTtag* req);
@@ -543,7 +542,7 @@ extern "C" int REAL__unpack_wrapper_(const void* source, void* dest)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = unpackRefPack__FPCUcPci(data, dest, 1);
+            result = unpackRefPack(data, static_cast<char*>(dest), 1);
             break;
         case 0x18:
             result = UNDXT_decode(data, dest, 1);
@@ -578,7 +577,7 @@ extern "C" int FILE_unpack(const void* source, void* dest)
     if (data[1] == 0xFB || data[1] == 0x32) {
         switch (data[0] & 0xFE) {
         case 0x10:
-            result = unpackRefPack__FPCUcPci(data, dest, 1);
+            result = unpackRefPack(data, static_cast<char*>(dest), 1);
             break;
         case 0x18:
             result = UNDXT_decode(data, dest, 1);

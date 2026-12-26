@@ -51,6 +51,8 @@ t3Vector wrapEulerAngles(float* angles);
 #include "bx/appman.h"
 #include "animation/riderload.h"
 extern int gStartMoviesPlayed;
+// cFont::text by its mangled name, to match: as a method call it takes the font's address too late.
+extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format, ...);
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
@@ -60,7 +62,6 @@ t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix);
 extern "C" unsigned int fptoui(float value);
 // cFont::text(int, int, const char*, ...) under its symbol: a call with a double as the fourth argument would pick the
 // overload that takes a scale.
-extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format, ...);
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
@@ -624,9 +625,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
     gPS2GraphicsMan.setView(*matrix);
     tRGB colour(0.859375f, 0.15625f, 0.05859375f);
     gShapeRenderer.setColour(colour);
-    text__5cFontiiPCce(&module->SmallFont, 10, 34,
-                       "framerate = %8.2f fps",
-                       static_cast<double>(module->FrameRate));
+    text__5cFontiiPCce(&module->SmallFont, 10, 34, "framerate = %8.2f fps", static_cast<double>(module->FrameRate));
 }
 #endif
 

@@ -6,6 +6,7 @@
 #include "realtimer.h"
 #include "stdlib.h"
 #include "synctask.h"
+#include "util/discfilesys.h"
 
 // Reading files from the disc (not in SSX Tricky's source): a table of every file of the disc's ISO 9660
 // directories, and reads in the background through a thread that the drive's interrupt wakes. The structures
@@ -94,7 +95,6 @@ void startDiscTransfer();
 void discReadThread();
 int recoverDiscRead();
 int checkDiscReadTimeout();
-int findDiscFileIndex(const char* name, int unused, int* index);
 #endif
 
 INCLUDE_ASM("util/discfilesys", readDiscSector__Fv);

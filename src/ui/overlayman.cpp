@@ -55,17 +55,6 @@ static inline int takePressed(cPadDevice* device)
     return pressed;
 }
 
-// A picture's record (descriptive name). Size 0x20.
-struct tOverlayPicture {
-    int Id; // its tOverlayPictureId; descriptive name
-    int TextureId; // the texture; descriptive name
-    float Width; // width and height; descriptive name
-    float Height; // descriptive name
-    float TexTop; // the texture coordinates: top, left, right, bottom; descriptive name
-    float TexLeft; // descriptive name
-    float TexRight; // descriptive name
-    float TexBottom; // descriptive name
-};
 extern tOverlayPicture gOverlayPictures[];
 extern unsigned short gViewPopText[][16]; // a line of text for each view
 extern const unsigned short* gCancelText;
@@ -104,11 +93,8 @@ static inline const unsigned short* text(int id)
 #define ADD_PROMPT(type, label) (Prompts[NumPrompts].set(type, label), NumPrompts++)
 
 extern "C" {
-tOverlayPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y);
 void animateBackdropPanel(cBackdropOverlay* overlay, int index);
-void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count,
-                  int selected, int picture);
 }
 
 static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned short* label) // descriptive name

@@ -15,7 +15,6 @@ static char gAddedBigName[64];        // and its name
 
 extern "C" {
 int returnZero(const char* name);
-int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
 }
 #endif
 

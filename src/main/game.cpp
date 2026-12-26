@@ -44,6 +44,7 @@
 #include "main/gametable.h"
 #include "visualfx/effectsloader.h"
 #include "render/bxps2tex.h"
+#include "util/surfprop.h"
 
 // The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
 class cGameCamera {
@@ -87,10 +88,6 @@ struct tUnknownCamera {
     char Unknown000[0xFA0];
 };
 
-extern "C" {
-void update__7cReplay(cReplay* replay);
-}
-
 // The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
 static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 {
@@ -111,11 +108,6 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
     return rider;
 }
 
-extern "C" {
-// Deleting destructors in units that are not split.
-void purge__14cSurfPropCache(cSurfPropCache* object);
-void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
-}
 // The classes of the objects the game deletes, as far as their destructors go.
 class cGameNode {
 public:
@@ -392,7 +384,7 @@ cGame::~cGame()
     reinterpret_cast<cGameAI*>(AI)->purge();
     delete reinterpret_cast<cGameNode*>(AI);
     deleteViews();
-    purge__14cSurfPropCache(SnowCache);
+    SnowCache->purge();
     delete SnowCache;
     CourseConf = 0;
     purgeCourseConfigs(reinterpret_cast<cCourseConf*>(WorldConf));
@@ -403,13 +395,13 @@ cGame::~cGame()
     delete reinterpret_cast<cGameNode*>(ParticleMan);
     ParticleMan = 0;
     gBucketMan.purge();
-    purge__9cBlockMan(&gMemPool);
+    static_cast<cBlockMan&>(gMemPool).purge();
     delete OverlapMan;
     delete EffectsLoader;
     EffectsLoader = 0;
     freeCourse(&gCourseData);
     delete FlexPanelMan;
-    purge__9cBlockMan(&gBlockMan);
+    static_cast<cBlockMan&>(gBlockMan).purge();
     gPS2GraphicsMan.MinFlipWait = 1;
     gAnimBankMan.unloadBanks(1);
 }
@@ -907,7 +899,7 @@ INCLUDE_ASM("main/game", updateGame__5cGame);
 void cGame::updateGame()
 {
     if (Replay) {
-        update__7cReplay(Replay);
+        Replay->update();
     }
     updateBuckets();
     if (gMenuSystem.isActive()) {

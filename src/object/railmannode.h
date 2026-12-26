@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 #ifndef OBJECT_RAILMANNODE_H
 #define OBJECT_RAILMANNODE_H
 
@@ -46,13 +45,11 @@ enum {
 class cBoarder;
 class cGridMesh;
 
-
 // The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
 
 // What a script asks for to make a particle or emitter node (descriptive name).
 struct tMakeParticleData : tMakeNodeData, tParticleData {
 };
-
 
 // Keeps the rails of the loaded sections. Only what decompiled code uses is declared; the virtuals are not
 // declared yet (cBxSortObjNode in retail has about 90 slots, and the functions below are some of them).
@@ -61,9 +58,6 @@ struct tRailInfo {
     /* 0x0 */ short Rail; // -1 when the slot is free
     /* 0x2 */ short IsOn;
 };
-
-
-
 
 // What hits a node (SSX 3's, with the PSP names).
 
@@ -487,9 +481,6 @@ struct tMakeFenceData : tMakeNodeData {
     /* 0x08 */ int Type;
     /* 0x0C */ float Flexibility;
 };
-
-
-
 
 struct tFenceMesh; // object/objnodes.h
 float fSin(float angle); // the sine

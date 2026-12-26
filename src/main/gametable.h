@@ -696,6 +696,12 @@ enum { kDidNotFinishTime = 50000 };
 extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 extern cGameData gGameData;
 extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
+// A trick of a book (descriptive name): its name and the page it is on.
+struct tTrickBookEntry {
+    /* 0x0 */ const char* Name;
+    /* 0x4 */ int Kind;
+};
+extern tTrickBookEntry gTrickBookNames[]; // 50 for each book (fe/fe3dflipbookscreen)
 extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 extern int gCheatUnlockAll; // a flag that unlocks everything
 extern int gRidersWalk;

@@ -973,12 +973,6 @@ tRiderProgress* cGameData::getProgress(int player)
 INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
 
-struct tTrickBookEntry { // fe/fe3dflipbookscreen's tFE3DTrickName
-    /* 0x0 */ const char* Name;
-    /* 0x4 */ int Kind;
-};
-extern tTrickBookEntry gTrickBookNames[];
-
 static inline bool isClear(const int* set, int bit)
 {
     int word = bit > 30;

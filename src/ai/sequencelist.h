@@ -12,7 +12,6 @@ class cBoarderSequence;
 class cAnimPlayer;
 class cBoarder;
 
-
 // The list's two sentinel nodes are whole sequence bases (cSkelSequence, 0x1D4 bytes each); the first one's next
 // pointer is the list's head.
 // The sequence base's constructor, which retail has in line wherever one is made.

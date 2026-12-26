@@ -1147,11 +1147,6 @@ void cBxCamera::updateScene()
 INCLUDE_ASM("camera/bxcamera", update__9cBxCamera);
 #ifdef SKIP_ASM
 // A camera for a mode of the camera.
-struct tCamModeName {
-    int Mode;
-    const char* Name;
-};
-extern tCamModeName kCameraModeNames[]; // ends with kNumCamModes
 extern char* gpBxCamera;
 
 // Descriptive names, all of these.

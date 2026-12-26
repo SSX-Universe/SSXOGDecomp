@@ -5,7 +5,7 @@
 #include "memclass.h"
 #include "filesys_state.h"
 #include "realmem.h"
-void debug_printf(const char* format, ...); // this game's printf
+#include "bx/ps2main.h"
 
 extern char kMemoryMapLine[]; // a line of "="
 extern char kMemoryMapFormat[]; // the format of a block's line

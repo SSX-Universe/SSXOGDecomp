@@ -9,8 +9,8 @@
 #include "shape.h"
 #include "memclass.h"
 #include "memfill.h"
+#include "codec.h"
 
-int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
 
 #endif
 

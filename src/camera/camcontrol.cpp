@@ -26,11 +26,6 @@ static inline int riderCount()
 }
 
 // A name for each camera mode, ended by kNumCamModes.
-struct tCameraModeName {
-    int Mode;
-    const char* Name;
-};
-extern tCameraModeName kCameraModeNames[];
 
 // The camera files that are loaded: the track's and the common one.
 extern int gReplayCameraMode; // the replay camera's mode

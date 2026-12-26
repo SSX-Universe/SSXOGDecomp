@@ -128,7 +128,6 @@ void iSNDserverremoveclient(void (*callback)(void));
 
 void SNDSTRMI_releasecallback(void* frames);
 void SNDSTRMI_framescallback(int chan, int frames);
-void SNDSTRMI_startstream(SNDSTREAMCHANNEL* stream);
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT* format);
 int SNDSTRMI_destroyall(void);
 SNDSTREAMCHANNEL* SNDSTRMI_getstreamptr(int handle);

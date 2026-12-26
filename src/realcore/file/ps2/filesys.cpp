@@ -3,6 +3,7 @@
 #include "filesys_state.h"
 
 #ifdef SKIP_ASM
+#include "util/discfilesys.h"
 #include "cdvd_internal.h"
 #include "filesys_internal.h"
 #include "realthread.h"
@@ -23,7 +24,6 @@ extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
 int sceRead(int fd, void* data, int size);
-int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int FILESYS_overhead(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
 }
@@ -600,9 +600,8 @@ extern "C" int FILESYS_initadr(int handles, int names, int ops, void* buffer)
             disc = 0;
         } else {
             int files = reinterpret_cast<int>(&gFileDevice.handlelist[gFileDevice.maxopen]);
-            disc = initDiscFileSystem__FiiP9tDiscFilePFi_v(gFileDevice.maxopen, maxnames,
-                                                      reinterpret_cast<void*>((files + 0x3F) & -0x40),
-                                                      iFILESYS_CommandCompleteCallback);
+            disc = initDiscFileSystem(gFileDevice.maxopen, maxnames, reinterpret_cast<tDiscFile*>((files + 0x3F) & -0x40),
+                                      iFILESYS_CommandCompleteCallback);
         }
         FILEDEV_init(maxopen, disc);
         return 1;

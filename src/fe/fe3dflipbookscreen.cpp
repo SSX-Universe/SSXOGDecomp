@@ -37,14 +37,9 @@ struct tFE3DTrickMark { // a character of a trick's name that is drawn as a mode
     int Object;
     int Second;
 };
-struct tFE3DTrickName { // descriptive name
-    const char* Name;
-    int Kind;
-};
 #include "world/coursedata.h"
 #include "render/mdrmodel.h"
 extern tFE3DTrickMark gTrickNameSymbols[13];
-extern tFE3DTrickName gTrickBookNames[];
 extern int kRiderTrickTextBase[];
 extern int gTrickPageObjects[];
 extern int gTrickBookObjects[];
@@ -53,7 +48,6 @@ extern int gFlipbookHelp[];
 extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
 extern "C" {
-void textShadowed__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void copyObjectTexture(cFE3DScreen* screen, int from, int to);
 void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
 }
@@ -787,7 +781,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                     float height = Module->getFont()->getScaleY();
                     float wide = Module->getFont()->getScaleX();
                     Module->getFont()->setScale(wide * 0.8f, height * tall * 0.8f);
-                    textShadowed__5cFontffPCce(Module->getFont(), x / 1.6f, drop + 117.5f, text);
+                    Module->getFont()->textShadowed(x / 1.6f, drop + 117.5f, text);
                     float advance = Module->getFont()->getCharWidth(*t);
                     Module->getFont()->setScale(wide, height);
                     x += advance * 1.6f;
@@ -886,7 +880,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = &screen->Module->LocaleFont;
-    textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
+    font->textShadowed(560.0f, 367.0f, "Loading...");
     float turn = fCos(screen->LoadSeconds * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
     gGraphicsMan.BoarderRenderSetTexture(screen->Module->HUDTexture, 1);
@@ -1034,7 +1028,7 @@ tFE3DTrickMark gTrickNameSymbols[13] = {
     { 99, 1.0f, -56, -16, 30, 0, 274, -1 },
 };
 
-tFE3DTrickName gTrickBookNames[400] = {
+tTrickBookEntry gTrickBookNames[400] = {
     { "%'", 0 }, { "'&", 0 }, { "'*&", 0 }, { "%&'*", 0 }, { "%&@", 0 }, { "%'*@", 0 }, { "'*", 0 }, { "%*", 0 },
     { "%'*", 0 }, { "&*%@", 0 }, { "(aORd360) &*", 0 }, { "'* TO %'", 0 }, { "%* TO &'", 0 }, { "%&' TO '*", 0 },
     { "'*% TO %&*", 0 }, { "'*& TO %&'*", 0 }, { "(aORd360) %", 0 }, { "(aORd360) %*", 0 }, { "(aORd180) %&", 0 },

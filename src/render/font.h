@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started as the SSX Tricky decomp's header (GlitcherOG/SSXTrickyDecomp, commit 14b0829): what no matching function of
+// this game uses is Tricky's and unchecked.
 #ifndef RENDER_FONT_H
 #define RENDER_FONT_H
 
@@ -118,26 +117,6 @@ public:
     /* 0x28 */ int TextureWidth; // the texture's width and height; text() divides v by this one and u by the next
     /* 0x2C */ int TextureHeight;
     /* 0x30 */ int TextureID;
-};
-
-// What draws a line of text with a font, all of it or its first count characters (named after its first function).
-class cTextPrinter {
-public:
-    cTextPrinter();
-    ~cTextPrinter();
-    // Descriptive name: whether the characters typed play a sound. func_001C0058__16cUnlockedOverlay has it inlined:
-    // it writes the member through a kept address of the object, where a direct write uses the stack pointer.
-    void setSound(int value) { HasSound = value; }
-
-    /* 0x0 */ cFont* Font;
-    /* 0x4 */ int HasSound; // each character typed plays a sound
-};
-
-// The same with a blinking cursor after the text (named after its first function).
-class cCursorTextPrinter : public cTextPrinter {
-public:
-    cCursorTextPrinter();
-    ~cCursorTextPrinter();
 };
 
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
