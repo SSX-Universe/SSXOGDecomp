@@ -515,14 +515,14 @@ void cApplication::freeTextTable()
 
 INCLUDE_ASM("bx/appman", loadLanguage__12cApplicationi);
 #ifdef SKIP_ASM
-// 79.8%: checked against the assembly; the behaviour is the same; the language is in another register (retail keeps
-// a3 = this, v1 = the value)
-// The argument isn't used: the language is read from the member.
+// The argument isn't used: the language is read from the member, and one it doesn't know is American.
 void cApplication::loadLanguage(int language)
 {
-    ASSERT(this);
-    switch (Language) {
+    ASSERT(TextTable);
+    language = Language;
+    switch (language) {
     default:
+        language = 0;
     case 0:
     case 1:
         FILE_loadat("data/lang/american.loc", TextTable, TextTableSize);
