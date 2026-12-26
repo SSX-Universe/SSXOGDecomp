@@ -6,6 +6,7 @@
 
 #include "ai/asyncbigfile.h"
 #include "animation/riderload.h"
+#include "camera/camera.h"
 #include "fe/fe3dscreen.h"
 #include "render/font.h"
 
@@ -26,19 +27,7 @@ struct tFE3DModule {
     /* 0x364 */ cBoarder* Unknown364[2]; // the two players' riders
     /* 0x36C */ float Unknown36C; // the camera's field of view
     /* 0x370 */ int Unknown370;
-    /* 0x374 */ float Unknown374; // the camera's place
-    /* 0x378 */ float Unknown378;
-    /* 0x37C */ float Unknown37C;
-    /* 0x380 */ float Unknown380; // and angles
-    /* 0x384 */ float Unknown384;
-    /* 0x388 */ float Unknown388;
-    /* 0x38C */ float Unknown38C;
-    /* 0x390 */ float Unknown390;
-    /* 0x394 */ int Unknown394;
-    /* 0x398 */ char Unknown398[0xC];
-    /* 0x3A4 */ int Unknown3A4;
-    /* 0x3A8 */ char Unknown3A8[0x20];
-    /* 0x3C8 */ int Unknown3C8;
+    /* 0x374 */ tCamShot Camera; // where the view stands and looks
     /* 0x3CC */ cFont Unknown3CC; // smlfont
     /* 0x400 */ cFont Unknown400; // locale
     /* 0x434 */ cFont Unknown434; // fehemi

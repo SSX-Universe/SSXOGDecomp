@@ -80,7 +80,6 @@ extern "C" void* SNDBANKI_getppatch(BANKVER5* header, int patch)
 
 INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_start);
 #ifdef SKIP_ASM
-// 94.0%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Sets a voice up for the player's packets and starts it, trying each render mode until one plays.
 // Returns the sound's handle, or a negative error.
 extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEATTR* attr, SNDPLAYOPTS* options)
@@ -89,7 +88,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     int first;
     int end;
     int handle;
-    int index;
+    int index = 0; // and again below: retail stores it before the installed check too
     int rendermode;
     int i;
     int numchan;
@@ -101,8 +100,8 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
 
     numchan = format->channels;
     SNDSYS_entercritical();
-    patch.rendermode = attr->rendermode;
     patch.numchan = format->channels;
+    patch.rendermode = attr->rendermode;
     index = 0;
     pc->sampleformat = *format;
     pc->lastpackethandle = 0;
@@ -126,20 +125,26 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         pc->shandle = handle;
         pc->masterpacketchan = gethighchannel(voice, format->channels);
         CHANPUB* chan = &sndgs.chan[voice];
-        chan->azimuth = options->Unknown03 != 0 ? options->azimuth
-                                                : static_cast<unsigned short>((options->Unknown04 - 0x40) << 8);
-        chan->bhandle = -1;
+        int azimuth;
+        if (options->Unknown03 != 0) {
+            azimuth = options->azimuth;
+        } else {
+            azimuth = options->Unknown04 - 0x40;
+            azimuth = static_cast<unsigned short>(azimuth * 256);
+        }
+        chan->azimuth = azimuth;
         chan->fadePer100Hz = 0;
+        chan->bhandle = -1;
         chan->initialdetune = *reinterpret_cast<unsigned short*>(attr);
         chan->progpitch = options->pitchmult;
         chan->programmedVol = options->vol << 16;
         chan->envduration = 0x7FFFFFFF;
-        chan->envvol = 0x7F0000;
         chan->envpertick = 0;
+        chan->envvol = 0x7F0000;
         chan->builtinvol = reinterpret_cast<signed char*>(attr)[3];
         chan->builtinpan = reinterpret_cast<signed char*>(attr)[4];
-        chan->numenvelopes = 1;
         chan->pitchbend = options->bend;
+        chan->numenvelopes = 1;
         chan->curenvelope = 0;
         chan->releaseenvelope = 0;
         chan->panmult = 1;
@@ -148,13 +153,13 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         chan->bendrange = attr->bendrange * 100;
         chan->patchkey = 0;
         chan->ismaster = 0;
-        chan->paenvelope = 0;
         chan->progpan = options->Unknown04;
+        chan->paenvelope = 0;
         chan->pvoltable = 0;
-        chan->detunepitch = 0;
         chan->pbendtable = 0;
         chan->pvollfo = 0;
         chan->ppitchlfo = 0;
+        chan->detunepitch = 0;
         iSNDcalcpitch(voice);
         iSNDcalcvol(voice);
         SNDI_calcfxlevel(0, voice);

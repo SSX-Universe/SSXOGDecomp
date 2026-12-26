@@ -584,12 +584,10 @@ void SPCH_PlaySpeech(void)
 
 INCLUDE_ASM("lib/spch/spchevnt", SPCH_Choose);
 #ifdef SKIP_ASM
-// 98.0%: retail has result in s3 and done in s2, ours the other way round. Tried declaration order, scope and type of
-// done and the loop forms.
 int SPCH_Choose(int slot)
 {
-    int done = 0;
     int result = 0;
+    int done = 0;
 
     if (gVoxEvents.counts[slot] != 0) {
         int event;
@@ -598,7 +596,7 @@ int SPCH_Choose(int slot)
         do {
             event = iSPCH_ChooseEvent(slot);
             if (event < 0) {
-                return result;
+                goto end;
             }
             if (iSPCH_Callback_EventRule(gVoxEvents.voices[event].data[0]) == 1) {
                 done = 1;
@@ -615,6 +613,7 @@ int SPCH_Choose(int slot)
         } while (next != -1 && result != 0);
         iSPCH_ClearEvent(event);
     }
+end:
     return result;
 }
 #endif

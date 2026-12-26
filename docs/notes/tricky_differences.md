@@ -946,3 +946,17 @@ these first when a ported function is a near-match.
 266. **`t4vect`'s copy takes an offsettable operand** (`"o"`): retail never has `lq %lo(symbol)`.
 267. **GS and VIF packets are written as `*(*vifPtr)++ = x`** through the pointer to the pointer, and each matrix temporary of a
      `RenderModel` lives in a block of its own.
+268. **`SNDPLATVOICE` is volatile from `spuaddr` on**: retail reads these fields again. It settled the parameter-copy group (`setclip`,
+     `lowpass`, `highpass`, `timemult`), where the reload keeps the copy out of the branch's delay slot. Pointer members need their
+     real type too (`short*`, `void*`), as GCC's alias sets follow it (`MIX_create`, `SNDPLATFORM_init`).
+269. **An inline list accessor keeps the head in a local of its own and clears it afterwards** (`getfreerequest`: `head = 0;`): the
+     dead store stops GCC from reading the copy through the other register (`STREAM_queuefile`, `STREAM_queuemem`). Two pointers to
+     different types never alias; two of the same type do (`MIX_playinit` reads `pups` again after a `const void*` store).
+270. **"Registers only" or "multiply order only" can be an inline accessor's argument order**: a course entry read through
+     `courseOf(rider, board)` multiplies the board first (`fillDetails`, `loadRiderModel`).
+271. **A matrix built as the identity with the 16-float constructor and then changed element by element** (`scaleObject`,
+     `translateObject`). Copies from VU memory go through `volatile tQuadWord` (`copyFromVu0`).
+272. **The vectors are plain structures, not unions** (`t3vect`, `t4vect`; SSX 3 has a union with an array). GCC 2.9 gives any access
+     through a union alias set 0, so every store of a component made our code load pointers and integers again. It gave seventeen
+     matches at once. Pictures and other small records are initialised structures (`= { ... }`), as GCC clears and then stores only
+     what isn't 0.

@@ -2776,9 +2776,7 @@ bool hasTextures(tTexStateNode* node, int a, int b)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", getSortKey__16cPS2DrawStateMan);
-// 96.5%: register allocation, and where the mode is loaded
 #ifdef SKIP_ASM
-// 96.4%: retail has a second block for one shader type, and loads the two state pointers the other way round.
 // The current draw state's sort key.
 int cPS2DrawStateMan::getSortKey()
 {
@@ -2825,24 +2823,27 @@ int cPS2DrawStateMan::getSortKey()
         type = 1;
         break;
     case 0:
+        type = 0;
+        ASSERT(this); // compiled out; keeps this case apart from the default
+        break;
     default:
         type = 0;
         break;
-    }
-    int unknown = 0;
-    if (CurrentDrawState->Unknown44 >= 0) {
-        unknown = CurrentDrawState->Unknown44;
     }
     int texture = 0;
     if (CurrentTexState->TextureA >= 0) {
         texture = CurrentTexState->TextureA;
     }
+    int unknown = 0;
+    if (CurrentDrawState->Unknown44 >= 0) {
+        unknown = CurrentDrawState->Unknown44;
+    }
     ASSERT(static_cast<unsigned int>(depth) < 0x20);
     ASSERT(static_cast<unsigned int>(mode) < 0x400);
     ASSERT(static_cast<unsigned int>(type) < 8);
-    ASSERT(static_cast<unsigned int>(unknown) < 8);
     ASSERT(static_cast<unsigned int>(texture) < 0x800);
-    return ((depth << 27) | (texture << 3)) | ((mode << 17) | unknown) | (type << 14);
+    ASSERT(static_cast<unsigned int>(unknown) < 8);
+    return (depth << 27) | (mode << 17) | (type << 14) | (texture << 3) | unknown;
 }
 #endif
 

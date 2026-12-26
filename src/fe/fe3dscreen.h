@@ -57,6 +57,8 @@ struct tFE3DColour {
 class cFE3DListBase {
 public:
     /* 0x00 */ float Unknown0; // a screen keeps its start time here
+    cFE3DListBase() {}
+    cFE3DListBase(float time) : Unknown0(time) {}
     virtual ~cFE3DListBase();
 //@methods cFE3DListBase
 };
@@ -450,7 +452,7 @@ public:
     /* 0xB24 */ int UnknownB24; // frames since the last input
     /* 0xB28 */ const int* UnknownB28; // the help column beside the menu
     /* 0xB2C */ const int* UnknownB2C; // the help column under it
-    /* 0xB30 */ int UnknownB30;
+    /* 0xB30 */ tBool UnknownB30;
     /* 0xB34 */ int UnknownB34;
     /* 0xB38 */ int UnknownB38;
     /* 0xB3C */ struct tFE3DModule* UnknownB3C;
@@ -494,12 +496,12 @@ public:
     }
     void holdPulseLow()
     {
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
         UnknownB34 = 0;
     }
     void holdPulseHigh()
     {
-        UnknownB30 = 1;
+        UnknownB30 = kTrue;
         UnknownB34 = 1;
     }
     int hasFocus();
@@ -571,7 +573,7 @@ public:
     {
         if (UnknownB30) {
             float time = D_002852F8.Unknown6DC / 60.0f;
-            UnknownB30 = 0;
+            UnknownB30 = kFalse;
             Unknown8 = time - Unknown0 - 0.25f;
         }
     }
@@ -716,6 +718,7 @@ public:
     virtual void draw(cFont* font, int x, int y, float scale);
     cFE3DTextWidget(const char* label, const char* text);
     cFE3DTextWidget(const char* label, const char* text, cFont* valueFont);
+    cFE3DTextWidget(const char* label, const char* text, class cFE3DScreen* screen);
 //@methods cFE3DTextWidget
 };
 class cFE3DToggleWidget : public cFE3DWidget {
@@ -737,7 +740,7 @@ public:
 // select, character customise and flipbook screens. Descriptive name.
 class cFE3DRiderScreen : public cFE3DScreen {
 public:
-    /* 0xB50 */ int UnknownB50;
+    /* 0xB50 */ tBool UnknownB50; // whether the ranking is hidden
     /* 0xB54 */ cFE3DTextWidget UnknownB54;
     /* 0xB8C */ int UnknownB8C;
     /* 0xB90 */ cFE3DBoardObject* UnknownB90;
@@ -867,12 +870,12 @@ public:
     /* 0xBA4 */ int UnknownBA4;
     /* 0xBA8 */ int UnknownBA8;
     /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ int UnknownBB0;
+    /* 0xBB0 */ tBool UnknownBB0;
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ int UnknownBBC;
     /* 0xBC0 */ int UnknownBC0;
-    /* 0xBC4 */ int UnknownBC4;
+    /* 0xBC4 */ tBool UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
     /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
     /* 0xBD0 */ int UnknownBD0;

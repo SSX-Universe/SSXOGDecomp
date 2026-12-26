@@ -63,7 +63,6 @@ extern "C" int SNDMIXI_volramp(SNDMIXVOICE* psmv, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_create);
 #ifdef SKIP_ASM
-// 95.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Allocates the mixing buffers, aligned to 64 bytes, and the voices.
 extern "C" void MIX_create(MIXCONFIG* pmc)
 {
@@ -71,8 +70,8 @@ extern "C" void MIX_create(MIXCONFIG* pmc)
 
     sndmix.mc = *pmc;
     for (i = 0; i < 2; i++) {
-        sndmix.punalignedtempbuf[i] = SNDMEMI_allocz(0x87E);
-        sndmix.ptempbuf[i] = static_cast<short*>(sndmix.punalignedtempbuf[i]) + 2;
+        sndmix.punalignedtempbuf[i] = static_cast<short*>(SNDMEMI_allocz(0x87E));
+        sndmix.ptempbuf[i] = sndmix.punalignedtempbuf[i] + 2;
         while (reinterpret_cast<unsigned int>(sndmix.ptempbuf[i]) & 0x3F) {
             sndmix.ptempbuf[i]++;
         }
@@ -125,7 +124,6 @@ extern "C" void MIX_destroy(void)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_audioslice);
 #ifdef SKIP_ASM
-// 94.0%: same logic, checked against the assembly; register choice and instruction order differ
 // Mixes one slice: every playing voice into the outputs and the effect send, then the effect, then each output to 16
 // bits, clearing its mix buffer for the next slice.
 extern "C" void MIX_audioslice(int frames, short** output)
@@ -139,13 +137,16 @@ extern "C" void MIX_audioslice(int frames, short** output)
         if (psmv->status != 2) {
             continue;
         }
-        int ramped = 0;
-        int tomix = frames;
+        int ramped;
+        int tomix;
 
         if (psmv->gainchanged != 0) {
             ramped = SNDMIXI_volramp(psmv, frames);
             psmv->gainchanged = 0;
             tomix = frames - ramped;
+        } else {
+            ramped = 0;
+            tomix = frames;
         }
         if (tomix != 0) {
             int mixed = psmv->filterhead->filterfn(psmv->filterhead, tomix, sndmix.ptempbuf[0],
@@ -216,7 +217,6 @@ extern "C" void MIX_audio(short** poutput, int frames)
 
 INCLUDE_ASM("snd/mix/smixer", MIX_playinit);
 #ifdef SKIP_ASM
-// 88.3%: same logic, checked against the assembly; register choice and instruction order differ
 // Sets a voice up: clears its filters, picks the unpacker from the sample format and the play type, and makes it the
 // head of the voice's chain.
 extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void* psample, void* ptsdata, int numchan,
@@ -252,12 +252,14 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         index = 18;
     }
     if (playtype == 1) {
-        index += sustainend > 0;
+        if (sustainend > 0) {
+            index++;
+        }
     } else if (playtype == 0) {
         index += 2;
     }
     if (sndmix.unpackinit[index] != 0) {
-        psmv->pups = static_cast<SFILTERNODE*>(SNDMEMI_allocz(sndmix.unpacksize[index]));
+        psmv->pups = SNDMEMI_allocz(sndmix.unpacksize[index]);
         upip.psample = psample;
         upip.numchan = numchan;
         upip.totalframes = totalframes;
@@ -265,12 +267,12 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         upip.sustainend = sustainend;
         upip.voice = voice;
         upip.cpu = reinterpret_cast<unsigned char*>(&sndgs)[0x87];
-        psmv->pups->priority = 5;
-        psmv->pups->restorefn = 0;
-        psmv->pups->requester = requester;
-        sndmix.unpackinit[index](psmv->pups, &upip);
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->priority = 5;
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->restorefn = 0;
+        static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->requester = requester;
+        sndmix.unpackinit[index](static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups)), &upip);
         psmv->unpackgetframe = upip.unpackgetframe;
-        SFILTER_add(&psmv->filterhead, psmv->pups);
+        SFILTER_add(&psmv->filterhead, static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups)));
     }
     psmv->status = 1;
 }

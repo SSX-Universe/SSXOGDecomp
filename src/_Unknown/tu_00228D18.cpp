@@ -20,7 +20,6 @@ void iSNDcalcvol(int key);
 void iSNDcalcpitch(int key);
 int iSNDdetunetolinear(int detune);
 int SNDI_getb(const void* src, int size);
-// 87.2%: same calls as retail; how some values are loaded, stored or computed differs, and registers
 int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options, SNDIPATCHHEADER* patch,
                         int keynum, int velocity, int detune);
 int SNDBANKI_findfreekey(void);
@@ -90,7 +89,6 @@ static inline int detunetolinear(int detune)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDVOICEI_alloc);
 #ifdef SKIP_ASM
-// 95.3%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 // Takes numchan voices out of [first, end): free ones first, longest free first, then the lowest priority ones.
 // Returns the first voice and its new handle, or -9.
 extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end)
@@ -110,7 +108,8 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
     if (gSndHandleCounter[0] < 0) {
         gSndHandleCounter[0] = 0;
     }
-    for (i = 0; i < numchan; i++) {
+    // From found (still 0), as only this matches.
+    for (i = found; i < numchan; i++) {
         best = -1;
         oldest = 0xFFFFFFFF;
         for (voice = first; voice < end; voice++) {
@@ -167,8 +166,8 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
                 }
             }
         } while (!sorted);
+        *handle = gSndHandleCounter[0] | sndvoicereserved[0];
         result = sndvoicereserved[0];
-        *handle = gSndHandleCounter[0] | result;
         for (i = 0; i < found; i++) {
             chan = &sndgs.chan[sndvoicereserved[i]];
             int old = chan->handle;
@@ -188,9 +187,8 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         sndgs.chan[sndvoicereserved[0]].masterchan = -1;
         for (i = 1; i < found; i++) {
             sndgs.chan[sndvoicereserved[0]].voices[i] = sndvoicereserved[i];
-            chan = &sndgs.chan[sndvoicereserved[i]];
-            chan->masterchan = sndvoicereserved[0];
-            chan->handle = -1;
+            sndgs.chan[sndvoicereserved[i]].handle = -1;
+            sndgs.chan[sndvoicereserved[i]].masterchan = sndvoicereserved[0];
         }
     }
     return result;
@@ -538,15 +536,15 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playtimbre);
 #ifdef SKIP_ASM
-// 87.2%: checked against the assembly; the same logic. Registers, instruction order or layout differ
+// 97.2%: checked against the assembly; the same logic. A few loads and stores are scheduled in another order
 // Sets a voice up for one timbre and starts it, trying each render mode of the patch until one plays. Returns the
-// handle, or -9.
+// handle, or -9 (as in retail, the handle is not set when the patch has no render mode at all).
 extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options,
                                    SNDIPATCHHEADER* patch, int keynum, int velocity, int detune)
 {
     int first;
     int end;
-    int handle = -9;
+    int handle;
     int index;
     int vol = options->vol;
     int bend = options->bend;
@@ -589,15 +587,15 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         chan->fadePer100Hz = 0;
         chan->progpan = progpan;
 
-        int moved = progpan;
+        // The program's pan, scaled by the patch and added to the patch's own.
         if (chan->panmult != 1) {
-            moved = (moved - 64) * chan->panmult + 64;
+            progpan = (progpan - 64) * chan->panmult + 64;
         }
-        int finalpan = pan + moved - 64;
-        if (finalpan < 0) {
-            finalpan = 0;
-        } else if (finalpan > 127) {
-            finalpan = 127;
+        progpan = pan + progpan - 64;
+        if (progpan < 0) {
+            progpan = 0;
+        } else if (progpan > 127) {
+            progpan = 127;
         }
         int level = patch->vol;
         if (patch->randvol != 0) {
@@ -609,13 +607,13 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         if (level < 0) {
             level = 0;
         }
-        chan->builtinpan = pan;
         chan->builtinvol = level * velocity / 127;
-        chan->pitchbend = bend;
+        chan->builtinpan = pan;
         chan->bendrange = patch->bendrange * 100;
+        chan->pitchbend = bend;
         chan->paenvelope = patch->penvelope;
-        chan->curenvelope = 0;
         chan->envvol = patch->initialenvvol << 16;
+        chan->curenvelope = 0;
         chan->numenvelopes = patch->numenvelopes;
         chan->releaseenvelope = patch->releaseenvelope;
         chan->envduration = chan->paenvelope->duration;
@@ -628,20 +626,22 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         chan->vollfolength = patch->lfovollength;
         chan->pitchlfolength = patch->lfopitchlength;
         chan->pitchlfodepth = patch->lfopitchdepth;
-        chan->curvollfoentry = 0;
         if (patch->lfovolrand != 0) {
             chan->curvollfoentry = iSNDrandom() % patch->lfovolrand;
+        } else {
+            chan->curvollfoentry = 0;
         }
-        chan->curpitchlfoentry = 0;
         if (patch->lfopitchrand != 0) {
             chan->curpitchlfoentry = iSNDrandom() % patch->lfopitchlength;
+        } else {
+            chan->curpitchlfoentry = 0;
         }
         chan->timemult = options->timemult;
-        chan->detunepitch = 0;
         chan->progpitch = options->pitchmult;
+        chan->detunepitch = 0;
         iSNDcalcpitch(voice);
-        chan->progfxlevel[0] = fxlevel;
         chan->Unknown40[0] = patch->fxlevel0;
+        chan->progfxlevel[0] = fxlevel;
         SNDI_calcfxlevel(0, voice);
         iSNDcalcvol(voice);
         chan->bhandle = bhandle;
@@ -653,11 +653,11 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
             azimuth = options->azimuth;
             elevation = options->elevation;
         } else {
-            azimuth = ((finalpan - 64) << 8) & 0xFFFF;
+            azimuth = ((progpan - 64) << 8) & 0xFFFF;
             elevation = 0;
         }
-        chan->elevation = elevation;
         chan->azimuth = azimuth;
+        chan->elevation = elevation;
         if (SNDPLATFORM_playtimbre(patch, rendermode, bank, voice, options->timemult, options->pad2,
                                    options->lowpasscutoff, options->highpasscutoff) >= 0) {
             return handle;

@@ -320,54 +320,55 @@ void resetCheatProgress()
 
 INCLUDE_ASM("_Unknown/tu_00170B68", checkCheatCodes);
 #ifdef SKIP_ASM
-// 72.64%: checked against the assembly; how the code table is walked differs; agrees with retail when run (100 trials, 76% covered)
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
 extern "C" int checkCheatCodes(int* code)
 {
     *code = 11;
     cPadDevice* pad = gPadCache.GetPad(0);
-    if (!pad || !pad->Connected || (pad->Buttons & 0x3600) != 0x3600) {
-        resetCheatProgress();
-        return 0;
-    }
-    int pressed = pad->Buttons & ~pad->LastButtons;
-    if (pressed & 0x87F) {
-        int button;
-        if (pressed & 0x10) {
-            button = 0;
-        } else if (pressed & 0x20) {
-            button = 1;
-        } else if (pressed & 0x40) {
-            button = 2;
-        } else if (pressed & 0x800) {
-            button = 3;
-        } else if (pressed & 8) {
-            button = 4;
-        } else if (pressed & 4) {
-            button = 5;
-        } else if (pressed & 1) {
-            button = 6;
-        } else if (pressed & 2) {
-            button = 7;
-        } else {
-            button = 8;
-        }
-        ASSERT(button != 8);
-        for (int i = 0; i < 12; i++) {
-            if (D_002B0660[i].Buttons[gCheatSequencePos[i]] == button) {
-                if (D_002B0660[i].Buttons[++gCheatSequencePos[i]] == 8) {
-                    *code = D_002B0660[i].Code;
-                    resetCheatProgress();
-                    gpBXAudio->PlayFrontEndSelect();
-                    return 1;
+    if (pad && pad->Connected) {
+        int buttons = pad->Buttons;
+        int pressed = buttons & ~pad->LastButtons;
+        if ((buttons & 0x3600) == 0x3600) {
+            if (pressed & 0x87F) {
+                int button = 8;
+                if (pressed & 0x10) {
+                    button = 0;
+                } else if (pressed & 0x20) {
+                    button = 1;
+                } else if (pressed & 0x40) {
+                    button = 2;
+                } else if (pressed & 0x800) {
+                    button = 3;
+                } else if (pressed & 8) {
+                    button = 4;
+                } else if (pressed & 4) {
+                    button = 5;
+                } else if (pressed & 1) {
+                    button = 6;
+                } else if (pressed & 2) {
+                    button = 7;
                 }
-            } else {
-                gCheatSequencePos[i] = 0;
+                ASSERT(button != 8);
+                for (int i = 0; i < 12; i++) {
+                    if (D_002B0660[i].Buttons[gCheatSequencePos[i]] == button) {
+                        if (D_002B0660[i].Buttons[++gCheatSequencePos[i]] == 8) {
+                            *code = D_002B0660[i].Code;
+                            resetCheatProgress();
+                            gpBXAudio->PlayFrontEndSelect();
+                            goto done;
+                        }
+                    } else {
+                        gCheatSequencePos[i] = 0;
+                    }
+                }
             }
+            done:
+            return 1;
         }
     }
-    return 1;
+    resetCheatProgress();
+    return 0;
 }
 #endif
 
@@ -588,7 +589,7 @@ int cFE3DCharSelScreen::process()
             }
             if (gGameData.isRiderOpen(D_00280FA0[i].Rider)) {
                 gpBXAudio->PlayFrontEndSelect();
-                UnknownB30 = 1;
+                UnknownB30 = kTrue;
                 sayEntry(UnknownB3C->Unknown46C);
                 UnknownB34 = 1;
                 int player = UnknownB3C->Unknown46C;

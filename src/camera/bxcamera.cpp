@@ -237,7 +237,6 @@ const tCamShot* cBxCamera::getShot()
 
 INCLUDE_ASM("camera/bxcamera", setCameraRider);
 #ifdef SKIP_ASM
-// 93.90%: checked against the assembly; the behaviour is the same; the loop's counter is stepped another way.
 // Makes the rider the camera's first target and the others the targets after it.
 extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider)
 {
@@ -248,8 +247,8 @@ extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider)
     int count = 0;
     for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
         if (D_002852F8.getGame()->getRider(i) != camera->Targets[0].Boarder) {
+            camera->Targets[count + 1].Boarder = D_002852F8.getGame()->getRider(i);
             count++;
-            camera->Targets[count].Boarder = D_002852F8.getGame()->getRider(i);
         }
     }
 }

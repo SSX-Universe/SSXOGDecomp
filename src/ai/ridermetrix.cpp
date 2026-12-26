@@ -28,7 +28,7 @@ extern const char* gStrTrickNameGrab[];
 extern const char* gStrTrickNameRail[];
 extern const char* gStrTrickNameRailspin[];
 extern const char* D_00278FD0[];
-extern const char* D_002C42A0[];
+extern const char* D_002C42A0[2]; // sized: in small data, so addressed off gp
 extern char D_002AB678[];
 extern int kRiderTrickIndex[];
 extern cGameData gGameData;
@@ -74,8 +74,6 @@ extern "C" void func_00138540(cRiderMetrix* scoring, const tTrickName* trick);
 
 INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 #ifdef SKIP_ASM
-// 61.7%: checked against the assembly; the behaviour is the same; retail takes the name's parts and the tables in
-// another order.
 // Writes a trick's name from the parts the tables give.
 void gGenTrickName(char* text, const tTrickName* trick)
 {

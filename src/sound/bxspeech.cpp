@@ -1709,8 +1709,6 @@ extern "C" void SetRankingBits(int* flags, int surface, int kind)
 
 INCLUDE_ASM("sound/bxspeech", SayRankingChange__8cBXAudioP8cBoarderii);
 #ifdef SKIP_ASM
-// 91.6%: checked against the assembly; the behaviour is the same; retail forms the address of D_002852F8 again for
-// the second read of the game and keeps a second copy of the game's pointer
 void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 {
     cReplay* replay = getReplay();
@@ -1720,10 +1718,12 @@ void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
         if (game->AI->getNumRiders() >= 2 && rider->Driver == 1) {
             int flags;
             int player = 0;
-            if (game->NumViews >= 2) {
-                if (game->Views[0].Boarder == rider) {
+            cGame* views = D_002852F8.getGame();
+            
+            if (views->NumViews >= 2) {
+                if (views->Views[0].Boarder == rider) {
                     player = 1;
-                } else if (game->Views[1].Boarder == rider) {
+                } else if (views->Views[1].Boarder == rider) {
                     player = 2;
                 }
             }

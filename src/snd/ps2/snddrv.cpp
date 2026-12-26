@@ -262,8 +262,6 @@ extern "C" void SNDDRV_mirrorgains(int angle, signed char* x, signed char* y, in
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_set3dpos);
 #ifdef SKIP_ASM
-// 82.1%: the loop over several voices keeps the channel count in other registers, and retail extends the two old
-// levels after loading them unsigned
 // Works out each voice's speaker levels from the sound's azimuth, then sets the volume.
 extern "C" void SNDPLATFORM_set3dpos(int key)
 {
@@ -291,7 +289,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
             if (plat->numchan == 2 && platsettings()->outputchannels == 2) {
                 plat->azimuth[i] = 0;
             }
-            SNDDRV_azimuthgains(plat->azimuth[i] + sndgs.srcchancfg3d[plat->numchan - 1][i],
+            SNDDRV_azimuthgains(sndgs.srcchancfg3d[plat->numchan - 1][i] + plat->azimuth[i],
                           &SndDrvPs2.voice[chan->voices[i]].left);
         }
     }
@@ -316,7 +314,6 @@ extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem,
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_playtimbre);
 #ifdef SKIP_ASM
-// 92.1%: checked against the assembly; the same logic. Registers, instruction order or layout differ
 extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, void* bank, int voice, int timemult,
                                       int pad2, int lowpass, int highpass)
 {
@@ -332,8 +329,6 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         plat->azimuth[i] = patch->Unknown88[i];
     }
     if (plat->rendermode & 8) {
-        int* counter = reinterpret_cast<int*>(reinterpret_cast<char*>(&SndDrvPs2) + 0x3BD4);
-
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
         SNDPLATFORM_setfxlevel(voice, 0);
@@ -342,14 +337,13 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
             if (i == 1) {
                 SndDrvPs2.voice[chan->voices[1]].spuaddr += (chan->frames << 4) / 28u;
             }
-            *counter += 0x200000;
-            SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | *counter;
+            SndDrvPs2.keyoncount += 0x200000;
+            SndDrvPs2.hw[chan->voices[i]].active = SndDrvPs2.voice[chan->voices[i]].spuaddr | SndDrvPs2.keyoncount;
             SndDrvPs2.Unknown0190[chan->voices[i]] = SndDrvPs2.voice[chan->voices[i]].spuaddr;
         }
+    } else if (SndDrvPs2.iopbuffer == 0) {
+        return -9;
     } else {
-        if (SndDrvPs2.iopbuffer == 0) {
-            return -9;
-        }
         for (i = 0; i < plat->numchan; i++) {
             MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
                           static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
@@ -595,7 +589,6 @@ extern "C" void* SNDPLATFORM_memalloc(int size)
 
 INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_memfree);
 #ifdef SKIP_ASM
-// 95.6%: the move loop reuses the address of the block found; retail works it out again
 extern "C" int SNDPLATFORM_memfree(void* data)
 {
 // Retail addresses the members off the symbol itself, which the inline accessor hides.
@@ -609,7 +602,7 @@ extern "C" int SNDPLATFORM_memfree(void* data)
         if (block->addr == mem) {
             SPU->numblocks--;
             for (; i < SPU->numblocks; i++) {
-                SPU->block[i] = SPU->block[i + 1];
+                spustate()->block[i] = spustate()->block[i + 1];
             }
             return 0;
         }

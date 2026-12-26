@@ -29,8 +29,8 @@ struct SNDMIXVOICE {
     /* 0x24 */ float drybusgain[4];
     /* 0x34 */ SFILTERNODE* filterhead;
     /* 0x38 */ int (*unpackgetframe)(void* state);
-    /* 0x3C */ SFILTERNODE* pups;
-    /* 0x40 */ int Unknown40;
+    /* 0x3C */ const void* pups; // the unpacker, an SFILTERNODE: the type of the sample pointer (retail reads it again)
+    /* 0x40 */ SFILTERNODE* Unknown40;
     /* 0x44 */ SFILTERNODE* prss; // resampler
     /* 0x48 */ SFILTERNODE* pclip;
     /* 0x4C */ SFILTERNODE* plps;
@@ -68,7 +68,7 @@ struct SNDMIXSTATE {
     /* 0x018 */ void (*fxadd)(int frames);
     /* 0x01C */ void (*unpackinit[24])(SFILTERNODE* node, UNPACKINITPARAMS* params);
     /* 0x07C */ int unpacksize[24];
-    /* 0x0DC */ void* punalignedtempbuf[2];
+    /* 0x0DC */ short* punalignedtempbuf[2];
     /* 0x0E4 */ short* ptempbuf[2];
     /* 0x0EC */ void* punalignedmixbuf[4];
     /* 0x0FC */ int* pmixbuf[4]; // samples with 7 bits below the point

@@ -15,7 +15,10 @@ struct SNDSYSSET {
     /* 0x0A */ char Unknown0A[2];
     /* 0x0C */ int Unknown0C;
     /* 0x10 */ int Unknown10;
-    /* 0x14 */ char Unknown14[0x1C];
+    /* 0x14 */ char Unknown14[3];
+    /* 0x17 */ unsigned char numrendermodes;
+    /* 0x18 */ unsigned char rendermode[4]; // a byte per mode: players (0x1C) and speaker bits (0xE0)
+    /* 0x1C */ char Unknown1C[0x14];
 };
 
 // The output capabilities.

@@ -72,7 +72,6 @@ static inline void interpolate(float* sample)
 
 INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeexcitation);
 #ifdef SKIP_ASM
-// 96.2%: same logic, checked against the assembly; register choice and instruction order differ
 // Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
 // code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
 extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sample, int stride)
@@ -82,6 +81,7 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
     int code;
     int run;
     int i;
+    int value;
 
     if (voiced != 0) {
         table = 0;
@@ -95,7 +95,7 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
                 index += stride;
             } else if (code >= 2) {
                 run = getbits(state, 6) + 7;
-                if (index + run * stride > 108) {
+                if (index + stride * run > 108) {
                     run = (108 - index) / stride;
                 }
                 for (i = 0; i < run; i++) {
@@ -103,14 +103,14 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
                     index += stride;
                 }
             } else {
-                i = 7;
+                value = 7;
                 while (getbits(state, 1) == 1) {
-                    i++;
+                    value++;
                 }
                 if (getbits(state, 1) == 1) {
-                    sample[index] = static_cast<float>(i);
+                    sample[index] = static_cast<float>(value);
                 } else {
-                    sample[index] = static_cast<float>(-i);
+                    sample[index] = static_cast<float>(-value);
                 }
                 index += stride;
             }
@@ -118,14 +118,14 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
     } else {
         for (i = 0; i < 108; i += stride) {
             switch (state->shiftreg & 3) {
-            case 1:
-                sample[i] = -2.0f;
-                discardbits(state, 2);
-                break;
             case 0:
             case 2:
                 sample[i] = 0.0f;
                 discardbits(state, 1);
+                break;
+            case 1:
+                sample[i] = -2.0f;
+                discardbits(state, 2);
                 break;
             case 3:
                 sample[i] = 2.0f;
@@ -199,7 +199,7 @@ extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 
 INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeframe);
 #ifdef SKIP_ASM
-// 92.6%: same logic, checked against the assembly; register choice and instruction order differ
+// 94.4%: checked against the assembly; the frame is 16 bytes larger and the saved addresses are in other slots
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {
@@ -242,7 +242,7 @@ extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
             sgain *= 0.5;
         }
         for (j = 0; j < 108; j++) {
-            state->data[i * 108 + j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
+            (&state->data[i * 108])[j] = hgain * state->history[offset + j] + sgain * sample[5 + j];
         }
     }
     SNDI_memcpy(state->history, &state->data[108], sizeof(state->history));

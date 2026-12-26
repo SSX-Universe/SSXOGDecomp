@@ -15,7 +15,10 @@ struct SNDPLATSETTINGS {
     /* 0x06 */ unsigned char maxswvoices;
     /* 0x07 */ unsigned char maxhwvoices;
     /* 0x08 */ char Unknown08;
-    /* 0x09 */ unsigned char Unknown09[0x15];
+    /* 0x09 */ unsigned char Unknown09;
+    /* 0x0A */ unsigned char numrendermodes;
+    /* 0x0B */ unsigned char rendermode[4];
+    /* 0x0F */ char Unknown0F[0xF];
     /* 0x1E */ unsigned short outputrate;
     /* 0x20 */ unsigned char outputchannels;
     /* 0x21 */ unsigned char swvoices;
@@ -45,17 +48,18 @@ struct SNDHWVOICE {
     /* 0x7 */ signed char volleft;
 };
 
-// One voice's PS2 data (0x14 bytes).
+// One voice's PS2 data (0x14 bytes). The fields from spuaddr on are volatile: retail reads them again where a plain
+// member would be kept in a register, and twelve functions only match with it.
 struct SNDPLATVOICE {
     /* 0x00 */ signed char left; // the levels its azimuth gives
     /* 0x01 */ signed char right;
     /* 0x02 */ char Unknown02[2];
     /* 0x04 */ int azimuth[2];
-    /* 0x0C */ int spuaddr;
-    /* 0x10 */ unsigned char rendermode; // 8: hardware, 4: software
-    /* 0x11 */ unsigned char numchan;
-    /* 0x12 */ signed char prevright;
-    /* 0x13 */ signed char prevleft;
+    /* 0x0C */ volatile int spuaddr;
+    /* 0x10 */ volatile unsigned char rendermode; // 8: hardware, 4: software
+    /* 0x11 */ volatile unsigned char numchan;
+    /* 0x12 */ volatile signed char prevright;
+    /* 0x13 */ volatile signed char prevleft;
 };
 
 struct SNDSIFDMA {
@@ -73,14 +77,15 @@ struct SNDPLATSTATE {
     /* 0x0250 */ char Unknown0250[0x3130];
     /* 0x3380 */ SNDPLATVOICE voice[80];
     /* 0x39C0 */ char Unknown39C0[2];
-    /* 0x39C2 */ short Unknown39C2;
-    /* 0x39C4 */ short Unknown39C4;
+    /* 0x39C2 */ unsigned short Unknown39C2;
+    /* 0x39C4 */ unsigned short Unknown39C4;
     /* 0x39C6 */ char Unknown39C6[0x202];
     /* 0x3BC8 */ void (*Unknown3BC8)(int, int);
     /* 0x3BCC */ int Unknown3BCC;
     /* 0x3BD0 */ unsigned char outputchannels; // the channels the voices' levels were set for
     /* 0x3BD1 */ unsigned char Unknown3BD1;
-    /* 0x3BD2 */ char Unknown3BD2[6];
+    /* 0x3BD2 */ char Unknown3BD2[2];
+    /* 0x3BD4 */ int keyoncount; // the hardware voices started, in the upper bits of the active word
     /* 0x3BD8 */ char* iopbuffer;  // the software mix's two halves on the IOP
     /* 0x3BDC */ short* mix[2];    // where the mixer writes, uncached
     /* 0x3BE4 */ int mixhalf;

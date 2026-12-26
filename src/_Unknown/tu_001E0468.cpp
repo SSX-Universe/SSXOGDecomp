@@ -17,24 +17,24 @@ static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, 
 }
 
 // Tricky's cPS2GraphicsMan::RenderParticleEmitter: sends the emitter to VU1 and runs the particle program.
-// 90%: retail keeps the address of VifPtr in a register and orders the packet header's stores otherwise
 void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 {
     SetVu1Program(6, 0);
     D_00295E90.SetAlphaSort(2, 0);
-    unsigned long* start = VifPtr;
-    VifPtr += 4;
+    unsigned long** vifPtr = &VifPtr;
+    unsigned long* start = *vifPtr;
     start[0] = 0x10000017;
     start[1] = 0;
     start[2] = 0;
     start[3] = 0x6C14800000000000;
-    copyQuadwords(VifPtr, reinterpret_cast<const unsigned long*>(&emitter), 20);
-    *VifPtr++ = 0;
-    *VifPtr++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
-    *VifPtr++ = 0x1300000000000000;
-    *VifPtr++ = 0;
-    unsigned long* end = VifPtr;
-    VifPtr += 2;
+    *vifPtr += 4;
+    copyQuadwords(*vifPtr, reinterpret_cast<const unsigned long*>(&emitter), 20);
+    *(*vifPtr)++ = 0;
+    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
+    *(*vifPtr)++ = 0x1300000000000000;
+    *(*vifPtr)++ = 0;
+    unsigned long* end = *vifPtr;
+    *vifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
     D_00295E90.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
@@ -44,26 +44,25 @@ void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData);
 #ifdef SKIP_ASM
 // Tricky's cPS2GraphicsMan::RenderSnowBoxFlakes.
-// 92.4%: as RenderParticleEmitter
 void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 {
     SetVu1Program(7, 0);
     D_00295E90.SetAlphaSort(2, 0);
-    unsigned long* start = VifPtr;
-    VifPtr += 4;
+    unsigned long** vifPtr = &VifPtr;
+    unsigned long* start = *vifPtr;
     start[0] = 0x1000000C;
     start[1] = 0;
     start[2] = 0;
     start[3] = 0x6C09800000000000;
-    copyQuadwords(VifPtr, reinterpret_cast<const unsigned long*>(&data), 9);
-    *VifPtr++ = 0;
-    *VifPtr++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
-    *VifPtr++ = 0x1300000000000000;
-    *VifPtr++ = 0;
-    unsigned long* end = VifPtr;
-    VifPtr += 2;
+    *vifPtr += 4;
+    copyQuadwords(*vifPtr, reinterpret_cast<const unsigned long*>(&data), 9);
+    *(*vifPtr)++ = 0;
+    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
+    *(*vifPtr)++ = 0x1300000000000000;
+    *(*vifPtr)++ = 0;
+    unsigned long* end = *vifPtr;
+    *vifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
-    ASSERT(this);
     D_00295E90.SetAlphaSort(0, 0);
     SetVu1Program(0, 0);
 }

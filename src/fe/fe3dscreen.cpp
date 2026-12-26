@@ -128,36 +128,37 @@ int findIconObject(int number, int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", __11cFE3DScreenP11tFE3DModule);
 #ifdef SKIP_ASM
-// 67.13%: checked against the assembly; the behaviour is the same; retail counts the two views up where ours counts
-// down, reads the mark before writing it, and the registers
-cFE3DScreen::cFE3DScreen(tFE3DModule* module)
+// Descriptive name: cFE3DObject::gainFocus in line.
+static inline void focusView(cFE3DModelView* view)
 {
-    Unknown8 = 0.0f;
-    UnknownC = 1.0f;
-    Unknown10 = 0;
-    Unknown14 = 0;
-    Unknown518 = 0;
-    Unknown0 = D_002852F8.Unknown6DC / 60.0f;
+    ASSERT(!view->Focused);
+    view->Focused = 1;
+    view->UnknownCallback0.call(view);
+    view->onGainFocus();
+}
+cFE3DScreen::cFE3DScreen(tFE3DModule* module)
+    : cFE3DListBase(D_002852F8.Unknown6DC / 60.0f), Unknown8(0.0f), UnknownC(1.0f), Unknown10(0), Unknown14(0), Unknown518(0), UnknownB48(D_002852F8.Unknown6DC / 60.0f)
+{
     UnknownB3C = module;
     Unknown544 = 1;
     UnknownB28 = 0;
     UnknownB2C = 0;
-    UnknownB30 = 0;
+    UnknownB30 = kFalse;
     UnknownB14[0] = 0;
     UnknownB14[1] = 0;
-    UnknownB48 = D_002852F8.Unknown6DC / 60.0f;
-    for (int i = 0; i < 2; i++) {
-        cFE3DModelView* view = &Unknown550[i];
-        view->Focused = 1;
-        view->UnknownCallback0.call(view);
-        view->onGainFocus();
-        view->Unknown44 = 1;
+    int i;
+    for (i = 0; i < 2; i++) {
+        focusView(&Unknown550[i]);
+        Unknown550[i].Unknown44 = 1;
     }
-    for (int j = 0; j < 3; j++) {
-        Unknown520[0][j] = 0;
-        Unknown520[1][j] = 0;
-        Unknown520[2][j] = 0;
+    // Read ahead of the loop and tested after it: retail has this dead load here.
+    int focused = UnknownB10;
+    for (i = 0; i < 3; i++) {
+        Unknown520[0][i] = 0;
+        Unknown520[1][i] = 0;
+        Unknown520[2][i] = 0;
     }
+    ASSERT(!focused);
     UnknownB10 = 1;
     startScreen(this);
 }
@@ -879,14 +880,15 @@ void cFE3DScreen::setObjectIdentity(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", translateObject__11cFE3DScreenifff);
 #ifdef SKIP_ASM
-// 80.60%: checked against the assembly; the behaviour is the same; where the matrix and the translation vector are
-// on the stack, and the order of their stores
 void cFE3DScreen::translateObject(int id, float a, float b, float c)
 {
     cFE3DObject* object = findObject(id);
+    t4Matrix m(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     t4Vector position(c, b, a, 1.0f);
-    t4Matrix m(1.0f, 0.0f, 0.0f, position.x(), 0.0f, 1.0f, 0.0f, position.y(), 0.0f, 0.0f, 1.0f, position.z(), 0.0f,
-               0.0f, 0.0f, position.w());
+    m.Rows[3].Vector.X = position.x();
+    m.Rows[3].Vector.Y = position.y();
+    m.Rows[3].Vector.Z = position.z();
+    m.Rows[3].Vector.W = position.w();
     reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
 }
 #endif
@@ -905,12 +907,13 @@ void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 
 INCLUDE_ASM("fe/fe3dscreen", scaleObject__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 92.85%: checked against the assembly; the behaviour is the same; retail stores the diagonal's first two elements
-// after the zeros
 void cFE3DScreen::scaleObject(int id, float scale)
 {
     cFE3DObject* object = findObject(id);
-    t4Matrix m(scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    t4Matrix m(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    m.Rows[0].Vector.X = scale;
+    m.Rows[1].Vector.Y = scale;
+    m.Rows[2].Vector.Z = scale;
     reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
 }
 #endif
@@ -1390,12 +1393,10 @@ int cFE3DScreen::getCursorId(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", rotateObjectAboutX__11cFE3DScreenif);
 #ifdef SKIP_ASM
-// 79.80%: checked against the assembly; the behaviour is the same; registers and which address the vector is
-// reached through
 void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
-    float* row = findObject(id)->Unknown50.M[3];
-    t3Vector position(row[0], row[1], row[2]);
+    tDrawMatrix* m = &findObject(id)->Unknown50;
+    t3Vector position(m->M[3][0], m->M[3][1], m->M[3][2]);
     rotateObject(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
     float c = fCos(angle);
     float s = fSin(angle);
