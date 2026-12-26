@@ -43,7 +43,7 @@ public:
     int hasCountdown(); // whether this race has no countdown
     void resetAllEffects();
     void updateModelLoad(int arg);
-    void updateEyesView(); // reads the players' pads for the replay
+    void updateReverseView(); // reads the players' pads for the replay
     int isLessonMode(); // whether the mode is kGameModeLesson
     int nextNoSortIndex();
     int nextSortIndex();
@@ -85,7 +85,7 @@ public:
     /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, NumberOfRidersAllocated of them
     /* 0x0E0 */ bool IsRestart; // descriptive name
     /* 0x0E4 */ bool HasNewEntries;
-    /* 0x0E8 */ int IsEyesViewHeld[6];
+    /* 0x0E8 */ int IsReverseViewHeld[6];
     /* 0x100 */ cAsyncBigFile AsyncFile0;
     /* 0x114 */ cAsyncBigFile AsyncFile1;
     /* 0x128 */ cAsyncBdrLoad BoarderLoad;

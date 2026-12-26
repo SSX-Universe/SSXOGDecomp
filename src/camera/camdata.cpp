@@ -14,19 +14,6 @@
 #include "math/matrix3.h"
 #include "object/objunknown346488.h"
 #include "sound/asyncsys.h"
-struct tUnknown162448Data {
-    char Unknown0[0x38];
-    float Unknown38;
-    char Unknown3C[0x28];
-    float Unknown64;
-    char Unknown68[0x28];
-    float Unknown90;
-};
-struct cUnknown162448 {
-    char Unknown0[0x118];
-    tUnknown162448Data* Unknown118;
-    void func_00162448(float a, float b, float c);
-};
 
 extern int D_002C47F0; // counts the calls of keepCameraClear
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
@@ -39,15 +26,6 @@ static inline int isNot(const t3Vector& a, const t3Vector& b)
 extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distance);
 
 // The parts of the rider that the camera reads (descriptive names; this game's layout).
-static inline float boarderSize(const cBoarder* boarder)
-{
-    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(boarder) + 0xA8);
-}
-static inline int boarderReversed(const cBoarder* boarder)
-{
-    const char* state = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(boarder) + 0x394);
-    return *reinterpret_cast<const int*>(state + 0x28);
-}
 static inline const t4Vector& boarderRoot(const cBoarder* boarder)
 {
     return *reinterpret_cast<const t4Vector*>(reinterpret_cast<const char*>(boarder) + 0x75E0);
@@ -131,7 +109,7 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         follows = 0;
         rotation.setIdentity();
         float yaw = Values->Yaw;
-        if (Values->MirrorsForGoofy == 1 && boarderReversed(targets[Values->Target].Boarder)) {
+        if (Values->MirrorsForGoofy == 1 && targets[Values->Target].Boarder->Entry->Goofy) {
             yaw = angleFromCentre(3.1415927f, yaw) + 3.1415927f;
         }
         if (Values->TurnsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
@@ -179,11 +157,11 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
     } else {
         shot->HasPositionSmoothing = CAMSHOTVALUE_0;
     }
-    if (Values->Unknown020) {
-        shot->Unknown40 = CAMSHOTVALUE_1;
-        shot->Unknown44 = Values->Unknown024;
+    if (Values->HasPositionDivisor) {
+        shot->HasPositionDivisor = CAMSHOTVALUE_1;
+        shot->PositionDivisor = Values->PositionDivisor;
     } else {
-        shot->Unknown40 = CAMSHOTVALUE_0;
+        shot->HasPositionDivisor = CAMSHOTVALUE_0;
     }
     int moved = 0;
     if (Values->StaysBehind) {
@@ -268,13 +246,14 @@ extern "C" int keepCameraClear(t3Vector* position, t3Vector target, float distan
 }
 #endif
 
-INCLUDE_ASM("camera/camdata", func_00162448__14cUnknown162448fff);
+INCLUDE_ASM("camera/camdata", setPosition__8tCamDatafff);
 #ifdef SKIP_ASM
-void cUnknown162448::func_00162448(float a, float b, float c)
+// Puts the camera at a place of its own.
+void tCamData::setPosition(float x, float y, float z)
 {
-    Unknown118->Unknown38 = a;
-    Unknown118->Unknown64 = b;
-    Unknown118->Unknown90 = c;
+    Values->X = x;
+    Values->Y = y;
+    Values->Z = z;
 }
 #endif
 

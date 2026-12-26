@@ -290,7 +290,7 @@ void cAI::resetRace(int load, int restart)
         }
     }
     for (int j = 5; j >= 0; j--) {
-        IsEyesViewHeld[j] = 0;
+        IsReverseViewHeld[j] = 0;
     }
     if (isLessonMode()) {
         if (load && !restart) {
@@ -1084,7 +1084,7 @@ void cRaceHandler::OnGainState(cAI& ai)
 {
     int i;
     for (i = 5; i >= 0; i--) {
-        ai.IsEyesViewHeld[i] = 0;
+        ai.IsReverseViewHeld[i] = 0;
     }
     tRaceRoster& settings = *gGameData.getRoster();
     if (settings.Mode == kGameModePracticeShowoff || settings.Mode == kGameModeCircuitShowoff) {
@@ -1148,10 +1148,10 @@ void cRaceHandler::OnUpdate(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("ai/ai", updateEyesView__3cAI);
+INCLUDE_ASM("ai/ai", updateReverseView__3cAI);
 #ifdef SKIP_ASM
 // The players' camera controls: change the camera, and look back while the button is held.
-void cAI::updateEyesView()
+void cAI::updateReverseView()
 {
     cGame* game = gApplication.getGame();
     if (game->AI->CurrentAIState != AIS_Race || (game->Replay && game->Replay->isPlayback())) {
@@ -1162,11 +1162,11 @@ void cAI::updateEyesView()
         if (inputCheckExactPressed(player->Input, kIS_CameraToggle)) {
             gpBXAudio->PlayReplayCameraChange();
             player->getViewCamera()->changeMode();
-        } else if (IsEyesViewHeld[i] && inputCheckExact(player->Input, kIS_CameraReverse)) {
-            player->getViewCamera()->setEyesView(1);
+        } else if (IsReverseViewHeld[i] && inputCheckExact(player->Input, kIS_CameraReverse)) {
+            player->getViewCamera()->setReverseView(1);
         } else {
-            IsEyesViewHeld[i] = inputCheckExactPressed(player->Input, kIS_CameraReverse);
-            player->getViewCamera()->setEyesView(0);
+            IsReverseViewHeld[i] = inputCheckExactPressed(player->Input, kIS_CameraReverse);
+            player->getViewCamera()->setReverseView(0);
         }
     }
 }
@@ -1480,7 +1480,7 @@ void cPostAI::update()
         boarder->updateCollideInfo();
         boarder->PrevGridCell = boarder->GridCell;
     }
-    gApplication.getGame()->AI->updateEyesView();
+    gApplication.getGame()->AI->updateReverseView();
 }
 #endif
 
