@@ -990,44 +990,49 @@ void tUnknown1EE3E8::drawLevel(int index)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", drawColouredRider__FP14tUnknown1EE3E8P13cPlayerShadowPC5tARGBT2);
 #ifdef SKIP_ASM
-// A colour (0 to 1 a channel) as the GS's RGBAQ with Q 1.
-inline unsigned long packRGBAQ(const tARGB* colour)
+// The bits of a float (SSX Tricky's floatBits), and a packet that writes one colour (0 to 1 a channel, stored A, R, G,
+// B) as the GS's RGBAQ with Q 1. A macro: as an inline function it was too big for GCC to inline.
+static inline unsigned int floatBits(float value)
 {
-    const float* c = reinterpret_cast<const float*>(colour); // A, R, G, B
-    float q = 1.0f;
-    return static_cast<unsigned long>(*reinterpret_cast<unsigned int*>(&q)) << 32 |
-           static_cast<unsigned long>(static_cast<int>(c[0] * 128.0f)) << 24 |
-           static_cast<unsigned long>(static_cast<int>(c[3] * 128.0f)) << 16 |
-           static_cast<unsigned long>(static_cast<int>(c[2] * 128.0f)) << 8 | static_cast<int>(c[1] * 128.0f);
+    union {
+        float Float;
+        unsigned int Int;
+    } bits;
+    bits.Float = value;
+    return bits.Int;
 }
+#define SEND_COLOUR(colour, second)                                                                                    \
+    {                                                                                                                  \
+        const float* c = reinterpret_cast<const float*>(colour);                                                       \
+        int blue = static_cast<int>(c[3] * 128.0f);                                                                    \
+        int green = static_cast<int>(c[2] * 128.0f);                                                                   \
+        int red = static_cast<int>(c[1] * 128.0f);                                                                     \
+        int alpha = static_cast<int>(c[0] * 128.0f);                                                                   \
+        unsigned long rgbaq = red | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 |  \
+                              static_cast<unsigned long>(alpha) << 24 |                                                \
+                              static_cast<unsigned long>(floatBits(1.0f)) << 32;                                       \
+        unsigned long* packet = D_002913B0.VifPtr;                                                                     \
+        D_002913B0.VifPtr = packet + 10;                                                                               \
+        packet[0] = 0x10000003;                                                                                        \
+        packet[1] = 0;                                                                                                 \
+        packet[2] = second;                                                                                            \
+        packet[3] = 0x5000000200000000;                                                                                \
+        packet[4] = 0x1000000000008001;                                                                                \
+        packet[5] = 0xE;                                                                                               \
+        packet[6] = rgbaq;                                                                                             \
+        packet[7] = 1;                                                                                                 \
+        static_cast<cPS2DrawStateMan*>(list)->AddDMA(packet, packet + 8, 1);                                           \
+    }
 
-// A packet of one register write (RGBAQ) for the GS.
-inline void sendColour(void* list, const tARGB* colour, unsigned long second)
-{
-    unsigned long rgbaq = packRGBAQ(colour);
-    unsigned long* packet = D_002913B0.VifPtr;
-    D_002913B0.VifPtr = packet + 10;
-    packet[6] = rgbaq;
-    packet[3] = 0x5000000200000000;
-    packet[4] = 0x1000000000008001;
-    packet[5] = 0xE;
-    packet[7] = 1;
-    packet[0] = 0x10000003;
-    packet[1] = 0;
-    packet[2] = second;
-    static_cast<cPS2DrawStateMan*>(list)->AddDMA(packet, packet + 8, 1);
-}
-
-// 83.0%: checked against the assembly; register use in the two packets
 // Draws the parts of the rider's model, the second in a colour of its own.
 void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
 {
     model->sendShadowMatrices(model->MatrixData, shadow);
     ASSERT(model->NumOwners >= 2);
     void* list = D_002913B0.mDrawStateMan;
-    sendColour(list, colour, 0);
+    SEND_COLOUR(colour, 0);
     model->drawPartUntextured(1);
-    sendColour(list, colour2, 0x1000000000000000);
+    SEND_COLOUR(colour2, 0x1000000000000000);
     model->drawPartUntextured(0);
     model->drawPartUntextured(2);
     model->drawPartUntextured(3);
