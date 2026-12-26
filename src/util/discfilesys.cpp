@@ -357,16 +357,16 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 98.90%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
-// inside. Tried the loop forms, int and long counters and an inline delay function.
+// 99.2%: checked against the assembly; the behaviour is the same; one register at the end differs
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 int recoverDiscRead()
 {
     long delay = 0x8000;
+    long i;
     for (;;) {
         delay <<= 1;
-        for (long i = 0; i < delay; i++) {}
+        for (i = 0; i < delay; i++) {}
         FlushCache(0);
         func_002479D0(0);
         func_00249218(0);
@@ -376,8 +376,7 @@ int recoverDiscRead()
             int error = func_002497E0();
             FlushCache(0);
             if (!error) {
-                for (long i = 0; i < delay; i++) {}
-                long wait = 0xFFFFF;
+                for (i = 0; i < delay; i++) {}
                 while (gDisc.Read.Sectors) {
                     func_00249410(0);
                     func_002486D0(gDisc.Read.Sector, 1,
@@ -387,7 +386,7 @@ int recoverDiscRead()
                     int busy = 0;
                     do {
                         busy = func_00248F88(1);
-                        for (long i = 0; i < 0x100000; i++) {}
+                        for (i = 0; i < 0x100000; i++) {}
                     } while (busy);
                     if (func_002497E0()) {
                         break;

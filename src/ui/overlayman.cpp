@@ -931,10 +931,9 @@ extern "C" void drawPicture(cScreenOverlay* overlay, int picture, float x, float
 
 INCLUDE_ASM("ui/overlayman", drawPopLines);
 #ifdef SKIP_ASM
-// 98.3%: the saved registers are set up in another order
 extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, float y)
 {
-    ASSERT(overlay);
+    ASSERT(lines);
     float height = 0.0f;
     tPopLine* line = lines;
     float drawX = x;
@@ -974,7 +973,7 @@ extern "C" void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags
             }
         }
     }
-    for (tPopLine* line = lines; (type = line->Type) != -1; line++) {
+    for (line = lines; (type = line->Type) != -1; line++) {
         if (type == -2) {
             if (down) {
                 drawY += line->Unknown08 * 10.0f;

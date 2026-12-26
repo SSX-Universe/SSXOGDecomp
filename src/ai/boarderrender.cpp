@@ -2314,7 +2314,9 @@ void cBoarderHandler::renderEffects()
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
         cGame* game = D_002852F8.getGame();
-        tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) + reinterpret_cast<unsigned int>(game) + 0x90);
+        // &game->Views[game->CurrentView], added up in retail's order.
+        tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
+                                                       reinterpret_cast<unsigned int>(game) + 0x90);
         if (view->View.Unknown58 < AnimLean.X) {
             ASSERT(view);
             view->View.Unknown58 = AnimLean.X;
