@@ -437,7 +437,7 @@ void cFont::vtextf(float scale, float x, float y, const unsigned short* format, 
 
 INCLUDE_ASM("render/font", text__5cFontffPCcf);
 #ifdef SKIP_ASM
-// 89.9%: differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
+// Differing rows checked against the assembly; the behaviour is the same; register allocation, how the matrix product is read
 // back and copied, and the order the packet header is built in
 // math/matrix.h's operator* is Tricky's; this game's may be written differently.
 // Draws str at (x, y) as one GS sprite per glyph: each glyph's centre is projected and its size divided by w

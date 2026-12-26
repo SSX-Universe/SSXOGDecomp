@@ -377,7 +377,7 @@ extern "C" int SFILTER_takeframes(int have, short* pbuf, int want, short** ppdst
 
 INCLUDE_ASM("snd/mix/supxaf", SNDI_decodexa);
 #ifdef SKIP_ASM
-// 12.8%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
+// The original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Decodes whole blocks of 28 samples: a byte choosing the coefficient pair and the
 // shift, then 14 bytes of 4-bit differences.
 extern "C" void SNDI_decodexa(XADECODE* xa)

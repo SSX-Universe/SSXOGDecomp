@@ -182,7 +182,7 @@ tMIR cBoolMenuItem::input()
 - String literals are byte-for-byte the retail string: `scripts/check_strings.py` and `check_func.py` compare
   them, since objdiff doesn't. Write control characters as escapes (`"\n"`), never as a raw line break inside
   the literal.
-- Inline asm is allowed **only in the shared math headers** (`include/eamath.h`, `include/vector.h`), for
+- Inline asm is allowed **only in the shared math headers** (`src/math/eamath.h`, `vector.h` and `matrix.h`), for
   EE FPU instructions (`sqrt.s`, `min.s`, ...) and VU0 macro instructions (`lqc2`, `vmulx`, ...) that GCC 2.95
   can't generate, when retail shows that exact sequence inlined in compiled code (and, where possible, the PSP
   has the operator's name). Each change needs the full dependent rebuild with no lost matches, and goes in
@@ -192,12 +192,12 @@ tMIR cBoolMenuItem::input()
 - The one other exception: EE instructions that GCC can never generate (`sync`, and `ei`/`di` if they come up)
   go through the macros in `include/eeasm.h` (`EE_SYNC()`), never loose inline asm in a .cpp. Add a macro
   there only for an instruction like that; anything GCC could produce itself must be written as C++.
-- **VU0 microprogram calls** (manager ruling, 2026-12-04) go through inline helpers in `include/vu0micro.h`,
+- **VU0 microprogram calls** (manager ruling, 2026-12-04) go through inline helpers in `src/math/vu0micro.h`,
   the third header allowed inline asm. A helper wraps one micro subroutine: the `lqc2` loads into the
   retail vf registers, `ctc2` of the entry address >> 3 into vi27, `vnop`, `vnop`, `vcallmsr $vi27`, and the
   `cfc2` result reads, as one `asm volatile` block. Everything around it (result tests, branches, stores)
-  stays C++ in the game file. Entry symbols are VU0 micro addresses (`D_570`, `D_6E0`), declared in that
-  header as `extern unsigned char D_xxx[];` and kept as placeholders until a build names them. Name the
+  stays C++ in the game file. Entry symbols are VU0 micro addresses, declared in that
+  header under the label's name in `src/render/vu/vu0.vu`. Name the
   helper `vu0Micro<addr>` until then. Each new helper needs the full dependent rebuild and a note in the
   "Inline asm in the shared math headers" entry of docs/problematic_functions.md.
   Exception (manager ruling, 2026-12-05): a helper may put the final `cfc2` result read in a second

@@ -130,7 +130,7 @@ INCLUDE_ASM("render/particle", setVelocity__16tParticleEmitterRC8t4Vectorf);
 void tParticleEmitter::setVelocity(const t4Vector& velocity, float spread)
 {
     V0 = velocity / Damp;
-    float speed = ~V0; // named for the match (83.8% without it)
+    float speed = ~V0; // named for the match
     t4Vector side = !(velocity.x() != 0.0f ? velocity % t4Vector(0.0f, 1.0f, 0.0f, 0.0f)
                                            : velocity % t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
     Vr0 = side * spread * speed;

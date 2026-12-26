@@ -181,7 +181,7 @@ extern "C" void MIXI_combfilter(SNDFXDELAY* filter, int count, const int* in, in
 
 INCLUDE_ASM("snd/mix/sfxrevc", MIXI_addbuffer);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
+// The original is hand-written assembly; this C++ does the same, checked against the assembly
 // Adds source into dest, 16 words at a time, saturating. The original is assembly (the 128-bit paddsw).
 extern "C" void MIXI_addbuffer(int count, const int* source, int* dest)
 {

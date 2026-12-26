@@ -33,7 +33,7 @@ extern "C" int SFILTER_ft16(SFILTERNODE* node, int frames, short* temp, short* o
 
 INCLUDE_ASM("snd/mix/sfft16", MIXI_convertfloatto16);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
+// The original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly. Clamps floats to 16 bits: the odd ones one at a time, then four at a time, at least four.
 extern "C" void MIXI_convertfloatto16(int count, const float* src, short* dest)
 {
@@ -61,7 +61,7 @@ extern "C" void MIXI_convertfloatto16(int count, const float* src, short* dest)
 
 INCLUDE_ASM("snd/mix/sfft16", MIXI_convertmixto16);
 #ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
+// The original is hand-written assembly; this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Turns mix samples into 16 bits, 16 at a time: drops the 7 fraction bits and clamps.
 extern "C" void MIXI_convertmixto16(int frames, const int* src, short* dest)
 {

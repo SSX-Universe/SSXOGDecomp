@@ -30,7 +30,7 @@ extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* param
 
 INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtf);
 #ifdef SKIP_ASM
-// 96.9%: one instruction is in another place (the output pointer advances before the count is copied in ours)
+// One instruction is in another place (the output pointer advances before the count is copied in ours)
 // Decodes speech, clearing what lies past the end of the sample; -1 once it has ended.
 extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {

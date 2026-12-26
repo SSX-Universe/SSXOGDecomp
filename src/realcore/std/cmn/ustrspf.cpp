@@ -80,7 +80,7 @@ unsigned short* format_int(unsigned short* end, int value, unsigned int base, co
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", output_number);
 #ifdef SKIP_ASM
-// 98.1%: checked against the assembly; value, width and the output pointer are in other registers
+// Checked against the assembly; value, width and the output pointer are in other registers
 // Writes one number of a %d, %u, %o or %x conversion, with its sign, prefix and padding. Returns its length.
 extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, int precision,
                              const unsigned short* digits)

@@ -210,7 +210,7 @@ static inline void synth(UTALKSTATE* state, int count, float* out)
     lpcsynthesis(count, lpc, state->output, out);
 }
 
-// 99.9%: in the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
+// In the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {

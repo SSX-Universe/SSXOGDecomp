@@ -2,15 +2,14 @@
 
 #ifdef SKIP_ASM
 #include <stdarg.h>
+#include "ctype.h"
 #include "string.h"
-
-extern const char gCharClasses[]; // the character class table: bit 2 marks a digit
 
 extern "C" {
 void REAL_vsprintf(char* dest, const char* format, va_list args);
 }
 
-#define ISDIGIT(c) (gCharClasses[static_cast<unsigned char>(c)] & 4)
+#define ISDIGIT(c) (gCharClasses[static_cast<unsigned char>(c)] & CTYPE_DIGIT)
 
 enum {
     PRINT_LONG = 0x01,

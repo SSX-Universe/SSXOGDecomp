@@ -866,7 +866,7 @@ void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
                         if (EC->count[EC->clue+i3]) {
                             rep1 = remaining/i3;
                             // Nothing reads this second sum. It is EA's own code, not an addition for the match: the C&C Generals release
-                            // of this encoder has it too (99.3% without).
+                            // of this encoder has it too.
                             irep = irep+rep1*EC->bitsarray[EC->clue+i3];
                             remaining = remaining-rep1*i3;
                             while (rep1--) {
@@ -897,7 +897,7 @@ void HUFF_pack(HuffEncodeContext* EC, HUFFMemStruct* dest, unsigned int opt)
             HUFF_writecode(EC, dest, i);
         }
 
-        // Nothing reads curpc, but retail keeps it: without it the function drops from 99.96 to 98.1%.
+        // Nothing reads curpc, but retail keeps it: without it the code differs more.
         if (((int) bptr1- (int) EC->buffer) >= (int)(EC->plen+curpc)) {
             curpc = (int) bptr1 - (int) EC->buffer - EC->plen;
         }
