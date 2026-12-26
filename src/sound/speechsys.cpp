@@ -465,3 +465,8 @@ void speechFreeBlock(void* block)
     }
 }
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+cSpeechSys* gpSpeechSys;
+#endif

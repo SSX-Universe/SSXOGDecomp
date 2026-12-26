@@ -1276,3 +1276,8 @@ int gFE3DHistoryCount = 0;
 int D_002C48B0 = 0;
 float gTweenPeriod;
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data.
+float gTweenTime;
+#endif

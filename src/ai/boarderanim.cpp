@@ -53,7 +53,7 @@ extern "C" void writeClipStates(void* states, cBxReplayFrame* frame);
 extern "C" void readClipStates(void* states, cBxReplayFrame* frame);
 unsigned int _AIrand(); // a random number
 
-extern tJointAngles gBlendJointAngles[];
+static tJointAngles gBlendJointAngles[22];
 
 // The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
 class tUnknown1EE3E8 {

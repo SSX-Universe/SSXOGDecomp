@@ -34,8 +34,8 @@ void func_00243A00(short resetMode, short interlace, short outputMode, short fie
 void func_001712C0(cPS2GraphicsMan* graphics, int flag); // flips the pages
 extern "C" int func_00243BB8(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
-extern unsigned long gFinishGifPacket[];
-extern unsigned long gFlipGifPacket[]; // the flip's GS packet
+static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
+static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
 extern "C" short* func_00243B40(); // the readback's two GS packets
 
 // The kernel's semaphore and thread parameters, as far as they are used here.

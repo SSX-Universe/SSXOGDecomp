@@ -63,10 +63,10 @@ extern int D_0029FAB8[];
 extern char snddrvthreadstack[];     // the server thread's stack
 extern int snddrvthreadid[];      // the server thread
 extern char D_002C8FF0[];     // gp
-extern int snddrvthreadparam[];      // the thread's parameters
-extern SNDSIFDMA gSndMixSifDma;
-extern char gSndSifCmdBuffer[];
-extern unsigned int snddrvcmdbuffer[];
+static int snddrvthreadparam[12];      // the thread's parameters
+static SNDSIFDMA gSndMixSifDma;
+static char gSndSifCmdBuffer[128] __attribute__((aligned(16)));
+static unsigned int snddrvcmdbuffer[204] __attribute__((aligned(16)));
 extern char D_002D0220[];
 
 static inline void append(void* to, const void* from)

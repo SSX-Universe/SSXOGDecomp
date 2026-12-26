@@ -10,7 +10,7 @@
 #include "fe/fe3dmodule.h"
 extern "C" void* STREAM_get(void* movie);
 extern "C" void STREAM_release(void* movie, void* frame);
-extern int gCheatSequencePos[12];
+static int gCheatSequencePos[12];
 #include "realmem.h"
 #include "input/padcache.h"
 #include "main/gametable.h"

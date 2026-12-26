@@ -2927,3 +2927,23 @@ const char* D_00283C30[4] = {
 // The unit's small variables.
 int gTrackSelectMode = 0;
 #endif
+
+#ifdef SKIP_ASM
+// The unit's uninitialised data: the five positions and three colours that initBoardObjectValues, a static initialiser
+// of retail's, sets. They are plain structs here, under names of their own, because the classes' constructors would
+// make a second initialiser.
+struct tPlainVector {
+    float X, Y, Z, W;
+} __attribute__((aligned(16)));
+struct tPlainColour {
+    float R, G, B;
+} __attribute__((aligned(16)));
+tPlainVector gBoardObjectPlaces0 asm("D_002C8010");
+tPlainVector gBoardObjectPlaces1 asm("D_002C8020");
+tPlainVector gBoardObjectPlaces2 asm("D_002C8030");
+tPlainVector gBoardObjectPlaces3 asm("D_002C8040");
+tPlainVector gBoardObjectPlaces4 asm("D_002C8050");
+tPlainColour gBoardObjectColour0 asm("D_002C8060");
+tPlainColour gBoardObjectColour1 asm("D_002C8070");
+tPlainColour gBoardObjectColour2 asm("D_002C8080");
+#endif
