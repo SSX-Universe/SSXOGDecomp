@@ -98,16 +98,16 @@ struct tScriptSet {
 
 // The scripts of a course as this game's code reads them (descriptive name; object/scriptnode.h still has Tricky's
 // tCourseScripts).
-struct tWorldScripts {
+struct tWorldScripts { // in the file the pointers are offsets
     /* 0x00 */ char Unknown00[8];
     /* 0x08 */ int NumSets;
-    /* 0x0C */ tScriptSet* Sets;
+    /* 0x0C */ union { int SetsOffset; tScriptSet* Sets; };
     /* 0x10 */ int NumTreeLists;
-    /* 0x14 */ struct tWorldShapeEntry* TreeLists;
+    /* 0x14 */ union { int TreeListsOffset; struct tWorldShapeEntry* TreeLists; };
     /* 0x18 */ int NumMeshLists;
-    /* 0x1C */ struct tWorldShapeEntry* MeshLists;
+    /* 0x1C */ union { int MeshListsOffset; struct tWorldShapeEntry* MeshLists; };
     /* 0x20 */ int NumScripts;
-    /* 0x24 */ tScriptData* Scripts; // 8 bytes each
+    /* 0x24 */ union { int ScriptsOffset; tScriptData* Scripts; }; // 8 bytes each
 };
 
 // A material of the course. Size 0xC.
@@ -126,7 +126,11 @@ struct tWorldTexFlip {
 
 // The collision trees of one model (unnamed). Size 0x8.
 struct tSphereTreeList {
-    tSphereTreeList() : Trees(0), Count(0) {}
+    tSphereTreeList()
+    {
+        Count = 0;
+        Trees = 0;
+    }
     ~tSphereTreeList();
 
     /* 0x0 */ bxSphereTree* Trees;
@@ -135,7 +139,11 @@ struct tSphereTreeList {
 
 // The collision meshes of one model (unnamed). Size 0x8.
 struct tPolyModelMeshList {
-    tPolyModelMeshList() : Meshes(0), Count(0) {}
+    tPolyModelMeshList()
+    {
+        Count = 0;
+        Meshes = 0;
+    }
     ~tPolyModelMeshList();
 
     /* 0x0 */ tPolyModelMesh* Meshes;

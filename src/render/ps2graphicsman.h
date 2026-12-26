@@ -503,6 +503,79 @@ public:
         }
     }
 
+    // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
+    int screenOutCode(const t4Vector& p) const
+    {
+        int outside = 0;
+        if (p.x() < ScreenBounds[0]) {
+            outside = 2;
+        }
+        if (ScreenBounds[4] < p.x()) {
+            outside |= 1;
+        }
+        if (p.y() < ScreenBounds[1]) {
+            outside |= 8;
+        }
+        if (ScreenBounds[5] < p.y()) {
+            outside |= 4;
+        }
+        if (p.w() < 0.0f) {
+            outside ^= 0x2F;
+        } else {
+            if (p.z() > ScreenBounds[2]) {
+                outside |= 0x20;
+            }
+            if (p.z() < ScreenBounds[6]) {
+                outside |= 0x10;
+            }
+        }
+        return outside;
+    }
+
+    // Descriptive name: the same again, for pointOutCode. The empty loop left no code, but the registers of the rest
+    // depend on it, and TransformVertices has none.
+    int projectedOutCode(const t4Vector& p) const
+    {
+        int outside = 0;
+        if (p.x() < ScreenBounds[0]) {
+            outside = 2;
+        }
+        if (ScreenBounds[4] < p.x()) {
+            outside |= 1;
+        }
+        do {
+        } while (0);
+        if (p.y() < ScreenBounds[1]) {
+            outside |= 8;
+        }
+        if (ScreenBounds[5] < p.y()) {
+            outside |= 4;
+        }
+        if (p.w() < 0.0f) {
+            outside ^= 0x2F;
+        } else {
+            if (p.z() > ScreenBounds[2]) {
+                outside |= 0x20;
+            }
+            if (p.z() < ScreenBounds[6]) {
+                outside |= 0x10;
+            }
+        }
+        return outside;
+    }
+
+    // Descriptive name: the same for a point of the world.
+    int pointOutCode(const t4Vector& point)
+    {
+        computeNetMatrix();
+        t4Vector projected = ScreenNetMatrix.matrix() * point;
+        float inverseW = 1.0f / projected.w();
+        projected.x() *= inverseW;
+        projected.y() *= inverseW;
+        projected.w() = inverseW;
+        return projectedOutCode(projected);
+    }
+
     /* 0x0000 */ class cPS2TexMan* mTexMan; // the textures (render/bxps2tex)
     /* 0x0004 */ int TextureSet; // whether a texture is set
     /* 0x0008 */ class cPS2DrawStateMan* mDrawStateMan; // the draw states (render/bxps2tex)

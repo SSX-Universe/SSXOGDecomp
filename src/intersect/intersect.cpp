@@ -238,23 +238,35 @@ struct __attribute__((aligned(8))) tMatrixBy8 {
     float M[4][4];
 };
 
-// Stores a product in the world matrix (descriptive name).
-static inline void setWorld(tMatrixBy8& world, const t4Matrix& product)
+// An instance's sphere tree and collision mesh for one of its model's meshes (SSX Tricky's names).
+static inline bxSphereTree* getMeshTree(cCourseData* table, const tInstanceRecord* inst, int mesh)
 {
-    t4Matrix copy = product;
-    world = *reinterpret_cast<const tMatrixBy8*>(&copy);
+    int index = inst->UnknownF4;
+    ASSERT(index >= 0);
+    return &table->SphereTrees[index].Trees[mesh];
+}
+static inline const tPolyModelMesh* getMeshPolyModel(cCourseData* table, const tInstanceRecord* inst, int mesh)
+{
+    int index = *reinterpret_cast<const short*>(reinterpret_cast<const char*>(inst) + 0xF2);
+    ASSERT(index >= 0);
+    return &table->PolyModelMeshes[index].Meshes[mesh];
+}
+// A matrix from a file, checked to be aligned (descriptive name).
+static inline t4Matrix* checkMatrix(t4Matrix* m)
+{
+    ASSERT((reinterpret_cast<unsigned int>(m) & 0xF) == 0);
+    return m;
 }
 
 // The nearest hit on one instance's model, mesh by mesh (Tricky's func_0025BF48). The model is this game's.
-// 88.50%: which stack slots the matrix products share, and with them the registers
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst)
 {
     int method = *reinterpret_cast<const short*>(&inst->m_iMaterialBlock);
     if (method != 3 && method != 1 && method != 2) {
         return -1.0f;
     }
-    ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Unknown018 + inst->UnknownCC * 8);
+    ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();
     float best = 1.0e20f;
@@ -272,28 +284,29 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     for (int i = 0; i < model->NumMeshes; i++) {
         tCourseModelMesh* mesh = meshes[i];
         if (model->Unknown0C != 0.0f) {
-            t4Matrix inverse;
             if (mesh->Data) {
                 cControllerNode* node = inst->m_pActiveNode;
                 if (node && ((*reinterpret_cast<int*>(reinterpret_cast<char*>(node) + 0x14) >> 8) & 1)) {
                     if (node->hasBounds()) {
-                        static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(inverse);
+                        t4Matrix own;
+                        static_cast<cNodeTransform*>(static_cast<void*>(inst->m_pActiveNode))->getTransform(own);
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
-                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(inverse * *anim));
+                        ASSERT(anim);
+                        world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(own * *anim));
                     } else {
                         t4Matrix* anim = asAnimObject(*inst->m_pActiveNode).getFrameMatrix(frame++);
+                        ASSERT(anim);
                         world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                     }
                 } else {
-                    t4Matrix* anim = reinterpret_cast<t4Matrix*>(
-                        getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++));
-                    ASSERT((reinterpret_cast<unsigned int>(anim) & 0xF) == 0);
+                    t4Matrix* anim = checkMatrix(reinterpret_cast<t4Matrix*>(getMeshData(reinterpret_cast<tMdrModelFile*>(model), frame++)));
+                    ASSERT(anim);
                     world = reinterpret_cast<const tMatrixBy8&>(static_cast<const t4Matrix&>(*root * *anim));
                 }
             } else {
                 world = *reinterpret_cast<const tMatrixBy8*>(root);
             }
-            inverse = *reinterpret_cast<const t4Matrix*>(&world);
+            t4Matrix inverse = *reinterpret_cast<const t4Matrix*>(&world);
             invertRigid(inverse);
             if (i != 0) {
                 test->UnTransform();
@@ -307,12 +320,10 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
         if (method == 2) {
             hit = test->IsBoxInt(mesh->Min, mesh->Max, &point, &normal, &t);
         } else if (method == 3) {
-            tree = &table->SphereTrees[inst->UnknownF4].Trees[i];
+            tree = getMeshTree(table, inst, i);
             hit = test->IsSphTreeInt(tree, &point, &normal, &t);
         } else {
-            const tPolyModelMesh* polyMesh =
-                &table->PolyModelMeshes[*reinterpret_cast<const short*>(reinterpret_cast<const char*>(inst) + 0xF2)]
-                     .Meshes[i];
+            const tPolyModelMesh* polyMesh = getMeshPolyModel(table, inst, i);
             hit = test->IsMeshInt(polyMesh, mesh->Flags & 1, &point, &normal, &t);
         }
         if (hit) {
@@ -320,11 +331,11 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal)) {
                 info->Ipos = *reinterpret_cast<const t4Matrix*>(&world) * point;
                 info->Inorm = *reinterpret_cast<const t4Matrix*>(&world) * normal;
-                if (getSurfaceType(inst) != -1) {
-                    if (model->Unknown0C == 0.0f) {
-                        info->HitType = tUnknown2E0_0;
-                    } else {
+                if (~getSurfaceType(inst) != 0) {
+                    if (model->Unknown0C != 0.0f) {
                         info->HitType = tUnknown2E0_2;
+                    } else {
+                        info->HitType = tUnknown2E0_0;
                     }
                     info->Stype = getSurfaceType(inst);
                 } else {
@@ -333,6 +344,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
                 }
                 reinterpret_cast<tCourseHit*>(info)->Inst = inst->UnknownC0;
                 info->SphTree = tree;
+                ASSERT(inst);
                 if (ideal < 0.0f) {
                     test->UnTransform();
                     return t;
