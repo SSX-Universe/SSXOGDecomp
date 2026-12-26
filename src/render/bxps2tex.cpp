@@ -1397,7 +1397,7 @@ void cPS2DrawStateMan::Clear()
     CurrentTextureA = -1;
     CurrentTextureB = -1;
     CurrentTexStateValid = false;
-    CurrentStateValid = false;
+    CurrentStateValid = kFalse;
     CurrentDrawState = 0;
     SetDefaultState(&Current);
     NumViewStates = 0;
@@ -1467,7 +1467,7 @@ void cPS2DrawStateMan::SelectTexState()
         if (hasTextures(node, CurrentTextureA, CurrentTextureB)) {
             CurrentTexState = node;
             CurrentTexStateValid = true;
-            CurrentStateValid = false;
+            CurrentStateValid = kFalse;
             return;
         }
     }
@@ -1480,14 +1480,12 @@ void cPS2DrawStateMan::SelectTexState()
     added->DrawStates = 0;
     CurrentTexState = added;
     CurrentTexStateValid = true;
-    CurrentStateValid = false;
+    CurrentStateValid = kFalse;
 }
 #endif
 
 INCLUDE_ASM("render/bxps2tex", SelectDrawState__16cPS2DrawStateMani);
-// 99.6%: two loads of the current state come out the other way round
 #ifdef SKIP_ASM
-// 99.57%: checked against the assembly; the behaviour is the same; the order of the new node's stores
 // Makes the draw state node of the current state current: one already queued with the current textures, or a new one.
 // A linked node (linked != 0) hangs off the last node instead of being sorted on its own.
 void cPS2DrawStateMan::SelectDrawState(int linked)
@@ -1499,10 +1497,10 @@ void cPS2DrawStateMan::SelectDrawState(int linked)
     tDrawStateNode* last = CurrentDrawState;
     tDrawStateNode* first = CurrentTexState->DrawStates;
     for (tDrawStateNode* node = first; node != 0; node = node->Next) {
-        if (isSameDrawState(&node->State, &Current) && node->Unknown5C == 0 && node->Unknown44 == CurrentUnknown1C &&
+        if (isSameDrawState(&node->State, &Current) && !node->Unknown5C && node->Unknown44 == CurrentUnknown1C &&
             node->Unknown48 == CurrentUnknown20) {
             CurrentDrawState = node;
-            CurrentStateValid = true;
+            CurrentStateValid = kTrue;
             return;
         }
     }
@@ -1512,17 +1510,17 @@ void cPS2DrawStateMan::SelectDrawState(int linked)
     CurrentTexState->DrawStates = added;
     added->State = Current;
     added->Unknown44 = CurrentUnknown1C;
-    added->Unknown60 = 0;
-    added->TexState = CurrentTexState;
-    added->Unknown48 = CurrentUnknown20;
     added->ChainStart = 0;
+    added->Unknown48 = CurrentUnknown20;
+    added->Unknown5C = static_cast<tBool>(linked);
     added->ChainEnd = 0;
-    added->Unknown5C = linked;
+    added->Unknown60 = 0;
     CurrentDrawState = added;
-    CurrentStateValid = true;
+    CurrentStateValid = kTrue;
+    added->TexState = CurrentTexState;
     if (linked && last) {
         last->Unknown60 = added;
-        last->Unknown5C = 1;
+        last->Unknown5C = kTrue;
     } else {
         int key = getSortKey();
         added->SortKey = key;
@@ -1559,7 +1557,7 @@ void cPS2DrawStateMan::SelectViewState(const tDeferViewState& view)
     ViewStates[NumViewStates].CurrentNetMatrix = view.CurrentNetMatrix;
     ViewStates[NumViewStates].ScreenScale = view.ScreenScale;
     ViewStates[NumViewStates].ScreenOffset = view.ScreenOffset;
-    CurrentStateValid = false;
+    CurrentStateValid = kFalse;
     CurrentUnknown1C = NumViewStates;
     NumViewStates++;
 }
@@ -1578,7 +1576,7 @@ void cPS2DrawStateMan::SetScissor(const tWindowRect* window)
     Windows[index].H = window->H;
     CurrentUnknown20 = index;
     NumWindows++;
-    CurrentStateValid = false;
+    CurrentStateValid = kFalse;
 }
 #endif
 
@@ -1603,71 +1601,71 @@ void cPS2DrawStateMan::setState(const tRenderState& state)
 {
     if (state.AlphaSort != Current.AlphaSort) {
         Current.AlphaSort = state.AlphaSort;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.AlphaSortKey != Current.AlphaSortKey) {
         Current.AlphaSortKey = state.AlphaSortKey;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.DrawLayer != Current.DrawLayer) {
         Current.DrawLayer = state.DrawLayer;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.Shader != Current.Shader) {
         Current.Shader = state.Shader;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.Program != Current.Program) {
         Current.Program = state.Program;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.BlendMode1 != Current.BlendMode1) {
         Current.BlendMode1 = state.BlendMode1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.TextureClamp1 != Current.TextureClamp1) {
         Current.TextureClamp1 = state.TextureClamp1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.DepthMask1 != Current.DepthMask1) {
         Current.DepthMask1 = state.DepthMask1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.DepthTest1 != Current.DepthTest1) {
         Current.DepthTest1 = state.DepthTest1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.AlphaTest1 != Current.AlphaTest1) {
         Current.AlphaTest1 = state.AlphaTest1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.AlphaReference1 != Current.AlphaReference1) {
         Current.AlphaReference1 = state.AlphaReference1;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.BlendMode2 != Current.BlendMode2) {
         Current.BlendMode2 = state.BlendMode2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.TextureClamp2 != Current.TextureClamp2) {
         Current.TextureClamp2 = state.TextureClamp2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.DepthMask2 != Current.DepthMask2) {
         Current.DepthMask2 = state.DepthMask2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.DepthTest2 != Current.DepthTest2) {
         Current.DepthTest2 = state.DepthTest2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.AlphaTest2 != Current.AlphaTest2) {
         Current.AlphaTest2 = state.AlphaTest2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
     if (state.AlphaReference2 != Current.AlphaReference2) {
         Current.AlphaReference2 = state.AlphaReference2;
-        CurrentStateValid = false;
+        CurrentStateValid = kFalse;
     }
 }
 #endif
