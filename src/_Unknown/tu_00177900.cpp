@@ -2565,25 +2565,31 @@ int cFE3DCharCustScreen::isChoiceLocked()
 
 INCLUDE_ASM("_Unknown/tu_00177900", initBoardObjectValues__Fv);
 #ifdef SKIP_ASM
-// 47.6%: checked against the assembly; the same values; retail stores the vectors float by float, ours copies them
-// whole
+// Descriptive name. Retail stores the four floats one by one here.
+static inline void setVector(t4Vector& v, float x, float y, float z, float w)
+{
+    v.Vector.X = x;
+    v.Vector.Y = y;
+    v.Vector.Z = z;
+    v.Vector.W = w;
+}
 // Sets up the board object's three start positions and the three colours it is lit with.
 void initBoardObjectValues()
 {
-    D_002C8020 = t4Vector(-30.0f, 200.0f, -100.0f, 1.0f);
-    D_002C8030 = t4Vector(-30.0f, 250.0f, -100.0f, 1.0f);
-    D_002C8040 = t4Vector(-100.0f, 200.0f, -100.0f, 1.0f);
-    D_002C8050 = t4Vector(-100.0f, 250.0f, -100.0f, 1.0f);
-    D_002C8060.R = 1.0f;
-    D_002C8010 = t4Vector(-100.0f, 135.0f, -100.0f, 1.0f);
-    D_002C8060.G = 0.9645f;
-    D_002C8060.B = 0.0f;
-    D_002C8070.R = 1.0f;
-    D_002C8070.G = 0.4746f;
-    D_002C8070.B = 0.0f;
     D_002C8080.R = 1.0f;
     D_002C8080.G = 0.0758f;
     D_002C8080.B = 0.002f;
+    D_002C8070.R = 1.0f;
+    D_002C8070.G = 0.4746f;
+    D_002C8070.B = 0.0f;
+    D_002C8060.R = 1.0f;
+    D_002C8060.G = 0.9645f;
+    D_002C8060.B = 0.0f;
+    setVector(D_002C8050, -100.0f, 250.0f, -100.0f, 1.0f);
+    setVector(D_002C8040, -100.0f, 200.0f, -100.0f, 1.0f);
+    setVector(D_002C8030, -30.0f, 250.0f, -100.0f, 1.0f);
+    setVector(D_002C8020, -30.0f, 200.0f, -100.0f, 1.0f);
+    setVector(D_002C8010, -100.0f, 135.0f, -100.0f, 1.0f);
 }
 #endif
 
