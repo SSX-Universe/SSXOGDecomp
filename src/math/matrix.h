@@ -242,6 +242,7 @@ struct __attribute__((aligned(16))) t4Matrix {
     // Moves the last row to this * v (PSP name).
     void translate(const t4Vector& v)
     {
+        ASSERT(v.Vector.W == 1.0f); // inferred: the comparison is left in the code
         asm volatile("lqc2 $vf4, 0x0(%0)\n"
                      "lqc2 $vf5, 0x10(%0)\n"
                      "lqc2 $vf6, 0x20(%0)\n"

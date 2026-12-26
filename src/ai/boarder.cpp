@@ -647,9 +647,11 @@ void cBoarder::update()
         RailBoardTolScale.update();
 
         const tSurfData* surface = surfaceOf(D_002852F8.getGame()->SnowCache, SurfaceType);
-        float target = 0.0f;
+        float target;
         if (MotionState == MS_Ground) {
             target = surface->RideHeight;
+        } else {
+            target = 0.0f;
         }
         RideHeight = rateslide(RideHeight, target, 100.0f / 60.0f);
         float angle = 0.0f;

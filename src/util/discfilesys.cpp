@@ -104,24 +104,24 @@ extern "C" {
 // Not named yet, in units that are not split.
 void SYNCTASK_add(void* handler, int a, int b);
 void SYNCTASK_del(void* handler);
-void func_002479D0(void (*handler)(int reason));
-void func_00247B40(int type, void* stack, int size);
+int func_002479D0(void (*handler)(int reason));
+int func_00247B40(int type, void* stack, int size);
 int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
-void func_002489E8(void* clock);
-void func_00248E00();
+int func_002489E8(void* clock);
+int func_00248E00();
 int func_00248F88(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
 int func_00249218(int mode);
 int func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
 int func_002497E0();          // the drive's error
-void func_00264600(int semaphore);
+int func_00264600(int semaphore);
 void iSignalSema(int semaphore);
 void WaitSema(int semaphore); // waits for it
 int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int operation);
-void func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
+int func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
 void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
@@ -357,16 +357,16 @@ void discReadThread()
 
 INCLUDE_ASM("util/discfilesys", recoverDiscRead__Fv);
 #ifdef SKIP_ASM
-// 98.90%: retail keeps the last delay loop's count (0xFFFFF) in a saved register across the sector loop; ours loads it
-// inside. Tried the loop forms, int and long counters and an inline delay function.
+// 99.2%: checked against the assembly; the behaviour is the same; one register at the end differs
 // Waits for the drive after a read has timed out, reads the rest sector by sector and starts the drive's
 // interrupt and the thread again.
 int recoverDiscRead()
 {
     long delay = 0x8000;
+    long i;
     for (;;) {
         delay <<= 1;
-        for (long i = 0; i < delay; i++) {}
+        for (i = 0; i < delay; i++) {}
         FlushCache(0);
         func_002479D0(0);
         func_00249218(0);
@@ -376,8 +376,7 @@ int recoverDiscRead()
             int error = func_002497E0();
             FlushCache(0);
             if (!error) {
-                for (long i = 0; i < delay; i++) {}
-                long wait = 0xFFFFF;
+                for (i = 0; i < delay; i++) {}
                 while (gDisc.Read.Sectors) {
                     func_00249410(0);
                     func_002486D0(gDisc.Read.Sector, 1,
@@ -387,7 +386,7 @@ int recoverDiscRead()
                     int busy = 0;
                     do {
                         busy = func_00248F88(1);
-                        for (long i = 0; i < 0x100000; i++) {}
+                        for (i = 0; i < 0x100000; i++) {}
                     } while (busy);
                     if (func_002497E0()) {
                         break;
@@ -496,16 +495,16 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
 
 INCLUDE_ASM("util/discfilesys", findDiscFileIndex__FPCciPi);
 #ifdef SKIP_ASM
-// 95.1%: retail tests the first character through the pointer it then steps.
+// 98.1%: checked against the assembly; the behaviour is the same; $v0 and $v1 exchanged at the first test
 // Looks a file up by name; index is its place in the table, counted from 1.
 int findDiscFileIndex(const char* name, int unused, int* index)
 {
     char path[0x40];
-    path[0] = '/';
-    const char* src = name + 1;
-    if (*name != '/') {
+    const char* src = name;
+    if (*src++ != '/') {
         src = name;
     }
+    path[0] = '/';
     char* dest = path + 1;
     for (; *src; src++, dest++) {
         if (*src == '\\') {

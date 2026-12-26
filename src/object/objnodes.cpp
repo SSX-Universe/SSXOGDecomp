@@ -22,6 +22,12 @@ extern "C" unsigned int fptoui(float value);
 extern cMenuSys gMenuSystem;
 // The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
 struct tFenceShort2 {
+    tFenceShort2() {}
+    tFenceShort2(short x, short y)
+    {
+        X = x;
+        Y = y;
+    }
     short X, Y;
 };
 struct tFenceShort3 {
@@ -35,8 +41,9 @@ struct tFenceSourceMesh {
     char* Data;
 };
 struct tFenceSourceModel {
-    char Unknown00[0x10];
-    float Scale[3];
+    int NumMeshes; // 1 for a fence
+    char Unknown04[0xC];
+    t3Vector Scale;
     char Unknown1C[8];
     tFenceSourceMesh* Meshes[1];
 };
@@ -50,8 +57,8 @@ extern c2DRender gShapeRenderer;
 
 class cCourseData;
 extern cCourseData gCourseData; // the course data
-void listGroupsNear(cCourseData* course, const t4Vector* position, int count);
-extern "C" void clipGroups(cCourseData* course, const t4Vector* position, float range);
+void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
+extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
 void drawPatchesInView(cCourseData* course);
 void drawCourseModels(cCourseData* course);
 void func_001E84F8(cCourseData* course);
@@ -279,8 +286,8 @@ void cTerrainObjNode::render()
             range = conf->SplitFarClip;
         }
     }
-    listGroupsNear(&gCourseData, position, 4);
-    clipGroups(&gCourseData, position, range);
+    listGroupsNear(&gCourseData, *position, 4);
+    clipGroups(&gCourseData, *position, range);
     drawPatchesInView(&gCourseData);
 }
 #endif
@@ -431,92 +438,72 @@ tFenceMesh::~tFenceMesh()
 
 INCLUDE_ASM("object/objnodes", init__10tFenceMeshP15tInstanceRecordP8t4VectorT2);
 #ifdef SKIP_ASM
-// 62.68%: checked against the assembly; the behaviour is the same; registers, the stack layout and the loops'
-// induction variables differ.
 // Takes the instance's mesh (a patch with four corners) apart: sixteen points along each of its two edges, and the
-// texture coordinates and normals of seventeen columns in the fence's own packet data.
+// texture coordinates and normals of seventeen columns in the fence's own packet data. The match needs mesh, uv,
+// normals and n to be the same variables in both parts, and the last loops to count down.
 void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 {
-    char* file = cMdrModel::File;
+    tFenceSourceModel* file = reinterpret_cast<tFenceSourceModel*>(File);
     // the course's table of models is at 0x299CE0
     tFenceSourceModel* model = (*reinterpret_cast<tFenceSourceEntry**>(reinterpret_cast<char*>(&gCourseData) + 0x18))
         [inst->UnknownCC].Model;
+    ASSERT(model->NumMeshes == 1);
     tFenceSourceMesh* mesh = model->Meshes[0];
-    reinterpret_cast<tFenceSourceModel*>(file)->Scale[0] = model->Scale[0];
+    file->Scale = model->Scale;
     Unknown34 = mesh->Material;
     Unknown38 = mesh->Unknown28;
-    reinterpret_cast<tFenceSourceModel*>(file)->Scale[1] = model->Scale[1];
-    reinterpret_cast<tFenceSourceModel*>(file)->Scale[2] = model->Scale[2];
-    const char* source = mesh->Data;
-    const short* uv = reinterpret_cast<const short*>(source + 0xA0);
-
-    float uvA[16][2];
-    float uvB[16][2];
-    uvA[0][0] = uv[0];
-    uvA[0][1] = uv[1];
-    uvB[0][0] = uv[2];
-    uvB[0][1] = uv[3];
-    uvA[15][0] = uv[4];
-    uvA[15][1] = uv[5];
-    uvB[15][0] = uv[6];
-    uvB[15][1] = uv[7];
-    float stepA[2] = { (uvA[15][0] - uvA[0][0]) * (1.0f / 15.0f), (uvA[15][1] - uvA[0][1]) * (1.0f / 15.0f) };
-    float stepB[2] = { (uvB[15][0] - uvB[0][0]) * (1.0f / 15.0f), (uvB[15][1] - uvB[0][1]) * (1.0f / 15.0f) };
-
-    const short* normals = reinterpret_cast<const short*>(source + 0xE0);
-    t4Vector first(normals[0], normals[1], normals[2], 1.0f);
-    t4Vector second(normals[9], normals[10], normals[11], 1.0f);
+    ASSERT(mesh->Unknown2C == 400);
+    tFenceShort2* uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
+    int n;
+    t2Vector uvB[16];
+    t2Vector uvA[16];
+    uvB[0] = t2Vector(uv[1].X, uv[1].Y);
+    uvA[0] = t2Vector(uv[0].X, uv[0].Y);
+    uvB[15] = t2Vector(uv[3].X, uv[3].Y);
+    uvA[15] = t2Vector(uv[2].X, uv[2].Y);
+    t2Vector stepB = (uvB[15] - uvB[0]) * (1.0f / 15.0f);
+    t2Vector stepA = (uvA[15] - uvA[0]) * (1.0f / 15.0f);
+    tFenceShort3* normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0xE0);
+    const tFenceShort3* normalA = normals;
+    const tFenceShort3* normalB = normals + 1;
+    t4Vector first(normals[0].X, normals[0].Y, normals[0].Z, 1.0f);
+    t4Vector second(normals[3].X, normals[3].Y, normals[3].Z, 1.0f);
     Unknown40 = !(first + second); // of length 1 over all four parts, w (2) included
 
-    const short* corners =
-        reinterpret_cast<const short*>(mesh->Data + 0x110);
+    const short* corners = reinterpret_cast<const short*>(mesh->Data + 0x110);
     top[0] = t4Vector(corners[3], corners[4], corners[5], 1.0f);
     base[0] = t4Vector(corners[0], corners[1], corners[2], 1.0f);
     top[15] = t4Vector(corners[9], corners[10], corners[11], 1.0f);
     base[15] = t4Vector(corners[6], corners[7], corners[8], 1.0f);
-    t4Vector topStep = (top[15] - top[0]) * (1.0f / 15.0f);
-    t4Vector baseStep = (base[15] - base[0]) * (1.0f / 15.0f);
+    t4Vector topStep = top[15] - top[0];
+    t4Vector baseStep = base[15] - base[0];
+    topStep *= 1.0f / 15.0f;
+    baseStep *= 1.0f / 15.0f;
     for (int i = 0; i < 14; i++) {
         top[i + 1] = top[i] + topStep;
         base[i + 1] = base[i] + baseStep;
-        uvB[i + 1][0] = uvB[i][0] + stepB[0];
-        uvB[i + 1][1] = uvB[i][1] + stepB[1];
-        uvA[i + 1][0] = uvA[i][0] + stepA[0];
-        uvA[i + 1][1] = uvA[i][1] + stepA[1];
+        uvB[i + 1] = uvB[i] + stepB;
+        uvA[i + 1] = uvA[i] + stepA;
     }
 
     // The packet data of the fence's own copy: two strips, of 12 columns and of 5 that share one.
-    char* data = reinterpret_cast<tFenceSourceModel*>(file)->Meshes[0]->Data;
-    short* outUV = reinterpret_cast<short*>(data + 0xA0);
-    char* outNormal = data + 0x160;
-    const char* normalA = source + 0xE0;
-    const char* normalB = source + 0xE6;
-    int column;
-    for (column = 0; column < 12; column++) {
-        tFenceShort2 pair;
-        pair.X = static_cast<short>(uvA[column][0]);
-        pair.Y = static_cast<short>(uvA[column][1]);
-        *reinterpret_cast<tFenceShort2*>(outUV) = pair;
-        pair.X = static_cast<short>(uvB[column][0]);
-        pair.Y = static_cast<short>(uvB[column][1]);
-        *reinterpret_cast<tFenceShort2*>(outUV + 2) = pair;
-        outUV += 4;
-        *reinterpret_cast<tFenceShort3*>(outNormal) = *reinterpret_cast<const tFenceShort3*>(normalA);
-        *reinterpret_cast<tFenceShort3*>(outNormal + 6) = *reinterpret_cast<const tFenceShort3*>(normalB);
-        outNormal += 12;
+    int c;
+    mesh = file->Meshes[0];
+    uv = reinterpret_cast<tFenceShort2*>(mesh->Data + 0xA0);
+    normals = reinterpret_cast<tFenceShort3*>(mesh->Data + 0x160);
+    for (n = 11, c = 0; n >= 0; n--, c++) {
+        uv[0] = tFenceShort2(static_cast<short>(uvA[c].Vector.X), static_cast<short>(uvA[c].Vector.Y));
+        uv[1] = tFenceShort2(static_cast<short>(uvB[c].Vector.X), static_cast<short>(uvB[c].Vector.Y));
+        uv += 2;
+        *normals++ = *normalA;
+        *normals++ = *normalB;
     }
-    for (column = 11; column < 16; column++) {
-        tFenceShort2 pair;
-        pair.X = static_cast<short>(uvA[column][0]);
-        pair.Y = static_cast<short>(uvA[column][1]);
-        *reinterpret_cast<tFenceShort2*>(outUV) = pair;
-        pair.X = static_cast<short>(uvB[column][0]);
-        pair.Y = static_cast<short>(uvB[column][1]);
-        *reinterpret_cast<tFenceShort2*>(outUV + 2) = pair;
-        outUV += 4;
-        *reinterpret_cast<tFenceShort3*>(outNormal) = *reinterpret_cast<const tFenceShort3*>(normalA);
-        *reinterpret_cast<tFenceShort3*>(outNormal + 6) = *reinterpret_cast<const tFenceShort3*>(normalB);
-        outNormal += 12;
+    for (n = 4, c = 11; n >= 0; n--, c++) {
+        uv[0] = tFenceShort2(static_cast<short>(uvA[c].Vector.X), static_cast<short>(uvA[c].Vector.Y));
+        uv[1] = tFenceShort2(static_cast<short>(uvB[c].Vector.X), static_cast<short>(uvB[c].Vector.Y));
+        uv += 2;
+        *normals++ = *normalA;
+        *normals++ = *normalB;
     }
 }
 #endif

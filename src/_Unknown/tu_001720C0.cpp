@@ -1556,30 +1556,13 @@ cFE3DGamePopup::~cFE3DGamePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DGamePopupi);
 #ifdef SKIP_ASM
-// 66.85%: checked against the assembly; the behaviour is the same; the gains are reached through other registers
-// and the clamps are laid out another way
-// The game options popup's input: applies the brightness slider as the screen's colour gain.
+// The game options popup's input: applies the brightness slider. The screen's colour is read before and put back.
 int cFE3DGamePopup::input(int buttons)
 {
     int result = cFE3DPopup::input(buttons);
-    unsigned int* gain = reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x22C);
-    tRGB colour;
-    colour.R = gain[0] * (1.0f / 128.0f);
-    colour.G = gain[1] * (1.0f / 128.0f);
-    colour.B = gain[2] * (1.0f / 128.0f);
-    float brightness = *Unknown194.Value + 0.5f;
-    if (brightness < 0.0f) {
-        brightness = 0.0f;
-    } else if (brightness > 2.0f) {
-        brightness = 2.0f;
-    }
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(&D_002913B0) + 0x23C) = brightness;
-    float red = colour.R < 0.0f ? 0.0f : (colour.R > 1.0f ? 1.0f : colour.R);
-    gain[0] = static_cast<unsigned int>(red * 128.0f);
-    float green = colour.G < 0.0f ? 0.0f : (colour.G > 1.0f ? 1.0f : colour.G);
-    gain[1] = static_cast<unsigned int>(green * 128.0f);
-    float blue = colour.B < 0.0f ? 0.0f : (colour.B > 1.0f ? 1.0f : colour.B);
-    gain[2] = static_cast<unsigned int>(blue * 128.0f);
+    tRGB colour = D_002913B0.GetRGBScale();
+    D_002913B0.SetFilterBrightness(*Unknown194.Value + 0.5f);
+    D_002913B0.SetRGBScale(colour);
     return result;
 }
 #endif

@@ -280,13 +280,6 @@ void cBoarder::updateLeanOffset()
 
 INCLUDE_ASM("ai/boarderground", updateSkeleton__8cBoarder);
 #ifdef SKIP_ASM
-// 99.9%: checked against the assembly; the two factors of the height are loaded in the other order.
-// Descriptive name: moves a matrix along its own axes; the vector must be a point.
-static inline void translate(t4Matrix& matrix, const t4Vector& v)
-{
-    ASSERT(v.w() == 1.0f);
-    matrix.translate(v);
-}
 // Descriptive name: sets a matrix's position, one component at a time.
 static inline void setOffset(t4Matrix& matrix, const t4Vector& offset)
 {
@@ -306,11 +299,13 @@ void cBoarder::updateSkeleton()
     if (SpinAngle != 0.0f || FlipAngle != 0.0f) {
         const tRiderModelPose* pose = &Model.Unknown3E30[0];
         const t3Vector* offset = reinterpret_cast<const t3Vector*>(reinterpret_cast<const char*>(pose) + 0x230);
-        float height = offset->Vector.Z * pose->Unknown240.x;
-        translate(RiderMatrix, t4Vector(0.0f, 0.0f, height, 1.0f));
+        float up = offset->Vector.Z;
+        float height = pose->Unknown240.x;
+        height *= up;
+        RiderMatrix.translate(t4Vector(0.0f, 0.0f, height, 1.0f));
         RiderMatrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), SpinAngle);
         RiderMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), FlipAngle);
-        translate(RiderMatrix, t4Vector(0.0f, 0.0f, -height, 1.0f));
+        RiderMatrix.translate(t4Vector(0.0f, 0.0f, -height, 1.0f));
     }
 
     const tRiderModelPose* pose = &Model.Unknown3E30[0];
@@ -334,7 +329,7 @@ void cBoarder::updateSkeleton()
             }
             t4Vector first;
             t4Vector second;
-            translate(RiderMatrix, place);
+            RiderMatrix.translate(place);
             Model.poseBoard(&BoardMatrix);
             if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown60) {
                 if (static_cast<unsigned int>(MotionState - 2) < 2) {
@@ -362,7 +357,7 @@ void cBoarder::updateSkeleton()
                 Model.poseRider(&RiderMatrix, &first, &second);
             }
         } else {
-            translate(RiderMatrix, place);
+            RiderMatrix.translate(place);
             Model.poseBody(&RiderMatrix);
             Model.poseBoard(&BoardMatrix);
         }
@@ -430,8 +425,7 @@ void cBoarder::poseBoard(t4Matrix& matrix, float)
         }
         if (ChatterMag > 0.0f) {
             t4Vector raise = t4Vector(0.0f, 0.0f, 0.0f, 1.0f) + GroundNormal * ChatterMag;
-            ASSERT(raise.w() == 1.0f);
-            multiplyInto(matrix.Rows[3], matrix, raise);
+            matrix.translate(raise);
         }
     }
 }

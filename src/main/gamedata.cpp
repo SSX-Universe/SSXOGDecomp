@@ -462,8 +462,8 @@ void cGameData::applyOptions()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
-// 99.24%: differing rows checked against the assembly; the behaviour is the same; the pointers of the slot loop are set up in another
-// order, and one nop (its strings and tables are the same bytes as retail)
+// 99.2%: every instruction is retail's; the report cannot resolve one string's address (0x2AECB0), which the retail
+// listing leaves raw
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);
@@ -487,10 +487,10 @@ void cGameData::resetOptions()
     for (int j = 0; j < 4; j++) {
         Slots[j].Index = -1;
         Slots[j].Unknown08 = -1;
-        Slots[j].Name = 0;
         Slots[j].Record = 0;
         Slots[j].Career = 0;
         Slots[j].Unknown04 = 0;
+        Slots[j].Name = 0;
     }
     for (int k = 0; k < 8; k++) {
         resetProgress(k);
@@ -1996,43 +1996,41 @@ int cGameData::findSlot(int player)
 
 INCLUDE_ASM("main/gamedata", resetProgress__9cGameDatai);
 #ifdef SKIP_ASM
-// 82.4%: checked against the assembly; the behaviour is the same; the loops' induction variables are set up
-// differently
 void cGameData::resetProgress(int rider)
 {
     resetRecord(&gRiderRecords[rider], &Records[rider]);
     tRiderCareer* career = &Careers[rider];
-    int i;
-    for (i = 0; i < 11; i++) {
-        career->Unknown30[i].C = 0;
-        career->Unknown30[i].D = 0;
+    for (int i = 0; i < 11; i++) {
+        career->Unknown30[i].C = kFalse;
+        career->Unknown30[i].D = kFalse;
         career->Unknown30[i].B = 3;
         career->Unknown30[i].A = 3;
     }
-    (*(career->Unknown30 + 0)).D = 1;
-    ASSERT(this);
+    career->Unknown30[0].C = kTrue;
+    career->Unknown30[0].D = kTrue;
     career->SpecialBoard = kSpecialBoardNone;
-    career->Unknown30[0].C = 1;
     career->Unknown04 = 0;
     career->Unknown08 = 0;
     career->Unknown00 = 0;
     career->OpenBoards = 0;
     career->OpenOutfits = 0;
-    for (i = 0; i < 11; i++) {
-        if (gBoardInfo[rider].Courses[i].Unknown00[3] == 0) {
+    for (int i = 0; i < 11; i++) {
+        const tRiderCourseDef* def = &gBoardInfo[rider].Courses[i];
+        if (def->Unknown00[3] == 0) {
             career->OpenBoards |= 1 << i;
         }
     }
-    for (i = 0; i < 4; i++) {
-        if (D_0027DDC0[rider][i].Unknown04 == 0) {
+    for (int i = 0; i < 4; i++) {
+        const tUnknown27DDC0* outfit = &D_0027DDC0[rider][i];
+        if (outfit->Unknown04 == 0) {
             career->OpenOutfits |= 1 << i;
         }
     }
     averageStats(career->Unknown0C, &gRiderRecords[rider].Unknown08);
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
     }
-    for (i = 0; i < 24; i++) {
+    for (int i = 0; i < 24; i++) {
         career->Unknown64[i].B = 0;
         career->Unknown64[i].A = 8;
     }

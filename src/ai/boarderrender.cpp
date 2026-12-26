@@ -85,8 +85,8 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "render/bxshadow.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
-void setLightMats(tLightMats* mats, const t4Vector* a, const t4Vector* b, const t4Vector* c, const t4Vector* d,
-                   const t4Vector* e, const t4Vector* f, const t4Vector* g);
+void setLightMats(tLightMats* mats, const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& d,
+                   const t4Vector& e, const t4Vector& f, const t4Vector& g);
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line in func_00133C20).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
@@ -2294,7 +2294,6 @@ void cBoarderRender::updateLOD()
 
 INCLUDE_ASM("ai/boarderrender", renderEffects__15cBoarderHandler);
 #ifdef SKIP_ASM
-// 99.4%: one branch-likely in the tilt of the view, and the order of two additions before it
 // Descriptive names: two small inlines of the original, inferred.
 static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 {
@@ -2319,9 +2318,12 @@ void cBoarderHandler::renderEffects()
     bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
-        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
-        tGameView* view = game->parseButtons();
+        cGame* game = D_002852F8.getGame();
+        // &game->Views[game->CurrentView], added up in retail's order.
+        tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
+                                                       reinterpret_cast<unsigned int>(game) + 0x90);
         if (view->View.Unknown58 < AnimLean.X) {
+            ASSERT(view);
             view->View.Unknown58 = AnimLean.X;
         }
     }
@@ -2377,10 +2379,10 @@ void cBoarderHandler::renderEffects()
     }
     Model.poseMeshes(2);
     tLightMats lights;
-    setLightMats(&lights, reinterpret_cast<const t4Vector*>(&Ambient),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[0]), reinterpret_cast<const t4Vector*>(&LightColours[0]),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[1]), reinterpret_cast<const t4Vector*>(&LightColours[1]),
-                  reinterpret_cast<const t4Vector*>(&LightDirections[2]), reinterpret_cast<const t4Vector*>(&LightColours[2]));
+    setLightMats(&lights, reinterpret_cast<const t4Vector&>(Ambient),
+                  reinterpret_cast<const t4Vector&>(LightDirections[0]), reinterpret_cast<const t4Vector&>(LightColours[0]),
+                  reinterpret_cast<const t4Vector&>(LightDirections[1]), reinterpret_cast<const t4Vector&>(LightColours[1]),
+                  reinterpret_cast<const t4Vector&>(LightDirections[2]), reinterpret_cast<const t4Vector&>(LightColours[2]));
     if (Opacity < 0.95f) {
         D_00295E90.SetBlendMode(1);
         D_00295E90.SetAlphaSort(0, 0);

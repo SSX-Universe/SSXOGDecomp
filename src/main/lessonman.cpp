@@ -57,9 +57,9 @@ extern const int D_002AA148[3];
 
 const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
 int getUnquotedString(int id);
-void setLightMats(tLightMats* mats, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+void setLightMats(tLightMats* mats, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 void resetWorld(cAIWorld* world);
 
 // The flags of a rider's parts, passed to the loader by value.
@@ -106,29 +106,6 @@ static inline tRacePlayer* lessonDemonstrator(cGameData* table)
     return &table->Roster.Players[1];
 }
 
-// Descriptive names (inlines of the original, inferred from the two asserted depths): the view and matrix stacks.
-static inline void pushView(cUnknown295E90& graphics)
-{
-    ASSERT(graphics.mViewportStackIdx < 3);
-    graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
-    graphics.mViewportStackIdx++;
-}
-
-static inline void pushMatrix(cUnknown295E90& graphics)
-{
-    ASSERT(graphics.mViewStackIdx < 12);
-    graphics.CurrentView[1] = *graphics.CurrentView;
-    graphics.CurrentView++;
-    graphics.mViewStackIdx++;
-}
-
-static inline void popMatrix(cUnknown295E90& graphics)
-{
-    graphics.mViewStackIdx--;
-    graphics.CurrentView--;
-    D_002913B0.setView(*graphics.CurrentView);
-}
-
 static inline cBackdropOverlay* backdrop()
 {
     return static_cast<cBackdropOverlay*>(D_002852F8.getGame()->OverlayMan->getLessonOverlay());
@@ -142,7 +119,7 @@ void PopViewport(cUnknown295E90* graphics);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
-void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
+void func_001BD328(cUnknown295E90* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
@@ -640,26 +617,22 @@ void cLessonMan::changeState(int state)
 
 INCLUDE_ASM("main/lessonman", render__10cLessonMan);
 #ifdef SKIP_ASM
-// 79.3%: the draw state, the graphics manager and this are in other registers, and the offset's copy to the
-//    vector goes through memory once
 void cLessonMan::render()
 {
     if (Unknown3C) {
-        cPS2GraphicsMan* draw = &D_002913B0;
-        cUnknown295E90* graphics = &D_00295E90;
-        float width = draw->FrameWidth;
-        float height = draw->FrameHeight;
-        pushView(*graphics);
-        graphics->SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
+        float width = D_002913B0.FrameWidth;
+        float height = D_002913B0.FrameHeight;
+        D_00295E90.pushView();
+        D_00295E90.SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
                                 height * 0.3933350443840027f);
-        func_00131958(graphics, 0.37021636962890625f, 10.0f, 100000.0f);
-        pushMatrix(*graphics);
+        func_00131958(&D_00295E90, 0.37021636962890625f, 10.0f, 100000.0f);
+        D_00295E90.pushMatrix();
         t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
-        func_001BD328(graphics, &vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
+        func_001BD328(&D_00295E90, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
         t4Matrix matrix;
         reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
         tLessonModelView* view = reinterpret_cast<tLessonModelView*>(Rider);
-        const t3Vector& offset = view->Scale * view->Offset;
+        t3Vector offset = view->Scale * view->Offset;
         vector.Vector.X = offset.Vector.X;
         vector.Vector.Y = offset.Vector.Y;
         vector.Vector.Z = offset.Vector.Z;
@@ -667,29 +640,28 @@ void cLessonMan::render()
         matrix.translate(vector);
         Rider->Model.poseBody(&matrix);
         Rider->Model.poseMeshes(2);
-        func_00131838(graphics);
-        int layer = draw->State.DrawLayer;
-        graphics->SetBlendMode(0);
-        graphics->SetDrawLayer(3);
+        func_00131838(&D_00295E90);
+        int layer = D_00295E90.getDrawLayer();
+        D_00295E90.SetBlendMode(0);
+        D_00295E90.SetDrawLayer(3);
+        float level = 0.4f;
+        float brightness = 1.0f;
         tLightMats lights;
-        t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
-        t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector direction1(0.707f, -0.707f, 0.0f, 0.0f);
-        t4Vector colour1(0.0f, 1.0f, 1.0f, 1.0f);
-        t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-        setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-        draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+        setLightMats(&lights, t4Vector(1.0f, level, level, level), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.707f, -0.707f, 0.0f, 0.0f),
+                     t4Vector(0.0f, brightness, brightness, brightness), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        D_002913B0.SetLightMats(lights);
         Rider->Model.drawParts(0);
         Rider->Model.drawBlended();
-        graphics->SetDrawLayer(layer);
-        popMatrix(*graphics);
-        PopViewport(graphics);
-        draw->SetVu1Program(0, 0);
-        func_00131838(graphics);
+        D_00295E90.SetDrawLayer(layer);
+        D_00295E90.popMatrix();
+        PopViewport(&D_00295E90);
+        D_002913B0.SetVu1Program(0, 0);
+        func_00131838(&D_00295E90);
     }
 }
+
 #endif
 
 INCLUDE_ASM("main/lessonman", drawOverlay__10cLessonManP14cScreenOverlay);

@@ -569,12 +569,12 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", listGroupsNear__FP11cCourseDataPC8t4Vectori);
+INCLUDE_ASM("world/coursedata", listGroupsNear__FP11cCourseDataRC8t4Vectori);
 #ifdef SKIP_ASM
 // 83.3%: checked against the assembly; the behaviour is the same; retail loads the position's y before its x, and
 // its four limits are selected the other way round.
 // Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
-void listGroupsNear(cCourseData* obj, const t4Vector* position, int count)
+void listGroupsNear(cCourseData* obj, const t4Vector& position, int count)
 {
     int minX = 0x7FFFFFFF;
     int minY = 0x7FFFFFFF;
@@ -582,8 +582,8 @@ void listGroupsNear(cCourseData* obj, const t4Vector* position, int count)
     int maxY = 0;
     obj->clearGroups();
     tWorldHeader* header = gCourseData.Header;
-    float viewX = position->Vector.X;
-    float viewY = position->Vector.Y;
+    float viewX = position.Vector.X;
+    float viewY = position.Vector.Y;
     int x = EA::Math::floatToInt((viewX - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
     int y = EA::Math::floatToInt((viewY - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
     int lowX = x - count;

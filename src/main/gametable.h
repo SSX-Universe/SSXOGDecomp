@@ -1,6 +1,8 @@
 #ifndef MAIN_GAMETABLE_H
 #define MAIN_GAMETABLE_H
 
+#include "common.h"
+
 // The game-data table gGameData, this game's layout (SSX Tricky's cGameData, its D_0032B390): the one
 // declaration of the class, included by every unit that reads it (src/main/gamedata.h includes it too). Each file
 // declares `extern cGameData gGameData;` itself. Only what decompiled code uses is declared.
@@ -98,15 +100,15 @@ struct tRiderRecord {
 
 // Four bytes a rider has for each course.
 struct tRiderCourseBytes {
-    /* 0x0 */ unsigned char A;
-    /* 0x1 */ unsigned char B;
-    /* 0x2 */ unsigned char C;
-    /* 0x3 */ unsigned char D;
+    /* 0x0 */ unsigned int A : 8;
+    /* 0x1 */ unsigned int B : 8;
+    /* 0x2 */ tBool C : 8;
+    /* 0x3 */ tBool D : 8;
 };
 
 struct tRiderShorts {
-    /* 0x0 */ short A;
-    /* 0x2 */ short B;
+    /* 0x0 */ int A : 16;
+    /* 0x2 */ int B : 16;
 };
 
 // What the game keeps for each of the eight riders (0xC4 bytes at 0xCC).

@@ -89,29 +89,24 @@ extern const char D_002B70C0[];
 extern const char D_002B73B0[];
 
 
-// Descriptive names: a transformed vertex as the GS takes it. The colour's four words are alpha, red, green and
-// blue in that order (tVertexColour names them one out).
-static inline unsigned long packColour(const tVertexColour& colour)
+// The bits of a float (SSX Tricky's floatBits).
+static inline int floatBits(float value)
 {
-    return static_cast<unsigned long>(EA::Math::floatToInt(colour.G * 128.0f))
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.B * 128.0f)) << 8)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.A * 128.0f)) << 16)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(colour.R * 128.0f)) << 24);
+    union {
+        float Float;
+        int Int;
+    } bits;
+    bits.Float = value;
+    return bits.Int;
 }
 
-static inline unsigned long packPosition(const tClipVertex& vertex)
-{
-    return static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.x()))
-           | (static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.y())) << 16)
-           | (static_cast<unsigned long>(EA::Math::floatToInt(vertex.Position.z() * vertex.Position.w())) << 32);
-}
-
-// A vertex as the strip program takes it (descriptive names). Size 0x30.
-struct tStripVertex {
-    float Position[4];
-    int Colour[4];
-    float UV[4];
-};
+// The GS registers' words (sceGs's names, as SSX Tricky's render/gsregs.h has them) and two VIF codes in one doubleword.
+#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
+    ((unsigned long)(r) | ((unsigned long)(g) << 8) | ((unsigned long)(b) << 16) | ((unsigned long)(a) << 24) | \
+     ((unsigned long)(q) << 32))
+#define SCE_GS_SET_ST(s, t) ((unsigned long)(s) | ((unsigned long)(t) << 32))
+#define SCE_GS_SET_XYZ(x, y, z) ((unsigned long)(x) | ((unsigned long)(y) << 16) | ((unsigned long)(z) << 32))
+#define VIF_CODES(first, second) (((unsigned long)(unsigned int)(second) << 32) | (first))
 
 // Descriptive name: clips the box through the matrix on VU0: 1 when it is outside, else 2 or 0 by the micro code's
 // other result.
@@ -724,13 +719,15 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
         *p++ = 8UL << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
                (static_cast<unsigned long>((-(static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
-        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) | (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
+        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
+            (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x7FF8) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
         *p++ = static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16;
         *p++ = static_cast<unsigned long>((-(static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FE8) << 16) | (0x8000UL << 32);
-        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) | (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
+        *p++ = static_cast<unsigned long>(static_cast<unsigned int>(FrameWidth) << 4) |
+            (static_cast<unsigned long>((static_cast<unsigned int>(FrameHeight) << 4) - 8) << 16);
         *p++ = static_cast<unsigned long>(((static_cast<unsigned int>(FrameWidth) >> 1) << 4) + 0x8000) |
                (static_cast<unsigned long>(((static_cast<unsigned int>(FrameHeight) >> 1) << 4) + 0x7FF8) << 16) | (0x8000UL << 32);
     }
@@ -784,9 +781,11 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0;
     *p++ = static_cast<unsigned long>(ScreenClearColour | 0x80000000) | (0x3F800000UL << 32);
     *p++ = 1;
-    *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
+        (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
     *p++ = 5;
-    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) |
+        (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
     *p++ = 5;
     *p++ = 0x500AD;
     *p++ = 0x47;
@@ -1742,8 +1741,7 @@ void cPS2GraphicsMan::TransformVertices(int count, const t4Vector* positions, in
 
 INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 78.15%: checked against the assembly; the same size and the same stores; the packet words' parts are worked out in
-// another order and in other registers.
+// 98.60%: retail loads the game before the address of the draw state
 void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(D_5D8) >> 3;
@@ -1769,32 +1767,24 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
         *VifPtr++ = (n * 3 + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>(((n * 3 + 2) << 16) | 0x6C008000) << 32;
+        *VifPtr++ = VIF_CODES(0, ((n * 3 + 2) << 16) | 0x6C008000);
         *VifPtr++ = static_cast<unsigned long>(n | 0x8000) | (0xC0B9UL << 46);
         *VifPtr++ = 0x412;
         *VifPtr++ = static_cast<long>(n) * 3;
         *VifPtr++ = 0;
-        tStripVertex* out = reinterpret_cast<tStripVertex*>(VifPtr);
-        for (int i = 0; i < n; i++) {
-            const float* texture = reinterpret_cast<const float*>(&vertices[offset++]);
-            const int* colour = reinterpret_cast<const int*>(texture + 4);
-            out->Position[0] = texture[0];
-            out->Colour[0] = colour[0];
-            out->Position[1] = texture[1];
-            out->Colour[1] = colour[1];
-            out->Position[2] = texture[2];
-            out->Colour[2] = colour[2];
-            out->Position[3] = texture[3];
-            out->Colour[3] = colour[3];
-            reinterpret_cast<t4vect*>(out->UV)->copyQuad(*reinterpret_cast<const t4vect*>(texture + 8));
-            out++;
+        tBxVertex* dest = reinterpret_cast<tBxVertex*>(VifPtr);
+        int left = n;
+        while (left--) {
+            *dest++ = vertices[offset];
+            offset++;
         }
-        unsigned long* end = VifPtr + n * 6;
-        end[0] = 0;
-        end[1] = static_cast<unsigned long>(program | 0x14000000) << 32;
-        VifPtr = end + 4;
+        VifPtr = reinterpret_cast<unsigned long*>(reinterpret_cast<tBxVertex*>(VifPtr) + n);
+        *VifPtr++ = 0;
+        *VifPtr++ = VIF_CODES(0, program | 0x14000000);
+        unsigned long* end = VifPtr;
+        VifPtr += 2;
         ASSERT((VifPtr - VifBuff) <= 0x331F0);
-        mDrawStateMan->AddDMA(start, end + 2, 0);
+        mDrawStateMan->AddDMA(start, end, 0);
         continued = 1;
     }
 }
@@ -2027,22 +2017,12 @@ inline cLineBuilder::cLineBuilder(unsigned long*& packet)
 // RGBAQ, ST and XYZ for one vertex (pos.W is Q).
 inline void cLineBuilder::AddVertex(const tBxVertex& vertex, const t4Vector& pos)
 {
-    union {
-        float f;
-        int i;
-    } q, us, ut;
-    q.f = pos.Vector.W;
-    unsigned long* packet = *mppPacket;
-    *mppPacket = packet + 3;
-    packet[0] = vertex.R | static_cast<unsigned long>(vertex.G) << 8 |
-                      static_cast<unsigned long>(vertex.B) << 16 | static_cast<unsigned long>(vertex.A) << 24 |
-                      static_cast<unsigned long>(q.i) << 32;
-    us.f = vertex.U * pos.Vector.W;
-    ut.f = vertex.V * pos.Vector.W;
-    packet[1] = static_cast<unsigned long>(us.i) | (static_cast<unsigned long>(ut.i) << 32);
-    packet[2] = static_cast<int>(pos.Vector.X) |
-                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Y)) << 16 |
-                      static_cast<unsigned long>(static_cast<int>(pos.Vector.Z * pos.Vector.W)) << 32;
+    ASSERT(CurrentPrim != 0);
+    *(*mppPacket)++ = SCE_GS_SET_RGBAQ(vertex.R, vertex.G, vertex.B, vertex.A, floatBits(pos.Vector.W));
+    *(*mppPacket)++ = SCE_GS_SET_ST(floatBits(vertex.U * pos.Vector.W), floatBits(vertex.V * pos.Vector.W));
+    *(*mppPacket)++ = SCE_GS_SET_XYZ(
+        static_cast<int>(pos.Vector.X),
+        static_cast<int>(pos.Vector.Y), static_cast<int>(pos.Vector.Z * pos.Vector.W));
     StripLen++;
 }
 
@@ -2105,7 +2085,7 @@ void cPS2GraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices
                 points[1] = point;
                 ends[1] = *vertices;
                 codes[1] = code;
-                ClipLineSegment(ends, points, codes);
+                ASSERT(ClipLineSegment(ends, points, codes));
                 builder.BeginStrip(ends[0], points[0]);
                 builder.AddVertex(*vertices, point);
             } else {
@@ -2121,7 +2101,7 @@ void cPS2GraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices
             points[1] = point;
             ends[1] = *vertices;
             codes[1] = code;
-            ClipLineSegment(ends, points, codes);
+            ASSERT(ClipLineSegment(ends, points, codes));
             builder.AddVertex(ends[1], points[1]);
         } else if ((previousCode & code) == 0) {
             tBxVertex ends[2];
@@ -2291,9 +2271,6 @@ void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawTransformedStrip__15cPS2GraphicsManiPCi);
 #ifdef SKIP_ASM
-// 68.47%: checked against the assembly; the same stores; the registers and the order of the packet pointer's steps
-// differ.
-// Sends the named transformed vertices to the GS as a strip through VU1's XGKICK path, textured or not.
 void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
 {
     unsigned long* start = VifPtr;
@@ -2302,21 +2279,25 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         *VifPtr++ = (qwords + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>((qwords + 3) | 0x50000000) << 32;
+        *VifPtr++ = VIF_CODES(0, (qwords + 3) | 0x50000000);
         *VifPtr++ = (0x14000000UL << 32) | 1;
         *VifPtr++ = 0;
         *VifPtr++ = 0x5C;
         *VifPtr++ = 0;
         *VifPtr++ = static_cast<unsigned long>(count | 0x8000) | (0xD000UL << 46);
         *VifPtr++ = 0x521;
-        const tClipVertex* vertices = Vertices;
         for (int i = 0; i < count; i++) {
-            const tClipVertex& vertex = vertices[indices[i]];
-            *VifPtr++ = packColour(vertex.Colour)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.Position.w())) << 32);
-            *VifPtr++ = *reinterpret_cast<const int*>(&vertex.U)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.V)) << 32);
-            *VifPtr++ = packPosition(vertex);
+            const tClipVertex& vertex = Vertices[indices[i]];
+            const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
+            *VifPtr++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_ST(
+                *reinterpret_cast<const int*>(&vertex.U),
+                *reinterpret_cast<const int*>(&vertex.V));
+            *VifPtr++ = SCE_GS_SET_XYZ(
+                static_cast<int>(vertex.Position.x()),
+                static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
         if (count & 1) {
             *VifPtr++ = 0;
@@ -2325,19 +2306,22 @@ void cPS2GraphicsMan::DrawTransformedStrip(int count, const int* indices)
         *VifPtr++ = (count + 4) | 0x10000000;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = static_cast<unsigned long>((count + 3) | 0x50000000) << 32;
+        *VifPtr++ = VIF_CODES(0, (count + 3) | 0x50000000);
         *VifPtr++ = (0x14000000UL << 32) | 1;
         *VifPtr++ = 0;
         *VifPtr++ = 0x4C;
         *VifPtr++ = 0;
         *VifPtr++ = static_cast<unsigned long>(count | 0x8000) | (0x9000UL << 46);
         *VifPtr++ = 0x51;
-        const tClipVertex* vertices = Vertices;
         for (int i = 0; i < count; i++) {
-            const tClipVertex& vertex = vertices[indices[i]];
-            *VifPtr++ = packColour(vertex.Colour)
-                        | (static_cast<unsigned long>(*reinterpret_cast<const int*>(&vertex.Position.w())) << 32);
-            *VifPtr++ = packPosition(vertex);
+            const tClipVertex& vertex = Vertices[indices[i]];
+            const tVertexColour& colour = vertex.Colour; // alpha, red, green and blue in that order
+            *VifPtr++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(colour.G * 128.0f), static_cast<int>(colour.B * 128.0f),
+                static_cast<int>(colour.A * 128.0f), static_cast<int>(colour.R * 128.0f), *reinterpret_cast<const int*>(&vertex.Position.w()));
+            *VifPtr++ = SCE_GS_SET_XYZ(
+                static_cast<int>(vertex.Position.x()),
+                static_cast<int>(vertex.Position.y()), static_cast<int>(vertex.Position.z() * vertex.Position.w()));
         }
     }
     unsigned long* end = VifPtr;
@@ -2391,17 +2375,6 @@ void cPS2GraphicsMan::DrawClippedStrip(int count, const int* indices, int clip)
 #endif
 
 #ifdef SKIP_ASM
-// The bits of a float (SSX Tricky's floatBits).
-static inline int floatBits(float value)
-{
-    union {
-        float Float;
-        int Int;
-    } bits;
-    bits.Float = value;
-    return bits.Int;
-}
-
 // Which sides of the clip bounds (their least, then their most) a projected point is outside of (SSX Tricky's
 // projOutCode).
 static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw)
@@ -2435,47 +2408,40 @@ static inline int projOutCode(const t4Vector& point, const cPS2GraphicsMan* draw
 
 INCLUDE_ASM("render/ps2graphicsman", DrawSprite__15cPS2GraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-// 73.50%: checked against the assembly; the behaviour is the same; the packet words are built and stored in another
-// order, and the matrix product is not copied through a second temporary as retail does.
 void cPS2GraphicsMan::DrawSprite(const t4Vector& position, const t2Vector& size, const t2Vector& uv0,
                                    const t2Vector& uv1, const tARGB& colour)
 {
     computeNetMatrix();
     t4Vector centre = ScreenNetMatrix.matrix() * position;
-    float width = size.Vector.X;
-    float height = size.Vector.Y;
     float inverseW = 1.0f / centre.Vector.W;
     centre.Vector.X *= inverseW;
     centre.Vector.Y *= inverseW;
     centre.Vector.W = inverseW;
-    t4Vector half(ScreenMatrix.M[0][0] * width * inverseW, ScreenMatrix.M[1][1] * height * inverseW, 0.0f, 0.0f);
+    t4Vector half(ScreenMatrix.M[0][0] * size.Vector.X * inverseW, ScreenMatrix.M[1][1] * size.Vector.Y * inverseW, 0.0f, 0.0f);
     t4Vector low = centre - half;
     t4Vector high = centre + half;
     if (projOutCode(low, this) & projOutCode(high, this)) {
         return;
     }
     unsigned long* start = VifPtr;
-    start[0] = 0x10000005;
-    start[1] = 0;
-    start[2] = 0;
-    start[3] = 0x5000000400000000;
-    start[4] = 0x6400000000008001;
-    start[5] = 0x525120;
-    start[6] = 0x56;
-    start[7] = reinterpret_cast<const int*>(&uv0)[0] |
-                static_cast<long>(reinterpret_cast<const int*>(&uv0)[1]) << 32;
-    start[8] = static_cast<long>(static_cast<int>(colour.R * 128.0f)) |
-                static_cast<long>(static_cast<int>(colour.G * 128.0f)) << 8 |
-                static_cast<long>(static_cast<int>(colour.B * 128.0f)) << 16 |
-                static_cast<long>(static_cast<int>(colour.A * 128.0f)) << 24 | static_cast<long>(floatBits(1.0f)) << 32;
-    start[9] = static_cast<int>(low.Vector.X) | static_cast<long>(static_cast<int>(low.Vector.Y)) << 16 |
-                static_cast<long>(static_cast<int>(low.Vector.Z * low.Vector.W)) << 32;
-    start[10] = reinterpret_cast<const int*>(&uv1)[0] |
-                static_cast<long>(reinterpret_cast<const int*>(&uv1)[1]) << 32;
-    start[11] = static_cast<int>(high.Vector.X) | static_cast<long>(static_cast<int>(high.Vector.Y)) << 16 |
-                static_cast<long>(static_cast<int>(high.Vector.Z * high.Vector.W)) << 32;
-    unsigned long* end = start + 12;
-    VifPtr = end + 2;
+    *VifPtr++ = 0x10000005;
+    *VifPtr++ = 0;
+    *VifPtr++ = 0;
+    *VifPtr++ = VIF_CODES(0, 0x50000004);
+    *VifPtr++ = 0x6400000000008001;
+    *VifPtr++ = 0x525120;
+    *VifPtr++ = 0x56;
+    *VifPtr++ = SCE_GS_SET_ST(floatBits(uv0.Vector.X), floatBits(uv0.Vector.Y));
+    *VifPtr++ = SCE_GS_SET_RGBAQ(static_cast<int>(colour.R * 128.0f), static_cast<int>(colour.G * 128.0f),
+                                 static_cast<int>(colour.B * 128.0f), static_cast<int>(colour.A * 128.0f),
+                                 floatBits(1.0f));
+    *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(low.Vector.X), static_cast<int>(low.Vector.Y),
+                               static_cast<int>(low.Vector.Z * low.Vector.W));
+    *VifPtr++ = SCE_GS_SET_ST(floatBits(uv1.Vector.X), floatBits(uv1.Vector.Y));
+    *VifPtr++ = SCE_GS_SET_XYZ(static_cast<int>(high.Vector.X), static_cast<int>(high.Vector.Y),
+                               static_cast<int>(high.Vector.Z * high.Vector.W));
+    unsigned long* end = VifPtr;
+    VifPtr += 2;
     mDrawStateMan->AddDMA(start, end, 0);
     ASSERT((VifPtr - VifBuff) <= 0x331F0);
 }
@@ -2777,10 +2743,9 @@ static inline int countSeen(const unsigned char* data, int x0, int y0, int width
 {
     int seen = 0;
     for (int j = 0; j < height; j++) {
-        const unsigned char* p = data + (x0 + (y0 + j) * 16) * 3;
         for (int i = 0; i < width; i++) {
+            const unsigned char* p = data + (x0 + i + (y0 + j) * 16) * 3;
             unsigned int z = p[0] | p[1] << 8 | p[2] << 16;
-            p += 3;
             if (z <= limit) {
                 seen++;
             }
@@ -2794,19 +2759,6 @@ static inline unsigned long flareVertex(float x, float y)
     return static_cast<long>(static_cast<int>(x)) | static_cast<long>(static_cast<int>(y)) << 16 | 0x100000000UL;
 }
 
-// The texture coordinates and places of a square's four corners (a strip).
-static inline void writeCorners(unsigned long* q, const float* centre, const float* size, const float* skew,
-                                unsigned long uv0, unsigned long uv1, unsigned long uv2, unsigned long uv3)
-{
-    q[0] = uv0;
-    q[1] = flareVertex(centre[0] - size[0] + skew[0], centre[1] - size[1] + skew[1]);
-    q[2] = uv1;
-    q[3] = flareVertex(centre[0] + size[0] + skew[0], centre[1] + size[1] + skew[1]);
-    q[4] = uv2;
-    q[5] = flareVertex(centre[0] - size[0] - skew[0], centre[1] - size[1] - skew[1]);
-    q[6] = uv3;
-    q[7] = flareVertex(centre[0] + size[0] - skew[0], centre[1] + size[1] - skew[1]);
-}
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view);
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics);
 float fCos(float angle); // cosine
@@ -2815,89 +2767,120 @@ float fSin(float angle); // sine
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
-// 43.0%: checked against the assembly; the behaviour is the same; registers, spills and the order of the vector
-// arithmetic differ.
+// The vector turned by the matrix's rows, into out by way of a local (descriptive name).
+static inline void transformTo(t4Vector& out, const t4Matrix& m, const t4Vector& v)
+{
+    t4Vector result;
+    result.Vector.X = v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
+                      v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W;
+    result.Vector.Y = v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
+                      v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W;
+    result.Vector.Z = v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
+                      v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W;
+    result.Vector.W = v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
+                      v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W;
+    out = result;
+}
+
+static inline int lightType(const tFlareLight* light) { return light->Light->m_eLightType; } // descriptive name
+
+// (descriptive name)
+static inline t3Vector scaled(const t3vect& v, float scale)
+{
+    return t3Vector(v.Vector.X * scale, v.Vector.Y * scale, v.Vector.Z * scale);
+}
+
+// x kept between the two limits (descriptive name).
+static inline int clampTo(int x, int lowest, int highest)
+{
+    return x < lowest ? lowest : (highest < x ? highest : x);
+}
+
 // Sets up the view's flares for this frame: the sun's record, and for each queued light its place and depth on the
 // screen, the block of the z buffer to read, three squares (the middle and two that grow toward the screen's centre),
 // its colour and its fade.
 void cPS2GraphicsMan::SetUpFlares()
 {
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
+    cGame* game = D_002852F8.Game;
+    ASSERT(game);
+    const cCourseConf* settings = game->CourseConf;
     if (settings->SunEnabled) {
         SetUpSunFlare(this);
     }
-    if (!NumFlares[CurrentVifBuf][FlareView]) {
+    if (NumFlares[CurrentVifBuf][FlareView] == 0) {
         return;
     }
 
-    float view[4][4];
-    memcpy(view, D_00295E90.CurrentView, sizeof(view));
-    // The view's three axes: its columns.
-    t4Vector right(view[0][0], view[1][0], view[2][0], 0.0f);
-    t4Vector up(view[0][1], view[1][1], view[2][1], 0.0f);
-    t4Vector facing(view[0][2], view[1][2], view[2][2], 0.0f);
+    t4Matrix view = *reinterpret_cast<const t4Matrix*>(D_00295E90.CurrentView);
+    t3Vector facing;
+    {
+        t4Vector turned;
+        t4Vector unit(0.0f, 0.0f, 1.0f, 0.0f);
+        transformTo(turned, view, unit);
+        facing = asVector3(turned);
+    }
 
     for (int i = 0; i < NumFlares[CurrentVifBuf][FlareView]; i++) {
         tFlareLight* light = &FlareLights[CurrentVifBuf][FlareView][i];
-        const float* place = &light->Light->m_fvWorldPos.Vector.X;
-        t4Vector position(place[0], place[1], place[2], 1.0f);
-        t4Vector onScreen = ProjectToScreen(position);
-        int x = static_cast<int>(onScreen.x() -
-                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameWidth) >> 1)));
-        int y = static_cast<int>(onScreen.y() -
-                                 (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameHeight) >> 1)));
+        int x, y, z;
+        {
+            t4Vector place;
+            t4Vector onScreen;
+            place = t4Vector(light->Light->m_fvWorldPos, 1.0f);
+            onScreen = ProjectToScreen(place);
+            x = EA::Math::floatToInt(onScreen.Vector.X -
+                                         (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameWidth) >> 1)));
+            y = EA::Math::floatToInt(onScreen.Vector.Y -
+                                         (2048.0f - static_cast<float>(static_cast<unsigned int>(FrameHeight) >> 1)));
 
-        // The depth it is tested at: a little toward the camera, more the higher it is.
-        float toward = 50.0f;
-        short level = light->Light->FlareDepthOffset;
-        if (level > 0) {
-            toward = level * 100.0f + 50.0f;
-        }
-        t4Vector nearer(position.x() - facing.x() * toward, position.y() - facing.y() * toward,
-                        position.z() - facing.z() * toward, 1.0f);
-        int z = static_cast<int>(ProjectToScreen(nearer).z());
-        if (z < 0) {
-            z = 0;
-        } else if (z > 0xFFFFFF) {
-            z = 0xFFFFFF;
+            // The depth it is tested at: a little toward the camera, more the higher it is.
+            if (light->Light->FlareDepthOffset > 0) {
+                place = t4Vector(light->Light->m_fvWorldPos -
+                                     facing * (light->Light->FlareDepthOffset * 100.0f + 50.0f),
+                                 1.0f);
+                onScreen = ProjectToScreen(place);
+            } else {
+                place = t4Vector(light->Light->m_fvWorldPos - facing * 50.0f, 1.0f);
+                onScreen = ProjectToScreen(place);
+            }
+            z = clampTo(EA::Math::floatToInt(onScreen.Vector.Z), 0, 0xFFFFFF);
         }
 
-        const tViewRect* rect = &FlareViewRects[CurrentVifBuf][FlareView];
-        int left = rect->X;
-        int top = rect->Y;
-        int width = rect->W;
-        int height = rect->H;
-        if (x < left) {
-            x = left;
-        } else if (x > left + width - 1) {
-            x = left + width - 1;
-        }
-        if (y < top) {
-            y = top;
-        } else if (y > top + height - 1) {
-            y = top + height - 1;
-        }
+        int left = FlareViewRects[CurrentVifBuf][FlareView].X;
+        int top = FlareViewRects[CurrentVifBuf][FlareView].Y;
+        int width = FlareViewRects[CurrentVifBuf][FlareView].W;
+        int height = FlareViewRects[CurrentVifBuf][FlareView].H;
+        x = clampTo(x, left, left + width - 1);
+        y = clampTo(y, top, top + height - 1);
         // The 16 by 8 block round it, kept inside the view, and where in the block it is.
         int blockX = x - 8;
-        int blockY = y - 4;
         int readX = 8;
         int readY = 4;
+        int blockY = y - 4;
         if (blockX < left) {
-            readX = 8 - (left - blockX);
-            blockX = left;
-        } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
-            int over = blockX - (left + width - 16);
+            int over = left - blockX;
+            readX -= over;
+            blockX += over;
+        } else if (x + 8 > EA::Math::floatToInt(left + width)) {
+            int last = left + width - 16;
+            int over = blockX - last;
+            readX += over;
             blockX -= over;
-            readX = over + 8;
         }
         if (blockY < top) {
-            readY = 4 - (top - blockY);
-            blockY = top;
-        } else if (y + 4 > static_cast<int>(static_cast<float>(top + height))) {
-            int over = blockY - (top + height - 8);
+            int over = top - blockY;
+            readY -= over;
+            blockY += over;
+        } else if (blockY + 8 > EA::Math::floatToInt(top + height)) {
+            int last = top + height - 8;
+            int over = blockY - last;
+            readY += over;
             blockY -= over;
-            readY = over + 4;
         }
+        ASSERT(blockX >= 0 && blockX + 16 <= EA::Math::floatToInt(left + width));
+        ASSERT(blockY >= 0 && blockY + 8 <= EA::Math::floatToInt(top + height));
+        ASSERT(readX >= 0 && readX < 16);
+        ASSERT(readY >= 0 && readY < 8);
         light->Limit = z;
         light->BlockX = blockX;
         light->BlockY = blockY;
@@ -2906,9 +2889,8 @@ void cPS2GraphicsMan::SetUpFlares()
         light->X = x;
         light->Y = y;
 
-        short kind = light->Light->FlareSize;
         float scale = 0.0f;
-        switch (kind) {
+        switch (light->Light->FlareSize) {
         case 1:
             scale = 100.739632f;
             break;
@@ -2920,83 +2902,72 @@ void cPS2GraphicsMan::SetUpFlares()
             break;
         }
 
+        t4Vector unitX(1.0f, 0.0f, 0.0f, 0.0f);
+        t4Vector unitY(0.0f, 1.0f, 0.0f, 0.0f);
+        t3Vector right;
+        t3Vector up;
+        t3Vector across;
+        t3Vector along;
+        t3Vector position;
+        position = light->Light->m_fvWorldPos;
+        right = transform(view, unitX);
+        up = transform(view, unitY);
+
         // The first square, of the light's own size.
-        place = &light->Light->m_fvWorldPos.Vector.X;
-        t4Vector middle(place[0], place[1], place[2], 1.0f);
-        t4Vector centre = ProjectToScreen(middle);
-        t4Vector beside(middle.x() + right.x() * scale, middle.y() + right.y() * scale,
-                        middle.z() + right.z() * scale, 1.0f);
-        t4Vector besideOnScreen = ProjectToScreen(beside);
-        t4Vector above(middle.x() + up.x() * scale, middle.y() + up.y() * scale, middle.z() + up.z() * scale, 1.0f);
-        t4Vector aboveOnScreen = ProjectToScreen(above);
+        across = right * scale;
+        along = up * scale;
+        t4Vector centre = ProjectToScreen(t4Vector(position, 1.0f));
+        t4Vector beside = ProjectToScreen(t4Vector(position + across, 1.0f));
+        t4Vector above = ProjectToScreen(t4Vector(position + along, 1.0f));
         light->Centre[0] = centre * 16.0f;
-        light->Sizes[0] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[0] = (aboveOnScreen - centre) * 16.0f;
+        light->Sizes[0] = (beside - centre) * 16.0f;
+        light->Skews[0] = (above - centre) * 16.0f;
 
         // The second: larger the nearer the light is to the middle of the screen.
-        float fromX = (static_cast<float>(x) + x) / static_cast<unsigned int>(FrameWidth) - 1.0f;
-        float fromY = (static_cast<float>(y) + y) / static_cast<unsigned int>(FrameHeight) - 1.0f;
+        float fromX = x * 2.0f / static_cast<unsigned int>(FrameWidth) - 1.0f;
+        float fromY = y * 2.0f / static_cast<unsigned int>(FrameHeight) - 1.0f;
         float glow = (1.41421998f - EA::Math::fSqrt(fromX * fromX + fromY * fromY)) * 0.707103550f;
         glow = glow * glow;
         glow = glow * glow;
-        float spread = glow * 1.00958133f;
-        float length = scale * (settings->HaloSize + spread);
-        centre = ProjectToScreen(middle);
-        t4Vector beside2(middle.x() + right.x() * length, middle.y() + right.y() * length,
-                         middle.z() + right.z() * length, 1.0f);
-        besideOnScreen = ProjectToScreen(beside2);
-        t4Vector above2(middle.x() + up.x() * length, middle.y() + up.y() * length, middle.z() + up.z() * length, 1.0f);
-        aboveOnScreen = ProjectToScreen(above2);
-        light->Centre[1] = centre * 16.0f;
-        light->Sizes[1] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[1] = (aboveOnScreen - centre) * 16.0f;
+        across = right * (scale * (settings->HaloSize + glow * 1.00958133f));
+        along = up * (scale * (settings->HaloSize + glow * 1.00958133f));
+        {
+            t4Vector centre2 = ProjectToScreen(t4Vector(position, 1.0f));
+            t4Vector beside2 = ProjectToScreen(t4Vector(position + across, 1.0f));
+            t4Vector above2 = ProjectToScreen(t4Vector(position + along, 1.0f));
+            light->Centre[1] = centre2 * 16.0f;
+            light->Sizes[1] = (beside2 - centre2) * 16.0f;
+            light->Skews[1] = (above2 - centre2) * 16.0f;
 
-        // The third: turned by where the light is across the screen.
-        float angle = -(fromX * 3.1415927f * 0.5f);
-        float cosine = fCos(angle);
-        float sine = fSin(angle);
-        angle += 1.5707964f;
-        float cosine2 = fCos(angle);
-        float sine2 = fSin(angle);
-        float reach = scale * (settings->TurnedHaloSize + glow * 1.25225449f);
-        t4Vector beside3(middle.x() + (right.x() * cosine + up.x() * sine) * reach,
-                         middle.y() + (right.y() * cosine + up.y() * sine) * reach,
-                         middle.z() + (right.z() * cosine + up.z() * sine) * reach, 1.0f);
-        t4Vector above3(middle.x() + (right.x() * cosine2 + up.x() * sine2) * reach,
-                        middle.y() + (right.y() * cosine2 + up.y() * sine2) * reach,
-                        middle.z() + (right.z() * cosine2 + up.z() * sine2) * reach, 1.0f);
-        centre = ProjectToScreen(middle);
-        besideOnScreen = ProjectToScreen(beside3);
-        aboveOnScreen = ProjectToScreen(above3);
-        light->Centre[2] = centre * 16.0f;
-        light->Sizes[2] = (besideOnScreen - centre) * 16.0f;
-        light->Skews[2] = (aboveOnScreen - centre) * 16.0f;
+            // The third: turned by where the light is across the screen.
+            float angle = -(fromX * 3.1415927f * 0.5f);
+            unitX = t4Vector(fCos(angle), fSin(angle), 0.0f, 0.0f);
+            angle += 1.5707964f;
+            unitY = t4Vector(fCos(angle), fSin(angle), 0.0f, 0.0f);
+            across = transform(view, unitX) * (scale * (settings->TurnedHaloSize + glow * 1.25225449f));
+            along = transform(view, unitY) * (scale * (settings->TurnedHaloSize + glow * 1.25225449f));
+            centre2 = ProjectToScreen(t4Vector(position, 1.0f));
+            beside2 = ProjectToScreen(t4Vector(position + across, 1.0f));
+            above2 = ProjectToScreen(t4Vector(position + along, 1.0f));
+            light->Centre[2] = centre2 * 16.0f;
+            light->Sizes[2] = (beside2 - centre2) * 16.0f;
+            light->Skews[2] = (above2 - centre2) * 16.0f;
+        }
 
         // Its colour: the light's colour, to unit length.
-        const t3vect* velocity = &light->Light->Colour;
-        float speed = EA::Math::fSqrt(*velocity * *velocity);
-        t3vect direction;
-        if (speed == 0.0f) {
-            direction = *velocity;
-        } else {
-            direction = *velocity / speed;
-        }
-        light->Colour[0] = direction.Vector.X * 128.0f;
-        light->Colour[1] = direction.Vector.Y * 128.0f;
-        light->Colour[2] = direction.Vector.Z * 128.0f;
+        const t3vect* colour = &light->Light->Colour;
+        float length = EA::Math::fSqrt(*colour * *colour);
+        light->Colour = scaled(length != 0.0f ? *colour / length : *colour, 128.0f);
 
         // It fades out over the far half of the range.
         float half = settings->HaloDistance * 0.5f;
-        float fade = 1.0f;
-        if (half < light->Depth) {
-            fade = (half - (light->Depth - half)) / half;
-        }
-        int type = light->Light->m_eLightType;
-        if (type == 1 || type == 2) {
+        float fade = half < light->Depth ? (half - (light->Depth - half)) / half : 1.0f;
+        if (lightType(light) == 1 || lightType(light) == 2) {
             light->Intensity = fade;
         }
     }
 }
+
 #endif
 
 
@@ -3006,183 +2977,158 @@ INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 extern const float D_002B73C8[]; // the angles round the sun at which a ray is drawn, ascending
 extern const float D_002B7460[]; // how bright each is
 
-// 37.9%: registers, frame layout and instruction order
-// differ.
+// (descriptive name)
+static inline void copyPair(float* out, const float* v)
+{
+    out[0] = v[0];
+    out[1] = v[1];
+}
+
 // Fills the current view's sun record: nothing unless the sun is in view, else its place and depth, the block of the
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 {
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
-    float view[4][4];
-    memcpy(view, D_00295E90.CurrentView, sizeof(view));
+    cGame* game = D_002852F8.Game;
+    ASSERT(game);
+    const cCourseConf* settings = game->CourseConf;
+    t4Vector position;
+    t4Vector onScreen;
+    t4Matrix view;
+    reinterpret_cast<tDrawMatrix&>(view) = *D_00295E90.CurrentView;
     tFlareSun* sun = &graphics->FlareSuns[graphics->CurrentVifBuf][graphics->FlareView];
 
     float heading = settings->SunHeading * 0.0174532925f;
     float rise = settings->SunPitch * 0.0174532925f;
-    float sinHeading;
-    float cosHeading;
-    float sinRise;
-    float cosRise;
+    float sinHeading, cosHeading, sinRise, cosRise;
     fSinCos(heading, &sinHeading, &cosHeading);
     fSinCos(rise, &sinRise, &cosRise);
+    float size;
+    {
+        // The eye: the view matrix's translation, turned back.
+        t4Vector eye = -t4Vector(view.Rows[3].Vector.X, view.Rows[3].Vector.Y, view.Rows[3].Vector.Z,
+                                 view.Rows[3].Vector.W);
+        eye = transform(view, eye);
+        eye.Vector.W = 1.0f;
 
-    // The eye: the view matrix's translation, turned back.
-    t4Vector place(view[3][0], view[3][1], view[3][2], view[3][3]);
-    t4Vector back = -place;
-    float eye[3];
-    for (int i = 0; i < 3; i++) {
-        eye[i] = back.x() * view[i][0] + back.y() * view[i][1] + back.z() * view[i][2] + back.w() * view[i][3];
+        // A sun beyond the far plane is brought in front of it and made smaller.
+        float distance;
+        if (graphics->CurrentFarZ < settings->SunDistance) {
+            distance = graphics->CurrentFarZ - 1.0f;
+            size = settings->SunSize * (distance / settings->SunDistance);
+        } else {
+            size = settings->SunSize;
+            distance = settings->SunDistance;
+        }
+        position = t4Vector(cosHeading * cosRise, sinHeading * cosRise, sinRise, 1.0f);
+        position *= distance;
+        position += eye;
+        position.Vector.W = 1.0f;
     }
-
-    float direction[3] = { cosHeading * cosRise, sinHeading * cosRise, sinRise };
-    float farthest = settings->SunDistance;
-    float reach = graphics->CurrentFarZ;
-    float size = settings->SunSize;
-    float distance = farthest;
-    if (reach < farthest) {
-        distance = reach - 1.0f;
-        size *= distance / farthest;
-    }
-    t4Vector position(direction[0] * distance + eye[0], direction[1] * distance + eye[1],
-                      direction[2] * distance + eye[2], 1.0f);
-
     // The screen's matrices and bounds are read from the one graphics object by name, not through the argument.
-    float(*product)[4] = D_002913B0.ScreenNetMatrix.M;
-    if (!D_002913B0.NetMatrixValid) {
-        D_002913B0.NetMatrixValid = 1;
-        const float(*screen)[4] = D_002913B0.ScreenMatrix.M;
-        const float(*world)[4] = D_002913B0.ScreenView.M;
-        float result[4][4];
-        for (int row = 0; row < 4; row++) {
-            for (int column = 0; column < 4; column++) {
-                result[row][column] = screen[0][column] * world[row][0] + screen[1][column] * world[row][1] +
-                                      screen[2][column] * world[row][2] + screen[3][column] * world[row][3];
-            }
-        }
-        memcpy(product, result, sizeof(result));
-    }
-    float clip[4];
-    for (int column = 0; column < 4; column++) {
-        clip[column] = product[0][column] * position.x() + product[1][column] * position.y() +
-                       product[2][column] * position.z() + product[3][column] * position.w();
-    }
-    float depth = clip[2];
-    float inverse = 1.0f / clip[3];
-    float screenX = clip[0] * inverse;
-    float screenY = clip[1] * inverse;
-    const float* limits = D_002913B0.ScreenBounds;
-    int outside = 0;
-    if (screenX < limits[0]) {
-        outside = 2;
-    }
-    if (limits[4] < screenX) {
-        outside |= 1;
-    }
-    if (screenY < limits[1]) {
-        outside |= 8;
-    }
-    if (limits[5] < screenY) {
-        outside |= 4;
-    }
-    if (inverse < 0.0f) {
-        outside ^= 0x2F;
-    } else {
-        if (limits[2] < depth) {
-            outside |= 0x20;
-        }
-        if (depth < limits[6]) {
-            outside |= 0x10;
-        }
-    }
-    if (outside) {
+    if (D_002913B0.pointOutCode(position)) {
         sun->Visible = 0;
         return;
     }
     sun->Visible = 1;
 
-    t4Vector onScreen = graphics->ProjectToScreen(position);
-    int x = static_cast<int>(onScreen.x() -
-                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1)));
-    int y = static_cast<int>(onScreen.y() -
-                             (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1)));
-    int z = static_cast<int>(onScreen.z());
-    if (z < 0) {
-        z = 0;
-    } else if (z > 0xFFFFFF) {
-        z = 0xFFFFFF;
-    }
-    const tViewRect* rect = &graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView];
-    int left = rect->X;
-    int top = rect->Y;
-    int width = rect->W;
-    int height = rect->H;
-    if (x < left) {
-        x = left;
-    } else if (x > left + width - 1) {
-        x = left + width - 1;
-    }
-    if (y < top) {
-        y = top;
-    } else if (y > top + height - 1) {
-        y = top + height - 1;
-    }
+    onScreen = graphics->ProjectToScreen(position);
+    int x = EA::Math::floatToInt(
+        onScreen.Vector.X - (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1)));
+    int y = EA::Math::floatToInt(
+        onScreen.Vector.Y - (2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1)));
+    int z = clampTo(EA::Math::floatToInt(onScreen.Vector.Z), 0, 0xFFFFFF);
+    int left = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].X;
+    int top = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].Y;
+    int width = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].W;
+    int height = graphics->FlareViewRects[graphics->CurrentVifBuf][graphics->FlareView].H;
+    x = clampTo(x, left, left + width - 1);
+    y = clampTo(y, top, top + height - 1);
 
     // The 16 by 16 block round it, kept inside the view, and where in the block it is.
     int blockX = x - 8;
-    int blockY = y - 8;
     int readX = 8;
     int readY = 8;
+    int blockY = y - 8;
     if (blockX < left) {
-        readX = 8 - (left - blockX);
-        blockX = left;
-    } else if (x + 8 > static_cast<int>(static_cast<float>(left + width))) {
-        int over = blockX - (left + width - 16);
+        int over = left - blockX;
+        readX -= over;
+        blockX += over;
+    } else if (x + 8 > EA::Math::floatToInt(left + width)) {
+        int last = left + width - 16;
+        int over = blockX - last;
+        readX += over;
         blockX -= over;
-        readX = over + 8;
     }
     if (blockY < top) {
-        readY = 8 - (top - blockY);
-        blockY = top;
-    } else if (y + 8 > static_cast<int>(static_cast<float>(top + height))) {
-        int over = blockY - (top + height - 16);
+        int over = top - blockY;
+        readY -= over;
+        blockY += over;
+    } else if (blockY + 16 > EA::Math::floatToInt(top + height)) {
+        int last = top + height - 16;
+        int over = blockY - last;
+        readY += over;
         blockY -= over;
-        readY = over + 8;
     }
-    sun->X = x;
-    sun->Y = y;
+    ASSERT(blockX >= left && blockX + 16 <= EA::Math::floatToInt(left + width));
+    ASSERT(blockY >= top && blockY + 16 <= EA::Math::floatToInt(top + height));
+    ASSERT(graphics);
+    ASSERT(readX >= 0 && readX < 16);
+    ASSERT(readY >= 0 && readY < 16);
     sun->Limit = z;
     sun->BlockX = blockX;
     sun->BlockY = blockY;
     sun->ReadX = readX;
     sun->ReadY = readY;
+    sun->X = x;
+    sun->Y = y;
 
     // The glare: a square of the size facing the view, as it lands on the screen.
-    t4Vector right(view[0][0] * size, view[1][0] * size, view[2][0] * size, 0.0f);
-    t4Vector up(view[0][1] * size, view[1][1] * size, view[2][1] * size, 0.0f);
-    t4Vector centre = graphics->ProjectToScreen(position);
-    t4Vector beside(position.x() + right.x(), position.y() + right.y(), position.z() + right.z(), 1.0f);
-    t4Vector besideOnScreen = graphics->ProjectToScreen(beside);
-    t4Vector above(position.x() + up.x(), position.y() + up.y(), position.z() + up.z(), 1.0f);
-    t4Vector aboveOnScreen = graphics->ProjectToScreen(above);
+    t4Vector unitX(1.0f, 0.0f, 0.0f, 0.0f);
+    t4Vector unitY(0.0f, 1.0f, 0.0f, 0.0f);
+    t3Vector right;
+    t3Vector up;
+    t3Vector across;
+    t3Vector along;
+    t3Vector place;
+    place = position;
+    right = transform(view, unitX);
+    up = transform(view, unitY);
+    across = right * size;
+    along = up * size;
+    t4Vector centre = graphics->ProjectToScreen(t4Vector(place, 1.0f));
+    t4Vector beside = graphics->ProjectToScreen(t4Vector(place + across, 1.0f));
+    t4Vector above = graphics->ProjectToScreen(t4Vector(place + along, 1.0f));
     sun->GlareCentre = centre * 16.0f;
-    sun->GlareSize = (besideOnScreen - centre) * 16.0f;
-    sun->GlareSkew = (aboveOnScreen - centre) * 16.0f;
+    sun->GlareSize = (beside - centre) * 16.0f;
+    sun->GlareSkew = (above - centre) * 16.0f;
 
-    // The angles from the sun to the view's corners, in the view's own coordinates (-1 to 1).
+    // The view is a square from -1 to 1 here: the sun's place in it, and the angles from there to its corners.
     float sunX = static_cast<float>(x - left) * 2.0f / width - 1.0f;
     float sunY = static_cast<float>(y - top) * 2.0f / height - 1.0f;
-    float corners[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
+    t2Vector corners[4];
+    corners[0].Vector.X = 1.0f;
+    corners[0].Vector.Y = 1.0f;
+    corners[1].Vector.X = -1.0f;
+    corners[1].Vector.Y = 1.0f;
+    corners[2].Vector.X = -1.0f;
+    corners[2].Vector.Y = -1.0f;
+    corners[3].Vector.X = 1.0f;
+    corners[3].Vector.Y = -1.0f;
     float angles[4];
-    for (int i = 0; i < 4; i++) {
-        float dy = corners[i][1] - sunY;
-        float dx = corners[i][0] - sunX;
+    float sine, cosine;
+    int i;
+    for (i = 0; i < 4; i++) {
+        cosine = corners[i].Vector.X - sunX;
+        sine = corners[i].Vector.Y - sunY;
         float angle;
-        if (dx > 0.0f) {
-            angle = EA::Math::fATan(dy / dx);
-        } else if (dx < 0.0f) {
-            angle = EA::Math::fATan(dy / dx) + 3.1415927f;
+        if (0.0f < cosine) {
+            angle = EA::Math::fATan(sine / cosine);
+        } else if (cosine < 0.0f) {
+            angle = EA::Math::fATan(sine / cosine) + 3.1415927f;
+        } else if (0.0f < sine) {
+            angle = 1.5707964f;
         } else {
-            angle = dy > 0.0f ? 1.5707964f : -1.5707964f;
+            angle = -1.5707964f;
         }
         if (angle < 0.0f) {
             angle += 6.2831855f;
@@ -3191,31 +3137,30 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
     }
 
     // A ray at each angle of the table and at each corner, ending on the view's edge; shorter the farther it is.
-    int points = 0;
     int corner = 0;
-    for (int k = 0; k < 37;) {
+    int points = 0;
+    for (i = 0; i < 37; i++) {
         float angle;
         float brightness;
-        if (corner < 4 && angles[corner] < D_002B73C8[k]) {
+        if (corner < 4 && D_002B73C8[i] > angles[corner]) {
             angle = angles[corner];
             corner++;
-            brightness = D_002B7460[k - 1];
+            ASSERT(i > 0);
+            brightness = D_002B7460[i - 1];
+            i--;
         } else {
-            angle = D_002B73C8[k];
-            brightness = D_002B7460[k];
-            k++;
+            angle = D_002B73C8[i];
+            brightness = D_002B7460[i];
         }
-        float sine;
-        float cosine;
         fSinCos(angle, &sine, &cosine);
         float alongX = 10.0f;
-        if (cosine > 0.0f) {
+        if (0.0f < cosine) {
             alongX = (1.0f - sunX) / cosine;
         } else if (cosine < 0.0f) {
             alongX = (-1.0f - sunX) / cosine;
         }
         float alongY = 10.0f;
-        if (sine > 0.0f) {
+        if (0.0f < sine) {
             alongY = (1.0f - sunY) / sine;
         } else if (sine < 0.0f) {
             alongY = (-1.0f - sunY) / sine;
@@ -3224,27 +3169,37 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
         float edgeY;
         if (alongX < alongY) {
             edgeY = sunY + alongX * sine;
-            edgeX = cosine > 0.0f ? 1.0f : -1.0f;
+            if (0.0f < cosine) {
+                edgeX = 1.0f;
+            } else {
+                edgeX = -1.0f;
+            }
         } else {
             edgeX = sunX + alongY * cosine;
-            edgeY = sine > 0.0f ? 1.0f : -1.0f;
+            if (0.0f < sine) {
+                edgeY = 1.0f;
+            } else {
+                edgeY = -1.0f;
+            }
         }
         float away = (edgeX - sunX) * (edgeX - sunX) + (edgeY - sunY) * (edgeY - sunY);
-        if (away > 3.0f) {
+        if (3.0f < away) {
             away = 3.0f;
         }
-        sun->Points[points][0] = left + (edgeX + 1.0f) * 0.5f * (width - 1);
-        sun->Points[points][1] = top + (edgeY + 1.0f) * 0.5f * (height - 1);
+        sun->Points[points].Vector.X = left + (edgeX + 1.0f) * 0.5f * (width - 1);
+        sun->Points[points].Vector.Y = top + (edgeY + 1.0f) * 0.5f * (height - 1);
         sun->Rays[points].Intensity = brightness;
         sun->Rays[points].Length = (3.0f - away) / 3.0f;
         points++;
     }
-    // The fan is closed.
-    sun->Points[points][0] = sun->Points[0][0];
-    sun->Points[points][1] = sun->Points[0][1];
-    sun->NumPoints = points + 1;
-    sun->Rays[points] = sun->Rays[0];
+    // The last point closes the fan.
+    copyPair(&sun->Points[points].Vector.X, &sun->Points[0].Vector.X);
+    sun->Rays[points].Intensity = sun->Rays[0].Intensity;
+    sun->Rays[points].Length = sun->Rays[0].Length;
+    points++;
+    sun->NumPoints = points;
 }
+
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", ReadFlareDepth__15cPS2GraphicsMan);
@@ -3310,72 +3265,72 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
 
 INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
-// 16.8%: checked against the assembly; the behaviour is the same; the packet pointer, registers and the order of the
-// stores differ.
 // Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
 // for each light of the view's queue three squares, the more faded the more of it is hidden.
 extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 {
-    unsigned long* q = graphics->LensVifBuff;
-    const cCourseConf* settings = D_002852F8.Game ? D_002852F8.Game->CourseConf : 0;
+    unsigned long* packet = graphics->LensVifBuff;
+    const cCourseConf* settings;
+    if (!D_002852F8.Game || !(settings = D_002852F8.Game->CourseConf)) {
+        *packet++ = 0x70000000;
+        *packet++ = 0;
+        return;
+    }
     int any = 0;
-    if (settings) {
-        for (int i = 0; i < 2 && !any; i++) {
-            if (graphics->NumFlares[graphics->ActiveVifBuf][i]) {
-                any = 1;
-            } else if (settings->SunEnabled &&
-                       graphics->FlareSuns[graphics->ActiveVifBuf][i].Visible) {
-                any = 1;
-            }
+    for (int i = 0; i < 2; i++) {
+        if (graphics->NumFlares[graphics->ActiveVifBuf][i] ||
+            (settings->SunEnabled && graphics->FlareSuns[graphics->ActiveVifBuf][i].Visible)) {
+                    any = 1;
+            break;
         }
     }
     if (!any) {
-        q[0] = 0x70000000;
-        q[1] = 0;
+        *packet++ = 0x70000000;
+        *packet++ = 0;
         return;
     }
 
-    q[0] = 0x10000005;
-    q[1] = 0;
-    q[2] = 0;
-    q[3] = 0x5000000400000000UL;
-    q[4] = 0x1000000000008003UL;
-    q[5] = 0xE;
-    q[6] = 0x30000;
-    q[7] = 0x47; // TEST_1
-    q[8] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage)) |
-           static_cast<unsigned long>(static_cast<unsigned int>(graphics->mZPSM - 0x30)) << 24 |
-           0x100000000UL;
-    q[9] = 0x4E; // ZBUF_1
-    q[10] = 0x48;
-    q[11] = 0x42; // ALPHA_1
-    q += 12;
-
+    *packet++ = 0x10000005;
+    *packet++ = 0;
+    *packet++ = 0;
+    *packet++ = 0x5000000400000000UL;
+    *packet++ = 0x1000000000008003UL;
+    *packet++ = 0xE;
+    *packet++ = 0x30000;
+    *packet++ = 0x47;
+    *packet++ = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage)) |
+                static_cast<unsigned long>(static_cast<unsigned int>(graphics->mZPSM - 0x30)) << 24 |
+                0x100000000UL;
+    *packet++ = 0x4E;
+    *packet++ = 0x48;
+    *packet++ = 0x42;
     for (int view = 0; view < 2; view++) {
-        const tViewRect* rect = &graphics->FlareViewRects[graphics->CurrentVifBuf][view];
-        int x = rect->X;
-        int y = rect->Y;
-        int w = rect->W;
-        int h = rect->H;
-        q[0] = 0x10000003;
-        q[1] = 0;
-        q[2] = 0x1000000000000000UL;
-        q[3] = 0x5000000200000000UL;
-        q[4] = 0x1000000000008001UL;
-        q[5] = 0xE;
-        q[6] = static_cast<long>(x) | static_cast<long>(x - 1 + w) << 16 | static_cast<long>(y) << 32 |
-               static_cast<long>(y - 1 + h) << 48;
-        q[7] = 0x40; // SCISSOR_1
-        q += 8;
-        BuildSunFlarePacket(graphics, &q, view);
+        ASSERT(settings);
+        *packet++ = 0x10000003;
+        *packet++ = 0;
+        *packet++ = 0x1000000000000000UL;
+        *packet++ = 0x5000000200000000UL;
+        *packet++ = 0x1000000000008001UL;
+        *packet++ = 0xE;
+        *packet++ = static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X) |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].X + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].W - 1)) << 16 |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y) << 32 |
+                    static_cast<unsigned long>(graphics->FlareViewRects[graphics->CurrentVifBuf][view].Y + (graphics->FlareViewRects[graphics->CurrentVifBuf][view].H - 1)) << 48;
+        *packet++ = 0x40;
+        BuildSunFlarePacket(graphics, &packet, view);
 
         int count = graphics->NumFlares[graphics->ActiveVifBuf][view];
+        if (count == 0) {
+            continue;
+        }
+        tFlareLight* flares = graphics->FlareLights[graphics->ActiveVifBuf][view];
         for (int i = 0; i < count; i++) {
-            tFlareLight* flare = &graphics->FlareLights[graphics->ActiveVifBuf][view][i];
-            int x0 = flare->ReadX - 4;
-            int x1 = flare->ReadX + 4;
-            int y0 = flare->ReadY - 4;
-            int y1 = flare->ReadY + 4;
+            int x1 = flares[i].ReadX;
+            int y1 = flares[i].ReadY;
+            int x0 = x1 - 4;
+            int y0 = y1 - 4;
+            x1 += 4;
+            y1 += 4;
             if (x1 > 15) {
                 x1 = 15;
             }
@@ -3390,91 +3345,140 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
             }
             int width = x1 - x0 + 1;
             int height = y1 - y0 + 1;
-            int seen = countSeen(flare->Data, x0, y0, width, height, flare->Limit);
+            int seen = countSeen(flares[i].Data, x0, y0, width, height, flares[i].Limit);
             if (!seen) {
                 continue;
             }
             float shown;
             if (width == 8 && height == 8) {
-                shown = seen * (1.0f / 64.0f) * flare->Intensity;
+                shown = seen * (1.0f / 64.0f) * flares[i].Intensity;
             } else {
                 float part = (seen - 32.0f) * (1.0f / 32.0f);
-                shown = part > 0.0f ? part * flare->Intensity : flare->Intensity * 0.0f;
+                shown = (part > 0.0f ? part : 0.0f) * flares[i].Intensity;
             }
             float brightness = graphics->BrightnessScale;
-            unsigned long colour =
-                static_cast<long>(static_cast<int>(flare->Colour[0])) | 0x3F80000000000000UL |
-                static_cast<long>(static_cast<int>(flare->Colour[2])) << 16 |
-                static_cast<long>(static_cast<int>(flare->Colour[1])) << 8;
-
-            float alpha = shown * 128.0f * settings->HaloAlphas[0] * brightness;
-            q[0] = 0x10000013;
-            q[1] = 0;
-            q[2] = 0;
-            q[3] = 0x5000001200000000UL;
-            q[4] = 0xA400000000008001UL;
-            q[5] = 0x5353535310UL;
-            q[6] = 0x154;
-            q[7] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 8, &flare->Centre[0].Vector.X, &flare->Sizes[0].Vector.X, &flare->Skews[0].Vector.X, 0, 0x7F0, 0x7F00000, 0x7F007F0);
-
-            alpha = shown * 128.0f * settings->HaloAlphas[1] * brightness;
-            q[16] = 0xA400000000008001UL;
-            q[17] = 0x5353535310UL;
-            q[18] = 0x154;
-            q[19] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 20, &flare->Centre[1].Vector.X, &flare->Sizes[1].Vector.X, &flare->Skews[1].Vector.X, 0x800, 0xFF0, 0x7F00800, 0x7F00FF0);
-
+            int alpha;
+            alpha = EA::Math::floatToInt(shown * 128.0f * settings->HaloAlphas[0] * brightness);
+            t4Vector* centre = flares[i].Centre;
+            t4Vector* size = flares[i].Sizes;
+            t4Vector* skew = flares[i].Skews;
+            *packet++ = 0x10000013;
+            *packet++ = 0;
+            *packet++ = 0;
+            *packet++ = 0x5000001200000000UL;
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                EA::Math::floatToInt(flares[i].Colour.Vector.X), EA::Math::floatToInt(flares[i].Colour.Vector.Y),
+                EA::Math::floatToInt(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X - size[0].Vector.X + skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y - size[0].Vector.Y + skew[0].Vector.Y), 1);
+            *packet++ = 0x7F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X + size[0].Vector.X + skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y + size[0].Vector.Y + skew[0].Vector.Y), 1);
+            *packet++ = 0x7F00000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X - size[0].Vector.X - skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y - size[0].Vector.Y - skew[0].Vector.Y), 1);
+            *packet++ = 0x7F007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[0].Vector.X + size[0].Vector.X - skew[0].Vector.X),
+                EA::Math::floatToInt(centre[0].Vector.Y + size[0].Vector.Y - skew[0].Vector.Y), 1);
+            alpha = EA::Math::floatToInt(shown * 128.0f * settings->HaloAlphas[1] * brightness);
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                static_cast<int>(flares[i].Colour.Vector.X), static_cast<int>(flares[i].Colour.Vector.Y),
+                static_cast<int>(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0x800;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X - size[1].Vector.X + skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y - size[1].Vector.Y + skew[1].Vector.Y), 1);
+            *packet++ = 0xFF0;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X + size[1].Vector.X + skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y + size[1].Vector.Y + skew[1].Vector.Y), 1);
+            *packet++ = 0x7F00800;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X - size[1].Vector.X - skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y - size[1].Vector.Y - skew[1].Vector.Y), 1);
+            *packet++ = 0x7F00FF0;
+            *packet++ = SCE_GS_SET_XYZ(
+                static_cast<int>(centre[1].Vector.X + size[1].Vector.X - skew[1].Vector.X),
+                static_cast<int>(centre[1].Vector.Y + size[1].Vector.Y - skew[1].Vector.Y), 1);
+            alpha = static_cast<int>(settings->HaloAlphas[2] * 128.0f * brightness);
             // The third square shrinks with what is hidden instead of fading.
-            alpha = settings->HaloAlphas[2] * 128.0f * brightness;
-            flare->Sizes[2][0] *= shown;
-            flare->Sizes[2][1] *= shown;
-            flare->Skews[2][0] *= shown;
-            flare->Skews[2][1] *= shown;
-            q[28] = 0xA400000000008001UL;
-            q[29] = 0x5353535310UL;
-            q[30] = 0x154;
-            q[31] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            writeCorners(q + 32, &flare->Centre[2].Vector.X, &flare->Sizes[2].Vector.X, &flare->Skews[2].Vector.X, 0x8000000, 0x80007F0, 0xFF00000, 0xFF007F0);
-            q += 40;
+            size[2].Vector.X *= shown;
+            size[2].Vector.Y *= shown;
+            skew[2].Vector.X *= shown;
+            skew[2].Vector.Y *= shown;
+            *packet++ = 0xA400000000008001UL;
+            *packet++ = 0x5353535310UL;
+            *packet++ = 0x154;
+            *packet++ = SCE_GS_SET_RGBAQ(
+                EA::Math::floatToInt(flares[i].Colour.Vector.X), EA::Math::floatToInt(flares[i].Colour.Vector.Y),
+                EA::Math::floatToInt(flares[i].Colour.Vector.Z), alpha, floatBits(1.0f));
+            *packet++ = 0x8000000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X - size[2].Vector.X + skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y - size[2].Vector.Y + skew[2].Vector.Y), 1);
+            *packet++ = 0x80007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X + size[2].Vector.X + skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y + size[2].Vector.Y + skew[2].Vector.Y), 1);
+            *packet++ = 0xFF00000;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X - size[2].Vector.X - skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y - size[2].Vector.Y - skew[2].Vector.Y), 1);
+            *packet++ = 0xFF007F0;
+            *packet++ = SCE_GS_SET_XYZ(
+                EA::Math::floatToInt(centre[2].Vector.X + size[2].Vector.X - skew[2].Vector.X),
+                EA::Math::floatToInt(centre[2].Vector.Y + size[2].Vector.Y - skew[2].Vector.Y), 1);
         }
     }
-    q[0] = 0x70000000;
-    q[1] = 0;
+    *packet++ = 0x70000000;
+    *packet++ = 0;
 }
+
 #endif
 
 
 INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
-// 48.2%: checked against the assembly; the behaviour is the same; registers and layout differ.
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
 // the glare, as bright as the part of the block that is not hidden.
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view)
 {
+    cGame* game = D_002852F8.Game;
     const tDisplayMode* mode = &graphics->DisplayModes[graphics->CurrentDisplayMode];
+    ASSERT(game);
     tFlareSun* sun = &graphics->FlareSuns[graphics->ActiveVifBuf][view];
-    const cCourseConf* settings = D_002852F8.Game->CourseConf;
+    const cCourseConf* settings = game->CourseConf;
     if (!sun->Visible) {
         return;
     }
     gFinishGifPacket[0] = 0x1000000000008001UL;
-    gFinishGifPacket[3] = 0x61; // FINISH
-    gFinishGifPacket[5] = 0xE;
     gFinishGifPacket[1] = 0xE;
-    gFinishGifPacket[4] = 0x1000000000008004UL;
     gFinishGifPacket[2] = 0;
-    gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5))
-                    | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24)
-                    | (static_cast<long>(mode->FrameWidth >> 6) << 16)
-                    | (static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56);
-    gFinishGifPacket[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
-    gFinishGifPacket[13] = 0x53;              // TRXDIR
+    gFinishGifPacket[3] = 0x61; // FINISH
+    gFinishGifPacket[4] = 0x1000000000008004UL;
+    gFinishGifPacket[5] = 0xE;
+    gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(graphics->ZBufferPage << 5)) |
+        static_cast<unsigned long>(mode->FrameWidth >> 6) << 16 |
+        static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 24 |
+        static_cast<unsigned long>(static_cast<unsigned int>(mode->ZPSM)) << 56;
     gFinishGifPacket[7] = 0x50;               // BITBLTBUF
+    gFinishGifPacket[8] = sun->BlockX | (static_cast<long>(sun->BlockY) << 16);
     gFinishGifPacket[9] = 0x51;               // TRXPOS
     gFinishGifPacket[10] = 0x1000000010UL;    // 16 by 16
     gFinishGifPacket[11] = 0x52;              // TRXREG
     gFinishGifPacket[12] = 1;                 // local to host
+    gFinishGifPacket[13] = 0x53;              // TRXDIR
     FlushCache(0);
     while (*D1_CHCR & 0x100) {
     }
@@ -3502,15 +3506,15 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     *GS_BUSDIR = 0;
     func_00243BB8(0, 0);
 
-    int x0 = sun->ReadX - 8;
-    int y0 = sun->ReadY - 8;
     int x1 = sun->ReadX + 8;
     int y1 = sun->ReadY + 8;
-    if (y1 > 15) {
-        y1 = 15;
-    }
+    int x0 = sun->ReadX - 8;
+    int y0 = sun->ReadY - 8;
     if (x1 > 15) {
         x1 = 15;
+    }
+    if (y1 > 15) {
+        y1 = 15;
     }
     if (x0 < 0) {
         x0 = 0;
@@ -3528,66 +3532,85 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
     if (width == 16 && height == 16) {
         shown = seen * (1.0f / 256.0f);
     } else {
-        shown = (seen - 128.0f) * (1.0f / 128.0f);
-        if (!(shown > 0.0f)) {
-            shown = 0.0f;
-        }
+        shown = ((seen - 128.0f) * (1.0f / 128.0f) > 0.0f ? (seen - 128.0f) * (1.0f / 128.0f) : 0.0f);
     }
 
-    int left = static_cast<int>(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1));
-    int top = static_cast<int>(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1));
-    float brightness = graphics->BrightnessScale;
-    float scale = settings->RayAlpha * 128.0f * shown * brightness;
-    float glare = settings->SunAlpha;
-    unsigned long colour = static_cast<long>(settings->RayRed) | 0x3F80000000000000UL |
-                           static_cast<long>(settings->RayBlue) << 16 | static_cast<long>(settings->RayGreen) << 8;
-    unsigned long centre = static_cast<long>((left + sun->X) << 4) | static_cast<long>((top + sun->Y) << 4) << 16 |
-                           0x100000000UL;
-    int segments = sun->NumPoints - 1;
-    if (segments > 0) {
-        unsigned long* q = *packet;
-        for (int i = 0; i < segments; i++) {
-            float alpha = sun->Rays[i].Intensity * scale;
-            q[0] = 0x10000006;
-            q[1] = 0;
-            q[2] = 0;
-            q[3] = 0x5000000500000000UL;
-            q[4] = 0x7400000000008001UL;
-            q[5] = 0x5151510;
-            q[6] = 0x14D;
-            q[7] = colour | static_cast<long>(static_cast<int>(alpha)) << 24;
-            q[8] = centre;
-            q[9] = colour | static_cast<long>(static_cast<int>(alpha * sun->Rays[i].Length)) << 24;
-            q[10] = static_cast<long>((left + static_cast<int>(sun->Points[i][0])) << 4) |
-                    static_cast<long>((top + static_cast<int>(sun->Points[i][1])) << 4) << 16 | 0x100000000UL;
-            q[11] = colour | static_cast<long>(static_cast<int>(alpha * sun->Rays[i + 1].Length)) << 24;
-            q[12] = static_cast<long>((left + static_cast<int>(sun->Points[i + 1][0])) << 4) |
-                    static_cast<long>((top + static_cast<int>(sun->Points[i + 1][1])) << 4) << 16 | 0x100000000UL;
-            q[13] = 0;
-            q += 14;
-        }
-        *packet = q;
+    int left = EA::Math::floatToInt(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameWidth) >> 1));
+    int top = EA::Math::floatToInt(2048.0f - static_cast<float>(static_cast<unsigned int>(graphics->FrameHeight) >> 1));
+    float scale = settings->RayAlpha * 128.0f * shown * graphics->BrightnessScale;
+    int rayRed = settings->RayRed;
+    int rayGreen = settings->RayGreen;
+    int rayBlue = settings->RayBlue;
+    t2Vector* points = sun->Points;
+    int x = left + sun->X;
+    int y = top + sun->Y;
+    for (int i = 0; i < sun->NumPoints - 1; i++) {
+        *(*packet)++ = 0x10000006;
+        *(*packet)++ = 0;
+        *(*packet)++ = 0;
+        *(*packet)++ = 0x5000000500000000UL;
+        *(*packet)++ = 0x7400000000008001UL;
+        *(*packet)++ = 0x5151510;
+        *(*packet)++ = 0x14D;
+        float inner = sun->Rays[i].Length;
+        float outer = sun->Rays[i + 1].Length;
+        float alpha = sun->Rays[i].Intensity * scale;
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt(alpha), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(x << 4, y << 4, 1);
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt((alpha) * inner), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(
+            (left + EA::Math::floatToInt(points[i][0])) << 4,
+            (top + EA::Math::floatToInt(points[i][1])) << 4, 1);
+        *(*packet)++ = SCE_GS_SET_RGBAQ(
+            rayRed, rayGreen, rayBlue,
+            EA::Math::floatToInt((alpha) * outer), floatBits(1.0f));
+        *(*packet)++ = SCE_GS_SET_XYZ(
+            (left + EA::Math::floatToInt(points[i + 1][0])) << 4,
+            (top + EA::Math::floatToInt(points[i + 1][1])) << 4, 1);
+        *(*packet)++ = 0;
     }
-
-    sun->GlareSize[0] *= shown;
-    int glareAlpha = static_cast<int>(glare * 128.0f * brightness);
-    sun->GlareSize[1] *= shown;
-    sun->GlareSkew[0] *= shown;
-    sun->GlareSkew[1] *= shown;
-
-    unsigned long* q = *packet;
-    q[0] = 0x10000007;
-    q[1] = 0;
-    q[2] = 0;
-    q[3] = 0x5000000600000000UL;
-    q[4] = 0xA400000000008001UL;
-    q[5] = 0x5353535310UL;
-    q[6] = 0x154;
-    q[7] = static_cast<long>(settings->SunRed) | 0x3F80000000000000UL | static_cast<long>(settings->SunBlue) << 16 |
-           static_cast<long>(settings->SunGreen) << 8 | static_cast<long>(glareAlpha) << 24;
-    writeCorners(q + 8, &sun->GlareCentre.Vector.X, &sun->GlareSize.Vector.X, &sun->GlareSkew.Vector.X, 0x800, 0xFF0, 0x7F00800, 0x7F00FF0);
-    *packet = q + 16;
+    t4Vector* centre = &sun->GlareCentre;
+    t4Vector* size = &sun->GlareSize;
+    t4Vector* skew = &sun->GlareSkew;
+    int alpha = EA::Math::floatToInt(settings->SunAlpha * 128.0f * graphics->BrightnessScale);
+    size->Vector.X *= shown;
+    size->Vector.Y *= shown;
+    skew->Vector.X *= shown;
+    skew->Vector.Y *= shown;
+    *(*packet)++ = 0x10000007;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x5000000600000000UL;
+    *(*packet)++ = 0xA400000000008001UL;
+    *(*packet)++ = 0x5353535310UL;
+    *(*packet)++ = 0x154;
+    *(*packet)++ = SCE_GS_SET_RGBAQ(
+        settings->SunRed, settings->SunGreen, settings->SunBlue,
+        alpha, floatBits(1.0f));
+    *(*packet)++ = 0x800;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X - size->Vector.X + skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y - size->Vector.Y + skew->Vector.Y), 1);
+    *(*packet)++ = 0xFF0;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X + size->Vector.X + skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y + skew->Vector.Y), 1);
+    *(*packet)++ = 0x7F00800;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X - size->Vector.X - skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y - size->Vector.Y - skew->Vector.Y), 1);
+    *(*packet)++ = 0x7F00FF0;
+    *(*packet)++ = SCE_GS_SET_XYZ(
+        EA::Math::floatToInt(centre->Vector.X + size->Vector.X - skew->Vector.X),
+        EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y - skew->Vector.Y), 1);
 }
+
+
+
 #endif
 
 

@@ -61,17 +61,40 @@ static inline void writePatch(unsigned long* packet, int at, const tPatchEntry* 
     packet[at + 11] = static_cast<unsigned long>(list->Programs[program] | 0x14000000) << 32;
 }
 
-// Descriptive name: a queued entry's second matrix.
-static inline void writeQueuedMatrix(unsigned long* packet, int at, const tQueuedEntry* queued)
+// Descriptive name: writePatch at a packet pointer, which moves on behind it.
+static inline void appendPatch(unsigned long*& packet, const tPatchEntry* entry, const tPatchList* list,
+                              int program)
 {
-    packet[at] = reinterpret_cast<const unsigned long*>(&queued->Second)[0];
-    packet[at + 1] = reinterpret_cast<const unsigned long*>(&queued->Second)[1];
-    packet[at + 2] = reinterpret_cast<const unsigned long*>(&queued->Second)[2];
-    packet[at + 3] = reinterpret_cast<const unsigned long*>(&queued->Second)[3];
-    packet[at + 4] = reinterpret_cast<const unsigned long*>(&queued->Second)[4];
-    packet[at + 5] = reinterpret_cast<const unsigned long*>(&queued->Second)[5];
-    packet[at + 6] = reinterpret_cast<const unsigned long*>(&queued->Second)[6];
-    packet[at + 7] = reinterpret_cast<const unsigned long*>(&queued->Second)[7];
+    *packet++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(entry->Patch)) << 32 | 0x30000015;
+    *packet++ = 0;
+    *packet++ = 0x10000004;
+    *packet++ = 0;
+    *packet++ = 0x1000000000000000;
+    *packet++ = 0x5000000200000000;
+    *packet++ = 0x1000000000008001;
+    *packet++ = 0xE;
+    // The light map's part of the texture, which its coordinates are kept inside.
+    int u = EA::Math::floatToInt(entry->Patch->m_fMapScale[0] * 128.0f);
+    int v = EA::Math::floatToInt(entry->Patch->m_fMapScale[1] * 128.0f);
+    int size = EA::Math::floatToInt(entry->Patch->m_fMapScale[2] * 128.0f);
+    *packet++ = 0xA | static_cast<unsigned long>(u) << 4 | static_cast<unsigned long>(u + size - 1) << 14 |
+                static_cast<unsigned long>(v) << 24 | static_cast<unsigned long>(v + size - 1) << 34;
+    *packet++ = 9;
+    *packet++ = 0;
+    *packet++ = static_cast<unsigned long>(list->Programs[program] | 0x14000000) << 32;
+}
+
+// Descriptive name: a queued entry's second matrix.
+static inline void appendQueuedMatrix(unsigned long*& packet, const tQueuedEntry* queued)
+{
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[0];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[1];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[2];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[3];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[4];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[5];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[6];
+    *packet++ = reinterpret_cast<const unsigned long*>(&queued->Second)[7];
 }
 
 // Descriptive name: the four levels of detail, a word each.
@@ -513,15 +536,13 @@ void cPS2BezierMan::QueueProjectiveTexture(const t4Vector* vector, const tDrawMa
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", DrawPatches__13cPS2BezierMan);
-// 98.0%: checked against the assembly; the behaviour is the same; the texture ids are compared in other registers
-// and a few loads differ.
 #ifdef SKIP_ASM
 // Draws the four lists, the mixed one with each patch's levels of detail.
 void cPS2BezierMan::DrawPatches()
 {
     int i;
-    int texture;
-    int lightMap;
+    unsigned short texture;
+    unsigned short lightMap;
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
     unsigned long*& vifPtr = D_002913B0.VifPtr;
     mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
@@ -556,14 +577,12 @@ void cPS2BezierMan::DrawPatches()
             D_002913B0.SetVu1Program(list->Command, 0);
             for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
                 program = entry->Flag + 1;
-                int cache = entry->Cache;
-                if (cache != texture) {
-                    D_002913B0.SetTexture(cache, 1);
+                if (entry->Cache != texture) {
+                    D_002913B0.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
-                int cache2 = entry->Cache2;
-                if (cache2 != lightMap) {
-                    D_002913B0.SetTexture(cache2, 2);
+                if (entry->Cache2 != lightMap) {
+                    D_002913B0.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -582,14 +601,12 @@ void cPS2BezierMan::DrawPatches()
         D_002913B0.SetVu1Program(list->Command, 0);
         for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
             program = entry->Flag + 1;
-            int cache = entry->Cache;
-            if (cache != texture) {
-                D_002913B0.SetTexture(cache, 1);
+            if (entry->Cache != texture) {
+                D_002913B0.SetTexture(entry->Cache, 1);
                 texture = entry->Cache;
             }
-            int cache2 = entry->Cache2;
-            if (cache2 != lightMap) {
-                D_002913B0.SetTexture(cache2, 2);
+            if (entry->Cache2 != lightMap) {
+                D_002913B0.SetTexture(entry->Cache2, 2);
                 lightMap = entry->Cache2;
             }
             packet = vifPtr;
@@ -611,9 +628,8 @@ void cPS2BezierMan::DrawPatches()
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", drawQueued__13cPS2BezierMan);
-// 76.0%: checked against the assembly; the same packets and calls. The packet stores of the inlined patch writer
-// are scheduled in another order, and register choices differ
 #ifdef SKIP_ASM
+// 99.98%: the loop counter and the pointer to the mixed list have each other's place on the stack
 // Draws the patches that the queued entries' boxes fall on, a second pass for each entry over the patch, and takes them
 // off their lists.
 void cPS2BezierMan::drawQueued()
@@ -622,23 +638,24 @@ void cPS2BezierMan::drawQueued()
     tPatchEntry* previous;
     int hits[8];
     int numHits;
+    int i;
     int j;
-    int program;
     unsigned long* end;
     unsigned long* packet;
-    int texture;
-    int lightMap;
+    unsigned long* p;
+    unsigned short texture;
+    unsigned short lightMap;
     cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
+    unsigned long*& vifPtr = D_002913B0.VifPtr;
     if (mNumQueued == 0) {
         return;
     }
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
     texture = 0xFFFF;
     D_002913B0.SetBlendMode(3, 1);
     lightMap = 0xFFFF;
     D_002913B0.SetTextureClamp(0, 1);
     D_002913B0.SetTextureClamp(1, 2);
-    for (int i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
             D_002913B0.SetVu1Program(list->Command, 0);
@@ -652,47 +669,47 @@ void cPS2BezierMan::drawQueued()
                     }
                 }
                 if (numHits > 0) {
-                    program = entry->Flag + 1;
-                    int cache = entry->Cache;
-                    if (cache != texture) {
-                        D_002913B0.SetTexture(cache, 1);
+                    int program = entry->Flag + 1;
+                    if (entry->Cache != texture) {
+                        D_002913B0.SetTexture(entry->Cache, 1);
                         texture = entry->Cache;
                     }
-                    int cache2 = entry->Cache2;
-                    if (cache2 != lightMap) {
-                        D_002913B0.SetTexture(cache2, 2);
+                    if (entry->Cache2 != lightMap) {
+                        D_002913B0.SetTexture(entry->Cache2, 2);
                         lightMap = entry->Cache2;
                     }
                     packet = vifPtr;
-                    packet[0] = 0x10000001;
-                    packet[1] = 0;
-                    packet[2] = 0;
-                    packet[3] = 0x6C15800000000000;
-                    writePatch(packet, 4, entry, list, program);
-                    vifPtr = packet + 18;
-                    end = packet + 16;
+                    p = packet;
+                    *p++ = 0x10000001;
+                    *p++ = 0;
+                    *p++ = 0;
+                    *p++ = 0x6C15800000000000;
+                    appendPatch(p, entry, list, program);
+                    end = p;
+                    vifPtr = p + 2;
                     D_002913B0.SetBlendMode(6, 2);
                     world->AddDMA(packet, end, 0);
                     D_002913B0.SetBlendMode(7, 2);
                     int second = entry->Flag + 2;
                     for (j = 0; j < numHits; j++) {
                         packet = vifPtr;
-                        packet[0] = 0x10000009;
-                        packet[1] = 0;
-                        packet[2] = 0;
-                        packet[3] = 0x6C04800000000000;
+                        p = packet;
+                        *p++ = 0x10000009;
+                        *p++ = 0;
+                        *p++ = 0;
+                        *p++ = 0x6C04800000000000;
                         const tQueuedEntry* queued = &mQueued[hits[j]];
-                        writeQueuedMatrix(packet, 4, queued);
-                        packet[12] = 0x1000000000000000;
-                        packet[13] = 0x5000000200000000;
-                        packet[14] = 0x1000000000008001;
-                        packet[15] = 0xE;
-                        packet[16] = 5;
-                        packet[17] = 9;
-                        packet[18] = static_cast<unsigned long>(list->Programs[second] | 0x15000000) << 32;
-                        packet[19] = 0;
-                        vifPtr = packet + 22;
-                        end = packet + 20;
+                        appendQueuedMatrix(p, queued);
+                        *p++ = 0x1000000000000000;
+                        *p++ = 0x5000000200000000;
+                        *p++ = 0x1000000000008001;
+                        *p++ = 0xE;
+                        *p++ = 5;
+                        *p++ = 9;
+                        *p++ = static_cast<unsigned long>(list->Programs[second] | 0x15000000) << 32;
+                        *p++ = 0;
+                        end = p;
+                        vifPtr = p + 2;
                         if (mQueued[hits[j]].Index != lightMap) {
                             D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
                             lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
@@ -724,51 +741,51 @@ void cPS2BezierMan::drawQueued()
                 }
             }
             if (numHits > 0) {
-                program = entry->Flag + 1;
-                int cache = entry->Cache;
-                if (cache != texture) {
-                    D_002913B0.SetTexture(cache, 1);
+                int program = entry->Flag + 1;
+                if (entry->Cache != texture) {
+                    D_002913B0.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
-                int cache2 = entry->Cache2;
-                if (cache2 != lightMap) {
-                    D_002913B0.SetTexture(cache2, 2);
+                if (entry->Cache2 != lightMap) {
+                    D_002913B0.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
-                packet[0] = 0x10000002;
-                packet[1] = 0;
-                packet[2] = 0;
-                packet[3] = 0x6C16800000000000;
-                vifPtr = packet + 4;
+                p = packet;
+                *p++ = 0x10000002;
+                *p++ = 0;
+                *p++ = 0;
+                *p++ = 0x6C16800000000000;
+                p += 2; vifPtr = packet + 4;
                 writeLods(packet, 4, entry);
-                writePatch(packet, 6, entry, list, program);
-                vifPtr = packet + 20;
-                end = packet + 18;
+                appendPatch(p, entry, list, program);
+                end = p;
+                vifPtr = p + 2;
                 D_002913B0.SetBlendMode(6, 2);
                 world->AddDMA(packet, end, 0);
                 D_002913B0.SetBlendMode(7, 2);
                 int second = entry->Flag + 2;
                 for (j = 0; j < numHits; j++) {
                     packet = vifPtr;
-                    packet[0] = 0x1000000A;
-                    packet[1] = 0;
-                    packet[2] = 0;
-                    packet[3] = 0x6C05800000000000;
-                    vifPtr = packet + 4;
+                    p = packet;
+                    *p++ = 0x1000000A;
+                    *p++ = 0;
+                    *p++ = 0;
+                    *p++ = 0x6C05800000000000;
+                    p += 2; vifPtr = packet + 4;
                     writeLods(packet, 4, entry);
                     const tQueuedEntry* queued = &mQueued[hits[j]];
-                    writeQueuedMatrix(packet, 6, queued);
-                    packet[14] = 0x1000000000000000;
-                    packet[15] = 0x5000000200000000;
-                    packet[16] = 0x1000000000008001;
-                    packet[17] = 0xE;
-                    packet[18] = 5;
-                    packet[19] = 9;
-                    packet[20] = static_cast<unsigned long>(list->Programs[second] | 0x15000000) << 32;
-                    packet[21] = 0x1000000000000000;
-                    vifPtr = packet + 24;
-                    unsigned long* passEnd = packet + 22;
+                    appendQueuedMatrix(p, queued);
+                    *p++ = 0x1000000000000000;
+                    *p++ = 0x5000000200000000;
+                    *p++ = 0x1000000000008001;
+                    *p++ = 0xE;
+                    *p++ = 5;
+                    *p++ = 9;
+                    *p++ = static_cast<unsigned long>(list->Programs[second] | 0x15000000) << 32;
+                    *p++ = 0x1000000000000000;
+                    unsigned long* passEnd = p;
+                    vifPtr = p + 2;
                     if (mQueued[hits[j]].Index != lightMap) {
                         D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
                         lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);

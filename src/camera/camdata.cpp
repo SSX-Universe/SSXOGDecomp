@@ -69,7 +69,6 @@ static inline t3Vector xyz(const t4Vector& v)
 
 INCLUDE_ASM("camera/camdata", placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
-// 99.6%: one load and one store the other way round
 static inline t4Vector getPosition(const t4Matrix& matrix)
 {
     const float* f = reinterpret_cast<const float*>(&matrix);

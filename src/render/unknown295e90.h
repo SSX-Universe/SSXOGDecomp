@@ -160,6 +160,30 @@ public:
         D_002913B0.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
     }
     int getDrawLayer() { return D_002913B0.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
+    int getAlphaSort() { return D_002913B0.State.AlphaSort; } // descriptive name
+    float getWidth() { return D_002913B0.FrameWidth; } // descriptive name
+    float getHeight() { return D_002913B0.FrameHeight; } // descriptive name
+    // Descriptive names (inlines of the original, inferred from the asserted depths): the view and matrix stacks.
+    void pushView()
+    {
+        ASSERT(mViewportStackIdx < 3);
+        ViewportStack[mViewportStackIdx + 1] = ViewportStack[mViewportStackIdx];
+        mViewportStackIdx++;
+    }
+    void pushMatrix()
+    {
+        ASSERT(mViewStackIdx < 12);
+        CurrentView[1] = *CurrentView;
+        CurrentView++;
+        mViewStackIdx++;
+    }
+    void popMatrix()
+    {
+        ASSERT(mViewStackIdx > 0);
+        mViewStackIdx--;
+        CurrentView--;
+        D_002913B0.setView(*CurrentView);
+    }
 
     // The viewport and matrix stacks, under the names of SSX Tricky's cPS2GraphicsMan members.
     struct tView { // descriptive name; size 0x30

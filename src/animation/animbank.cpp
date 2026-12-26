@@ -546,11 +546,10 @@ void cUnknown146910::loadRaceBanks()
 
 INCLUDE_ASM("animation/animbank", loadStartGateBanks__FPvi);
 #ifdef SKIP_ASM
-// 72.30%: differing rows checked against the assembly; the behaviour is the same; the same size; the character mask, the character
-// constants and the roster pointer are in other registers
 void loadStartGateBanks(void* self, int full)
 {
     cUnknown146910* anims = static_cast<cUnknown146910*>(self);
+    ASSERT(anims->State != 1);
     if (anims->State == 5) {
         return;
     }
@@ -571,11 +570,10 @@ void loadStartGateBanks(void* self, int full)
     int mask = 0;
     tRaceRoster* roster = gGameData.getRoster();
     for (int i = 0; i < roster->NumPlayers; i++) {
-        tRacePlayer* player = &roster->Players[i];
-        if (player->Rider < 0) {
+        if (roster->Players[i].Rider < 0) {
             continue;
         }
-        int character = player->RiderRecord;
+        int character = roster->Players[i].RiderRecord;
         if ((mask >> character & 1) != 0) {
             continue;
         }

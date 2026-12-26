@@ -66,7 +66,7 @@ void restoreAfterMovie();
 int playMovie(const char* name);
 void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
-void listGroupsNear(cCourseData* table, const t4Vector* position, int count);
+void listGroupsNear(cCourseData* table, const t4Vector& position, int count);
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
@@ -81,10 +81,10 @@ float hermite(float from, float to, float fromSlope, float toSlope, float amount
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void PopViewport(cUnknown295E90* manager);
 extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
-extern "C" void clipGroups(cCourseData* table, const t4Vector* position, float distance);
-void setLightMats(tLightMats* lights, const t4Vector* ambient, const t4Vector* direction0, const t4Vector* colour0,
-                   const t4Vector* direction1, const t4Vector* colour1, const t4Vector* direction2,
-                   const t4Vector* colour2);
+extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
+void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
+                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
+                   const t4Vector& colour2);
 extern "C" unsigned int fptoui(float value);
 // cFont::text(int, int, const char*, ...) under its symbol: a call with a double as the fourth argument would pick the
 // overload that takes a scale.
@@ -409,9 +409,27 @@ t3Vector func_00166510(const tDrawMatrix* matrix)
 
 INCLUDE_ASM("fe/fe3dmodule", renderFrontEnd);
 #ifdef SKIP_ASM
-// 76.2%: checked against the assembly; the same calls, arguments and constants; the matrices are built from C++
-// and the shared inlines, the flat camera and the lights are laid out otherwise, and retail builds the last case's
-// lights over the first ones
+// Descriptive names, inferred: inlines of the original.
+static inline float clampColour(float value, float max)
+{
+    if (value < 0.0f) {
+        return 0.0f;
+    }
+    if (value > max) {
+        return max;
+    }
+    return value;
+}
+static inline void setFade(cPS2GraphicsMan* graphics, float fade)
+{
+    graphics->RGBAScale[3] = static_cast<unsigned int>((1.0f - clampColour(fade, 1.0f)) * 128.0f);
+}
+static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
+{
+    state->ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+                         (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
+                         (static_cast<unsigned int>(colour.B * 255.0f) << 16);
+}
 // Draws a frame of the front end: the camera from the node the module's list is at, the screen's scene and its own
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
@@ -428,52 +446,47 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     if (!module->Unknown484) {
         return;
     }
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
+    float width = D_00295E90.getWidth();
+    float height = D_00295E90.getHeight();
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     func_00131958(&D_00295E90, module->Unknown36C, 1.0f, 7500.0f);
     t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
-    t4Vector eye(-50.0f, 0.0f, -30.0f, 1.0f);
-    float* kept = &module->Camera.Position.Vector.X;
-    kept[0] = eye.Vector.X;
-    kept[1] = eye.Vector.Y;
-    kept[2] = eye.Vector.Z;
-    float roll = -module->Camera.Roll;
-    float pitch = -module->Camera.Pitch;
-    float yaw = -module->Camera.Yaw;
-    t4Matrix view(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    // The camera's Y and Z are swapped.
-    view.Rows[1].Vector.Y = 0.0f;
-    view.Rows[2].Vector.Y = 1.0f;
-    view.Rows[1].Vector.Z = 1.0f;
-    view.Rows[2].Vector.Z = 0.0f;
-    view.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), roll);
-    view.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), pitch);
-    view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
-    t4Vector back(-eye.Vector.X, -eye.Vector.Y, -eye.Vector.Z, 1.0f);
-    view.translate(back);
+    const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->Unknown498.Current->Object->Unknown50);
+    t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
+    eye.Vector.X = -50.0f;
+    eye.Vector.Y = 0.0f;
+    eye.Vector.Z = -30.0f;
+    module->Camera.Position = eye;
+    t4Matrix view;
+    {
+        float roll = -module->Camera.Roll;
+        float pitch = -module->Camera.Pitch;
+        float yaw = -module->Camera.Yaw;
+        reinterpret_cast<tDrawMatrix*>(&view)->identity();
+        view.Rows[1].Vector.Y = 0.0f;
+        view.Rows[2].Vector.Y = 1.0f;
+        view.Rows[1].Vector.Z = 1.0f;
+        view.Rows[2].Vector.Z = 0.0f;
+        view.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), roll);
+        view.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), pitch);
+        view.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), yaw - 1.5707964f);
+        view.translate(t4Vector(-eye, 1.0f));
+    }
     tDrawMatrix* matrix = D_00295E90.CurrentView;
     *matrix = *reinterpret_cast<const tDrawMatrix*>(&view);
-    D_002913B0.setView(*matrix);
+    D_002913B0.setView(*D_00295E90.CurrentView);
     *reinterpret_cast<t3Vector*>(module->Unknown498.Current->Object->UnknownFC) = angles;
     D_00295E90.SetTextureClamp(0);
-    t4Vector at(eye.Vector.X, eye.Vector.Y, eye.Vector.Z, 1.0f);
-    listGroupsNear(&gCourseData, &at, 5);
-    t4Vector from(kept[0], kept[1], kept[2], 1.0f);
-    clipGroups(&gCourseData, &from, 30000.0f);
+    listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
+    clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
     func_00131838(&D_00295E90);
     tLightMats lights;
-    t4Vector ambient(1.0f, 1.0f, 1.0f, 1.0f);
-    t4Vector direction0(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector direction1(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour1(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector direction2(1.0f, 0.0f, 0.0f, 1.0f);
-    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    setLightMats(&lights, &ambient, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
-    int saved = *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0xC);
+    setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+                 t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                 t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+    int saved = D_00295E90.getAlphaSort();
     D_00295E90.SetAlphaSort(2, 0);
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(&gShapeRenderer) + 0x10) = 2.0f;
+    gShapeRenderer.setDepth(2.0f);
     D_00295E90.SetDrawLayer(8);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
@@ -484,95 +497,83 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     D_00295E90.SetDrawLayer(0xC);
     module->UnknownScreen488->draw(&module->Unknown434);
     module->UnknownScreen488->drawHelp();
-    ASSERT(D_00295E90.mViewportStackIdx < 3);
-    D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
-    D_00295E90.mViewportStackIdx++;
-    ASSERT(D_00295E90.mViewStackIdx < 12);
-    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
-    D_00295E90.CurrentView++;
-    D_00295E90.mViewStackIdx++;
-    float flatWidth = D_002913B0.FrameWidth;
-    float flatHeight = D_002913B0.FrameHeight;
+    D_00295E90.pushView();
+    D_00295E90.pushMatrix();
+    float flatWidth = D_00295E90.getWidth();
+    float flatHeight = D_00295E90.getHeight();
     D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
     D_00295E90.setOrtho(-flatWidth * 0.5f, -flatHeight * 0.5f, flatWidth, flatHeight, 1.0f, 7500.0f);
     D_00295E90.CurrentView->identity();
     D_002913B0.setView(*D_00295E90.CurrentView);
     D_00295E90.SetDepthMask(1);
     D_00295E90.SetPixelTest(2, 0, 0.08f);
-    int& state = module->Unknown4EC;
-    float& fade = module->Unknown4F0;
-    int black = 0;
-    int fading = 0;
-    float shown = 0.0f;
-    switch (state) {
+    switch (module->Unknown4EC) {
     case 1:
-        fade -= frames / 60.0f * 8.0f;
-        if (fade < 0.0f) {
+        module->Unknown4F0 -= frames / 60.0f * 8.0f;
+        if (module->Unknown4F0 < 0.0f) {
             debug_printf(D_002B0070);
-            state = 3;
+            module->Unknown4EC = 3;
             module->switchScreen();
             module->Unknown8 = D_002852F8.Unknown6DC;
         }
-        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
         if (module->Unknown4F4) {
-            black = 1;
+            D_00295E90.SetDrawLayer(0x13);
+            D_00295E90.SetBlendMode(3);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
+            gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            shown = 1.0f - fade;
-            fading = 1;
+            setFade(&D_002913B0, 1.0f - module->Unknown4F0);
         }
         break;
     case 3:
-        fade = 0.0f;
-        state = 0;
+        module->Unknown4F0 = 0.0f;
+        module->Unknown4EC = 0;
     case 0:
         if (frames >= 5) {
-            fade += 0.5f;
+            module->Unknown4F0 += 0.5f;
         } else {
-            fade += frames / 60.0f * 2.0f;
+            module->Unknown4F0 += frames / 60.0f * 2.0f;
         }
-        if (fade > 1.0f) {
-            fade = 1.0f;
-            state = 2;
+        if (module->Unknown4F0 > 1.0f) {
+            module->Unknown4F0 = 1.0f;
+            module->Unknown4EC = 2;
         }
-        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
         if (module->Unknown4F4) {
-            black = 1;
+            D_00295E90.SetDrawLayer(0x13);
+            D_00295E90.SetBlendMode(3);
+            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            gShapeRenderer.setColour(1.0f - module->Unknown4F0, 1.0f, 1.0f, 1.0f);
+            gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
         } else {
-            shown = hermite(1.0f, 0.0f, 0.0f, -1.0f, fade);
-            fading = 1;
+            setFade(&D_002913B0, hermite(1.0f, 0.0f, 0.0f, -1.0f, module->Unknown4F0));
         }
         break;
     case 2:
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x12D4) =
-            fptoui(0.0f * 255.0f) << 16;
-        fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) = fptoui(128.0f);
         {
-            tLightMats after;
-            t4Vector light(fade, 1.0f, 1.0f, 1.0f);
-            setLightMats(&after, &light, &direction0, &colour0, &direction1, &colour1, &direction2, &colour2);
+            tRGB black;
+            black.R = 0.0f;
+            black.G = 0.0f;
+            black.B = 0.0f;
+            setClearColour(&D_002913B0, black);
         }
+        module->Unknown4F0 = bracket(0.0f, module->Unknown4F0, 1.0f);
+        setFade(&D_002913B0, 0.0f);
+        setLightMats(&lights, t4Vector(module->Unknown4F0, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
         module->Unknown4F4 = 0;
         break;
     }
-    if (black) {
-        D_00295E90.SetDrawLayer(0x13);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
-        gShapeRenderer.setColour(1.0f - fade, 1.0f, 1.0f, 1.0f);
-        gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
-    } else if (fading) {
-        shown = shown < 0.0f ? 0.0f : (shown > 1.0f ? 1.0f : shown);
-        *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(&D_002913B0) + 0x238) =
-            fptoui((1.0f - shown) * 128.0f);
-    }
     PopViewport(&D_00295E90);
-    D_00295E90.mViewStackIdx--;
-    D_00295E90.CurrentView--;
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    D_00295E90.popMatrix();
     D_00295E90.SetAlphaSort(saved, 0);
     D_00295E90.ModuleDrawFrame();
 }
+
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", createScreen__11tFE3DModulei);
@@ -755,7 +756,7 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
     }
     module->Unknown4C8.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
-    listGroupsNear(&gCourseData, &position, 0x14);
+    listGroupsNear(&gCourseData, position, 0x14);
     int used = MEM_totalunused();
     debug_printf("FE memory unused(%d) used(%d)\n", used, 0x8000002 - MEM_totalunused());
 }
