@@ -515,7 +515,7 @@ bool cComputer::checkForPunching(int* side)
     if (20.0f < roll * (mAccuracy != 1.0f ? 1.0f - mAccuracy / 61.050213f : 0.0f)) {
         return false;
     }
-    if (gRoster.Mode == 0) {
+    if (gRoster.Mode == kGameModePracticeKnockdown) {
         int skill = Entry->Stats[1];
         if (!(static_cast<int>(_AIrand() % 100 - 90) < skill)) {
             return false;
@@ -582,7 +582,7 @@ INCLUDE_ASM("ai/computer", checkForAttack__9cComputeri);
 #ifdef SKIP_ASM
 bool cComputer::checkForAttack(int index)
 {
-    if (gRoster.Mode == 0) {
+    if (gRoster.Mode == kGameModePracticeKnockdown) {
         return true;
     }
     if (Slots[index].Unknown0C > reinterpret_cast<tComputerEntry*>(Entry)->Unknown1C * 0.0f) {
@@ -640,7 +640,7 @@ bool cComputer::checkForReset()
         mWanderTime++;
     } else if (MotionState == MS_Railslide && mBadHeadingTime > 0) {
         return true;
-    } else if (gRoster.Mode == 0) {
+    } else if (gRoster.Mode == kGameModePracticeKnockdown) {
         if (PathDistXY < 1500.0f) {
             mWanderTime = 0;
         } else {
@@ -797,7 +797,7 @@ INCLUDE_ASM("ai/computer", initSkill__9cComputer);
 void cComputer::initSkill()
 {
     tComputerRace& race = computerRace(gGameData);
-    if (race.Mode == 4) {
+    if (race.Mode == kGameModeCircuitRace) {
         int round = race.Round & 0xFFFF;
         unsigned int heat = static_cast<unsigned int>(race.Round) >> 16;
         if (round < 4) {
@@ -834,7 +834,7 @@ void cComputer::initSkill()
         }
         LeadAccuracy *= scale;
         BaseAccuracy *= scale;
-    } else if (race.Mode == 2) {
+    } else if (race.Mode == kGameModePracticeRace) {
         if (race.Difficulty == 0) {
             LeadAccuracy = 0.27413622f;
             BaseAccuracy = 0.6069216f;

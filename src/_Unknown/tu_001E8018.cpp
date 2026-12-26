@@ -6,6 +6,7 @@
 #include "render/graphicsman.h"
 #include "bx/appman.h"
 #include "main/game.h"
+#include "main/gametable.h"
 #include "object/counternode.h"
 extern "C" {
 void SetDepthMask(cPS2GraphicsMan*, int value, int one);
@@ -36,7 +37,7 @@ static inline tUnknown1E8420Entry* courseModels(cCourseData* course)
 struct tMdrModelFile;
 struct tMdrMeshData;
 tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
-extern char gRoster[];
+extern tRaceRoster gRoster;
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
@@ -67,8 +68,9 @@ void drawCourseModels(cCourseData* course)
         }
         for (n = 0; n < course->getNumNodes(); n++) {
             tPS2INode* node = &group->Nodes[n];
-            int mode = *reinterpret_cast<int*>(gRoster + 0x278);
-            int count = (mode == 3 || mode == 5) ? node->NumModelsAndGems : node->NumModels;
+            int mode = gRoster.Mode;
+            int count = (mode == kGameModePracticeShowoff || mode == kGameModeCircuitShowoff) ? node->NumModelsAndGems
+                                                                                             : node->NumModels;
             if (!count || !nodeBit(group, n)) {
                 continue;
             }

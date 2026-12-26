@@ -849,7 +849,7 @@ INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 void cGameData::setupRoster()
 {
     if (Roster.Track == 10) {
-        Roster.Mode = kGameMode6;
+        Roster.Mode = kGameModeLesson;
     }
     setupEvent();
     int i;
@@ -877,7 +877,7 @@ void cGameData::chooseNextScreen()
         Unknown1670 = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
-            Roster.Mode = kGameMode4;
+            Roster.Mode = kGameModeCircuitRace;
         }
         Unknown1670 = 2;
     }

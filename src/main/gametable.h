@@ -207,19 +207,21 @@ enum tVenue {
     kVenueFe = 12
 };
 
-// Descriptive names: the game's modes (func_00163BB8 has a mask of venues for each). An enum for the same reason; the
-// constants are only numbered, as nothing names the modes.
+// The game's modes. The names are SSX Tricky's, from its own table of them; this game has no table, but the results'
+// titles (getResultsTitle in ui/overlayman.cpp) name the same modes by the same numbers: single event for 2 and 8,
+// knockdown for 0, showoff for 3 and 5, freeride for 1, the lessons for 6 and the circuit's rounds for 4. 7 and 9 are
+// Tricky's alone. An enum for the same reason as tVenue; func_00163BB8 has a mask of venues for each.
 enum tGameMode {
-    kGameMode0 = 0,
-    kGameMode1 = 1,
-    kGameMode2 = 2,
-    kGameMode3 = 3,
-    kGameMode4 = 4,
-    kGameMode5 = 5,
-    kGameMode6 = 6,
-    kGameMode7 = 7,
-    kGameMode8 = 8,
-    kGameMode9 = 9
+    kGameModePracticeKnockdown = 0,
+    kGameModePracticeFreeride = 1,
+    kGameModePracticeRace = 2,
+    kGameModePracticeShowoff = 3,
+    kGameModeCircuitRace = 4,
+    kGameModeCircuitShowoff = 5,
+    kGameModeLesson = 6,
+    kGameModePracticeTimedRace = 7,
+    kGameModeDemo = 8,
+    kGameModeTest = 9
 };
 
 // The part of the table from 0x1278, gRoster by its own symbol (0x290 bytes: the replay saves it as one

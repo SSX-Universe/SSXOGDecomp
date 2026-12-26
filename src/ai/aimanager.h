@@ -42,7 +42,7 @@ public:
     void resetAllEffects();
     void updateModelLoad(int arg);
     void updateEyesView(); // reads the players' pads for the replay
-    int isLessonMode(); // whether the mode is 6
+    int isLessonMode(); // whether the mode is kGameModeLesson
     int nextNoSortIndex();
     int nextSortIndex();
 

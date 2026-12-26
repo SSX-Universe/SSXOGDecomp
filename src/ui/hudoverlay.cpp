@@ -250,27 +250,27 @@ cHUDOverlay::cHUDOverlay()
         Unknown0E8[2] = 75000;
     }
     switch (gGameData.getRoster()->Mode) {
-    case 0:
+    case kGameModePracticeKnockdown:
         break;
-    case 1:
-    case 6:
+    case kGameModePracticeFreeride:
+    case kGameModeLesson:
         Unknown100 &= ~0x300;
         Unknown0F8 &= ~0x300;
         Unknown0FC &= ~0x300;
         break;
-    case 2:
-    case 4:
-    case 8:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
         Unknown0F8 |= 0x82009;
         Unknown0FC |= 0x82009;
         break;
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         Unknown100 |= 0x180000;
         Unknown0F8 |= 0x1A2009;
         Unknown0FC |= 0x3A2009;
         break;
-    case 7:
+    case kGameModePracticeTimedRace:
         Unknown0F8 = 0x10000;
         Unknown0FC = 0x10000;
         Unknown100 = 0x10000;
@@ -430,13 +430,13 @@ void cHUDOverlay::updateOverlay()
         return;
     }
     switch (gGameData.getRoster()->Mode) {
-    case 1:
-    case 2:
-    case 4:
-    case 6:
+    case kGameModePracticeFreeride:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeLesson:
         break;
-    case 3:
-    case 5: {
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff: {
         int last = EA::Math::floatToInt(LastTime);
         int time = EA::Math::floatToInt(gApplication.getGame()->AI->EventTimer);
         if (time >= 1 && time <= 10 && time == last - 1) {
@@ -560,7 +560,8 @@ void cHUDOverlay::updateOverlay()
             if (boarder->IsRidingFakie != reinterpret_cast<const int*>(boarder->Entry)[0x28 / 4]) {
                 rider->IsFakie = 1;
             }
-            if (gGameData.getRoster()->Mode == 3 || gGameData.getRoster()->Mode == 5) {
+            if (gGameData.getRoster()->Mode == kGameModePracticeShowoff ||
+                gGameData.getRoster()->Mode == kGameModeCircuitShowoff) {
                 const tHUDRunCounts* counts = reinterpret_cast<const tHUDRunCounts*>(
                     reinterpret_cast<const char*>(boarder->getScoring()) + 0x60);
                 if (rider->MedalBounceTime > 0.0f) {

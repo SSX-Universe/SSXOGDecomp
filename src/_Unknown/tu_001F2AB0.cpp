@@ -165,9 +165,9 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayEventIntro__8cBXAudio);
 void cBXAudio::SayEventIntro()
 {
     switch (gGameData.getMode()) {
-    case 0:
-    case 2:
-    case 4: {
+    case kGameModePracticeKnockdown:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace: {
         int tracks = 0;
         int places = 0;
         int events = 0;
@@ -277,9 +277,9 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayTrackIntro__8cBXAudio);
 void cBXAudio::SayTrackIntro()
 {
     switch (gGameData.getMode()) {
-    case 0:
-    case 2:
-    case 4: {
+    case kGameModePracticeKnockdown:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace: {
         int tracks = 0;
         tracks |= getTrackSpeechBit(gGameData.getTrack());
         addTrackIntroEvent(&tracks);

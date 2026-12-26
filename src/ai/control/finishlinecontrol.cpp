@@ -116,7 +116,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         if (isLate || RiderAnim->isClipFinished()) {
             tRaceRoster& race = getRace(gGameData);
             int mode = race.Mode;
-            if (mode == 5 || mode == 3) {
+            if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 if (getShowoffMedal(*reinterpret_cast<int*>(reinterpret_cast<char*>(&getUnknown83D0()) + 0x70),
                                   race.Track) == 3) {
                     func_0013D3C0(*this, Entry->Unknown44);

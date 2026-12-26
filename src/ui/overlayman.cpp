@@ -2050,7 +2050,7 @@ void cPauseMenuOverlay::setupMainMenu()
     int count = 0;
     setPauseItem(menu->Items[count], 1, resume);
     count++;
-    if (!(mode == 4 || mode == 5)) {
+    if (!(mode == kGameModeCircuitRace || mode == kGameModeCircuitShowoff)) {
         setPauseItem(menu->Items[count++], 3, restart);
     }
     setPauseItem(menu->Items[count++], 5, options);
@@ -2596,8 +2596,8 @@ void cPopFinishOverlay::updateOverlay()
             Unknown44[i] = 0;
             gViewPopText[i][0] = 0;
             switch (gGameData.Roster.Mode) {
-            case 3:
-            case 5: {
+            case kGameModePracticeShowoff:
+            case kGameModeCircuitShowoff: {
                 cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 tAIUnknown5894& run = rider->getUnknown83D0();
                 int score = run.Unknown70;
@@ -2616,8 +2616,8 @@ void cPopFinishOverlay::updateOverlay()
                 }
                 break;
             }
-            case 2:
-            case 8: {
+            case kGameModePracticeRace:
+            case kGameModeDemo: {
                 cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 Unknown3C[i] = kTrue;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
@@ -2625,7 +2625,7 @@ void cPopFinishOverlay::updateOverlay()
                 formatTime(rider->estimateFinishTime(), gViewPopText[i]);
                 break;
             }
-            case 4: {
+            case kGameModeCircuitRace: {
                 Unknown3C[i] = kTrue;
                 cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
                 int place = rider->RaceRanking;
@@ -2768,22 +2768,22 @@ void cRaceResultsOverlay::onShow(int arg)
         gResultsColumnColours[i] = kResultsColourNone;
     }
     switch (gGameData.getRoster()->Mode) {
-    case 2:
-    case 4:
-    case 8:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
         setupRaceStandings();
         break;
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         setupRaceResults();
         break;
-    case 0:
+    case kGameModePracticeKnockdown:
         func_001AF5F0();
         break;
-    case 1:
+    case kGameModePracticeFreeride:
         func_001B0688();
         break;
-    case 6:
+    case kGameModeLesson:
         func_001B09B8();
         break;
     }
@@ -2821,7 +2821,7 @@ void cRaceResultsOverlay::setupRaceStandings()
     MessageX = 320.0f;
 
     int mode = roster->Mode;
-    if (mode == 2 || mode == 8) {
+    if (mode == kGameModePracticeRace || mode == kGameModeDemo) {
         ADD_PROMPT(2, text(0x72));
         ADD_PROMPT(1, text(0x71));
         ADD_PROMPT(4, text(0x29));
@@ -3013,7 +3013,7 @@ void cRaceResultsOverlay::setupRaceResults()
         ADD_PROMPT(0, text(0x70));
         ADD_PROMPT(1, text(0x71));
         ADD_PROMPT(4, text(0x29));
-    } else if (roster->Mode == 3) {
+    } else if (roster->Mode == kGameModePracticeShowoff) {
         ADD_PROMPT(2, text(0x72));
         ADD_PROMPT(1, text(0x71));
         ADD_PROMPT(4, text(0x29));
@@ -3035,7 +3035,7 @@ void cRaceResultsOverlay::setupRaceResults()
     if (roster->NumPlayers == 1) {
         Medal = static_cast<tMedal>(getShowoffMedal(results->Records[0].Score,
                                           roster->Track));
-        if (roster->Mode == 5) {
+        if (roster->Mode == kGameModeCircuitShowoff) {
             setupMedalMessage();
         }
         setColumns(95.0f);
@@ -3319,7 +3319,7 @@ void cRaceResultsOverlay::renderBack()
             y += 40.0f;
         }
     } else {
-        if (gGameData.Roster.Mode == 1 && gGameData.Roster.NumPlayers == 2) {
+        if (gGameData.Roster.Mode == kGameModePracticeFreeride && gGameData.Roster.NumPlayers == 2) {
             drawColumnDivider(results);
         }
     }
@@ -3549,14 +3549,14 @@ void cViewHiScoresOverlay::onShow(int arg)
     NumColumns = 4;
     NumRows = 5;
     switch (gGameData.Roster.Mode) {
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         formatText(gResultsTitle, gHiScoreTitles[1], 5);
         part = gGameData.getRecords(1, gGameData.Roster.Track);
         break;
-    case 2:
-    case 4:
-    case 8:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
         formatText(gResultsTitle, gHiScoreTitles[0], 5);
         part = gGameData.getRecords(0, gGameData.Roster.Track);
         break;
@@ -3659,17 +3659,17 @@ void cNextRaceOverlay::onShow(int arg)
     }
     ShowsMedals = 0;
     switch (gGameData.getMode()) {
-    case 2:
-    case 4:
-    case 8:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
         setupNextRace();
         break;
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         setupNextShowoff();
         break;
-    case 6:
-    case 7:
+    case kGameModeLesson:
+    case kGameModePracticeTimedRace:
         break;
     }
 }
@@ -3698,7 +3698,7 @@ void cNextRaceOverlay::setupNextRace()
     tNextRaceSettings& settings = *reinterpret_cast<tNextRaceSettings*>(all + 0x1278);
     HeadingX = 320.0f;
     Heading[0] = 0;
-    if (settings.Mode == 2 || settings.Mode == 8) {
+    if (settings.Mode == kGameModePracticeRace || settings.Mode == kGameModeDemo) {
         copyText(gResultsTitle, text(0x4E));
         Description = text(0x52);
     } else {
@@ -3731,7 +3731,7 @@ void cNextRaceOverlay::setupNextShowoff()
     IconX = 100.0f;
     ShowsMedals = 1;
     HeadingX = 320.0f - width * 0.5f;
-    if (gGameData.getRoster()->Mode == 3) {
+    if (gGameData.getRoster()->Mode == kGameModePracticeShowoff) {
         copyText(gResultsTitle, text(0x5C));
         if (gGameData.getRoster()->NumPlayers == 1) {
             Description = text(0x54);
@@ -3789,7 +3789,7 @@ void cNextRaceOverlay::renderBack()
 {
     drawResultsBackground();
     int mode = gRoster[0x9E];
-    if (mode == 5 || mode == 3) {
+    if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 35.0f / 255.0f);
         drawPicture(this, 0x26, IconX, 160.0f, 0, 0.7f, 0.7f);
         gShapeRenderer.setColour(1.0f, 1.0f, 120.0f / 255.0f, 10.0f / 255.0f);
@@ -3830,7 +3830,7 @@ void cNextRaceOverlay::renderFront()
     text.wrapText();
     text.drawCentred();
     int mode = gRoster[0x9E];
-    if (mode == 5 || mode == 3) {
+    if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
         const unsigned short* first = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x47);
         const unsigned short* second = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x48);
         const unsigned short* third = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x49);
@@ -4146,13 +4146,13 @@ void cHiScoreRecordOverlay::onShow(int arg)
     }
     MEM_fill(Name, 0, 0xB);
     switch (gGameData.Roster.Mode) {
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         formatText(gResultsTitle, gHiScoreTitles[1], 5);
         break;
-    case 2:
-    case 4:
-    case 8:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
         formatText(gResultsTitle, gHiScoreTitles[0], 5);
         break;
     default:

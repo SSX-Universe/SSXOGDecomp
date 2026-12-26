@@ -135,7 +135,9 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
             }
             tPS2INode* node = group->Nodes;
             for (int i = 0; i < gCourseData.getNumNodes(); i++, node++) {
-                int numModels = gRoster.getMode() == 3 || gRoster.getMode() == 5 ? node->NumModelsAndGems : node->NumModels;
+                int numModels = gRoster.getMode() == kGameModePracticeShowoff || gRoster.getMode() == kGameModeCircuitShowoff
+                                    ? node->NumModelsAndGems
+                                    : node->NumModels;
                 if ((!node->NumPatches && !numModels) || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
                 }
@@ -213,7 +215,9 @@ float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tInte
                 if (node->isEmpty() || !test->IsInBox(node->BBoxMin, node->BBoxMax)) {
                     continue;
                 }
-                int numModels = gRoster.Mode == 3 || gRoster.Mode == 5 ? node->NumModelsAndGems : node->NumModels;
+                int numModels = gRoster.Mode == kGameModePracticeShowoff || gRoster.Mode == kGameModeCircuitShowoff
+                                    ? node->NumModelsAndGems
+                                    : node->NumModels;
                 for (int j = 0; j < numModels; j++) {
                     tInstanceRecord* inst = &group->Instances[getRef(group->Refs, node->FirstModel, j).Index];
                     if ((inst->m_iFlags & 0x20) && ~getSurfaceType(inst) == 0 &&

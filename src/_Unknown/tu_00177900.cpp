@@ -775,7 +775,7 @@ int cFE3DTrackSelectScreen::process()
                     gpBXAudio->PlayFrontEndSelect();
                     sayEntry(UnknownB50->Unknown46C);
                     if (course == 0xA) {
-                        setRosterMode(&gGameData, kGameMode6);
+                        setRosterMode(&gGameData, kGameModeLesson);
                     }
                     gGameData.Roster.Track = static_cast<tVenue>(course);
                     if (gGameData.getRoster()->Mode == 1) {
