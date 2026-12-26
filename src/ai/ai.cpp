@@ -85,8 +85,8 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int unloadBanks(int arg);
     int updateStreaming();
-    int streamRaceBanks();
-    int loadLessonBanks();
+    void streamRaceBanks();
+    void loadLessonBanks();
 };
 extern cUnknown146910 gAnimBankMan;
 void loadStartGateBanks(void* self, int arg);

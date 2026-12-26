@@ -141,6 +141,16 @@ public:
     /* 0x21C */ int Variant; // which of a state's variants was picked
 };
 
+// The code of a player's clip: its bank and its number there (descriptive name). A class: retail compares and copies
+// it as one.
+struct tClipCode {
+    int bank() const { return Value & 0x3F; }
+    int clip() const { return Value >> 6; }
+    bool operator==(const tClipCode& code) const { return Value == code.Value; }
+
+    unsigned short Value;
+};
+
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
 // unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
 class cBoarderSequence : public tUnknown1EAAF0, public cSequenceRecord {
@@ -223,7 +233,7 @@ public:
 
     /* 0x220 */ cUnknownRider* Rider;
     /* 0x224 */ cUnknownClip* Anims[3];
-    /* 0x230 */ unsigned short Unknown230[4]; // the clip code of each layer
+    /* 0x230 */ tClipCode Unknown230[4]; // the clip code of each layer
     /* 0x238 */ cSequenceUpdate* Update;
     /* 0x23C */ cSequenceExpire* Expire;
 };
@@ -326,10 +336,10 @@ public:
     void createPools();
     void destroyPools();
     int updateStreaming();
-    int streamFrontEndBanks();
-    int streamRaceBanks();
-    int streamLessonBanks();
-    int loadLessonBanks();
+    void streamFrontEndBanks();
+    void streamRaceBanks();
+    void streamLessonBanks();
+    void loadLessonBanks();
     void loadRaceBanks();
     class cUnknownClip* createClipNode(int bank, int clip);
     void freeState(void* item);
