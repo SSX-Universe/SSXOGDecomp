@@ -11,8 +11,7 @@ being named by another pass: only their functions are listed, as they stood.
 
 - **Empty functions**. Nothing tells what they did; most are never called.
   - Called: `func_0018CF28` (`cDebugMenu`), `func_00146D08` (`cAnimBankMan`, by `bx/appman` after it makes the
-    pools), `func_0018A278` (`bx/ps2main`), `func_001DC3E8` (`cMCOverlayManager`; also declared as
-    `cFE3DMCOverlay`'s), `func_001686C0` (`tFE3DModule`, takes the font), `func_00200AA8` (`cBXAudio`),
+    pools), `func_0018A278` (`bx/ps2main`), `func_001686C0` (`tFE3DModule`, takes the font), `func_00200AA8` (`cBXAudio`),
     `func_001D6508` (`cPS2BezierMan`), `func_00223348` (`cCourseData`), `func_001681A8` (`tFE3DModule`, for each
     input step).
   - Virtual slots: `func_00122C38` and `func_00122C70` of `cControllerNode`, `func_0010DB80` of `cBoarder`.
@@ -41,9 +40,9 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_0017E960`, `func_0017E970`, `func_0017E978`; `cFE3DBoardObject.Unknown2C8` | set, clear and read a flag; nothing calls them |
 | `func_0016A970`, `func_0016A980`, `func_0016A988`; `cFE3DObject.Unknown40` | set, clear and read a flag; nothing calls them |
 | `func_0016A8E8`; `cFE3DObject.Unknown108`, `Unknown10C`, `Unknown110` | stores two numbers and a time |
-| `func_0016AB88`, `func_0016AB98`; `cFE3DObject.UnknownCallback10` | set and run a second callback; nothing sets one |
+| `tFE3DModule.Unknown350`, `Unknown351`, `Unknown358`, `Unknown370`, `Unknown474`, `Unknown4BC`, `Unknown4C4` | set or cleared, not read; the last is freed at the end, but nothing sets it |
+| `tHeatDef.Unknown04`, `Unknown08` | 0, 5, 10 and so on to 25 for the circuit's courses; nothing reads them |
 | `cFE3DObject.UnknownC0`, `UnknownD4` to `UnknownE8`, `UnknownEC` | no meaning found |
-| `func_0016E0B8` | writes the position of an object found by its id; nothing calls it |
 | `func_00168030` | stops a sound through `func_001FD340` |
 | `Popup.Unknown4` | no meaning found |
 
@@ -55,7 +54,6 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_001EF698`, `func_001EF6A8` | set to 1 and read the word at 0xC, where a part has its flag for blending; class not certain |
 | `tMdfModelHeader.Unknown24`, `Unknown2D`; `tModelBone.Unknown00`; `cBoarderModelPart.Unknown30` | no meaning found |
 | `D_002C5420` | no meaning found |
-| `D_002BBD40`, `D_002BBDC0` | orders of the joints; an unused copy |
 | `func_00148DD8`, `func_00148DE0`; `cBoarderSequence.Unknown204` | accessors nothing calls |
 | `tSequenceFrames.Unknown0C0`, `Unknown0C6`, `UnknownC29`, `UnknownC1F` | no meaning found |
 | Animation bank set 1 | no meaning found |
@@ -67,8 +65,7 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_00155A30`, `func_00155A68`; `tRiderRecord.Unknown04` | read and write a number of a player's record |
 | `func_00159268` | 4 for a level below 2, 5 for 2 and 3, 6 above |
 | `tRiderDef.Unknown1C`, `tRosterEntry.Unknown1E`, `Unknown55`, `Unknown56`, `Unknown64` | set or copied; no meaning found |
-| `cGameData.Unknown0720`, `Unknown0728`, `Unknown0754` | no meaning found |
-| `cGameData.Unknown0758` | saved settings that have 0 here are not taken |
+| `cGameData.Unknown0720`, `Unknown0728`, `Unknown0754`, `Unknown0758` | no meaning found |
 | `cReplay.Unknown3C` | only ever cleared |
 | `tReplayManSaveHeader.Unknown38` | no meaning found |
 | `tHelpPicture.Unknown18` | 0 in every picture |
@@ -85,13 +82,11 @@ being named by another pass: only their functions are listed, as they stood.
 |---|---|
 | `func_0012FD90` | whether the lesson is in state 2, 3, 5, 6 or 7; nothing calls it |
 | `cLessonIntroHandler.Unknown04` | no meaning found |
-| Animation numbers 401 to 420 | what each shows isn't known |
 
 ## Course objects and sound boxes
 
 | Symbol | Known |
 |---|---|
-| `tInstanceRecord.Unknown80` | a second light matrix |
 | `tInstanceRecord.UnknownF8` | no meaning found |
 | Script command 11, `func_001FEAF8` (`cBXAudio`) | asks the instance's node for its bounds, by virtual call |
 | `tInstanceRecord.m_iFlags`, bit 1 | `drawCourseModels` wants it set beside `INST_DRAWN_BY_COURSE`; no meaning found |
@@ -137,8 +132,8 @@ being named by another pass: only their functions are listed, as they stood.
 ## Gaps in enumerations
 
 Values that the code never tells apart, left as numbers or as a commented gap: animation numbers 68 and 237 to 276,
-surfaces 6, 7, 8, 11, 15 and 16, picture 36 and the HUD's event 14, the HUD's bit 0x40, the front end's music
-events, the speech lists 0x20 and 0x80, blend mode 1.
+surfaces 6, 7, 8, 11, 15 and 16, picture 36 and the HUD's event 14, the HUD's bit 0x40, bucket 10,
+the speech lists 0x20 and 0x80, blend mode 1.
 
 ## Files without a name
 
