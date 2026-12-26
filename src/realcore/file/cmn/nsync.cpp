@@ -8,8 +8,7 @@
 
 #ifdef SKIP_ASM
 // The synchronous file calls of EA's library.
-extern const char D_002C59A8[];  // "host0:"
-extern const char D_002C59B0[5];  // ".viv"; the size makes it gp-relative
+extern const char kBigFileExtension[5];  // ".viv"; the size makes it gp-relative
 extern int gAddedBigFile;           // the big file FILESYNC_setaddbig added
 static char gAddedBigName[64];        // and its name
 
@@ -103,29 +102,13 @@ INCLUDE_ASM("realcore/file/cmn/nsync", scatterloadatom);
 // Queues an operation for each of a list of files; 0 when one of them couldn't be queued.
 extern "C" int scatterloadatom(int priority, void* data)
 {
-    int* request = static_cast<int*>(data);
-    struct {
-        const char* name;
-        int Unknown04;
-        int value;
-        int Unknown0C;
-    } args;
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    struct REQ { int count; const char** names; void** results; int value; };
-    REQ* r = reinterpret_cast<REQ*>(request);
+    SCATTERREQUEST* r = static_cast<SCATTERREQUEST*>(data);
+    FILEREQUEST args;
     int ok = 1;
 
     for (int i = 0; i < r->count; i++) {
-        args.value = r->value;
-        args.Unknown0C = 0;
+        args.parm = r->flags;
+        args.abortflag = 0;
         const char* name = r->names[i];
         args.name = name;
         int op = FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &args);
@@ -397,7 +380,7 @@ extern "C" char* FILESYNC_setaddbig(const char* name)
     if (name != 0) {
         libc__strcpy_newlib_(gAddedBigName, name);
         if (libc__strchr(gAddedBigName, '.') == 0) {
-            libc__strcat(gAddedBigName, D_002C59B0);
+            libc__strcat(gAddedBigName, kBigFileExtension);
         }
         FILESYS_addbigsync(gAddedBigName, mb_default ^ 0x10, 100, &gAddedBigFile);
     }
@@ -423,6 +406,6 @@ extern "C" int FILESYNC_loadbigheader(const char* name)
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char D_002C59B0[] = ".viv";
+const char kBigFileExtension[] = ".viv";
 int gAddedBigFile;
 #endif

@@ -44,7 +44,6 @@ struct tFontFile {
     /* 0x0C */ char Unknown0C[0x4];
     /* 0x10 */ signed char OffsetX;
     /* 0x11 */ signed char OffsetY;
-    /* 0x12 */ char Unknown12[0x2];
     /* 0x14 */ int GlyphTableOffset;
     /* 0x18 */ char Unknown18[0x4];
     /* 0x1C */ int ShapeOffset;

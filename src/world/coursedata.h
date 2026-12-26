@@ -78,7 +78,6 @@ struct tGroupHeader {
     /* 0x28 */ short NumLights;
     /* 0x2A */ short NumSegments;
     /* 0x2C */ short NumRefs;
-    /* 0x2E */ char Unknown2E[2];
 };
 
 // A terrain group as loaded (Tricky's tPS2TGroup; this game's layout). The records are in the group's data.

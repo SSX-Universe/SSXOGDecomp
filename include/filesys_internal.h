@@ -11,6 +11,22 @@
 
 #include "filesys.h"
 
+// The parameters of a synchronous load (SSX 3's name). Size 0x10.
+struct FILEREQUEST {
+    /* 0x0 */ const char* name;
+    /* 0x4 */ void* location;
+    /* 0x8 */ int parm;
+    /* 0xC */ int abortflag;
+};
+// FILE_scatterload's parameters (descriptive name). Size 0x14.
+struct SCATTERREQUEST {
+    /* 0x00 */ int count;
+    /* 0x04 */ const char** names;
+    /* 0x08 */ void** results;
+    /* 0x0C */ int flags;
+    /* 0x10 */ int abortflag;
+};
+
 extern "C" {
 // Queues an open; returns the operation's handle (0 on failure). userdata goes to the operation's callback.
 int FILESYS_open(const char* name, int mode, int priority, void* userdata);

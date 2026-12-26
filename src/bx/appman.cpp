@@ -130,7 +130,6 @@ public:
     /* 0x004C */ int Delay; // frames until the first message shows
     /* 0x0050 */ int CardChanged;
     /* 0x0054 */ int HasSettings; // the card has settings that can be read; nothing looks at it
-    /* 0x0058 */ char Unknown58[0x28];
     /* 0x0080 */ cPS2MemCard Card;
     /* 0x0D00 */ cTextBlock Box;
     /* 0x214C */ tTableOptions SavedOptions; // as read from the card

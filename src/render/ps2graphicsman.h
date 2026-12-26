@@ -62,7 +62,7 @@ struct tMeshQuadRecord {
     /* 0x04 */ t3Vector BBoxMin; // this name and the next two are the course resolver's (tPS2Mesh)
     /* 0x10 */ t3Vector BBoxMax;
     /* 0x1C */ int Flags; // bit 0: its triangles have two sides
-    /* 0x20 */ int Unknown20; // how many contexts it has, summed over a model's meshes by cUVScrollNode
+    /* 0x20 */ int NumContexts; // descriptive name: how many contexts it has, summed over a model's meshes by cUVScrollNode
     /* 0x24 */ char Unknown24[4];
     /* 0x28 */ tMeshQuadContext** Contexts;
 };
@@ -311,7 +311,6 @@ struct tFlareLight {
     int ReadX; // the light in the block read
     int ReadY;
     const unsigned char* Data; // 24 bits a pixel
-    char Unknown3C[4];
     t4Vector Centre[4]; // a place for each of the three squares, and one unused
     t4Vector Sizes[4];
     t4Vector Skews[4];
@@ -558,13 +557,11 @@ public:
     /* 0x000C */ tRenderState State; // the draw state asked for, what setState is given
     /* 0x0050 */ int Texture1; // the two contexts' textures
     /* 0x0054 */ int Texture2;
-    /* 0x0058 */ char Unknown58[8];
     /* 0x0060 */ tDeferViewState ViewState; // what SelectViewState is given
     /* 0x01E0 */ tWindowRect Scissor;
     /* 0x01E8 */ float CurrentFOV; // the perspective projection's
     /* 0x01EC */ float CurrentFarZ;
     /* 0x01F0 */ float SortZRange;
-    /* 0x01F4 */ char Unknown1F4[0xC];
     /* 0x0200 */ t4Vector SortZScale;
     /* 0x0210 */ int NumDisplayModes;
     /* 0x0214 */ int CurrentDisplayMode;
@@ -604,7 +601,7 @@ public:
     /* 0x02A8 */ int SemaId;
     /* 0x02AC */ int FrameSemaId;
     /* 0x02B0 */ int ThreadId; // the kick thread
-    /* 0x02B4 */ char Unknown2B4[0xC];
+    /* 0x02B4 */ char Pad2B4[0xC]; // the stack is on a 16-byte boundary
     /* 0x02C0 */ char ThreadStack[0x1000]; // the kick thread's
     /* 0x12C0 */ int ZBufferPage; // the page the z buffer starts at
     /* 0x12C4 */ int TextureMemory; // four values the texture manager is set up with
@@ -612,14 +609,14 @@ public:
     /* 0x12CC */ int High8Memory;
     /* 0x12D0 */ int High8MemorySize;
     /* 0x12D4 */ int ScreenClearColour; // 0x00BBGGRR
-    /* 0x12D8 */ char Unknown12D8[8];
+    /* 0x12D8 */ char Pad12D8[8]; // the matrices are on a 16-byte boundary
     /* 0x12E0 */ tDrawMatrix ScreenView; // the view's matrix, as setView gives it
     /* 0x1320 */ tDrawMatrix ScreenMatrix; // view space to GS coordinates
     /* 0x1360 */ float ScreenBounds[8]; // the screen's least and most, four floats each
     /* 0x1380 */ tDrawMatrix ScreenNetMatrix; // the product of the two
     /* 0x13C0 */ int NetMatrixValid; // set once the product is made
     /* 0x13C4 */ tBool Widescreen; // 1 for 16/9 (the debug menu's "Aspect Ratio")
-    /* 0x13C8 */ char Unknown13C8[8];
+    /* 0x13C8 */ char Pad13C8[8];
     /* 0x13D0 */ tDrawLightMats LightMats; // the lighting matrices, copied from a tLightMats
     /* 0x1450 */ tClipVertex* Vertices; // the transformed vertices, 500 of them
     /* 0x1454 */ int NumVertices;
@@ -633,7 +630,6 @@ public:
     /* 0x1474 */ int FlareView; // the view being drawn
     /* 0x1478 */ tViewRect FlareViewRects[2][2]; // per buffer and view
     /* 0x14B8 */ int NumFlares[2][2];
-    /* 0x14C8 */ char Unknown14C8[8];
     /* 0x14D0 */ tFlareLight FlareLights[2][2][10]; // per buffer and view
     /* 0x3CD0 */ tFlareSun FlareSuns[2][2];
     /* 0x4AD0 */ char* FlareReadBuffer;

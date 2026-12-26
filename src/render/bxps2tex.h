@@ -246,7 +246,6 @@ public:
     /* 0xD088 */ int CurrentWindow;
     /* 0xD08C */ unsigned int ZBufferFormat;
     /* 0xD090 */ unsigned int ZBufferPage;
-    /* 0xD094 */ char UnknownFA6C[4];
 };
 
 #endif /* RENDER_BXPS2TEX_H */

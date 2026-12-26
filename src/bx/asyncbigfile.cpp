@@ -202,7 +202,7 @@ void onFileLoaded(int handle)
 
 INCLUDE_ASM("bx/asyncbigfile", startPendingLoads__13cAsyncBigFile);
 #ifdef SKIP_ASM
-// Starts loading the queued requests of this file: all of them, or one at a time when Unknown0C is set.
+// Starts loading the queued requests of this file: all of them, or one at a time when OneAtATime is set.
 void cAsyncBigFile::startPendingLoads()
 {
     if (OneAtATime && IsLoading) {

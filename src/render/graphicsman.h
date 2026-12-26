@@ -206,7 +206,7 @@ public:
     };
     /* 0x000 */ tView ViewportStack[4];
     /* 0x0C0 */ int mViewportStackIdx; // the one in use
-    /* 0x0C4 */ char Unknown0C4[0xC];
+    /* 0x0C4 */ char Pad0C4[0xC]; // the matrices are on a 16-byte boundary
     /* 0x0D0 */ tStackMatrix ViewStack[12]; // the matrix stack
     /* 0x3D0 */ int mViewStackIdx; // its depth
     /* 0x3D4 */ tDrawMatrix* CurrentView; // the matrix being built

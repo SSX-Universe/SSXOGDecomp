@@ -138,7 +138,6 @@ public:
     /* 0x2C */ float SpinSpeed; // how fast he turns, in radians a second
     /* 0x30 */ float FlipSpeed; // how fast he flips; its handler offset
     /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (cBoarder::getAirTurn)
-    /* 0x38 */ char Unknown38[8];
     /* 0x40 */ t4Vector LandTurnAxis;
     /* 0x50 */ int IsLateSpin; // checked: update reads it as an int
     /* 0x54 */ float Unknown54;
@@ -240,7 +239,6 @@ struct tBoarderRenderRecord {
     /* 0x1C0 */ int NextSlot; // the slot the next matrix goes to
     /* 0x1C4 */ int Count; // the number of matrices in use
     /* 0x1C8 */ tBoarderRenderVector Colour; // the colour, alpha first
-    /* 0x1D8 */ char Unknown1D8[8];
 };
 
 // The rider's drawing side (RTTI name, type-info function 0x137040, vtable 0x369B20). Size 0x480.
@@ -342,7 +340,6 @@ public:
     bool findGround();
     float getSnowForce(const tSurfData* surface, float depth, float depthSpeed); // the snow's push
     void isPastFinishLine(float time, tIntersectInfo* info); // moves the body, and the rider with it
-    /* 0x64 */ char Unknown64[0xC];
     /* 0x70 */ cRigidBody Body; // the body that tumbles; descriptive name
 };
 

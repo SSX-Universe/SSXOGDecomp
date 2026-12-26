@@ -95,14 +95,12 @@ public:
     /* 0x60 */ float* mVolControl;
     /* 0x64 */ int mBaseVol;
     /* 0x68 */ const t4vect* mPosition;
-    /* 0x6C */ char Unknown6C[0x4];
     /* 0x70 */ t4vect mConstPos;
     /* 0x80 */ void* mPtr; // the user pointer the play options gave (OPTS_Ptr)
     /* 0x84 */ int mViewport;
     /* 0x88 */ float mVanish;
     /* 0x8C */ float mRadius;
     /* 0x90 */ tSndPlayCallback mCallback;
-    /* 0x98 */ char Unknown98[0x8];
 };
 
 // Monitors the sounds played from banks. In this game the 64 instances are part of the object (Tricky allocates

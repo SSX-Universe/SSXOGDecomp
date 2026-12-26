@@ -11,7 +11,6 @@
 
 float fSin(float angle); // the sine
 void fSinCos(float angle, float* sine, float* cosine);
-t3Vector func_00102F80(const t3Vector& v, float scale);
 
 // tquat itself is in math/vector.h, before the empty constructors; see there.
 
@@ -102,14 +101,6 @@ inline void tquat::matrix(t4Matrix& m) const
 }
 tquat multiplyQuats(const tquat& a, const tquat& b); // the product a * b
 
-// Descriptive name: makes it no rotation. An inline of the original, inferred: retail makes the zeros and the address
-// again after the call, as after an inline function (97% with func_0010C120 called directly).
-inline tquat& identity(tquat& q)
-{
-    q.func_0010C120(1.0f, 0.0f, 0.0f, 0.0f);
-    return q;
-}
-
 // Descriptive name: multiplyQuats in line.
 inline tquat multiply(const tquat& a, const tquat& b)
 {
@@ -157,13 +148,6 @@ inline void tquat::prerotate(const t4Vector& axis, float angle)
     ASSERT(axis.w() == 0.0f);
     *this = multiplyQuats(tquat(cosine, sine * axis.Vector.X, sine * axis.Vector.Y, sine * axis.Vector.Z), *this);
 }
-inline t3Vector tquat::xform(const t3Vector& v) const
-{
-    const t3Vector& axis = imaginary();
-    t3Vector cross = axis % v;
-    t3Vector cross2 = axis % cross;
-    return v + func_00102F80(cross, W + W) + func_00102F80(cross2, 2.0f);
-}
 // A scalar times a t3Vector, the scalar first (tquat::xform's products have it as their first operand).
 inline t3Vector operator*(float scale, const t3Vector& v)
 {
@@ -179,14 +163,6 @@ inline t4Vector tquat::xform(const t4Vector& v) const
     t3Vector cross = axis % p;
     t3Vector cross2 = axis % cross;
     return t4Vector(p + (W + W) * cross + 2.0f * cross2, 0.0f);
-}
-inline t4Vector tquat::invxform(const t4Vector& v) const
-{
-    const t3Vector& axis = imaginary();
-    const t3Vector& p = reinterpret_cast<const t3Vector&>(v);
-    t3Vector cross = axis % p;
-    t3Vector cross2 = axis % cross;
-    return t4Vector(p - func_00102F80(cross, W + W) + func_00102F80(cross2, 2.0f), 0.0f);
 }
 inline tquat tquat::invert() const
 {

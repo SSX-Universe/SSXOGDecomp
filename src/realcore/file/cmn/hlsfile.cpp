@@ -4,14 +4,6 @@
 #include "string.h"
 
 #ifdef SKIP_ASM
-// The parameters of a synchronous load (SSX 3's name). Size 0x10.
-struct FILEREQUEST {
-    /* 0x0 */ const char* name;
-    /* 0x4 */ void* location;
-    /* 0x8 */ int parm;
-    /* 0xC */ int abortflag;
-};
-
 extern void* (*gFileLoadFilter)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
 
 extern "C" {
@@ -183,13 +175,7 @@ INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_scatterload);
 // The request is a list: count, names, results, memory flags, abort flag.
 extern "C" int FILE_scatterload(int count, const char** names, void** results, int flags)
 {
-    struct {
-        int count;
-        const char** names;
-        void** results;
-        int flags;
-        int abortflag;
-    } req;
+    SCATTERREQUEST req;
 
     if (count <= 0) {
         return 0;
@@ -207,13 +193,7 @@ INCLUDE_ASM("realcore/file/cmn/hlsfile", FILE_scatterloadz);
 #ifdef SKIP_ASM
 extern "C" int FILE_scatterloadz(int count, const char** names, void** results, int flags)
 {
-    struct {
-        int count;
-        const char** names;
-        void** results;
-        int flags;
-        int abortflag;
-    } req;
+    SCATTERREQUEST req;
 
     if (count <= 0) {
         return 0;

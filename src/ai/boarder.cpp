@@ -1867,7 +1867,8 @@ INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 // of a pointer whose address was taken.
 static inline const t4Vector& landVelocity(cAirPredictor* const& predictor) { return predictor->GuessLandVelocity; }
 
-// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+// Descriptive name: makes it no rotation. An inline of the original, inferred: retail makes the zeros and the address again
+// after the call, as after an inline function.
 static inline tquat& identityRotation(tquat& q)
 {
     q.set(1.0f, 0.0f, 0.0f, 0.0f);

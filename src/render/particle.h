@@ -140,7 +140,6 @@ public:
     /* 0x000 */ float Duration;
     /* 0x004 */ int TextureId; // this and BlendMode are SSX 3's names (cStaticEmitter)
     /* 0x008 */ int BlendMode;
-    /* 0x00C */ char Unknown0C[4];
     /* 0x010 */ tParticleEmitter Emitter;
     /* 0x150 */ tBoundBox BoundBox;
 };

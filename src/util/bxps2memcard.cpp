@@ -33,9 +33,9 @@ extern const unsigned char kSjisTrailRanges[3][2];
 // The icon.sys file of a save (Sony's sceMcIconSys). Size 0x3C4.
 struct tMemCardIconSys {
     /* 0x000 */ char Head[4]; // "PS2D"
-    /* 0x004 */ short Type;
+    /* 0x004 */ short Reserv1; // the three reserved members have the names of Sony's libmc.h
     /* 0x006 */ unsigned short LineBreak; // where the title's second line starts
-    /* 0x008 */ int Unknown008;
+    /* 0x008 */ int Reserv2;
     /* 0x00C */ int Transparency;
     /* 0x010 */ char BackColour[0x40];
     /* 0x050 */ char LightDirection[0x30];
@@ -45,7 +45,7 @@ struct tMemCardIconSys {
     /* 0x104 */ char ListIcon[0x40];
     /* 0x144 */ char CopyIcon[0x40];
     /* 0x184 */ char DeleteIcon[0x40];
-    /* 0x1C4 */ char Unknown1C4[0x200];
+    /* 0x1C4 */ char Reserve3[0x200];
 };
 extern tMemCardIconSys gMemCardIconSys;
 // The colours and lights the icon.sys is given.
@@ -254,7 +254,7 @@ INCLUDE_ASM("util/bxps2memcard", GetDataSize__11cPS2MemCard);
 #ifdef SKIP_ASM
 int cPS2MemCard::GetDataSize()
 {
-    return SaveEntry.FileSize;
+    return SaveEntry.FileSizeByte;
 }
 #endif
 
@@ -1129,9 +1129,9 @@ void cPS2MemCard::Update()
         for (int i = 0; i < MaxFiles; i++) {
             unsigned char last = i + '1';
             for (int j = 0; j < NumDirEntries; j++) {
-                int length = libc__strlen(DirEntries[j].Name);
-                if (length && static_cast<unsigned char>(DirEntries[j].Name[length - 1]) == last) {
-                    libc__strcpy_newlib_(Files[i].Name, DirEntries[j].Name);
+                int length = libc__strlen(DirEntries[j].EntryName);
+                if (length && static_cast<unsigned char>(DirEntries[j].EntryName[length - 1]) == last) {
+                    libc__strcpy_newlib_(Files[i].Name, DirEntries[j].EntryName);
                     break;
                 }
             }
@@ -1151,14 +1151,14 @@ void cPS2MemCard::Update()
         SetState(0xA);
         return;
     case 10:
-        if (SaveEntry.FileSize != SaveDataSize) {
+        if (SaveEntry.FileSizeByte != SaveDataSize) {
             SetBrokenFile(FileSlot);
             SetState(0xD);
         }
         SetState(0xB);
         return;
     case 11:
-        if (SaveEntry.FileSize != 0x1F788) {
+        if (SaveEntry.FileSizeByte != 0x1F788) {
             SetBrokenFile(FileSlot);
             SetState(0xD);
             return;
