@@ -1227,7 +1227,7 @@ static inline int particleTexture(int index)
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoardEmittersP8cBoarder);
 #ifdef SKIP_ASM
-// 90.2%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
+// 91.4%: differing rows checked against the assembly; the matrix's rows are read off the rider and not through a
 // pointer to it, and the float registers differ.
 // Steps the emitters, then throws a new one behind the board: powder on snow, a trail in the air, chips on a rail, and
 // sparks on the hard surfaces.
@@ -1237,6 +1237,12 @@ void cBoardEmitters::update(cBoarder* boarder)
         Emitters[(OldestEmitter + i) % kMaxEmitters].Unknown000.step(1.0f / 60.0f);
     }
 
+    const t4Matrix* matrix = &boarder->BoardMatrix; // the board's frame
+    t4Vector forward = rowOf(*matrix, 1);
+    t4Vector up = rowOf(*matrix, 2);
+    t4Vector side = rowOf(*matrix, 0);
+    t4Vector throwing(0.0f, 0.0f, 0.0f, 0.0f); // the emitter's velocity
+    float rate = 0.0f; // particles a second
     int blend = GM_BLEND_ADD;
     float upSpeed = 400.0f;   // the spread of the velocities along the board's up,
     int texture = 0;
@@ -1249,12 +1255,6 @@ void cBoardEmitters::update(cBoarder* boarder)
     float opacity = 0.25f;
     float grey = 0.7f;  // how far the colour goes to grey
     float lighten = 0.2f; // and how much is added to it
-    const t4Matrix* matrix = &boarder->BoardMatrix; // the board's frame
-    t4Vector forward = rowOf(*matrix, 1);
-    t4Vector up = rowOf(*matrix, 2);
-    t4Vector side = rowOf(*matrix, 0);
-    t4Vector throwing(0.0f, 0.0f, 0.0f, 0.0f); // the emitter's velocity
-    float rate = 0.0f; // particles a second
 
     if (boarder->MotionState == MS_Ground && boarder->HitType != tUnknown2E0_2) {
         throwing = boarder->Velocity;

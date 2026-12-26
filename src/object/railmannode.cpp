@@ -1402,22 +1402,22 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
 
 INCLUDE_ASM("object/railmannode", findFlipMeshes__8cTexFlipPiT1);
 #ifdef SKIP_ASM
-// 92.9%: differing rows checked against the assembly; the behaviour is the same; the registers of the loop counter and the count
-// found are swapped
 // Lists the meshes of the instance's model whose material flips, nine at most.
 void cTexFlip::findFlipMeshes(int* meshes, int* count)
 {
     int i;
-    for (i = 8; i >= 0; i--) {
+    for (i = 0; i < 9; i++) {
         meshes[i] = -1;
     }
     tUVScrollModel* model = getWorldModel(Instance);
     int found = 0;
-    __typeof__(model->Meshes)& list = model->Meshes;
-    for (i = 0; i < model->NumMeshes && found < 9; i++) {
-        if (getWorldMaterials()[list[i]->Material].TexFlip != -1) {
-            *meshes++ = i;
-            found++;
+    __typeof__(&model->Meshes[0]) mesh = &model->Meshes[0];
+    for (i = 0; i < model->NumMeshes; i++, mesh++) {
+        if (found >= 9) {
+            break;
+        }
+        if (getWorldMaterials()[(*mesh)->Material].TexFlip != -1) {
+            meshes[found++] = i;
         }
     }
     *count = found;
