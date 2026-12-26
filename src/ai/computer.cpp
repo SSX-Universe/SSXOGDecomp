@@ -72,7 +72,6 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
 #ifdef SKIP_ASM
 #endif
 #ifdef SKIP_ASM
-#include "ai/player.h"
 #include "ai/ai.h"
 #include "input/input.h"
 #include "main/gametable.h"

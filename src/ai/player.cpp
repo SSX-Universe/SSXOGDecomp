@@ -12,6 +12,7 @@
 #include "replay/frame.h"
 #include "replay/replay.h"
 #include "ui/overlaycolours.h"
+#include "ai/player.h"
 
 // The pad rumble (object/broadphasebox).
 #include "input/input.h"
@@ -54,47 +55,9 @@ static inline cReplay* getReplay()
     return replay;
 }
 
-// The player's saved state, at 0x890. Size 0xC.
-struct tPlayerState {
-    /* 0x0 */ int StateSize;
-    /* 0x4 */ int StateMarker;
-    /* 0x8 */ int RandomGrab; // descriptive name: the grab chosen while kIS_RandomGrab is held
-};
 
-// This game's layout of the human player's rider handler, as far as used here (SSX Tricky's cPlayer; its header
-// isn't written for this game).
 float fCos(float angle); // the cosine
 
-class cPlayer : public cBoarderHandler {
-public:
-    cPlayer(int bucket);
-    virtual ~cPlayer();
-    // The rider himself, the handler's virtual base (descriptive name).
-    cBoarder* Rider() { return this; }
-    void setInput(cInput* input);
-    void updateSpeedScale();
-    bool isEventAhead(int type, float ahead);
-    virtual void update();
-    virtual void getControlCmd(tControlCmd* cmd);
-    virtual void rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b);
-    virtual void rumble(float value);
-    virtual void beginHighlight();
-    virtual void setTrickScore(float value);
-    virtual void endHighlight();
-    virtual void clearHighlights();
-    virtual void writeToReplayFrame(cBxReplayFrame* data);
-    virtual void readFromReplayFrame(cBxReplayFrame* data);
-    cHighlight* getHighlight(int index);
-    bool hasHighlight(int index);
-    cInput* getInput();
-
-    /* 0x890 */ tPlayerState State;
-    /* 0x89C */ int Unknown89C;
-    /* 0x8A0 */ cInput* Input;
-    /* 0x8A4 */ cPadRumble* Rumble;
-    /* 0x8A8 */ void* ReplayCache;
-    /* 0x8AC */ cHighlightRecorder* Snapshots;
-};
 #endif
 
 INCLUDE_ASM("ai/player", __7cPlayerii);
