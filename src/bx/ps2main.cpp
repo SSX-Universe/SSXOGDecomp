@@ -1,4 +1,5 @@
 #include "common.h"
+#include "asyncfile.h"
 #ifdef SKIP_ASM
 #include "_Unknown/tu_00256188.h"
 #include "bx/appman.h"
@@ -45,8 +46,6 @@ void BXsrand(unsigned int seed);
 void SSXAUDIO_Init();
 void SSXAUDIO_DeInit();
 
-void ASYNCFILE_restore();
-void ASYNCFILE_init(int a, int b);
 extern "C" {
 // Not named yet, in units that are not split.
 void func_001BD2F8(cGraphicsMan* graphics);

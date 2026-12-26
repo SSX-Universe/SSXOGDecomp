@@ -375,7 +375,8 @@ struct tRiderDef {
 };
 extern tRiderDef gRiderRecords[];
 
-// Descriptive names: the ranks, by their texts (0x1A4 to 0x1C0), and the points of the circuit's medals that each needs.
+// Descriptive names: the ranks, by their texts (0x1A4 to 0x1C0), and the points of the circuit's medals that each
+// needs.
 enum tRank {
     kRank_Master = 0,
     kRank_Superstar = 1,
@@ -452,12 +453,17 @@ extern tVenueRecord gVenueRecords[];
 
 // Some of the options, offsets from the table's 0x4: retail reaches these from that address.
 struct tTableOptions {
-    /* 0x000 */ char Unknown000[0x73C];
+    /* 0x000 */ char Unknown000[0x738];
+    /* 0x738 */ int Widescreen;
     /* 0x73C */ int SplitHorizontal;
     /* 0x740 */ int PadConfigs[4];
-    /* 0x750 */ char Unknown750[0xC];
+    /* 0x750 */ char Unknown750[8];
+    /* 0x758 */ int Unknown758; // cGameData::Unknown0758: saved settings that have 0 here are not taken
     /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
-    /* 0x760 */ float Brightness;
+    /* 0x760 */ float Brightness; // 0.5 for normal
+    /* 0x764 */ char Unknown764[0x126C - 0x764];
+    /* 0x126C */ int Checksum; // of a saved file, with 0 here
+    /* 0x1270 */ int Unknown1270;
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).

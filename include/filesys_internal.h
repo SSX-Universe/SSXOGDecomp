@@ -4,6 +4,7 @@
 #ifndef FILESYS_INTERNAL_H
 #define FILESYS_INTERNAL_H
 
+#include "asyncfile.h"
 #include "synctask.h"
 
 // The file library's own view of its calls (plain C). filesys.h has the few the game uses. Names from SSX 3; the
@@ -75,9 +76,6 @@ int FILE_save(const char* path, const char* data, int size);
 int FILE_savez(const char* path, const char* data, int size);
 // Runs func(priority, data) as one uninterrupted file operation and returns its result.
 int FILESYS_atomic(int (*func)(int priority, void* data), int arg1, int priority, void* data);
-void ASYNCFILE_init(int requests, int memtype);
-void ASYNCFILE_restore(void);
-int ASYNCFILE_loadat(const char* name, void* address, int maxsize);
 void* FILE_loadpack(const char* name, int memFlags);
 void* FILE_loadpackz(const char* name, int memFlags);
 int FILE_loadpackatz(const char* name, void* buffer, int size);

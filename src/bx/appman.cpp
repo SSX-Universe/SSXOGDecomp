@@ -18,6 +18,8 @@
 #include "string.h"
 #include "ui/textblock.h"
 #include "util/bxps2memcard.h"
+#include "main/memcard.h"
+#include "main/textids.h"
 #include "filesys.h"
 #include "animation/animbank.h"
 
@@ -29,7 +31,7 @@ void sprintf(char* dest, const char* format, ...);
 int geti(const void* source, int size); // reads size bytes at any alignment
 void puti(void* dest, int value, int size); // and writes them
 int MEM_checksum(const void* data, int size); // a checksum
-extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
+SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 }
 
 void reportUsedMemory();
@@ -48,7 +50,7 @@ extern int mb_default; // the current memory class
 extern int _gp; // the value of $gp
 
 // The front end (fe/fe3dmodule). Size 0x4F8.
-struct tUnknownARGB {
+struct tAppColour {
     void setRGB(float r, float g, float b);
 
     float A;
@@ -60,17 +62,10 @@ struct tUnknownARGB {
 int onVBlankInterrupt(int cause);
 char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
-extern int D_002C4DB0, D_002C4DB4, D_002C4DB8, D_002C4DBC, D_002C4DC0, D_002C4DC4; // the big files' handles
+// The big files' handles
+extern int gAnimBigFile, gModelBigFile, gTextureBigFile, gAudioBigFile, gMusicBigFile, gSpeechBigFile;
 
 
-// A rider of the race as Run reads it (a view of gametable.h's tRosterEntry).
-struct tUnknownRiderSetting {
-    /* 0x00 */ char Unknown00[0x24];
-    /* 0x24 */ unsigned int Rider;
-    /* 0x28 */ char Unknown28[0x2C];
-    /* 0x54 */ signed char Unknown54;
-    /* 0x55 */ char Unknown55[0x13];
-};
 extern cGameData gGameData;
 
 // Descriptive name: an inline of the original, inferred from retail's two-step address.
@@ -81,7 +76,7 @@ static inline tRaceRoster& getRace()
 
 // The thread that reads the pads and steps the loading screen once a frame (SSX Tricky's cPS2ExecutionMan is a
 // later, virtual version). Size 0x400C.
-class cUnknown1837F0 {
+class cPadReadThread {
 public:
     void startReadThread();
     void terminate();
@@ -94,13 +89,42 @@ public:
     /* 0x4004 */ int SemaId;
     /* 0x4008 */ volatile int Read;
 };
-static cUnknown1837F0 D_002C80C0;
+static cPadReadThread gPadReadThread;
+
+// Descriptive names: what the start-up memory card screen is doing.
+enum tBootCardState {
+    kBootCard_Start = 0,
+    kBootCard_CheckCard = 1, // waits for the card's state
+    kBootCard_TestCard = 2,
+    kBootCard_FindSettings = 3,
+    kBootCard_4 = 4, // never set
+    kBootCard_OpenSettings = 5,
+    kBootCard_ReadSettings = 6,
+    kBootCard_CloseSettings = 7,
+    kBootCard_FindReplays = 8,
+    kBootCard_9 = 9,          // never set
+    kBootCard_CheckAgain = 10, // the player doesn't want to start without the card
+    kBootCard_TestAgain = 11,
+    // Messages; the first and the two about the card go away by themselves.
+    kBootCard_NotFormatted = 12,
+    kBootCard_SettingsCorrupt = 13,
+    kBootCard_NoGameSpace = 14,
+    kBootCard_ReplayCorrupt = 15,
+    kBootCard_NoReplaySpace = 16,
+    kBootCard_NoCard = 17,
+    kBootCard_WrongCard = 18, // not a PS2's; the same message
+    kBootCard_CardError = 19,
+    kBootCard_Finished = 20
+};
+
+// Descriptive names: how much of the card each kind of file takes, in KB.
+enum { kSettingsBlocks = 0x8F, kReplayBlocks = 0x4CA };
 
 // The memory card screen shown at start-up, on the stack of runMemoryCardScreen. Size 0x33C0.
-class cUnknown184250 {
+class cMemCardBootScreen {
 public:
-    cUnknown184250();
-    ~cUnknown184250();
+    cMemCardBootScreen();
+    ~cMemCardBootScreen();
     void run(); // runs it
     int getPressedButtons(); // the buttons just pressed, on any pad
     void update(); // one step
@@ -113,17 +137,17 @@ public:
     /* 0x0000 */ cFont Font;
     /* 0x0034 */ int Done;
     /* 0x0038 */ int Texture;
-    /* 0x003C */ int State;
-    /* 0x0040 */ int Timer;
-    /* 0x0044 */ int BlocksNeeded;
-    /* 0x0048 */ int NumFiles;
-    /* 0x004C */ int Delay;
+    /* 0x003C */ int State; // a tBootCardState
+    /* 0x0040 */ int Timer; // frames until the state ends
+    /* 0x0044 */ int BlocksNeeded; // for the message
+    /* 0x0048 */ int NumFiles; // how many replays there are, for the message
+    /* 0x004C */ int Delay; // frames until the first message shows
     /* 0x0050 */ int CardChanged;
-    /* 0x0054 */ int Unknown54;
+    /* 0x0054 */ int HasSettings; // the card has settings that can be read; nothing looks at it
     /* 0x0058 */ char Unknown58[0x28];
     /* 0x0080 */ cPS2MemCard Card;
     /* 0x0D00 */ cTextBlock Box;
-    /* 0x214C */ char SaveData[0x1274];
+    /* 0x214C */ tTableOptions SavedOptions; // as read from the card
 };
 
 static inline void setColour(tRGB& colour, float r, float g, float b)
@@ -175,6 +199,7 @@ static inline void setTint(cPS2GraphicsMan* graphics, tRGB colour)
 
 INCLUDE_ASM("bx/appman", __12cApplication);
 #ifdef SKIP_ASM
+// Without a text table.
 cApplication::cApplication()
 {
     TextTable = 0;
@@ -232,11 +257,11 @@ int onVBlankInterrupt(int cause)
 #undef FPR_SLOTS
 #endif
 
-INCLUDE_ASM("bx/appman", startReadThread__14cUnknown1837F0);
+INCLUDE_ASM("bx/appman", startReadThread__14cPadReadThread);
 #ifdef SKIP_ASM
 // 95.06%: checked against the assembly; the behaviour is the same; the ThreadParam stores are scheduled in another
 // order
-void cUnknown1837F0::startReadThread()
+void cPadReadThread::startReadThread()
 {
     Read = 0;
     SemaParam sema;
@@ -260,9 +285,10 @@ void cUnknown1837F0::startReadThread()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", terminate__14cUnknown1837F0);
+INCLUDE_ASM("bx/appman", terminate__14cPadReadThread);
 #ifdef SKIP_ASM
-void cUnknown1837F0::terminate()
+// Ends the thread and frees what it had.
+void cPadReadThread::terminate()
 {
     TerminateThread(ThreadId);
     DeleteThread(ThreadId);
@@ -270,26 +296,29 @@ void cUnknown1837F0::terminate()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", signalRead__14cUnknown1837F0i);
+INCLUDE_ASM("bx/appman", signalRead__14cPadReadThreadi);
 #ifdef SKIP_ASM
-void cUnknown1837F0::signalRead(int read)
+// Wakes the thread, from the interrupt; read: whether the pads may be read.
+void cPadReadThread::signalRead(int read)
 {
     Read = read;
     iSignalSema(SemaId);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", threadEntry__14cUnknown1837F0Pv);
+INCLUDE_ASM("bx/appman", threadEntry__14cPadReadThreadPv);
 #ifdef SKIP_ASM
-int cUnknown1837F0::threadEntry(void* arg)
+// What the thread starts with.
+int cPadReadThread::threadEntry(void* arg)
 {
-    return static_cast<cUnknown1837F0*>(arg)->run();
+    return static_cast<cPadReadThread*>(arg)->run();
 }
 #endif
 
-INCLUDE_ASM("bx/appman", run__14cUnknown1837F0);
+INCLUDE_ASM("bx/appman", run__14cPadReadThread);
 #ifdef SKIP_ASM
-int cUnknown1837F0::run()
+// For each vertical blank that counts: reads the pads and draws the loading screen, if there is one.
+int cPadReadThread::run()
 {
     for (;;) {
         WaitSema(SemaId);
@@ -301,6 +330,7 @@ int cUnknown1837F0::run()
 
 INCLUDE_ASM("bx/appman", OnVBlankEnd__12cApplication);
 #ifdef SKIP_ASM
+// A vertical blank: moves the clock on, and wakes the pads' thread when an update is due.
 void cApplication::OnVBlankEnd()
 {
     float current = FracTick;
@@ -313,14 +343,15 @@ void cApplication::OnVBlankEnd()
     if (frames) {
         ASSERT(frames < 2);
         FracTick -= frames;
-        D_002C80C0.signalRead(ReadsPads != 0);
+        gPadReadThread.signalRead(ReadsPads != 0);
     }
 }
 #endif
 
-INCLUDE_ASM("bx/appman", func_001839D0__12cApplicationi);
+INCLUDE_ASM("bx/appman", setReadsPads__12cApplicationi);
 #ifdef SKIP_ASM
-void cApplication::func_001839D0(int value)
+// Lets the pads be read, or not; then what was read already is dropped.
+void cApplication::setReadsPads(int value)
 {
     ReadsPads = value;
     if (!value) {
@@ -332,6 +363,7 @@ void cApplication::func_001839D0(int value)
 
 INCLUDE_ASM("bx/appman", openCourseArchive__12cApplicationi);
 #ifdef SKIP_ASM
+// Opens the big file of a course.
 void cApplication::openCourseArchive(int index)
 {
     const char* path = ModelNames.getPath(index);
@@ -350,7 +382,7 @@ void cApplication::Init(const char* name)
     Name = name;
     loadTextTable();
     gPadCache.init();
-    D_002C80C0.startReadThread();
+    gPadReadThread.startReadThread();
     LoadModule = 0;
     ReadsPads = 0;
     TimerTick = 0;
@@ -360,20 +392,20 @@ void cApplication::Init(const char* name)
     VBlankHandler = AddIntcHandler(3, onVBlankInterrupt, 0);
     EnableIntc(3);
     Unknown6F8 = 0;
-    setLanguage(0);
+    setLanguage(kLanguageAmerican);
     gGameData.init();
     runMemoryCardScreen();
-    LoadModule = new ("FirstLoadMan", 0x10) cUnknown216FF8;
+    LoadModule = new ("FirstLoadMan", 0x10) cFirstLoad;
     createMdfPools();
     clearAsyncBigFileRequests();
     int memoryClass = mb_default;
     mb_default = 0;
-    FILESYS_addbigsync("data/speech/speech.big", 0, 100, &D_002C4DC4);
-    FILESYS_addbigsync("data/audio/audio.big", 0, 100, &D_002C4DBC);
-    FILESYS_addbigsync("data/char/mdlps2.big", 0, 100, &D_002C4DB4);
-    FILESYS_addbigsync("data/char/anm.big", 0, 100, &D_002C4DB0);
-    FILESYS_addbigsync("data/char/texps2.big", 0, 100, &D_002C4DB8);
-    FILESYS_addbigsync("data/audio/music.big", 0, 100, &D_002C4DC0);
+    FILESYS_addbigsync("data/speech/speech.big", 0, 100, &gSpeechBigFile);
+    FILESYS_addbigsync("data/audio/audio.big", 0, 100, &gAudioBigFile);
+    FILESYS_addbigsync("data/char/mdlps2.big", 0, 100, &gModelBigFile);
+    FILESYS_addbigsync("data/char/anm.big", 0, 100, &gAnimBigFile);
+    FILESYS_addbigsync("data/char/texps2.big", 0, 100, &gTextureBigFile);
+    FILESYS_addbigsync("data/audio/music.big", 0, 100, &gMusicBigFile);
     FrontEnd = 0;
     Game = 0;
     mb_default = memoryClass;
@@ -392,15 +424,15 @@ void cApplication::Purge()
 {
     debug_printf("cApplication::Purge\n");
     freeMdfPools();
-    FILESYS_delbigsync(D_002C4DB0, 100);
-    FILESYS_delbigsync(D_002C4DB4, 100);
-    FILESYS_delbigsync(D_002C4DB8, 100);
-    FILESYS_delbigsync(D_002C4DC4, 100);
-    FILESYS_delbigsync(D_002C4DC0, 100);
-    FILESYS_delbigsync(D_002C4DBC, 100);
+    FILESYS_delbigsync(gAnimBigFile, 100);
+    FILESYS_delbigsync(gModelBigFile, 100);
+    FILESYS_delbigsync(gTextureBigFile, 100);
+    FILESYS_delbigsync(gSpeechBigFile, 100);
+    FILESYS_delbigsync(gMusicBigFile, 100);
+    FILESYS_delbigsync(gAudioBigFile, 100);
     DisableIntc(3);
     RemoveIntcHandler(3, VBlankHandler);
-    D_002C80C0.terminate();
+    gPadReadThread.terminate();
     freeTextTable();
     gPadCache.purge();
     gAnimBankMan.destroyPools();
@@ -411,11 +443,12 @@ void cApplication::Purge()
 
 INCLUDE_ASM("bx/appman", Run__12cApplication);
 #ifdef SKIP_ASM
+// The front end and the races in turn, without end. A race's end shows the picture of one of the players' riders.
 void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
     while (1) {
-        if (gGameData.NextModule & 0x1B) {
+        if (gGameData.NextModule & (kNext_Start | kNext_FrontEnd | kNext_CharCustom | kNext_TrackSelect)) {
             gAnimBankMan.streamFrontEndBanks();
             FrontEnd = new ("Front End", 0x80000000) tFE3DModule;
             int quit = FrontEnd->run();
@@ -423,7 +456,7 @@ void cApplication::Run()
             FrontEnd = 0;
             reportUsedMemory();
             gAnimBankMan.unloadBanks(0);
-            LoadModule = new ("TrackLoadMan", 0x10) cUnknown2171B0(getRace().Track);
+            LoadModule = new ("TrackLoadMan", 0x10) cTrackLoad(getRace().Track);
             if (quit) {
                 return;
             }
@@ -441,9 +474,9 @@ void cApplication::Run()
         int found = 0;
         tRaceRoster* race = gGameData.getRoster();
         for (int i = 0; i < race->NumPlayers; i++) {
-            tUnknownRiderSetting& setting = reinterpret_cast<tUnknownRiderSetting*>(race->Players)[i];
-            if (setting.Unknown54 >= 0 && setting.Rider < 8) {
-                unsigned int candidate = setting.Rider;
+            tRosterEntry& entry = race->Players[i];
+            if (entry.Rider >= 0 && static_cast<unsigned int>(entry.RiderRecord) < 8) {
+                unsigned int candidate = entry.RiderRecord;
                 found++;
                 if (frand(0.0f, 1.0f) <= 1.0f / found) {
                     rider = candidate;
@@ -453,7 +486,7 @@ void cApplication::Run()
         if (rider >= 8) {
             rider = BXrand() & 7;
         }
-        LoadModule = new ("FELoadMan", 0x10) cUnknown217618(rider);
+        LoadModule = new ("FELoadMan", 0x10) cFrontEndLoad(rider);
     }
 }
 
@@ -461,6 +494,7 @@ void cApplication::Run()
 
 INCLUDE_ASM("bx/appman", endLoadModule__12cApplication);
 #ifdef SKIP_ASM
+// Takes the loading screen away.
 void cApplication::endLoadModule()
 {
     if (LoadModule) {
@@ -473,6 +507,7 @@ void cApplication::endLoadModule()
 
 INCLUDE_ASM("bx/appman", loadTextTable__12cApplication);
 #ifdef SKIP_ASM
+// Takes memory for the texts of the largest language.
 void cApplication::loadTextTable()
 {
     if (TextTable) {
@@ -494,6 +529,7 @@ void cApplication::loadTextTable()
 
 INCLUDE_ASM("bx/appman", freeTextTable__12cApplication);
 #ifdef SKIP_ASM
+// Frees it.
 void cApplication::freeTextTable()
 {
     if (TextTable) {
@@ -512,15 +548,15 @@ void cApplication::loadLanguage(int language)
     language = Language;
     switch (language) {
     default:
-        language = 0;
-    case 0:
-    case 1:
+        language = kLanguageAmerican;
+    case kLanguageAmerican:
+    case kLanguageBritish:
         FILE_loadat("data/lang/american.loc", TextTable, TextTableSize);
         break;
-    case 2:
+    case kLanguageGerman:
         FILE_loadat("data/lang/german.loc", TextTable, TextTableSize);
         break;
-    case 3:
+    case kLanguageFrench:
         FILE_loadat("data/lang/french.loc", TextTable, TextTableSize);
         break;
     }
@@ -529,28 +565,30 @@ void cApplication::loadLanguage(int language)
 
 INCLUDE_ASM("bx/appman", setLanguage__12cApplicationi);
 #ifdef SKIP_ASM
+// Changes the language and loads its texts.
 void cApplication::setLanguage(int language)
 {
     Language = static_cast<tLanguage>(language);
     switch (language) {
-    case 0:
-    case 1:
+    case kLanguageAmerican:
+    case kLanguageBritish:
     default:
-        loadLanguage(0);
+        loadLanguage(kLanguageAmerican);
         break;
-    case 2:
-        loadLanguage(2);
+    case kLanguageGerman:
+        loadLanguage(kLanguageGerman);
         break;
-    case 3:
-        loadLanguage(1);
+    case kLanguageFrench:
+        loadLanguage(kLanguageBritish); // retail's; loadLanguage doesn't look at it
         break;
     }
 }
 #endif
 
-INCLUDE_ASM("bx/appman", __14cUnknown184250);
+INCLUDE_ASM("bx/appman", __18cMemCardBootScreen);
 #ifdef SKIP_ASM
-cUnknown184250::cUnknown184250()
+// Loads the font and a texture.
+cMemCardBootScreen::cMemCardBootScreen()
 {
     gGraphicsMan.ModuleInitTextures(0);
     Font.loadFont("data/fonts/locale.sfn", 0);
@@ -567,10 +605,10 @@ cUnknown184250::cUnknown184250()
     tint.B = 1.0f;
     setTint(&gPS2GraphicsMan, tint);
     setTintAlpha(&gPS2GraphicsMan, 1.0f);
-    State = 0;
+    State = kBootCard_Start;
     Timer = 0;
     CardChanged = 0;
-    Unknown54 = 0;
+    HasSettings = 0;
     BlocksNeeded = 0;
     NumFiles = 0;
     Delay = 0;
@@ -578,9 +616,10 @@ cUnknown184250::cUnknown184250()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", _$_14cUnknown184250);
+INCLUDE_ASM("bx/appman", _$_18cMemCardBootScreen);
 #ifdef SKIP_ASM
-cUnknown184250::~cUnknown184250()
+// Closes the card and frees both.
+cMemCardBootScreen::~cMemCardBootScreen()
 {
     Card.CleanUp();
     Font.purge();
@@ -588,11 +627,12 @@ cUnknown184250::~cUnknown184250()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", run__14cUnknown184250);
+INCLUDE_ASM("bx/appman", run__18cMemCardBootScreen);
 #ifdef SKIP_ASM
-void cUnknown184250::run()
+// Runs the screen until it is done, and leaves the screen black.
+void cMemCardBootScreen::run()
 {
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
     while (!Done) {
         int steps = 0;
         do {
@@ -626,14 +666,15 @@ void cUnknown184250::run()
     gGraphicsMan.ModuleDrawFrame();
     while (!gPS2GraphicsMan.isRenderThreadIdle()) {
     }
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
 }
 
 #endif
 
-INCLUDE_ASM("bx/appman", getPressedButtons__14cUnknown184250);
+INCLUDE_ASM("bx/appman", getPressedButtons__18cMemCardBootScreen);
 #ifdef SKIP_ASM
-int cUnknown184250::getPressedButtons()
+// The buttons just pressed, on any pad.
+int cMemCardBootScreen::getPressedButtons()
 {
     int pressed = 0;
     for (int i = 0; i < gPadCache.NumPads; i++) {
@@ -644,9 +685,11 @@ int cUnknown184250::getPressedButtons()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", update__14cUnknown184250);
+INCLUDE_ASM("bx/appman", update__18cMemCardBootScreen);
 #ifdef SKIP_ASM
-void cUnknown184250::update()
+// One step: looks for a changed card and for errors, then does the state's work. The options that are read are taken
+// over.
+void cMemCardBootScreen::update()
 {
     Card.Update();
     CardChanged = Card.CardChanged(Card.getDevice());
@@ -657,104 +700,104 @@ void cUnknown184250::update()
     if (Delay > 0) {
         Delay--;
     }
-    if (State == 6 && (!Card.IsBusy() || CardChanged)) {
+    if (State == kBootCard_ReadSettings && (!Card.IsBusy() || CardChanged)) {
         Card.SetReadFailed();
     }
     if (!Card.IsBusy()) {
         if (CardChanged) {
             CardChanged = 0;
-            setState(1);
+            setState(kBootCard_CheckCard);
             return;
         }
-        if (State != 1 && Card.GetResult(Card.getDevice())) {
-            if (Card.GetResult(Card.getDevice()) == -10) {
-                if (State != 0x11) {
-                    setState(0x11);
+        if (State != kBootCard_CheckCard && Card.GetResult(Card.getDevice())) {
+            if (Card.GetResult(Card.getDevice()) == kMCResult_SystemError) {
+                if (State != kBootCard_NoCard) {
+                    setState(kBootCard_NoCard);
                     return;
                 }
-            } else if (Card.GetResult(Card.getDevice()) == -0x2712) {
-                if (State != 0x12) {
-                    setState(0x12);
+            } else if (Card.GetResult(Card.getDevice()) == kMCResult_WrongCardType) {
+                if (State != kBootCard_WrongCard) {
+                    setState(kBootCard_WrongCard);
                     return;
                 }
-            } else if (Card.GetResult(Card.getDevice()) == -2) {
-                if (State != 0xC) {
-                    setState(0xC);
+            } else if (Card.GetResult(Card.getDevice()) == kMCResult_NoFormat) {
+                if (State != kBootCard_NotFormatted) {
+                    setState(kBootCard_NotFormatted);
                     return;
                 }
             } else {
-                setState(0x13);
+                setState(kBootCard_CardError);
                 return;
             }
         }
     }
     switch (State) {
-    case 0:
-        setState(1);
+    case kBootCard_Start:
+        setState(kBootCard_CheckCard);
         break;
-    case 1:
+    case kBootCard_CheckCard:
         if (!Card.IsBusy() && Timer <= 0) {
-            setState(2);
+            setState(kBootCard_TestCard);
         }
         break;
-    case 3:
+    case kBootCard_FindSettings:
         if (!Card.IsBusy()) {
             if (Card.GetNumFiles() <= 0) {
-                Unknown54 = 0;
-                if (Card.GetFreeSpace(Card.getDevice()) < 0x8F) {
-                    BlocksNeeded = 0x8F;
-                    setState(0xE);
+                HasSettings = 0;
+                if (Card.GetFreeSpace(Card.getDevice()) < kSettingsBlocks) {
+                    BlocksNeeded = kSettingsBlocks;
+                    setState(kBootCard_NoGameSpace);
                 } else {
-                    setState(8);
+                    setState(kBootCard_FindReplays);
                 }
             } else {
                 if (Card.IsFileSlotBroken(0)) {
-                    Unknown54 = 0;
-                    setState(0xD);
+                    HasSettings = 0;
+                    setState(kBootCard_SettingsCorrupt);
                 } else {
-                    Unknown54 = 1;
-                    setState(5);
+                    HasSettings = 1;
+                    setState(kBootCard_OpenSettings);
                 }
             }
         }
         break;
-    case 5:
+    case kBootCard_OpenSettings:
         if (Card.IsReadWaiting() == 1) {
-            MEM_fill(SaveData, 0, sizeof(SaveData));
-            Card.ReadData(SaveData, sizeof(SaveData));
-            setState(6);
+            MEM_fill(&SavedOptions, 0, sizeof(SavedOptions));
+            Card.ReadData(reinterpret_cast<char*>(&SavedOptions), sizeof(SavedOptions));
+            setState(kBootCard_ReadSettings);
         }
         break;
-    case 6:
+    case kBootCard_ReadSettings:
         if (Card.IsReadWaiting() == 1) {
             Card.SetReadClose();
-            if (*reinterpret_cast<int*>(&SaveData[0x758])) {
-                int checksum = *reinterpret_cast<int*>(&SaveData[0x126C]);
-                *reinterpret_cast<int*>(&SaveData[0x126C]) = 0;
-                if (MEM_checksum(SaveData, sizeof(SaveData)) != checksum) {
-                    setState(0xD);
+            if (SavedOptions.Unknown758) {
+                int checksum = SavedOptions.Checksum;
+                SavedOptions.Checksum = 0;
+                if (MEM_checksum(&SavedOptions, sizeof(SavedOptions)) != checksum) {
+                    setState(kBootCard_SettingsCorrupt);
                     return;
                 }
-                MEM_copy(gGameData.getOptions(), SaveData, sizeof(SaveData));
+                MEM_copy(gGameData.getOptions(), &SavedOptions, sizeof(SavedOptions));
                 gGameData.applyOptions();
                 tRGB tint = getTint(&gPS2GraphicsMan);
-                setBrightness(&gPS2GraphicsMan, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
+                setBrightness(&gPS2GraphicsMan, SavedOptions.Brightness + 0.5f);
                 setTint(&gPS2GraphicsMan, tint);
-                if (*reinterpret_cast<int*>(&SaveData[0x738])) {
+                if (SavedOptions.Widescreen) {
                     gPS2GraphicsMan.Widescreen = kTrue;
                 } else {
                     gPS2GraphicsMan.Widescreen = kFalse;
                 }
             }
-            setState(7);
+            setState(kBootCard_CloseSettings);
         }
         break;
-    case 7:
+    case kBootCard_CloseSettings:
         if (!Card.IsBusy()) {
-            setState(8);
+            setState(kBootCard_FindReplays);
         }
         break;
-    case 8:
+    case kBootCard_FindReplays:
         if (!Card.IsBusy() && Timer <= 0) {
             int broken = 0;
             for (int i = 0; i < Card.GetNumFiles(); i++) {
@@ -763,72 +806,72 @@ void cUnknown184250::update()
                 }
             }
             if (broken) {
-                Unknown54 = 0;
-                setState(0xF);
+                HasSettings = 0;
+                setState(kBootCard_ReplayCorrupt);
             } else if (Card.GetNumFiles() < 4) {
                 NumFiles = Card.GetNumFiles();
-                if (Card.GetFreeSpace(Card.getDevice()) < 0x4CA) {
-                    BlocksNeeded = 0x4CA;
-                    setState(0x10);
+                if (Card.GetFreeSpace(Card.getDevice()) < kReplayBlocks) {
+                    BlocksNeeded = kReplayBlocks;
+                    setState(kBootCard_NoReplaySpace);
                 } else {
-                    setState(0x14);
+                    setState(kBootCard_Finished);
                 }
             } else {
-                setState(0x14);
+                setState(kBootCard_Finished);
             }
         }
         break;
-    case 10:
+    case kBootCard_CheckAgain:
         if (!Card.IsBusy() && Timer <= 0) {
-            setState(0xB);
+            setState(kBootCard_TestAgain);
         }
         break;
-    case 11:
-        setState(2);
+    case kBootCard_TestAgain:
+        setState(kBootCard_TestCard);
         break;
-    case 12:
-        if (pressed & 0x880) {
+    case kBootCard_NotFormatted:
+        if (pressed & (PAD_X | PAD_START)) {
             Timer = 0;
         }
         if (Timer > 0) {
             if (!Card.IsAvailable(Card.getDevice())) {
-                setState(0x11);
+                setState(kBootCard_NoCard);
             }
         } else {
-            setState(0x14);
+            setState(kBootCard_Finished);
         }
         break;
-    case 17:
-    case 18:
-        if (pressed & 0x880) {
+    case kBootCard_NoCard:
+    case kBootCard_WrongCard:
+        if (pressed & (PAD_X | PAD_START)) {
             Timer = 0;
         }
         if (Timer <= 0) {
-            setState(0x14);
+            setState(kBootCard_Finished);
         } else if (Card.IsAvailable(Card.getDevice())) {
-            setState(0xA);
+            setState(kBootCard_CheckAgain);
         }
         break;
-    case 13:
-    case 14:
-        if (pressed & 0x880) {
-            setState(8);
+    case kBootCard_SettingsCorrupt:
+    case kBootCard_NoGameSpace:
+        if (pressed & (PAD_X | PAD_START)) {
+            setState(kBootCard_FindReplays);
         }
-        if (pressed & 0x120) {
-            setState(0xA);
-        }
-        break;
-    case 15:
-    case 16:
-    case 19:
-        if (pressed & 0x880) {
-            setState(0x14);
-        }
-        if (pressed & 0x120) {
-            setState(0xA);
+        if (pressed & (PAD_TRIANGLE | PAD_SELECT)) {
+            setState(kBootCard_CheckAgain);
         }
         break;
-    case 20:
+    case kBootCard_ReplayCorrupt:
+    case kBootCard_NoReplaySpace:
+    case kBootCard_CardError:
+        if (pressed & (PAD_X | PAD_START)) {
+            setState(kBootCard_Finished);
+        }
+        if (pressed & (PAD_TRIANGLE | PAD_SELECT)) {
+            setState(kBootCard_CheckAgain);
+        }
+        break;
+    case kBootCard_Finished:
         break;
     default:
         ASSERT(0);
@@ -836,9 +879,10 @@ void cUnknown184250::update()
 }
 #endif
 
-INCLUDE_ASM("bx/appman", draw__14cUnknown184250);
+INCLUDE_ASM("bx/appman", draw__18cMemCardBootScreen);
 #ifdef SKIP_ASM
-void cUnknown184250::draw()
+// Draws a frame. The colour is black, though its name says white.
+void cMemCardBootScreen::draw()
 {
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
     gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
@@ -861,78 +905,81 @@ void cUnknown184250::draw()
 
 INCLUDE_ASM("bx/appman", runMemoryCardScreen__12cApplication);
 #ifdef SKIP_ASM
+// Looks for the options on the memory card as the game starts.
 void cApplication::runMemoryCardScreen()
 {
-    cUnknown184250 screen;
+    cMemCardBootScreen screen;
     screen.run();
 }
 #endif
 
-INCLUDE_ASM("bx/appman", setState__14cUnknown184250i);
+INCLUDE_ASM("bx/appman", setState__18cMemCardBootScreeni);
 #ifdef SKIP_ASM
-void cUnknown184250::setState(int state)
+// Starts a state.
+void cMemCardBootScreen::setState(int state)
 {
     State = state;
     switch (state) {
-    case 0:
-        Delay = 0xF;
+    case kBootCard_Start:
+        Delay = 15;
         break;
-    case 1:
-        Unknown54 = 0;
-        Timer = 0x4B;
+    case kBootCard_CheckCard:
+        HasSettings = 0;
+        Timer = 75;
         Card.CheckDevice();
         break;
-    case 2: {
+    case kBootCard_TestCard: {
         cPS2MemCard* card = &Card;
         if (card->IsAvailable(card->Device)) {
             if (card->IsFormatted(card->Device)) {
-                setState(3);
+                setState(kBootCard_FindSettings);
             } else {
-                setState(0xC);
+                setState(kBootCard_NotFormatted);
             }
         } else {
-            setState(0x11);
+            setState(kBootCard_NoCard);
         }
         break;
     }
-    case 3: {
+    case kBootCard_FindSettings: {
         cPS2MemCard* card = &Card;
-        card->setFileType(1);
-        card->SaveDataSize = 0x1274;
+        card->setFileType(kMCFileType_Settings);
+        card->SaveDataSize = kSettingsSaveSize;
         card->GetDir();
         break;
     }
-    case 5:
+    case kBootCard_OpenSettings:
         Card.StartFileSlotRead(0);
         break;
-    case 8: {
+    case kBootCard_FindReplays: {
         cPS2MemCard* card = &Card;
-        Timer = 0x4B;
-        card->setFileType(0);
-        card->SaveDataSize = 0x110000;
+        Timer = 75;
+        card->setFileType(kMCFileType_Replay);
+        card->SaveDataSize = kReplaySaveSize;
         card->GetDir();
         break;
     }
-    case 10:
-        Unknown54 = 0;
-        Timer = 0x4B;
+    case kBootCard_CheckAgain:
+        HasSettings = 0;
+        Timer = 75;
         Card.CheckDevice();
         break;
-    case 12:
-    case 17:
-    case 18:
-        Timer = 0xB4;
+    case kBootCard_NotFormatted:
+    case kBootCard_NoCard:
+    case kBootCard_WrongCard:
+        Timer = 180;
         break;
-    case 20:
+    case kBootCard_Finished:
         Done = 1;
         break;
     }
 }
 #endif
 
-INCLUDE_ASM("bx/appman", drawMessage__14cUnknown184250);
+INCLUDE_ASM("bx/appman", drawMessage__18cMemCardBootScreen);
 #ifdef SKIP_ASM
-void cUnknown184250::drawMessage()
+// Draws the state's message.
+void cMemCardBootScreen::drawMessage()
 {
     Box.init();
     Box.setFont(&Font);
@@ -941,78 +988,79 @@ void cUnknown184250::drawMessage()
     unsigned short message[200];
     unsigned short files[104];
     switch (State) {
-    case 1:
+    case kBootCard_CheckCard:
         if (Delay > 0) {
             break;
         }
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
+    case kBootCard_Start:
+    case kBootCard_FindSettings:
+    case kBootCard_4:
+    case kBootCard_OpenSettings:
+    case kBootCard_ReadSettings:
+    case kBootCard_CloseSettings:
+    case kBootCard_FindReplays:
+    case kBootCard_9:
+    case kBootCard_CheckAgain:
+    case kBootCard_TestAgain:
         Box.setLineFlags(1, 0);
-        formatText(message, getText(0xA6), 1);
+        formatText(message, getText(kOVMCCheckingAtStart), 1);
         drawMessageBox(message, 0, 0);
         break;
-    case 12:
+    case kBootCard_NotFormatted:
         Box.setLineFlags(1, 0);
-        drawMessageBox(getText(0x9F), 0, 0);
+        drawMessageBox(getText(kOVMCNotFormatted), 0, 0);
         break;
-    case 17:
-    case 18:
+    case kBootCard_NoCard:
+    case kBootCard_WrongCard:
         Box.setLineFlags(1, 0);
-        drawMessageBox(getText(0xA0), 0, 0);
+        drawMessageBox(getText(kOVMCNotDetected), 0, 0);
         break;
-    case 19: {
+    case kBootCard_CardError: {
         Box.setLineFlags(1, 0);
-        unsigned short* title = getText(0xAB);
-        drawMessageBox(title, 0, getText(0xA7));
-        break;
-    }
-    case 13: {
-        Box.setLineFlags(1, 0);
-        unsigned short* title = getText(0xA8);
-        drawMessageBox(title, 0, getText(0xA7));
+        unsigned short* title = getText(kOVMCError);
+        drawMessageBox(title, 0, getText(kOVMCWantToStart));
         break;
     }
-    case 14:
+    case kBootCard_SettingsCorrupt: {
         Box.setLineFlags(1, 0);
-        formatText(message, getText(0xA1), BlocksNeeded);
-        drawMessageBox(message, 0, getText(0xA7));
-        break;
-    case 15: {
-        Box.setLineFlags(1, 0);
-        const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xA9);
-        drawMessageBox(title, 0, getText(0xA7));
+        unsigned short* title = getText(kOVMCGameCorrupt);
+        drawMessageBox(title, 0, getText(kOVMCWantToStart));
         break;
     }
-    case 16: {
+    case kBootCard_NoGameSpace:
         Box.setLineFlags(1, 0);
-        formatText(message, getText(0xA2), BlocksNeeded);
+        formatText(message, getText(kOVMCNoGameSpace), BlocksNeeded);
+        drawMessageBox(message, 0, getText(kOVMCWantToStart));
+        break;
+    case kBootCard_ReplayCorrupt: {
+        Box.setLineFlags(1, 0);
+        const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+                                                    kOVMCReplayCorrupt);
+        drawMessageBox(title, 0, getText(kOVMCWantToStart));
+        break;
+    }
+    case kBootCard_NoReplaySpace: {
+        Box.setLineFlags(1, 0);
+        formatText(message, getText(kOVMCNoReplaySpace), BlocksNeeded);
         if (NumFiles == 1) {
-            copyText(files, getText(0xA4));
+            copyText(files, getText(kOVMCThereIsAReplay));
         } else {
-            formatText(files, getText(0xA3), NumFiles);
+            formatText(files, getText(kOVMCThereAreReplays), NumFiles);
         }
-        drawMessageBox(message, files, getText(0xA7));
+        drawMessageBox(message, files, getText(kOVMCWantToStart));
         break;
     }
-    case 20:
+    case kBootCard_Finished:
         ASSERT(0);
     }
 }
 
 #endif
 
-INCLUDE_ASM("bx/appman", drawMessageBox__14cUnknown184250PCUsT1T1);
+INCLUDE_ASM("bx/appman", drawMessageBox__18cMemCardBootScreenPCUsT1T1);
 #ifdef SKIP_ASM
 // 98.95%: checked against the assembly; the behaviour is the same; 4 bytes shorter
-void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned short* message,
+void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsigned short* message,
                                    const unsigned short* footer)
 {
     float y = 96.0f;
@@ -1043,8 +1091,8 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x77));
-        Font.text(403.2f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x78));
+        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVYes));
+        Font.text(403.2f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVNo));
         gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
@@ -1056,9 +1104,10 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
 }
 #endif
 
-INCLUDE_ASM("bx/appman", getText__14cUnknown184250i);
+INCLUDE_ASM("bx/appman", getText__18cMemCardBootScreeni);
 #ifdef SKIP_ASM
-unsigned short* cUnknown184250::getText(int id)
+// A text without its quotes. The end is cut off in the text table itself.
+unsigned short* cMemCardBootScreen::getText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
         LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
@@ -1092,6 +1141,7 @@ char* copyWords(char* dest, const char* source, int size)
 
 INCLUDE_ASM("bx/appman", copyBytes__FPcPCci);
 #ifdef SKIP_ASM
+// Copies bytes one by one, so a copy may overlap the end of its source.
 void copyBytes(char* dest, const char* source, int size)
 {
     do {
@@ -1217,6 +1267,7 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack)
 
 INCLUDE_ASM("bx/appman", _$_12cApplication);
 #ifdef SKIP_ASM
+// Empty.
 cApplication::~cApplication()
 {
 }
@@ -1231,6 +1282,7 @@ cApplication gApplication;
 
 INCLUDE_ASM("bx/appman", appSetColour__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
+// This file's copy of the inline function that sets the colour.
 void c2DRender::appSetColour(const tRGB& colour)
 {
     setColour(colour.R, colour.G, colour.B);
@@ -1239,6 +1291,7 @@ void c2DRender::appSetColour(const tRGB& colour)
 
 INCLUDE_ASM("bx/appman", PurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// The graphics manager's inline functions, in the copies that every file calls or only this one.
 void cGraphicsMan::PurgeTextures()
 {
     gPS2GraphicsMan.PurgeTextures();
@@ -1247,6 +1300,7 @@ void cGraphicsMan::PurgeTextures()
 
 INCLUDE_ASM("bx/appman", UploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::UploadTextures()
 {
     gPS2GraphicsMan.UploadTextures();
@@ -1255,6 +1309,7 @@ void cGraphicsMan::UploadTextures()
 
 INCLUDE_ASM("bx/appman", InitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::InitTextures(int value)
 {
     gPS2GraphicsMan.InitTextures(value);
@@ -1263,6 +1318,7 @@ void cGraphicsMan::InitTextures(int value)
 
 INCLUDE_ASM("bx/appman", appManSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::appManSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
@@ -1275,6 +1331,7 @@ void cGraphicsMan::appManSetTexture(int textureId, int context)
 
 INCLUDE_ASM("bx/appman", appManSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::appManSetDrawLayer(int layer)
 {
     gPS2GraphicsMan.SetDrawLayer(layer);
@@ -1283,6 +1340,7 @@ void cGraphicsMan::appManSetDrawLayer(int layer)
 
 INCLUDE_ASM("bx/appman", appManSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::appManSetPixelTest(int value, int value2, float f)
 {
     gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
@@ -1291,6 +1349,7 @@ void cGraphicsMan::appManSetPixelTest(int value, int value2, float f)
 
 INCLUDE_ASM("bx/appman", appManSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::appManSetBlendMode(int value)
 {
     gPS2GraphicsMan.SetBlendMode(value, 1);
@@ -1299,6 +1358,7 @@ void cGraphicsMan::appManSetBlendMode(int value)
 
 INCLUDE_ASM("bx/appman", appManSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::appManSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
@@ -1311,6 +1371,7 @@ void cGraphicsMan::appManSetViewportWindow(float x, float y, float w, float h)
 
 INCLUDE_ASM("bx/appman", DrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::DrawFrame()
 {
     gPS2GraphicsMan.DrawFrame();
@@ -1332,10 +1393,10 @@ void appManFreeBlock(void* block)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", setRGB__12tUnknownARGBfff);
+INCLUDE_ASM("bx/appman", setRGB__10tAppColourfff);
 #ifdef SKIP_ASM
 // tARGB(r, g, b), with an assertion on the channels.
-void tUnknownARGB::setRGB(float r, float g, float b)
+void tAppColour::setRGB(float r, float g, float b)
 {
     ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
     A = 1.0f;
@@ -1347,10 +1408,10 @@ void tUnknownARGB::setRGB(float r, float g, float b)
 
 #ifdef SKIP_ASM
 // The big files' handles.
-int D_002C4DB0 = 0;
-int D_002C4DB4 = 0;
-int D_002C4DB8 = 0;
-int D_002C4DBC = 0;
-int D_002C4DC0 = 0;
-int D_002C4DC4 = 0;
+int gAnimBigFile = 0;
+int gModelBigFile = 0;
+int gTextureBigFile = 0;
+int gAudioBigFile = 0;
+int gMusicBigFile = 0;
+int gSpeechBigFile = 0;
 #endif

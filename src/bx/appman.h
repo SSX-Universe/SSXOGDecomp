@@ -22,7 +22,7 @@ class cLoadModule;
 class cFont;
 
 // One model in the application's list. Size 0x84.
-struct tAIUnknown64Entry {
+struct tModelName {
     /* 0x00 */ char Path[0x40]; // "data/models/%s.big"
     /* 0x40 */ char Name[0x40];
     /* 0x80 */ int Unknown80;
@@ -41,7 +41,7 @@ public:
     int getEntryId(int index);
 
     /* 0x000 */ int NumEntries; // how many entries are filled in
-    /* 0x004 */ tAIUnknown64Entry Entries[12];
+    /* 0x004 */ tModelName Entries[12];
     /* 0x634 */ int Unknown634; // this game only; cleared with the count
 };
 const char* getModelEntryName(cModelNameList* list, int index);
@@ -118,7 +118,7 @@ public:
     void Purge();
     void Run();
     void OnVBlankEnd(); // the end of the vertical blank
-    void func_001839D0(int value);
+    void setReadsPads(int value);
     void openCourseArchive(int index);
     void endLoadModule();
     void loadTextTable(); // loads the text table
@@ -140,7 +140,7 @@ public:
     void closeCourseArchive(); // closes the big file (main/game)
 
     // This game's layout (the object is global, gApplication, 0x788 bytes). It has none of cAppMan's members and no
-    // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
+    // vtable pointer: the language is at 0x10 , the model name list at 0x14, the
     // big file's record at 0x64C and the running game at 0x6EC. TimerTick, GameRate and FracTick are
     // SSX Tricky's names; the others are descriptive.
     /* 0x000 */ int VBlankHandler; // the vertical blank's interrupt handler
@@ -168,7 +168,7 @@ public:
 // The application object: the one running (cAppMan's constructor stores its this).
 extern cApplication* gpApplication; // descriptive name
 // This game's application is a global object, and code reads its members directly (610 references to it, 487 more
-// to its game pointer, D_002859E4), where SSX Tricky's goes through the pointer above.
+// to its game pointer), where SSX Tricky's goes through the pointer above.
 extern cApplication gApplication; // descriptive name
 
 

@@ -28,7 +28,7 @@ public:
     int getWidth(); // the width of the longest line
     // Descriptive name (an inline of the original, inferred: the track screen's constructor stores the three through
     // the box's address).
-    void setUnknown1420(int a, int b, int c)
+    void setStyle(int a, int b, int c)
     {
         RightAligned = b;
         Centred = a;

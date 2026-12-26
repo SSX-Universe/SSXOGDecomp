@@ -93,10 +93,10 @@ INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 #ifdef SKIP_ASM
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     SetDisplayMode(&gPS2GraphicsMan, item->ID);
     divideScreen(gApplication.getGame());
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
     return MIR_PopMenu;
 }
 #endif

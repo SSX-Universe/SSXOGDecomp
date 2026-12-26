@@ -808,7 +808,7 @@ INCLUDE_ASM("main/game", restart__5cGame);
 // Restarts the race.
 void cGame::restart()
 {
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
         getView(i)->Camera->reset();
@@ -824,7 +824,7 @@ void cGame::restart()
     AI->restart();
     restartWorld(AIWorld);
     gpBXAudio->RestartEvent();
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
 }
 #endif
 
@@ -832,7 +832,7 @@ INCLUDE_ASM("main/game", restartRiders__5cGame);
 #ifdef SKIP_ASM
 void cGame::restartRiders()
 {
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
         getView(i)->Camera->reset();
@@ -848,7 +848,7 @@ void cGame::restartRiders()
     AI->restartRiders();
     restartWorld(AIWorld);
     gpBXAudio->RestartEvent();
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
 }
 #endif
 
@@ -886,7 +886,7 @@ void cGame::run()
     setClearColour(&gPS2GraphicsMan, ClearColour);
     divideScreen(this);
     LastDrawTick = gApplication.TimerTick;
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
 
     while (!IsLeaving) {
         int frames = 0;
@@ -906,7 +906,7 @@ void cGame::run()
     }
     clearFlareCounts(&gPS2GraphicsMan);
     gpBXAudio->InGamePurge();
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     delete DebugMenu;
     DebugMenu = 0;
 }

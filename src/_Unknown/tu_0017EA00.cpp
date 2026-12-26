@@ -1,6 +1,7 @@
 // The load screen ("Loading...") and the flipbook screen (trick book, "%2d OF 50 TRICKS COMPLETED"). SSX
 // Tricky's cFE3DStateTrickBook by role.
 #include "common.h"
+#include "asyncfile.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "render/graphicsman.h"
@@ -52,9 +53,6 @@ extern const char* kTrickBookPictures[];
 extern int gFlipbookHelp[];
 extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
-int ASYNCFILE_load(const char* name, int flags);
-int ASYNCFILE_release(int handle, void** out, int* size);
-int ASYNCFILE_getstatus(int handle);
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "asyncfile.h"
 
 #ifdef SKIP_ASM
 #include "bxassert.h"
@@ -67,9 +68,6 @@ extern const int kMemCardIconBgColour[4][4];
 extern const float kMemCardIconLightDir[3][4];
 extern const float kMemCardIconLightColour[3][4];
 extern const float kMemCardIconAmbient[4];
-int ASYNCFILE_load(const char* name, int flags);
-int ASYNCFILE_release(int handle, void** data, int* size);
-int ASYNCFILE_getstatus(int handle);
 
 short asciiToShiftJIS(unsigned char c);
 

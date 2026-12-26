@@ -238,8 +238,8 @@ INCLUDE_ASM("fe/fe3dmodule", run__11tFE3DModule);
 int tFE3DModule::run()
 {
     if (gGameData.NextModule & kNext_Start) {
-        gApplication.func_001839D0(1);
-        gApplication.func_001839D0(0);
+        gApplication.setReadsPads(1);
+        gApplication.setReadsPads(0);
     }
     loadFrontEnd(this);
     ASSERT(!(gGameData.NextModule & kNext_Race));
@@ -250,9 +250,9 @@ int tFE3DModule::run()
         gApplication.endLoadModule();
         blankForMovie();
         playMovie("data/video/big_5_7.mpc");
-        gApplication.func_001839D0(1);
+        gApplication.setReadsPads(1);
         playMovie("data/video/ssx_5_7.mpc");
-        gApplication.func_001839D0(0);
+        gApplication.setReadsPads(0);
         restoreAfterMovie();
     }
     gpBXAudio->FrontEndLoad();
@@ -270,7 +270,7 @@ int tFE3DModule::run()
     }
     gApplication.endLoadModule();
     gGraphicsMan.ModuleUploadTextures();
-    gApplication.func_001839D0(1);
+    gApplication.setReadsPads(1);
     LastFrame = gApplication.TimerTick;
     int first = 1;
     while (1) {
@@ -304,7 +304,7 @@ int tFE3DModule::run()
         SYNCTASK_run(0);
         renderFrontEnd(this);
     }
-    gApplication.func_001839D0(0);
+    gApplication.setReadsPads(0);
     return Result;
 }
 

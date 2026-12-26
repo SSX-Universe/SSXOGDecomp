@@ -55,7 +55,8 @@ public:
     void Init();
     void setFileType(int mode);
     void SetDevice(int device);
-    int getDevice() const { return Device; } // descriptive name; an inline of the original, inferred from cUnknown184250::update
+    // Descriptive name; an inline of the original, inferred from cMemCardBootScreen::update
+    int getDevice() const { return Device; }
     void GetDir();
     void StartGetSaveDir();
     int GetNumFiles();
