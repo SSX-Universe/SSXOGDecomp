@@ -218,7 +218,7 @@ public:
     /* 0x38 */ int Texture; // "blay" of data/textures/hud.ssh
     /* 0x3C */ float Unknown3C; // goes up by 1/60 a frame
     /* 0x40 */ volatile float Fade; // 0 to 1
-    /* 0x44 */ int Unknown44; // nonzero: fade in; zero: fade out
+    /* 0x44 */ volatile int Unknown44; // nonzero: fade in; zero: fade out
     /* 0x48 */ tARGB Unknown48; // the colour the screen fades from when Unknown44 is zero
     /* 0x58 */ tARGB Unknown58; // and when it is nonzero
 };
