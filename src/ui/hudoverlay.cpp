@@ -309,7 +309,7 @@ void cHUDOverlay::findTrackMarkers()
     MarkerPositions[0] = 0.0f;
     int count = 1;
     for (int i = 0; i < gPaths.NumTrackPaths; i++) {
-        ASSERT(this);
+        ASSERT(count >= 0);
         ASSERT(i >= 0 && i < gPaths.NumTrackPaths);
         cEventPath* path = &gPaths.TrackPaths[i];
         float length = path->BaseDistanceLeft;
@@ -362,7 +362,7 @@ void cHUDOverlay::findTrackMarkers()
     NumMarkers = count;
     for (int i = 0; i < 4; i++) {
         tHUDRider* rider = &Riders[i];
-        cBoarder* boarder = D_002852F8.getGame()->Views[i].Boarder;
+        cBoarder* boarder = D_002852F8.getGame()->func_00181D40(i)->Boarder;
         if (boarder) {
             rider->Boost = 0.0f;
             rider->TrickPower = 0.0f;
