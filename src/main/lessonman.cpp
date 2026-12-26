@@ -92,7 +92,7 @@ void PopViewport(cGraphicsMan* graphics);
 extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 }
-void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
+void setViewFromAngles(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
@@ -628,7 +628,7 @@ void cLessonMan::render()
         lessonManSetViewportPerspective(&gGraphicsMan, 0.37021636962890625f, 10.0f, 100000.0f);
         gGraphicsMan.pushMatrix();
         t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
-        func_001BD328(&gGraphicsMan, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
+        setViewFromAngles(&gGraphicsMan, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
         t4Matrix matrix;
         reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
         tBlendedPose* pose = Rider->Model.Poses;

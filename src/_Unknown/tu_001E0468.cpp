@@ -69,10 +69,10 @@ void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06C8__FP12cGraphicsManii);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E06C8(cGraphicsMan*, int textureId, int context)
+void particleSetTexture(cGraphicsMan*, int textureId, int context)
 {
     if (textureId < 0) {
         gPS2GraphicsMan.SetTexture(-1, context);
@@ -82,50 +82,50 @@ void func_001E06C8(cGraphicsMan*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06E8__FP12cGraphicsManii);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void func_001E06E8(cGraphicsMan*, int value, int value2)
+void particleSetAlphaSort(cGraphicsMan*, int value, int value2)
 {
     gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E06F8__FP12cGraphicsManiif);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void func_001E06F8(cGraphicsMan*, int value, int value2, float f)
+void particleSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
     gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0708__FP12cGraphicsMani);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E0708(cGraphicsMan*, int value)
+void particleSetDepthMask(cGraphicsMan*, int value)
 {
     gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0718__FP12cGraphicsMani);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E0718(cGraphicsMan*, int value)
+void particleSetBlendMode(cGraphicsMan*, int value)
 {
     gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0728__FP12cGraphicsManRC16tParticleEmitter);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleRenderEmitter__FP12cGraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
-void func_001E0728(cGraphicsMan*, const tParticleEmitter& emitter)
+void particleRenderEmitter(cGraphicsMan*, const tParticleEmitter& emitter)
 {
     gPS2GraphicsMan.RenderParticleEmitter(emitter);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", func_001E0738__FPv);
+INCLUDE_ASM("_Unknown/tu_001E0468", particleFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001E0738(void* block)
+void particleFreeBlock(void* block)
 {
     if (isInPool(&gMemPool, block)) {
         MemPool_Free(&gMemPool, block);

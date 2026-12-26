@@ -62,7 +62,7 @@ void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
 extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
 void drawPatchesInView(cCourseData* course);
 void drawCourseModels(cCourseData* course);
-void func_001E84F8(cCourseData* course);
+void drawCourseFlares(cCourseData* course);
 extern "C" int sprintf(char* out, const char* format, ...); // sprintf
 extern "C" void FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
@@ -313,13 +313,14 @@ void cModelsObjNode::render() { drawCourseModels(&gCourseData); }
 
 INCLUDE_ASM("object/objnodes", render__14cUnknown2B6D60);
 #ifdef SKIP_ASM
-void cUnknown2B6D60::render() { func_001E84F8(&gCourseData); }
+void cUnknown2B6D60::render() { drawCourseFlares(&gCourseData); }
 #endif
 
 INCLUDE_ASM("object/objnodes", __14cUnknown2B6DB0i);
 #ifdef SKIP_ASM
 // Descriptive name: a course's name from the application's list. The constructor below needs it as an inline to match.
-template <class T> inline const char* courseName(T& app, int course) { return getModelEntryName(&app.ModelNames, course); }
+template <class T> inline const char* courseName(T& app,
+                                                 int course) { return getModelEntryName(&app.ModelNames, course); }
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];

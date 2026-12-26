@@ -59,7 +59,7 @@ struct tFE3DButtonCode { // descriptive name
 extern const tFE3DButtonCode kCheatCodes[];
 class cPS2GraphicsMan;
 void resetCheatProgress();
-void func_001712C0(cPS2GraphicsMan* state, int value);
+void movieFlipDisplayBuffers(cPS2GraphicsMan* state, int value);
 void checkMovieSkip();
 void drainMovieStream(void* movie);
 void uploadMovieFrame(const int* size, int address);
@@ -272,7 +272,7 @@ int playMovie(const char* name)
             SYNCTASK_run(0);
         }
         EE_READ_COUNT(start);
-        func_001712C0(&gPS2GraphicsMan, 1);
+        movieFlipDisplayBuffers(&gPS2GraphicsMan, 1);
         EE_READ_COUNT(end);
         checkMovieSkip();
     }
@@ -295,9 +295,9 @@ int playMovie(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", func_001712C0__FP15cPS2GraphicsMani);
+INCLUDE_ASM("_Unknown/tu_00170B68", movieFlipDisplayBuffers__FP15cPS2GraphicsMani);
 #ifdef SKIP_ASM
-void func_001712C0(cPS2GraphicsMan* state, int value)
+void movieFlipDisplayBuffers(cPS2GraphicsMan* state, int value)
 {
     state->FlipDisplayBuffers(value, 1);
 }

@@ -31,7 +31,7 @@ void sceVu0MulMatrix(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* 
 int sprintf(char* out, const char* format, ...);
 void sceGsResetGraph(short resetMode, short interlace, short outputMode, short fieldMode);
 }
-void func_001712C0(cPS2GraphicsMan* graphics, int flag); // flips the pages
+void movieFlipDisplayBuffers(cPS2GraphicsMan* graphics, int flag); // flips the pages
 extern "C" int sceGsSyncPath(int mode, int flag);
 void sendGifDma(void* packet, int count, int channel);
 static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
@@ -497,7 +497,7 @@ int cPS2GraphicsMan::ApplyDisplayMode(int width, int height, int frameFormat, in
     }
     *GS_CSR;
     sceGsResetGraph(resetMode, Interlace, OutputMode, FieldMode);
-    func_001712C0(this, 0);
+    movieFlipDisplayBuffers(this, 0);
     mDrawStateMan->SetZBuffer(mZPSM, ZBufferPage);
     return 1;
 }
@@ -3671,10 +3671,10 @@ void flipDisplay(cPS2GraphicsMan* graphics, int a)
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", func_001CF330__FRC8t4Vectorf);
+INCLUDE_ASM("render/ps2graphicsman", graphicsManScaleVector__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of operator*(const t4Vector&, float).
-t4Vector func_001CF330(const t4Vector& a, float scale) { return a * scale; }
+t4Vector graphicsManScaleVector(const t4Vector& a, float scale) { return a * scale; }
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", graphicsManDivideVector__FRC8t3Vectorf);

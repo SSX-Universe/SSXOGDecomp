@@ -2329,7 +2329,7 @@ static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
 
 // Draws a trail's ribbon with its newest matrix (_Unknown/tu_001E65C0).
-void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
+void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (_Unknown/tu_001EC068).
 void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
@@ -2357,13 +2357,13 @@ void cBoarderHandler::renderEffects()
     if (board.isDrawable()) {
         tBoarderRenderMatrix newest;
         getHandPoints(&newest);
-        func_001E6620(&board, &newest);
+        drawRiderTrail(&board, &newest);
     }
     tBoarderRenderRecord& other = BoardStreamer;
     if (other.isDrawable() && !*reinterpret_cast<const int*>(&Entry->WalksWithoutBoard)) {
         tBoarderRenderMatrix newest;
         getBoardPoints(&newest);
-        func_001E6620(&other, &newest);
+        drawRiderTrail(&other, &newest);
     }
     Spray->render();
     if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&

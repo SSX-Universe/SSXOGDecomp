@@ -4,61 +4,61 @@
 #include "render/graphicsman.h"
 extern float kTrailFade[]; // the trail's alpha along its length, eight steps
 #include "bxassert.h"
-// Four floats: a level, then three that are at most one (descriptive name).
-struct tUnknown1E65C0 {
-    void func_001E65C0(float a, float b, float c, float d);
+// The trail's colour, alpha first; the three colours are at most one (descriptive name). Only setARGB uses it.
+struct tTrailColour {
+    void setARGB(float a, float r, float g, float b);
     void func_001E6600();
     void func_001E6608();
     void func_001E6610();
     void func_001E6618();
-    float Unknown00;
-    float Unknown04;
-    float Unknown08;
-    float Unknown0C;
+    float A;
+    float R;
+    float G;
+    float B;
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E65C0__14tUnknown1E65C0ffff);
+INCLUDE_ASM("_Unknown/tu_001E65C0", setARGB__12tTrailColourffff);
 #ifdef SKIP_ASM
-void tUnknown1E65C0::func_001E65C0(float a, float b, float c, float d)
+void tTrailColour::setARGB(float a, float r, float g, float b)
 {
-    ASSERT(b <= 1.0f && c <= 1.0f && d <= 1.0f);
-    Unknown00 = a;
-    Unknown04 = b;
-    Unknown08 = c;
-    Unknown0C = d;
+    ASSERT(r <= 1.0f && g <= 1.0f && b <= 1.0f);
+    A = a;
+    R = r;
+    G = g;
+    B = b;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6600__14tUnknown1E65C0);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6600__12tTrailColour);
 #ifdef SKIP_ASM
-void tUnknown1E65C0::func_001E6600()
-{
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6608__14tUnknown1E65C0);
-#ifdef SKIP_ASM
-void tUnknown1E65C0::func_001E6608()
+void tTrailColour::func_001E6600()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6610__14tUnknown1E65C0);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6608__12tTrailColour);
 #ifdef SKIP_ASM
-void tUnknown1E65C0::func_001E6610()
+void tTrailColour::func_001E6608()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6618__14tUnknown1E65C0);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6610__12tTrailColour);
 #ifdef SKIP_ASM
-void tUnknown1E65C0::func_001E6618()
+void tTrailColour::func_001E6610()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6620__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6618__12tTrailColour);
+#ifdef SKIP_ASM
+void tTrailColour::func_001E6618()
+{
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001E65C0", drawRiderTrail__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
 // Descriptive name: a vertex's colour from one with alpha first.
 static inline void setVertexColour(tBxVertex& vertex, const tBoarderRenderVector& colour)
@@ -70,7 +70,7 @@ static inline void setVertexColour(tBxVertex& vertex, const tBoarderRenderVector
 }
 // Draws a rider's trail: two ribbons, each from the newest matrix back through the ring, fading along the way. One
 // side of a ribbon has the record's alpha, the other the table's.
-void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
+void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 {
     tBoarderRenderVector fade = record->Colour; // alpha first
     tBxVertex vertices[16];
@@ -141,10 +141,10 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP12cGraphicsManii);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E6AF8(cGraphicsMan*, int textureId, int context)
+void trailSetTexture(cGraphicsMan*, int textureId, int context)
 {
     if (textureId < 0) {
         gPS2GraphicsMan.SetTexture(-1, context);
@@ -154,41 +154,41 @@ void func_001E6AF8(cGraphicsMan*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B18__FP12cGraphicsManii);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void func_001E6B18(cGraphicsMan*, int value, int value2)
+void trailSetAlphaSort(cGraphicsMan*, int value, int value2)
 {
     gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B28__FP12cGraphicsManiif);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void func_001E6B28(cGraphicsMan*, int value, int value2, float f)
+void trailSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
     gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B38__FP12cGraphicsMani);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E6B38(cGraphicsMan*, int value)
+void trailSetDepthMask(cGraphicsMan*, int value)
 {
     gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B48__FP12cGraphicsMani);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E6B48(cGraphicsMan*, int value)
+void trailSetBlendMode(cGraphicsMan*, int value)
 {
     gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP12cGraphicsManiPC9tBxVertex);
+INCLUDE_ASM("_Unknown/tu_001E65C0", trailRenderPointStrip__FP12cGraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-void func_001E6B58(cGraphicsMan*, int count, const tBxVertex* vertices)
+void trailRenderPointStrip(cGraphicsMan*, int count, const tBxVertex* vertices)
 {
     gPS2GraphicsMan.RenderPointStrip(count, vertices);
 }

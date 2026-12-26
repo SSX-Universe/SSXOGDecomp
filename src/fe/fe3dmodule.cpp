@@ -69,7 +69,7 @@ int MEM_totalunused(void);
 extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
-t3Vector func_00166510(const tDrawMatrix* matrix);
+t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void PopViewport(cGraphicsMan* manager);
@@ -379,10 +379,10 @@ t3Vector matrixToAngles(const tDrawMatrix* matrix)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dmodule", func_00166510__FPC11tDrawMatrix);
+INCLUDE_ASM("fe/fe3dmodule", matrixToAnglesInYZX__FPC11tDrawMatrix);
 #ifdef SKIP_ASM
 // The same, taking the rotation's axes in another order.
-t3Vector func_00166510(const tDrawMatrix* matrix)
+t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix)
 {
     const float* m = reinterpret_cast<const float*>(matrix);
     t3Vector v;
@@ -443,7 +443,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     float height = gGraphicsMan.getHeight();
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
     lessonManSetViewportPerspective(&gGraphicsMan, module->FieldOfView, 1.0f, 7500.0f);
-    t3Vector angles = func_00166510(&module->CameraNodes.Current->Object->Matrix);
+    t3Vector angles = matrixToAnglesInYZX(&module->CameraNodes.Current->Object->Matrix);
     const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->CameraNodes.Current->Object->Matrix);
     t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
     eye.Vector.X = -50.0f;
