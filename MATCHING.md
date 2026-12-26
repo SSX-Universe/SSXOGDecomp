@@ -18,7 +18,7 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Data in C++ | 287,706 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
 | Named functions | 5,618 of 5,769 (97.38%): 2,330 original names, 3,288 created (`scripts/name_progress.py`) |
-| Named variables | 1,055 of 1,106 (95.39%): 333 original names, 722 created (`scripts/name_progress.py`) |
+| Named variables | 1,056 of 1,106 (95.48%): 333 original names, 723 created (`scripts/name_progress.py`) |
 | Named files | 286 of 296 (96.62%): 205 original names, 81 created (`scripts/name_progress.py`) |
 
 29 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
