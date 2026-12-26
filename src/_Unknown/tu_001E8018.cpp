@@ -51,6 +51,7 @@ struct __attribute__((aligned(8))) tModelMatrix {
 };
 void drawCourseModels(cCourseData* course)
 {
+    // The loop counters are declared here: their order gives the stack slots retail uses.
     int i;
     int n;
     int j;
