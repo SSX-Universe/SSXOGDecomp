@@ -1,6 +1,6 @@
 // The in-game screen overlays (SSX Tricky's RTTI names) and the manager that owns them. The class and member names
 // follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, src/ui/overlayman.h); the layouts and the virtual slot
-// order are this game's, read from retail (vtable D_002B6228 and cOverlayMan's constructor at 0x1A29D8). Placeholder
+// order are this game's, read from retail (vtable 0x002B6228 and cOverlayMan's constructor at 0x1A29D8). Placeholder
 // names (func_<addr>, Unknown<offset>) use this game's addresses and offsets.
 // Inline functions have out-of-line copies in the unit `ui/overlayman` (#pragma implementation in the .cpp): retail
 // has them at 0x1B7170-0x1B71E0, in the reverse of the declaration order.

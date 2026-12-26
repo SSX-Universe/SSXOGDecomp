@@ -179,7 +179,7 @@ public:
     virtual void onCursorMove();
     virtual void onDeviceMove();
     virtual void onCursorBlocked();
-    virtual void func_001DC3E8();
+    virtual void onCardIdle();
     virtual void closeMessageBox();
     virtual void drawLoadScreen();
     virtual void drawLoading();

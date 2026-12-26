@@ -5,7 +5,7 @@
 #include "realmem.h"
 #endif
 
-// Pad button masks to the key they type, plain and with a shoulder button held (0x3600).
+// Pad button masks to the key they type, plain and with a shoulder button held.
 struct tPadKey {
     int Mask;
     int Key;
@@ -18,6 +18,7 @@ extern const tPadKey kPadKeys[14];
 
 INCLUDE_ASM("input/padcache", init__9cPadCache);
 #ifdef SKIP_ASM
+// Makes the two pads and a ring of eight frames of their input.
 void cPadCache::init()
 {
     NumPads = 0;
@@ -38,6 +39,7 @@ void cPadCache::init()
 
 INCLUDE_ASM("input/padcache", purge__9cPadCache);
 #ifdef SKIP_ASM
+// Frees the pads and the ring.
 void cPadCache::purge()
 {
     for (int i = 0; i < NumPads; i++) {
@@ -75,6 +77,7 @@ void cPadCache::ReadPads(int read)
 
 INCLUDE_ASM("input/padcache", GetInputs__9cPadCache);
 #ifdef SKIP_ASM
+// Takes the oldest frame of input from the ring into the pads; 0 if none is waiting.
 int cPadCache::GetInputs()
 {
     if (CacheReadPos == CacheWritePos) {
@@ -103,6 +106,7 @@ cPadDevice* cPadCache::GetPad(int pad)
 
 INCLUDE_ASM("input/padcache", findKey__9cPadCachePi);
 #ifdef SKIP_ASM
+// The first key that any pad typed, or 0; pad gets which one it was.
 int cPadCache::findKey(int* pad)
 {
     for (int i = 0; i < NumPads; i++) {
@@ -128,6 +132,7 @@ int cPadCache::getKey(int pad)
 
 INCLUDE_ASM("input/padcache", clearAllVibrations__9cPadCache);
 #ifdef SKIP_ASM
+// Stops the motors of every pad.
 void cPadCache::clearAllVibrations()
 {
     for (int i = 0; i < NumPads; i++) {
@@ -148,7 +153,7 @@ void cPadDevice::updateKey()
     int i = 0;
     do {
         if (buttons & kPadKeys[i].Mask) {
-            key = (buttons & 0x3600) ? kPadKeys[i].ShiftKey : kPadKeys[i].Key;
+            key = (buttons & PAD_SHOULDERS) ? kPadKeys[i].ShiftKey : kPadKeys[i].Key;
             break;
         }
         i++;
@@ -219,6 +224,7 @@ void cPadDevice::setMotorsOn(int on)
 
 INCLUDE_ASM("input/padcache", clearPressed__10cPadDevice);
 #ifdef SKIP_ASM
+// Forgets the key, and counts every button that is down as already seen.
 void cPadDevice::clearPressed()
 {
     Key = 0;
@@ -228,6 +234,7 @@ void cPadDevice::clearPressed()
 
 INCLUDE_ASM("input/padcache", clearPressedButtons__10cPadDevicei);
 #ifdef SKIP_ASM
+// Counts those of the buttons in mask that are down as already seen.
 void cPadDevice::clearPressedButtons(int mask)
 {
     LastButtons |= Buttons & mask;
@@ -236,6 +243,7 @@ void cPadDevice::clearPressedButtons(int mask)
 
 INCLUDE_ASM("input/padcache", clearKey__10cPadDevice);
 #ifdef SKIP_ASM
+// Forgets the key.
 void cPadDevice::clearKey()
 {
     Key = 0;
@@ -300,6 +308,7 @@ float cPadDevice::getDirectionX()
 
 INCLUDE_ASM("input/padcache", getReleased__10cPadDevice);
 #ifdef SKIP_ASM
+// The buttons let go since the last frame.
 int cPadDevice::getReleased()
 {
     return ~Buttons & LastButtons;
@@ -308,6 +317,7 @@ int cPadDevice::getReleased()
 
 INCLUDE_ASM("input/padcache", getPressed__10cPadDevice);
 #ifdef SKIP_ASM
+// The buttons that went down since the last frame.
 int cPadDevice::getPressed()
 {
     return Buttons & ~LastButtons;
@@ -379,10 +389,23 @@ void padCacheFreeArray(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
+// The keys are a PC keyboard's: letters, and the codes of its arrow keys; with a shoulder button they are the capitals, and
+// Home, End, Page Down and Page Up (tMenuKeys in util/menu.h names those that the menus use).
 const tPadKey kPadKeys[14] = {
-    { 0x100, 27, 27 }, { 0x80, 13, 13 }, { 0x10, 97, 65 }, { 0x20, 98, 66 }, { 0x40, 99, 67 }, { 0x800, 100, 68 },
-    { 0x100008, 19200, 18176 }, { 0x80004, 19712, 20224 }, { 0x40002, 20480, 20736 }, { 0x20001, 18432, 18688 },
-    { 0x400, 114, 114 }, { 0x2000, 82, 82 }, { 0x200, 108, 108 }, { 0x1000, 76, 76 },
+    { PAD_SELECT, 0x1B, 0x1B },
+    { PAD_START, 0x0D, 0x0D },
+    { PAD_SQUARE, 'a', 'A' },
+    { PAD_TRIANGLE, 'b', 'B' },
+    { PAD_CIRCLE, 'c', 'C' },
+    { PAD_X, 'd', 'D' },
+    { PAD_LEFT, 0x4B00, 0x4700 },
+    { PAD_RIGHT, 0x4D00, 0x4F00 },
+    { PAD_DOWN, 0x5000, 0x5100 },
+    { PAD_UP, 0x4800, 0x4900 },
+    { PAD_RSHIFT, 'r', 'r' },
+    { PAD_RSHIFT2, 'R', 'R' },
+    { PAD_LSHIFT, 'l', 'l' },
+    { PAD_LSHIFT2, 'L', 'L' },
 };
 
 cPadCache gPadCache = { 0 };

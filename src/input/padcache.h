@@ -141,7 +141,7 @@ struct tPS2PadInput {
 // The PS2 pad (size 0x1C0). Declared for the pad cache's constructor and the slots decompiled so far.
 class cPS2Device : public cPadDevice {
 public:
-    cPS2Device(int port, int slot, int a, int b);
+    cPS2Device(int port, int slot, int wantAnalog, int lockMode);
     virtual ~cPS2Device();
     virtual int hasPressure(int button);
     virtual float getPressure(int button);

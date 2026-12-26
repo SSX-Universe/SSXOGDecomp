@@ -48,10 +48,17 @@ enum tMakeDeadType {
     kMakeDead_DeadAndStopped = 3
 };
 
+// What a script gives to make a node starts with the script command itself (tScriptCommand of object/scriptnode.h, with its
+// first number). Descriptive names.
+struct tMakeNodeData {
+    /* 0x00 */ short CommandType;
+    /* 0x02 */ unsigned short CommandSize;
+    /* 0x04 */ int NodeKind;
+};
+
 // What a script asks for to take an instance out of the world or put it back (SSX 3 name). Tricky has the
 // type at 0xC.
-struct tMakeDeadData {
-    /* 0x00 */ char Unknown00[0x8];
+struct tMakeDeadData : tMakeNodeData {
     /* 0x08 */ int Type; // a tMakeDeadType
 };
 
@@ -78,7 +85,7 @@ struct tModelRecord {
         /* 0x8 */ int m_iMeshes; // an offset until the course is resolved
         /* 0x8 */ tModelMesh* m_Meshes;
     };
-    /* 0xC */ tMaterialBlockRecord* UnknownC;
+    /* 0xC */ tMaterialBlockRecord* Materials; // not checked
     /* 0x10 */ int Flags; // flags; bit 0: a crowd
     /* 0x14 */ float AnimTime; // the length of its animation in 30ths of a second
     /* 0x18 */ t3Vector Scale; // the scale of the packed vertices
@@ -114,8 +121,9 @@ enum tCollisionMethod {
 // layout up to 0xE4 and unknown after the flags.
 struct tInstanceRecord {
     /* 0x00 */ t4Matrix m_fmTransform;
-    /* 0x40 */ t4Matrix LightMats; // descriptive name
-    /* 0x80 */ char Unknown80[0x40];
+    // Its lights. The renderer takes the address of the first for both (tLightMats). Descriptive names.
+    /* 0x40 */ t4Matrix LightMats; // the directions, a column each
+    /* 0x80 */ t4Matrix LightColours; // the colours; the last row is the ambient light
     // An ID or offset in the file, a pointer once the course is resolved (a union in SSX 3 too: m_ModelID, m_pModel).
     union {
         /* 0xC0 */ int m_iModel;
@@ -211,8 +219,7 @@ public:
 };
 
 // Tricky has both members 4 bytes further on.
-struct tMakeCounterData {
-    /* 0x00 */ char Unknown00[0x8];
+struct tMakeCounterData : tMakeNodeData {
     /* 0x08 */ int StartCount;
     /* 0x0C */ float Timeout;
 };

@@ -98,6 +98,7 @@ extern "C" void setDefaults(cInput* input, cPadDevice* pad)
 
 INCLUDE_ASM("input/input", inputCheckExact);
 #ifdef SKIP_ASM
+// The four checks as plain functions, for ai/ai.
 extern "C" int inputCheckExact(cInput* input, int index)
 {
     return input->checkExact(index);
@@ -138,6 +139,7 @@ float cInput::getAxis(int index)
 
 INCLUDE_ASM("input/input", setButtons__6cInputiUii);
 #ifdef SKIP_ASM
+// Gives a control its buttons, and the others that have to be up for checkExact.
 void cInput::setButtons(int index, unsigned int buttons, int others)
 {
     Buttons[index] = buttons;
@@ -147,6 +149,7 @@ void cInput::setButtons(int index, unsigned int buttons, int others)
 
 INCLUDE_ASM("input/input", setAxis__6cInputiii);
 #ifdef SKIP_ASM
+// Gives an axis the sticks it is read from (ePadAnalog).
 void cInput::setAxis(int index, int inputs, int inverted)
 {
     Axes[index].Inverted = inverted;
@@ -204,7 +207,7 @@ float cInput::readAxis(int index)
 {
     unsigned int inputs = Axes[index].Inputs;
     float value = 0.0f;
-
+    const float kDeadZone = 0.38046828f; // descriptive name
     if (inputs & ANALOG_PAD_ALL) {
         value = -((inputs & ANALOG_ALL_X) ? Pad->DirectionX : Pad->DirectionY);
     }
@@ -215,7 +218,7 @@ float cInput::readAxis(int index)
         value = -((inputs & ANALOG_ALL_X) ? Pad->RightStickX : Pad->RightStickY);
     }
     if (((inputs & ANALOG_ALL_POS) && value < 0.0f) || ((inputs & ANALOG_ALL_NEG) && value > 0.0f)
-        || 0.38046828f > EA::Math::fAbs(value)) {
+        || kDeadZone > EA::Math::fAbs(value)) {
         value = 0.0f;
     } else if (Axes[index].Inverted) {
         value = -value;
@@ -226,6 +229,7 @@ float cInput::readAxis(int index)
 
 INCLUDE_ASM("input/input", loadFile__16cPadConfigParseri);
 #ifdef SKIP_ASM
+// Reads data/config/btnmap<index>.dat; 0 if there is no such file.
 int cPadConfigParser::loadFile(int index)
 {
     char path[0x50];
@@ -248,6 +252,8 @@ int cPadConfigParser::loadFile(int index)
 
 INCLUDE_ASM("input/input", parse__16cPadConfigParser);
 #ifdef SKIP_ASM
+// Reads the three lists of the file. A line of one is {name, (buttons), (others)}, with the button names separated by
+// |.
 void cPadConfigParser::parse()
 {
     char first[0x50];
@@ -343,6 +349,7 @@ int cPadConfigParser::parseButtons(const char* names)
 
 INCLUDE_ASM("input/input", addBool__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
+// Adds a control to the list: its buttons, and the others that have to be up.
 void cPadConfigParser::addBool(const char* buttons, const char* others)
 {
     ASSERT(NumBools < 21);
@@ -372,6 +379,7 @@ int cPadConfigParser::getBoolOthers(int index)
 
 INCLUDE_ASM("input/input", addBoolGrab__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
+// Adds the buttons of a grab: one row of kTrickInputs.
 void cPadConfigParser::addBoolGrab(const char* buttons, const char* others)
 {
     ASSERT(NumBoolGrabs < 15);
@@ -383,6 +391,7 @@ void cPadConfigParser::addBoolGrab(const char* buttons, const char* others)
 
 INCLUDE_ASM("input/input", addAnalog__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
+// Adds an axis: what it is read from, and whether it is turned round.
 void cPadConfigParser::addAnalog(const char* inputs, const char* inverted)
 {
     ASSERT(NumAnalogs < 15);
@@ -491,6 +500,7 @@ cPadDevice* cInput::getPad()
 
 INCLUDE_ASM("input/input", clearKey__6cInput);
 #ifdef SKIP_ASM
+// Forgets the key the pad typed.
 void cInput::clearKey()
 {
     Pad->Key = 0;

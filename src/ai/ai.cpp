@@ -1425,7 +1425,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
             overlays->hideOverlay(kOverlayRaceResults, -1);
             overlays->showOverlay(kOverlayReplay, -1);
             overlays->getReplayOverlay()->NextOverlay = 1;
-            overlays->getReplayOverlay()->setState(1);
+            overlays->getReplayOverlay()->setState(kReplayScreen_Watch);
             stopScript(gameCamera());
             Step = kEndRace_Results;
         }

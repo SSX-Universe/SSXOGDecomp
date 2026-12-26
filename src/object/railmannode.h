@@ -102,10 +102,6 @@ struct tParticleData {
 };
 
 // The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
-// every tMake...Data below is 4 bytes lower than Tricky's; checked only where a constructor matches.
-struct tMakeNodeData {
-    /* 0x00 */ char CommandType[8]; // descriptive name
-};
 
 // What a script asks for to make a particle or emitter node (descriptive name).
 struct tMakeParticleData : tMakeNodeData, tParticleData {
@@ -143,7 +139,6 @@ struct tRailInfo {
 
 
 
-// The crowd's 16 materials, one per picture of data/textures/crowd.ssh.
 
 // What hits a node (SSX 3's, with the PSP names).
 
@@ -175,8 +170,7 @@ public:
 };
 
 // What a roller starts with (SSX 3's tAddRollerData has the mass and the elasticity). Size 0x24 or more.
-struct tMakeRollerData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeRollerData : tMakeNodeData {
     /* 0x08 */ float Mass;
     /* 0x0C */ float Elast;
     /* 0x10 */ int Unknown10; // nothing reads it; in this place SSX 3 has the friction
@@ -296,8 +290,7 @@ public:
 };
 
 // What a script asks for to make a boost node (SSX 3's tMakeBoostData with the type a short at 0xC).
-struct tMakeBoostData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeBoostData : tMakeNodeData {
     /* 0x08 */ short Type;
     /* 0x0C */ float BoostTime;
     /* 0x10 */ float Drag;
@@ -393,8 +386,7 @@ public:
 };
 
 // What a script asks for to make a Z boost node (descriptive name; Tricky only).
-struct tMakeZBoostData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeZBoostData : tMakeNodeData {
     /* 0x08 */ float Drag;
     /* 0x0C */ float MaxSpeed;
     /* 0x10 */ float BoostX;
@@ -426,8 +418,7 @@ public:
 
 // What a script asks for to make a UV scroll node (descriptive name; its values are read through the pointer the
 // node keeps at 0x4C).
-struct tMakeUVScrollData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeUVScrollData : tMakeNodeData {
     /* 0x08 */ int Type;
     /* 0x0C */ float ScrollU;
     /* 0x10 */ float ScrollV;
@@ -503,8 +494,7 @@ public:
 };
 
 // What a script asks for to make a texture flip node (descriptive name).
-struct tMakeTexFlipData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeTexFlipData : tMakeNodeData {
     /* 0x08 */ int StartId; // below zero for a random start; -2 for random textures
     /* 0x0C */ int Dir;
     /* 0x10 */ float Speed; // textures a second
@@ -713,8 +703,7 @@ public:
 };
 
 // What a script asks for to make a debounce node (SSX 3's tMakeDebounceData; only the time is used so far).
-struct tMakeDebounceData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeDebounceData : tMakeNodeData {
     /* 0x08 */ float Time;
 };
 
@@ -833,8 +822,7 @@ public:
     /* 0x08 */ int StateLife; // ticks left (SSX 3's Life, in seconds there)
 };
 // What a script asks for to throw an instance's meshes about (SSX 3 names).
-struct tMakeMeshAnimData {
-    /* 0x00 */ char Unknown00[8];
+struct tMakeMeshAnimData : tMakeNodeData {
     /* 0x08 */ int Type;
     /* 0x0C */ float Drag;
     /* 0x10 */ float Life; // seconds

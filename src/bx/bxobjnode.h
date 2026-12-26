@@ -24,6 +24,7 @@ enum tBucket {
     kBucket_Riders = 8,
     kBucket_Cameras = 9,
     kBucket_PostAI = 11,
+    kBucket_Overlays = 12,
     kBucket_Dead = 13,
     kNumBuckets = 14,
 };

@@ -43,7 +43,7 @@ public:
     void drawShortHelp();
     void drawHelp();
     // Descriptive name (the member's class has a constructor this one does not call).
-    cHighlightPlaylist* slots() { return reinterpret_cast<cHighlightPlaylist*>(Unknown3A8); }
+    cHighlightPlaylist* slots() { return reinterpret_cast<cHighlightPlaylist*>(PlaylistData); }
     void slidePanel(); // slides the panel towards its target
     void showMessage(int value);
     void endTimelineView();
@@ -66,7 +66,7 @@ public:
     /* 0x114 */ int TitleHeight; // descriptive name
     /* 0x118 */ cReplaySaveInfo SaveInfo; // what the replay holds; descriptive name
     /* 0x368 */ unsigned short Title[0x20]; // a title; descriptive name
-    /* 0x3A8 */ char Unknown3A8[0x48]; // a cHighlightPlaylist: the slots the replay is told to follow
+    /* 0x3A8 */ char PlaylistData[0x48]; // a cHighlightPlaylist: the slots the replay is told to follow
     /* 0x3F0 */ int ViewTicks; // how many ticks the close view covers; descriptive name
     /* 0x3F4 */ int ViewStart; // descriptive name
     /* 0x3F8 */ int ScrollTicks; // descriptive name

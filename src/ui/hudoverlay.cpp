@@ -1,5 +1,4 @@
-// The in-race display (SSX Tricky's unit ui/hudoverlay). Drafts under `#if 0` are SSX Tricky's source, to be
-// rewritten against this game's layouts.
+// The in-race display (SSX Tricky's unit ui/hudoverlay).
 #include "common.h"
 
 #ifdef SKIP_ASM
@@ -51,14 +50,14 @@ static inline int slideTo(int current, int target, int rate)
     return target;
 }
 // Descriptive names (inlines of the original, inferred from the xori tests): the screen of a save overlay that
-// hides the display, and whether the lesson is in its riding state (what setNextState calls 5).
+// hides the display, and whether the lesson is in its riding state.
 static inline bool isHidingScreen(const cSaveOverlay* overlay)
 {
     return overlay->SaveState == SAVE_RUNNING;
 }
 static inline bool isLessonRiding(const cLessonMan* man)
 {
-    return man->State == 5;
+    return man->State == kLessonStatePractice;
 }
 void formatTime(int time, unsigned short* out); // ui/overlayman
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
@@ -282,6 +281,7 @@ cHUDOverlay::cHUDOverlay()
 
 INCLUDE_ASM("ui/hudoverlay", onShow__11cHUDOverlayi);
 #ifdef SKIP_ASM
+// Looks for the places on the course that the track map marks.
 void cHUDOverlay::onShow(int arg)
 {
     findTrackMarkers();
@@ -1329,7 +1329,7 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         }
     }
     if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->ReplayError &&
-        gApplication.getGame()->Replay->State == 0 && gApplication.getGame()->Replay->ShowError > 0) {
+        gApplication.getGame()->Replay->State == kGameRecording && gApplication.getGame()->Replay->ShowError > 0) {
         cFont* menuFont = gApplication.getGame()->MenuFont;
         float textWidth = menuFont->textExtent(
             LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
@@ -1436,6 +1436,7 @@ extern "C" int getHUDLayout(cHUDOverlay* hud)
 
 INCLUDE_ASM("ui/hudoverlay", getHUDEntry);
 #ifdef SKIP_ASM
+// Where an item of the HUD is drawn, in the layout for the number of views and the detail.
 extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 {
     return &gHUDLayouts[gHUDLayout].Entries[index];
@@ -1501,15 +1502,15 @@ extern "C" int hudGetReplayOverlay(cScreenOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("ui/hudoverlay", _$_14cUnknown1BD240);
+INCLUDE_ASM("ui/hudoverlay", _$_21cHUDScreenOverlayCopy);
 #ifdef SKIP_ASM
-// This file's copy of cScreenOverlay's inline destructor (the table it stores is D_002B6228, that class's). A unit
+// This file's copy of cScreenOverlay's inline destructor (the table it stores is 0x002B6228, that class's). A unit
 // cannot give a destructor a second name, so the copy has a class of its own here, as ui/replayoverlay's does.
-struct cUnknown1BD240 {
+struct cHUDScreenOverlayCopy {
     char Unknown00[0x18];
-    virtual ~cUnknown1BD240();
+    virtual ~cHUDScreenOverlayCopy();
 };
-cUnknown1BD240::~cUnknown1BD240()
+cHUDScreenOverlayCopy::~cHUDScreenOverlayCopy()
 {
 }
 #endif

@@ -51,8 +51,7 @@ public:
 };
 
 // What a script gives to start one (unnamed). Tricky's members are 4 bytes further on.
-struct tSplinePathData {
-    /* 0x00 */ char Unknown00[0x8];
+struct tSplinePathData : tMakeNodeData {
     /* 0x08 */ tInstanceId Path; // the path's index
     /* 0x0C */ int EndMode; // a tSplinePathEnd
     /* 0x10 */ int TurnMode; // a tSplinePathTurn

@@ -2473,7 +2473,7 @@ void cCrowdBoxNode::layOut()
     Transforms[1].M[0][2] = -Transforms[1].M[0][2];
     Transforms[1].M[1][2] = -Transforms[1].M[1][2];
     Transforms[1].M[2][2] = -Transforms[1].M[2][2];
-    const tCrowdMatrix* third = reinterpret_cast<const tCrowdMatrix*>(inst2->Unknown80);
+    const tCrowdMatrix* third = &asCrowdMatrix(inst2->LightColours);
     ASSERT((reinterpret_cast<int>(third) & 0xF) == 0);
     Transforms[2] = *third;
     chooseRowTypes(StateDetail);

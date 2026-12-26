@@ -43,7 +43,7 @@ enum tMessageAnswer {
 // Descriptive names: how far cSaveOverlay::SaveState is.
 enum tSaveState { SAVE_NONE = 0, SAVE_ASKED = 1, SAVE_RUNNING = 2 };
 
-// The base of the overlays that slide pictures and texts in. Size 0xEC, vtable D_002B6168.
+// The base of the overlays that slide pictures and texts in. Size 0xEC, vtable 0x002B6168.
 class cBackdropOverlay : public cScreenOverlay {
 public:
     cBackdropOverlay();
