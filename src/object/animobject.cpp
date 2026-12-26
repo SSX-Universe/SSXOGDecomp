@@ -412,8 +412,6 @@ static inline t4Vector instancePosition(tInstanceRecord* inst)
     return t4Vector(inst->m_fmTransform.Rows[3].Vector.X, inst->m_fmTransform.Rows[3].Vector.Y,
                     inst->m_fmTransform.Rows[3].Vector.Z, inst->m_fmTransform.Rows[3].Vector.W);
 }
-// 98.7%: checked against the assembly; the behaviour is the same; the first load of m_fvMin comes before the alignment
-// test, two registers are exchanged and the zero rotation is read from the stack directly.
 // Makes the bounds: a cube around the instance that holds it whichever way it is turned.
 void cAnimObjectNode::makeBounds()
 {
@@ -441,7 +439,7 @@ void cAnimObjectNode::makeBounds()
         extent = EA::Math::fAbs(max.Vector.Z);
     }
     Bounds->Center = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
-    Bounds->Rotation = asVector3(t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+    Bounds->Rotation = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
     Bounds->Extent = t4Vector(extent, extent, extent, 0.0f);
     Bounds->Min = instancePosition(Instance) + t4Vector(-extent, -extent, -extent, 0.0f);
     Bounds->Max = instancePosition(Instance) + t4Vector(extent, extent, extent, 0.0f);
