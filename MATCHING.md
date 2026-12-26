@@ -13,8 +13,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 296 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5731 |
-| Code matching | 1,290,888 of 1,483,352 bytes of `.text` (87.03%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5733 |
+| Code matching | 1,292,384 of 1,483,352 bytes of `.text` (87.13%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 287,706 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
 | Named functions | 5,618 of 5,769 (97.38%): 2,332 original names, 3,286 created (`scripts/name_progress.py`) |
@@ -84,7 +84,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `sound/soundbox` | 26 | 26 | 26 |
 | `_Unknown/tu_001659B8` | 1 | 1 | 1 |
 | `fe/fe3dmodule` | 67 | 67 | 67 |
-| `fe/fe3dobject` | 135 | 135 | 134 |
+| `fe/fe3dobject` | 135 | 135 | 135 |
 | `fe/fe3dmcoverlay` | 42 | 42 | 42 |
 | `fe/fe3dscreen` | 127 | 127 | 126 |
 | `fe/fe3dcharselscreen` | 24 | 24 | 24 |
@@ -127,7 +127,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `object/objnodes` | 40 | 40 | 40 |
 | `render/bxshadow` | 8 | 8 | 8 |
 | `visualfx/snowfall` | 19 | 19 | 19 |
-| `render/ps2graphicsman` | 87 | 87 | 86 |
+| `render/ps2graphicsman` | 87 | 87 | 87 |
 | `render/bxps2intc` | 9 | 9 | 9 |
 | `render/bxps2tex` | 45 | 45 | 45 |
 | `render/ps2bezierman` | 18 | 18 | 18 |
@@ -335,7 +335,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ai/motion/railslidemotion` | `resolve__16cRailSlideMotion` | 99.4% |
 | `main/riderstats` | `__13cRosterFiller` | 79.8% |
 | `main/raceprogress` | `endRace__13cWorldCircuit` | 99.7% |
-| `fe/fe3dobject` | `poseAll__9cFE3DList` | 99.0% |
 | `fe/fe3dscreen` | `animate__11cFE3DScreen` | 97.5% |
 | `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 99.2% |
 | `main/game` | `Init__5cGame` | 96.9% |
@@ -346,7 +345,6 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `ui/overlayman` | `onShow__16cUnlockedOverlayi` | 95.5% |
 | `ui/overlayman` | `drawSaving__12cSaveOverlay` | 99.4% |
 | `ui/overlayman` | `drawQuestion__12cSaveOverlayPCUsT1T1i` | 90.7% |
-| `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 98.9% |
 | `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 98.1% |
 | `snd/mix/supmutf` | `SFILTER_unpackmtf` | 96.9% |
 | `snd/extern/coda/cmn/mtdecf` | `MUT_decodeframe` | 99.9% |
@@ -2173,7 +2171,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dobject` | `setCursor__9cFE3DListii` | 80 | MATCH |
 | `fe/fe3dobject` | `renderObjectList` | 168 | MATCH |
 | `fe/fe3dobject` | `updateAnims__9cFE3DList` | 120 | MATCH |
-| `fe/fe3dobject` | `poseAll__9cFE3DList` | 552 | 99.0% |
+| `fe/fe3dobject` | `poseAll__9cFE3DList` | 552 | MATCH |
 | `fe/fe3dobject` | `__14cFE3DModelView` | 64 | MATCH |
 | `fe/fe3dobject` | `_$_14cFE3DModelView` | 24 | MATCH |
 | `fe/fe3dobject` | `addEntry__14cFE3DModelViewP11cFE3DObject` | 72 | MATCH |
@@ -3957,7 +3955,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC7tFloat3iPC9tVertexUV` | 688 | MATCH |
 | `render/ps2graphicsman` | `TransformVertices__15cPS2GraphicsManiPC8t4VectoriPC9tVertexUV` | 656 | MATCH |
 | `render/ps2graphicsman` | `RenderPointStrip__15cPS2GraphicsManiPC9tBxVertex` | 616 | MATCH |
-| `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 944 | 98.9% |
+| `render/ps2graphicsman` | `DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex` | 944 | MATCH |
 | `render/ps2graphicsman` | `ClipLineSegment__15cPS2GraphicsManP9tBxVertexP8t4VectorPi` | 5240 | MATCH |
 | `render/ps2graphicsman` | `RenderLineStrip__15cPS2GraphicsManiPC9tBxVertexi` | 3624 | MATCH |
 | `render/ps2graphicsman` | `ClipPolygonByPlane__15cPS2GraphicsManiii` | 3656 | MATCH |
