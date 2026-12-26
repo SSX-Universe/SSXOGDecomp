@@ -1795,7 +1795,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     float ambient;
     if (!shadow) {
         if (locked) {

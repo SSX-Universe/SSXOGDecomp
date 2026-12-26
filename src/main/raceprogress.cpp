@@ -86,20 +86,11 @@ int setupEntry(cWorldCircuit* self, int player, int rider);
 
 INCLUDE_ASM("main/raceprogress", func_00159268__Fi);
 #ifdef SKIP_ASM
-// 72.75%: checked against the assembly; the behaviour is the same; retail keeps the argument in $a1 and builds the
-// result with other registers
-static inline int heatGroup(int level, int low, int high)
-{
-    int result = 4;
-    if (level >= low) {
-        result = level > high ? 6 : 5;
-    }
-    return result;
-}
-
 int func_00159268(int level)
 {
-    return heatGroup(level, 2, 3);
+    if (level < 2) return 4;
+    if (level <= 3) return 5;
+    return 6;
 }
 #endif
 

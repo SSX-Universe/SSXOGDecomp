@@ -765,22 +765,13 @@ const unsigned short* cGameData::getPlaceText(int place)
 
 INCLUDE_ASM("main/gamedata", func_00154078);
 #ifdef SKIP_ASM
-// 81.08%: checked against the assembly; the behaviour is the same; retail builds the result in $v0 and keeps the count
-// in $a1
-// Descriptive name: 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
-static inline int rank(int value, int low, int high)
-{
-    int result = 1;
-    if (value >= low) {
-        result = value > high ? 3 : 2;
-    }
-    return result;
-}
-
-// 81.1%: register choice only; retail builds the result in $v0 and keeps the count in $a1
+// 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
 extern "C" int func_00154078(cGameData* table)
 {
-    return rank(static_cast<unsigned short>(table->Roster.Unknown284), 4, 5);
+    int heat = static_cast<unsigned short>(table->Roster.Unknown284);
+    if (heat < 4) return 1;
+    if (heat <= 5) return 2;
+    return 3;
 }
 #endif
 

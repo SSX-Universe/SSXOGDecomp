@@ -1052,11 +1052,10 @@ void tFE3DModule::returnToScreen(int screen)
 
 INCLUDE_ASM("fe/fe3dmodule", popHistory__11tFE3DModule);
 #ifdef SKIP_ASM
-// 74.4%: checked against the assembly; retail keeps a second copy of the entry's address for the screen number
 void tFE3DModule::popHistory()
 {
+    ASSERT(gFE3DHistoryCount);
     gFE3DHistoryCount--;
-    ASSERT(this);
     Unknown490 = gFE3DHistory[gFE3DHistoryCount].Selected;
     Unknown494 = gFE3DHistory[gFE3DHistoryCount].Player;
     UnknownScreen48C = createScreen(gFE3DHistory[gFE3DHistoryCount].Screen);

@@ -32,7 +32,9 @@ static inline float clampColour(float value, float max)
 }
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.B * 255.0f) << 16;
+    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+                                   (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
+                                   (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
 static inline void setTintAlpha(float alpha)
 {
@@ -109,26 +111,27 @@ void cLoadModule::onHide()
 
 INCLUDE_ASM("main/loadmodules", __14cUnknown216900);
 #ifdef SKIP_ASM
-// 76.3%: registers and the frame's layout. Of the clear colour retail computes only the blue channel (the others are 0).
+// 92.6%: retail makes the graphics object's address before the base constructor, so the saved registers differ.
 // Makes the font and the two fade colours, clears the screen to black and loads the turning picture and the font.
 cUnknown216900::cUnknown216900()
 {
-    Unknown44 = 0;
     Fade = 1.0f;
     Unknown3C = 0.0f;
+    Unknown44 = 0;
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    tRGB clear(0.0f, 0.0f, 0.0f);
     setTintAlpha(1.0f);
+    tRGB clear(0.0f, 0.0f, 0.0f);
     setClearColour(clear);
     D_00295E90.ModuleInitTextures(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = SHAPE_findentry(file, D_002C58A0);
     Texture = D_00295E90.AddTexture(shape, D_002C58A0, 0);
     REAL__MEM_free(file);
-    Font.loadFont("data/fonts/locale.sfn", 0x10);
-    Font.ScaleY = 1.0f;
-    Font.ScaleX = 1.25f;
+    cFont* font = &Font;
+    font->loadFont("data/fonts/locale.sfn", 0x10);
+    font->ScaleY = 1.0f;
+    font->ScaleX = 1.25f;
 }
 #endif
 
