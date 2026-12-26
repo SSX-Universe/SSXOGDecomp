@@ -45,21 +45,17 @@ enum {
 class cBoarder;
 class cGridMesh;
 
-// The words every script's node data starts with (descriptive name). 8 bytes in this game (0xC in SSX Tricky), so
 
 // What a script asks for to make a particle or emitter node (descriptive name).
 struct tMakeParticleData : tMakeNodeData, tParticleData {
 };
 
-// Keeps the rails of the loaded sections. Only what decompiled code uses is declared; the virtuals are not
-// declared yet (cBxSortObjNode in retail has about 90 slots, and the functions below are some of them).
 // One rail the rail manager tracks. Size 0x4.
 struct tRailInfo {
     /* 0x0 */ short Rail; // -1 when the slot is free
     /* 0x2 */ short IsOn;
 };
 
-// What hits a node (SSX 3's, with the PSP names).
 
 void addDirection(t4Vector& a, const t4Vector& b); // a += b for a direction, out of line
 tquat multiplyQuats(const tquat& a, const tquat& b); // this file's copy of the quaternion product
@@ -607,8 +603,6 @@ public:
 
 // tInstanceId is in object/counternode.h.
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
-// The collision trees of the model an instance's id at 0xC0 names (Tricky's cCourseData::func_00260CA0,
-// which takes the instance).
 // cCourseData::getSphereTreeInfo(tInstanceId) finds an instance's collision trees (declared with the class).
 
 // What a script asks for to make a crowd box node, and what it then adds to one (slot 26): a kind of spectator

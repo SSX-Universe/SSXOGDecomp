@@ -1854,7 +1854,6 @@ void cBoarder::doFinishEvent()
 // register);
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
-// Descriptive name: the product in line, where there is a real function too.
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM

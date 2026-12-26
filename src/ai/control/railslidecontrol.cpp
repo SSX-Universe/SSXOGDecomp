@@ -109,7 +109,6 @@ void cRailSlideControl::loseFocus(int next)
 INCLUDE_ASM("ai/control/railslidecontrol", updateTurn__17cRailSlideControl);
 #ifdef SKIP_ASM
 // Ends a turn on the rail: the slide it leads to.
-
 void cRailSlideControl::updateTurn()
 {
     switch (cRailSlideControlState::RailTurn) {

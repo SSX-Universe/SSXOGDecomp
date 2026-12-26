@@ -86,7 +86,6 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "object/animobject.h"
 #include "render/boardtrail.h"
 
-// Fills the light matrices from seven vectors (render/lightman).
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
@@ -2265,8 +2264,6 @@ static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 }
 static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
 
-// Draws a trail's ribbon with its newest matrix (render/boardtrail).
-// Draws the rider's model into the shadow's texture (animation/boardermodel).
 
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()

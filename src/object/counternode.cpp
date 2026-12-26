@@ -13,8 +13,6 @@
 class cCourseData;
 class cWorldIntersectType;
 struct tIntersectInfo;
-// The number of an instance's script of a kind, below zero for none.
-// Starts a script on an instance (object/scriptnode).
 
 // Read an instance's reference from the replay and write it (the replay code's).
 struct tInstanceRecord;

@@ -206,7 +206,6 @@ void cSplinePathNode::updatePose(int index, t4Vector* direction, float distance)
 INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 #ifdef SKIP_ASM
 // Sets the speed so that it stays some 60 metres in front of the player who leads the race.
-
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
