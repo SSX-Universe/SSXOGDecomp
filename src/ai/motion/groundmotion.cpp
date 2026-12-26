@@ -185,7 +185,11 @@ extern unsigned int gGroundSphereMask; // the spheres to test on the ground
 
 INCLUDE_ASM("ai/motion/groundmotion", resolve__13cGroundMotion);
 #ifdef SKIP_ASM
-// 99.8%: retail copies the boarder pointer into $a4 before the turn's rate; ours reloads it (4 bytes).
+// Descriptive names. By reference: retail's registers are those of values whose address was taken.
+static inline float smallerOf(const float& a, const float& b) { return a < b ? a : b; }
+static inline float largerOf(const float& a, const float& b) { return a < b ? b : a; }
+static inline void scaleBy(float& value, float scale) { value *= scale; }
+
 // Moves the rider one frame over the ground: the forces along the normal, the slide and the edge, the turn of the board
 // by the lean, and what the board does close to the surface.
 void cGroundMotion::resolve()
@@ -276,20 +280,19 @@ void cGroundMotion::resolve()
         float turn = Unknown160 * 2.0029847e-05f * Unknown160 * time;
         float rate = 1.0f < turn ? 1.0f : turn;
         float across = EA::Math::fAbs(Velocity * DownHill) / Unknown160;
-        float headSpeed = Unknown160 / 555.55554f;
-        headSpeed = 1.0f < headSpeed ? 1.0f : headSpeed;
+        float headSpeed = smallerOf(1.0f, Unknown160 / 555.55554f);
         float head = headSpeed * (0.5f - across) * 40.0f;
-        head = head < 0.0f ? 0.0f : head;
+        head = largerOf(head, 0.0f);
         head += 0.01004205f;
-        head = 1.0f < head ? 1.0f : head;
+        head = smallerOf(1.0f, head);
         if (!(angle > 0.0f ? lean < head : -lean < head)) {
             if (angle > 0.0f) {
-                rate *= lean;
+                scaleBy(rate, lean);
             } else {
-                rate *= -lean;
+                scaleBy(rate, -lean);
             }
         } else {
-            rate *= head;
+            scaleBy(rate, head);
         }
         rotateOrientation(GroundNormal, angle * rate);
     }
