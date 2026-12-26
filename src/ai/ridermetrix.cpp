@@ -1220,8 +1220,8 @@ extern "C" int isAdvancedGrab(void* object, int grab)
 
 INCLUDE_ASM("ai/ridermetrix", checkTrickGoals);
 #ifdef SKIP_ASM
-// A track's list of tricks to do; descriptive names.
-// Ticks the trick off in the track's list of tricks to do, without the parts the list does not look at.
+// Ticks the trick off in the player's trick book, leaving out the parts that the book's tricks don't have. Descriptive
+// name.
 void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick)
 {
     tTrickName name = *trick;
@@ -1281,7 +1281,7 @@ void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", isCommentedOn__12cRiderMetrix);
 #ifdef SKIP_ASM
-// Whether the rider is the one followed and not in a replayed part.
+// Whether the rider is the one the game follows (isFocusRider) and hasn't finished.
 bool cRiderMetrix::isCommentedOn()
 {
     ASSERT(Rider);
