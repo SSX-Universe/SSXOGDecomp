@@ -210,7 +210,7 @@ int cFE3DStartScreen::process()
             changeScreen(0, -1);
             return 4;
         }
-        if (UnknownB50->Unknown180) {
+        if (UnknownB50->IsClosed) {
             UnknownB50->cleanUp();
             delete UnknownB50;
             UnknownB50 = 0;
@@ -2320,9 +2320,9 @@ int cFE3DCharCustScreen::process()
     }
     case 3:
         UnknownBCC->process();
-        if (UnknownBCC->Unknown180) {
+        if (UnknownBCC->IsClosed) {
             UnknownBCC->cleanUp();
-            int failed = UnknownBCC->mCanCancel;
+            int saved = UnknownBCC->mSaved;
             delete UnknownBCC;
             UnknownBCC = 0;
             resetObjectMatrix(0x35A);
@@ -2332,7 +2332,7 @@ int cFE3DCharCustScreen::process()
             resetObjectMatrix(0x35B);
             showObject(0x35B);
             Unknown14 = 0;
-            if (failed) {
+            if (saved) {
                 UnknownBD0 = 4;
             } else {
                 showRanking(this);

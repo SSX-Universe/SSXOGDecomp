@@ -40,35 +40,35 @@ INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii
 #ifdef SKIP_ASM
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
-    Unknown174 = module;
-    Unknown178 = screen;
-    Unknown184 = 0;
-    Unknown180 = 0;
-    Unknown190 = mode;
-    Unknown188 = kFalse;
-    Unknown4198 = 0;
-    Unknown17C = &module->Unknown400;
-    Unknown18C = screen->setKeyRepeat(0);
+    Module = module;
+    Screen = screen;
+    IsLoaded = 0;
+    IsClosed = 0;
+    FileType = mode;
+    ReadsHeader = kFalse;
+    Destination = 0;
+    Font = &module->Unknown400;
+    SavedKeyRepeat = screen->setKeyRepeat(0);
     ManagerGainState();
     if (saving) {
         switch (mode) {
-        case 0:
+        case kMCFileType_Replay:
             break;
-        case 1:
-            setSaveSize(0x1274);
-            Unknown194 = 0xB1;
+        case kMCFileType_Settings:
+            setSaveSize(kSettingsSaveSize);
+            TitleText = kOVSaveSettings;
             break;
         }
         writeSetFileType(mode);
     } else {
         switch (mode) {
-        case 1:
-            setSaveSize(0x1274);
-            Unknown194 = 0xB0;
+        case kMCFileType_Settings:
+            setSaveSize(kSettingsSaveSize);
+            TitleText = kOVLoadSettings;
             break;
-        case 0:
-            setSaveSize(0x110000);
-            Unknown194 = 0xB2;
+        case kMCFileType_Replay:
+            setSaveSize(kReplaySaveSize);
+            TitleText = kOVLoadReplay;
             break;
         }
         setLoadFileType(mode);
@@ -83,7 +83,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", _$_14cFE3DMCOverlay);
 cFE3DMCOverlay::~cFE3DMCOverlay()
 {
     ManagerLoseState();
-    Unknown178->setKeyRepeat(Unknown18C);
+    Screen->setKeyRepeat(SavedKeyRepeat);
 }
 #endif
 
@@ -91,7 +91,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", getInput__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::getInput()
 {
-    return Unknown178->getInput(-1);
+    return Screen->getInput(-1);
 }
 #endif
 
@@ -107,7 +107,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", UpdateLoadDone__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::UpdateLoadDone()
 {
-    if (Unknown190 == 1) {
+    if (FileType == kMCFileType_Settings) {
         cMCOverlayManager::UpdateLoadDone();
     }
 }
@@ -117,12 +117,12 @@ INCLUDE_ASM("fe/fe3dmcoverlay", process__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::process()
 {
-    ASSERT(Unknown2C < 0 || Unknown2C < Unknown16C->MaxFiles);
+    ASSERT(mFileCursor < 0 || mFileCursor < mpMemCard->MaxFiles);
     update();
-    if (stateIs(Unknown44, 1)) {
-        Unknown180 = 1;
-    } else if (stateIs(Unknown44, 0x1F) && Unknown190 != 1) {
-        Unknown184 = 1;
+    if (stateIs(mState, kMCOverlay_Done)) {
+        IsClosed = 1;
+    } else if (stateIs(mState, kMCOverlay_LoadDone) && FileType != kMCFileType_Settings) {
+        IsLoaded = 1;
     }
 }
 #endif
@@ -150,25 +150,25 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawLoadScreen__14cFE3DMCOverlay);
 void cFE3DMCOverlay::drawLoadScreen()
 {
     drawCardTitle(this);
-    ASSERT(Unknown16C->MaxFiles < 9);
+    ASSERT(mpMemCard->MaxFiles < 9);
     unsigned short names[8][0x40];
     int i;
-    for (i = 0; i < Unknown16C->MaxFiles; i++) {
+    for (i = 0; i < mpMemCard->MaxFiles; i++) {
         getSlotText(i, names[i]);
     }
     unsigned short* titles[8];
     for (i = 7; i >= 0; i--) {
         titles[i] = names[i];
     }
-    drawFileTitles(this, titles, Unknown16C->MaxFiles, Unknown2C);
+    drawFileTitles(this, titles, mpMemCard->MaxFiles, mFileCursor);
     int flags = 0;
-    if (!mCanSaveTo) {
+    if (!mCanLoadFrom) {
         flags = 1;
     }
-    if (!mCanDelete) {
+    if (!mCanCancel) {
         flags |= 2;
     }
-    if (!mCanLoadFrom) {
+    if (!mCanDelete) {
         flags |= 8;
     }
     const unsigned short* a = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVDelete);
@@ -187,7 +187,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
     gGraphicsMan.SetDrawLayer(0xC);
     cTextBlock box;
     box.init();
-    box.setFont(&overlay->Unknown174->Unknown400);
+    box.setFont(&overlay->Module->Unknown400);
     box.setRect(x, y, w, h);
     box.setScale(scale, height);
     box.addText(text);
@@ -214,15 +214,15 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
     gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     const unsigned short* title = 0;
-    ASSERT(overlay->Unknown16C->Device >= 0);
-    if (overlay->Unknown16C->GetCardType(overlay->Unknown16C->Device) == 2) {
+    ASSERT(overlay->mpMemCard->Device >= 0);
+    if (overlay->mpMemCard->GetCardType(overlay->mpMemCard->Device) == kMemCardType_PS2) {
         title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVMemDevice);
     }
     if (title) {
         drawMenuLine(overlay, title, -111.0f, -80.0f, 222.0f, 20.0f, 1.0f, 1.0f, 0, 0, 0);
     }
     unsigned short status[0x40];
-    getCardStatus(overlay->Unknown16C, status);
+    getCardStatus(overlay->mpMemCard, status);
     drawMenuLine(overlay, status, -136.0f, -60.0f, 272.0f, 20.0f, 0.8f, 1.0f, 0, 0, 0);
 }
 #endif
@@ -235,43 +235,43 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
 {
     float y = -25.0f;
     if (b) {
-        overlay->Unknown178->showObject(0x359);
-        overlay->Unknown178->resetObjectMatrix(-1);
-        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
+        overlay->Screen->showObject(kMenuObject_ButtonX);
+        overlay->Screen->resetObjectMatrix(-1);
+        overlay->Screen->moveObject(-1, t4Vector(0.0f, -256.0f, 70.0f, 0.0f));
         drawMenuLine(overlay, b, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
         y = -8.0f;
     } else {
-        overlay->Unknown178->hideObject(0x359);
+        overlay->Screen->hideObject(kMenuObject_ButtonX);
     }
     flags >>= 1;
     if (d) {
-        overlay->Unknown178->showObject(0x358);
-        overlay->Unknown178->resetObjectMatrix(-1);
-        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
+        overlay->Screen->showObject(kMenuObject_ButtonTriangle);
+        overlay->Screen->resetObjectMatrix(-1);
+        overlay->Screen->moveObject(-1, t4Vector(0.0f, -255.0f, 70.0f, 0.0f));
         drawMenuLine(overlay, d, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
         y += 17.0f;
     } else {
-        overlay->Unknown178->hideObject(0x358);
+        overlay->Screen->hideObject(kMenuObject_ButtonTriangle);
     }
     flags >>= 1;
     if (c) {
-        overlay->Unknown178->showObject(0x35B);
-        overlay->Unknown178->resetObjectMatrix(-1);
-        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
+        overlay->Screen->showObject(0x35B);
+        overlay->Screen->resetObjectMatrix(-1);
+        overlay->Screen->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
         drawMenuLine(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1,
                      flags & 1, 0);
         y += 17.0f;
     } else {
-        overlay->Unknown178->hideObject(0x35B);
+        overlay->Screen->hideObject(0x35B);
     }
     flags >>= 1;
     if (a) {
-        overlay->Unknown178->showObject(0x35A);
-        overlay->Unknown178->resetObjectMatrix(-1);
-        overlay->Unknown178->moveObject(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
+        overlay->Screen->showObject(kMenuObject_ButtonCircle);
+        overlay->Screen->resetObjectMatrix(-1);
+        overlay->Screen->moveObject(-1, t4Vector(0.0f, -180.0f, 70.0f, 0.0f));
         drawMenuLine(overlay, a, 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1, flags & 1, 0);
     } else {
-        overlay->Unknown178->hideObject(0x35A);
+        overlay->Screen->hideObject(kMenuObject_ButtonCircle);
     }
 }
 #endif
@@ -321,20 +321,20 @@ void cFE3DMCOverlay::drawSaveScreen()
 {
     drawCardTitle(this);
     unsigned short title[0x40];
-    for (int i = 0; i < Unknown16C->MaxFiles; i++) {
+    for (int i = 0; i < mpMemCard->MaxFiles; i++) {
         getSlotText(i, title);
     }
     unsigned short* titles[1];
     titles[0] = title;
     drawFileTitles(this, titles, 1, 0);
     int flags = 0;
-    if (!Unknown0C) {
+    if (!mCanSaveTo) {
         flags = 1;
     }
-    if (!mCanDelete) {
+    if (!mCanCancel) {
         flags |= 2;
     }
-    if (!mCanLoadFrom) {
+    if (!mCanDelete) {
         flags |= 8;
     }
     cTextTable* table = static_cast<cTextTable*>(gApplication.TextTable);
@@ -347,12 +347,12 @@ void cFE3DMCOverlay::drawSaveScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
+// Draws the line of help (text 0xAC) in the middle, with mFlash as its alpha.
 void cFE3DMCOverlay::drawCardWarning()
 {
     cTextBlock box;
     box.init();
-    box.setFont(&Unknown174->Unknown400);
+    box.setFont(&Module->Unknown400);
     box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
                             1.0f, 1.0f);
     box.Centred = 1;
@@ -374,7 +374,7 @@ void cFE3DMCOverlay::drawMessage(const unsigned short* text)
     gGraphicsMan.SetDrawLayer(0x12);
     cTextBlock box;
     box.init();
-    box.setFont(&Unknown174->Unknown400);
+    box.setFont(&Module->Unknown400);
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(-211.0f, 170.0f, 344.0f, 40.0f);
@@ -395,7 +395,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
 {
-    Unknown178->openMessageBox(&Unknown174->Unknown400, a, b, c, d);
+    Screen->openMessageBox(&Module->Unknown400, a, b, c, d);
 }
 #endif
 
@@ -403,7 +403,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", closeMessageBox__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::closeMessageBox()
 {
-    Unknown178->closeMessageBox();
+    Screen->closeMessageBox();
 }
 #endif
 
@@ -411,8 +411,8 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackLoadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackLoadStart()
 {
-    if (Unknown190 != 0) {
-        ASSERT(Unknown190 == 1);
+    if (FileType != kMCFileType_Replay) {
+        ASSERT(FileType == kMCFileType_Settings);
     } else {
         gGameData.allocReplayFile();
     }
@@ -423,15 +423,15 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackReadStart()
 {
-    switch (Unknown190) {
-    case 1:
-        MEM_fill(Unknown419C, 0, 0x1274);
-        ReadData(Unknown419C, 0x1274);
+    switch (FileType) {
+    case kMCFileType_Settings:
+        MEM_fill(Settings, 0, kSettingsSaveSize);
+        ReadData(Settings, kSettingsSaveSize);
         break;
-    case 0:
-        Unknown4198 = D_0027BEF4[0];
-        Unknown188 = kTrue;
-        ReadData(Unknown4198, 0x290);
+    case kMCFileType_Replay:
+        Destination = D_0027BEF4[0];
+        ReadsHeader = kTrue;
+        ReadData(Destination, 0x290);
         break;
     }
 }
@@ -441,28 +441,28 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
-    if (Unknown190 == 0) {
-        if (Unknown188) {
-            char* header = Unknown4198;
-            Unknown188 = kFalse;
+    if (FileType == kMCFileType_Replay) {
+        if (ReadsHeader) {
+            char* header = Destination;
+            ReadsHeader = kFalse;
             int checksum = *reinterpret_cast<int*>(header + 0x288);
             *reinterpret_cast<int*>(header + 0x288) = 0;
             int sum = MEM_checksum(header, 0x290);
-            Unknown4198 += 0x290; // whether or not the header checks out
+            Destination += 0x290; // whether or not the header checks out
             if (sum != checksum) {
                 return 0;
             }
         } else {
-            int checksum = Unknown198;
-            Unknown198 = 0;
-            if (MEM_checksum(&Unknown198, 0x4000) != checksum) {
+            int checksum = BlockChecksum;
+            BlockChecksum = 0;
+            if (MEM_checksum(&BlockChecksum, 0x4000) != checksum) {
                 return 0;
             }
-            MEM_copy(Unknown4198, Unknown1A0, Unknown19C);
-            Unknown4198 += Unknown19C;
+            MEM_copy(Destination, Block, BlockSize);
+            Destination += BlockSize;
         }
         if (size > 0) {
-            ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            ReadData(reinterpret_cast<char*>(&BlockChecksum), size < 0x4001 ? size : 0x4000);
             return 1;
         }
     } else {
@@ -477,20 +477,20 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 int cFE3DMCOverlay::callbackReadEnd()
 {
-    switch (Unknown190) {
-    case 1: {
-        int checksum = Unknown5408;
-        Unknown5408 = 0;
-        if (MEM_checksum(Unknown419C, 0x1274) != checksum) {
+    switch (FileType) {
+    case kMCFileType_Settings: {
+        int checksum = SettingsChecksum;
+        SettingsChecksum = 0;
+        if (MEM_checksum(Settings, kSettingsSaveSize) != checksum) {
             return 0;
         }
-        ASSERT(Unknown540C == 0x12300003);
+        ASSERT(SettingsMagic == 0x12300003);
         cGameData& table = gGameData;
-        MEM_copy(reinterpret_cast<char*>(&table) + 4, Unknown419C, 0x1274);
+        MEM_copy(reinterpret_cast<char*>(&table) + 4, Settings, kSettingsSaveSize);
         table.applyOptions();
         break;
     }
-    case 0:
+    case kMCFileType_Replay:
         gGameData.loadReplayRoster();
         break;
     }
@@ -502,8 +502,8 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackReadFailed()
 {
-    if (Unknown190 != 0) {
-        ASSERT(Unknown190 == 1);
+    if (FileType != kMCFileType_Replay) {
+        ASSERT(FileType == kMCFileType_Settings);
     } else {
         gGameData.freeReplayFile();
     }
@@ -514,10 +514,10 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteStart__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackWriteStart()
 {
-    switch (Unknown190) {
-    case 0:
+    switch (FileType) {
+    case kMCFileType_Replay:
         break;
-    case 1:
+    case kMCFileType_Settings:
         SettingsWriteStart();
         break;
     }
@@ -536,8 +536,8 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteFailed__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackWriteFailed()
 {
-    if (Unknown190 != 0) {
-        ASSERT(Unknown190 == 1);
+    if (FileType != kMCFileType_Replay) {
+        ASSERT(FileType == kMCFileType_Settings);
     }
 }
 #endif
@@ -546,10 +546,10 @@ INCLUDE_ASM("fe/fe3dmcoverlay", callbackWriteEnd__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
 void cFE3DMCOverlay::callbackWriteEnd()
 {
-    switch (Unknown190) {
-    case 0:
+    switch (FileType) {
+    case kMCFileType_Replay:
         break;
-    case 1:
+    case kMCFileType_Settings:
         gGameData.applyOptions();
         break;
     }

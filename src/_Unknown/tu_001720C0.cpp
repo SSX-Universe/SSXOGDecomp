@@ -1274,14 +1274,14 @@ int cFE3DSavePopup::input(int buttons)
                 break;
             }
         case 0:
-            if (UnknownF4->Unknown180) {
+            if (UnknownF4->IsClosed) {
                 UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;
             }
             break;
         case 1:
-            if (UnknownF4->Unknown180) {
+            if (UnknownF4->IsClosed) {
                 UnknownF4->cleanUp();
                 delete UnknownF4;
                 UnknownF4 = 0;

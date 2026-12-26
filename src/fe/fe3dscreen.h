@@ -374,26 +374,35 @@ public:
 //@methods cFE3DBoardObject
 };
 
+// Descriptive names: the models of the menu's scene, by the numbers that showObject and hideObject take. Only those
+// whose use shows what they are.
+enum tMenuObject {
+    kMenuObject_ButtonTriangle = 0x358,
+    kMenuObject_ButtonX = 0x359,
+    kMenuObject_ButtonCircle = 0x35A
+};
+
 // The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; fe/fe3dmcoverlay).
 class cFE3DMCOverlay : public cMCOverlayManager {
 public:
-    /* 0x174 */ struct tFE3DModule* Unknown174;
-    /* 0x178 */ class cFE3DScreen* Unknown178;
-    /* 0x17C */ class cFont* Unknown17C; // the module's font
-    /* 0x180 */ int Unknown180;
-    /* 0x184 */ int Unknown184;
-    /* 0x188 */ tBool Unknown188;
-    /* 0x18C */ int Unknown18C;
-    /* 0x190 */ int Unknown190; // what is saved or loaded
-    /* 0x194 */ int Unknown194; // a text id
+    // Descriptive names.
+    /* 0x174 */ struct tFE3DModule* Module;
+    /* 0x178 */ class cFE3DScreen* Screen;
+    /* 0x17C */ class cFont* Font; // the module's font
+    /* 0x180 */ int IsClosed; // the player is done with it
+    /* 0x184 */ int IsLoaded; // a replay is in memory
+    /* 0x188 */ tBool ReadsHeader; // the next bytes are the replay's header, not a block
+    /* 0x18C */ int SavedKeyRepeat; // the screen's, given back at the end
+    /* 0x190 */ int FileType; // a tMCFileType
+    /* 0x194 */ int TitleText; // a tTextId
     // The block read or written at a time.
-    /* 0x198 */ int Unknown198; // its checksum
-    /* 0x19C */ int Unknown19C; // its size
-    /* 0x1A0 */ char Unknown1A0[0x3FF8];
-    /* 0x4198 */ char* Unknown4198; // where the next block goes
-    /* 0x419C */ char Unknown419C[0x126C];
-    /* 0x5408 */ int Unknown5408;
-    /* 0x540C */ unsigned int Unknown540C;
+    /* 0x198 */ int BlockChecksum; // its checksum
+    /* 0x19C */ int BlockSize; // its size
+    /* 0x1A0 */ char Block[0x3FF8];
+    /* 0x4198 */ char* Destination; // where the next block goes
+    /* 0x419C */ char Settings[0x126C]; // the settings as they are read
+    /* 0x5408 */ int SettingsChecksum;
+    /* 0x540C */ unsigned int SettingsMagic;
 
     cFE3DMCOverlay(struct tFE3DModule* module, class cFE3DScreen* screen, int mode, int saving);
     void process();

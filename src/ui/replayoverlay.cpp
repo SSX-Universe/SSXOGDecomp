@@ -1339,7 +1339,7 @@ void cReplayOverlay::updateOverlay()
     switch (State) {
     case 0:
         update();
-        if (isUnknown44()) {
+        if (isDone()) {
             setState(2);
         }
         break;
@@ -1419,7 +1419,7 @@ void cReplayOverlay::setState(int state)
         state = 1;
         break;
     case 1:
-        cMCOverlayManager::Unknown04 = 1;
+        cMCOverlayManager::mSave = 1;
         setBlocking(false, false);
         startReplayCamera(1);
         stopScript(reinterpret_cast<cBxCamera**>(gApplication.getGame())[0xA0 / 4]);

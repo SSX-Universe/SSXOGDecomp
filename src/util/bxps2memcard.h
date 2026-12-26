@@ -6,10 +6,22 @@
 // method here does the same thing. Here the class has no base and no virtual functions, the save files are named
 // by slot number, and the layout is its own.
 
+// The results of a call to a card that this game tests: the library's own and, below -10000, the game's (descriptive
+// names, SSX Tricky's).
+enum tMemCardResult {
+    kMCResult_NoFormat = -2,
+    kMCResult_SystemError = -10,       // the library's errors of the card's hardware all become this one
+    kMCResult_ReadIncomplete = -10001, // less was read than asked for
+    kMCResult_WrongCardType = -10002   // not a PS2 memory card
+};
+
+// Descriptive names: tMemCardDevice's CardType, as libmc gives it.
+enum tMemCardType { kMemCardType_None = 0, kMemCardType_PS1 = 1, kMemCardType_PS2 = 2, kMemCardType_PocketStation = 3 };
+
 // What is known of one card. Size 0x14. (Tricky's has the same members four bytes lower and a Changed flag.)
 struct tMemCardDevice {
     /* 0x00 */ int Type;
-    /* 0x04 */ int Unknown04;
+    /* 0x04 */ int CardType; // tMemCardType; descriptive name
     /* 0x08 */ int FreeSpace;
     /* 0x0C */ int Result; // the last libmc result for the device
     /* 0x10 */ int Formatted;
@@ -103,8 +115,8 @@ public:
     static int SpaceRequired(int size) { return (size + 0x3FF) / 1024 + 0x8A; }
 
     /* 0x000 */ tMemCardState State;
-    /* 0x004 */ int Unknown04; // setFileType's argument
-    /* 0x008 */ int Unknown08;
+    /* 0x004 */ int FileType; // setFileType's argument, a tMCFileType; descriptive name
+    /* 0x008 */ int TitleLineFeed; // where the second line of the save's title starts (Tricky's name)
     /* 0x00C */ int Device; // the current device
     /* 0x010 */ int MaxFiles;
     /* 0x014 */ int Unknown14;
@@ -112,25 +124,25 @@ public:
     /* 0x01C */ int DeleteSlot;
     /* 0x020 */ int TransferSize;
     /* 0x024 */ int SaveDataSize;
-    /* 0x028 */ int Unknown28;
-    /* 0x02C */ int Unknown2C;
-    /* 0x030 */ int Unknown30;
+    /* 0x028 */ int BytesWritten; // descriptive names, these three
+    /* 0x02C */ int WriteSize; // the write under way
+    /* 0x030 */ int BytesRead;
     /* 0x034 */ int FileSlot;
     /* 0x038 */ char* TransferData;
     /* 0x03C */ void* LoadBuffer;
-    /* 0x040 */ int Unknown40;
+    /* 0x040 */ int IconNumber; // the next of the three icon files; descriptive name
     /* 0x044 */ int LoadSize;
     /* 0x048 */ int LoadHandle;
     /* 0x04C */ tBool InfoPending; // a libmc call is under way (Tricky's Unknown3C)
     /* 0x050 */ int ReadFailed;
     /* 0x054 */ int WriteFailed;
-    /* 0x058 */ int Unknown58; // nonzero when the second card is in use
-    /* 0x05C */ int Unknown5C; // the device of the last StartGetInfo
-    /* 0x060 */ int Unknown60;
-    /* 0x064 */ int Unknown64;
+    /* 0x058 */ int HasSecondSlot; // whether both slots are used; descriptive name
+    /* 0x05C */ int InfoDevice; // the device of the last StartGetInfo
+    /* 0x060 */ int InfoWait; // updates until the next StartGetInfo; descriptive name
+    /* 0x064 */ int CheckStep; // which slot CheckDevice asks next; descriptive name
     /* 0x068 */ int NumDirEntries;
     /* 0x06C */ unsigned short TitleString[0x21];
-    /* 0x0AE */ char UnknownAE[0x8]; // "SET" or "REP": the middle part of the save names
+    /* 0x0AE */ char FileTypeName[0x8]; // "SET" or "REP", in the save's name; descriptive name
     /* 0x0B6 */ char FilePath[0x40];
     /* 0x0F6 */ char FileName[0x20];
     /* 0x116 */ char IconPath[0x30];
