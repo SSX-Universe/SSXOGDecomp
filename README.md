@@ -1,6 +1,8 @@
 # SSX (2000) decompilation
 
-A **matching decompilation** of SSX (2000) for the PlayStation 2, at its very start: C++ source that compiles,
+![Decompilation progress](docs/progress.svg)
+
+A **matching decompilation** of SSX (2000) for the PlayStation 2: C++ source that compiles,
 with the original toolchain, into a byte-identical copy of the game's executable. The target is the NTSC-U release
 (`SLUS_200.95`, SHA-1 `72d85fcefffc2bcaa1eeacbc02a8965ababb6e92`).
 
@@ -38,9 +40,9 @@ EA's own libraries only. EA's libraries (sound, file I/O, ...) are decompiled li
 
 ## Where the names come from
 
-The goal is the original source, not just matching instructions, so names and file layout are only taken from
-evidence. Nothing is invented: a function, variable or field with no known name keeps a placeholder.
-The sources for this game, in order of trust, are in [docs/name_sources.md](docs/name_sources.md):
+The goal is the original source, not just matching instructions, so original names and file layout are taken from
+evidence where it exists. Where none does, a descriptive name may be given once the code shows its purpose, and
+such names are tagged as descriptive; otherwise the placeholder stays. The sources for this game, in order of trust, are in [docs/name_sources.md](docs/name_sources.md):
 
 | Source | What it gives |
 |---|---|
