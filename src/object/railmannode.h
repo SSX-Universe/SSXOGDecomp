@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef OBJECT_RAILMANNODE_H
 #define OBJECT_RAILMANNODE_H
 
@@ -282,7 +281,7 @@ public:
 class cBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x10 */ t4Vector Boost; // the direction it pushes
-    /* 0x20 */ float MaxSpeed; // negative for type 2
+    /* 0x20 */ float MaxSpeed; // along Boost; a faster rider isn't pushed
     /* 0x24 */ float Drag; // the share of the missing speed that is made up in a second
     /* 0x28 */ int BoostTime; // timer ticks
     /* 0x2C */ int Time; // the ticks left of it
@@ -323,7 +322,7 @@ public:
     /* 0x20 */ float StateMaxSpeed; // SSX 3's MaxSpeed and Drag (cBoostNode)
     /* 0x24 */ float StateDrag;
     /* 0x28 */ short LapsLeft[6]; // for each rider; -1 once the last lap's boost is over
-    /* 0x34 */ short IsBoosted[6]; // whether each rider was pulled to the middle
+    /* 0x34 */ short IsBoosted[6]; // whether each rider is in the boost, which first moves him in towards the middle
 };
 
 // What a script asks for to make a lap boost node (descriptive name).

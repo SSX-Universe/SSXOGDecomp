@@ -56,8 +56,7 @@ inline bool isNear(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vecto
 
 INCLUDE_ASM("intersect/pointqueries", findGroundPoint);
 #ifdef SKIP_ASM
-// The height, surface type and normal of the terrain at a point, looked for over the groups' whole height
-//.
+// The height, surface type and normal of the terrain at a point, looked for over the groups' whole height.
 extern "C" int findGroundPoint(cCourseData* table, const t4Vector& position, float* height, int* surface,
                              t4Vector* normal)
 {

@@ -485,12 +485,12 @@ void tBlendedPose::applyBlend()
     int value = static_cast<int>(GraftedWeight * 32768.0f);
     int most = 0x7FFF;
     int level = value < 0 ? 0 : (value > most ? most : value);
-    unsigned short volume = level;
+    unsigned short amount = level;
     if (NumGrafted) {
         unsigned int mask = GraftingMask;
         for (int i = 0; i < NumGraftedJoints; i++) {
             if (mask & 1) {
-                blendAngles(&Joints[i].X, &GraftedJoints[i].X, volume);
+                blendAngles(&Joints[i].X, &GraftedJoints[i].X, amount);
             }
             mask >>= 1;
         }

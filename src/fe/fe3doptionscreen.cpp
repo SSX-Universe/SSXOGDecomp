@@ -1054,7 +1054,7 @@ void cFE3DPopup::update()
 
 INCLUDE_ASM("fe/fe3doptionscreen", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
-// Draws the items one under the other.
+// Draws the items one under the other, or frees them once Unknown4 is set.
 void cFE3DPopup::draw(cFont* font)
 {
     ASSERT(gGraphicsMan.mViewportStackIdx < 3);
