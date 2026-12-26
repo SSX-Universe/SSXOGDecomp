@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "math/vector.h"
+#include "bxassert.h"
 
 // What happens at a point along a path (SSX 3 name). This game's values are not Tricky's: the fork type is 0x13 here
 // (0x1F in Tricky), and the types cAIPath::getResetPos looks at are 14 and 15 (0x19, 0x1C and 0x1E in Tricky).
@@ -122,6 +123,16 @@ public:
     cEventPath* findTrackPathWithEvent(int type, int arg);
     // The index of a path, or -1 (SSX 3's getTrackPathIndex and getAIPathIndex).
     int getTrackPathIndex(cEventPath* path);
+    cEventPath* getTrackPath(int index)
+    {
+        ASSERT(index >= 0 && index < NumTrackPaths);
+        return &TrackPaths[index];
+    }
+    cAIPath* getAIPath(int index)
+    {
+        ASSERT(index >= 0 && index < NumAIPaths);
+        return &AIPaths[index];
+    }
     int getTrackPathIndex(cAIPath* path);
 
     /* 0x00 */ int NumTrackPaths;

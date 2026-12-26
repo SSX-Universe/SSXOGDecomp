@@ -756,7 +756,9 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     cBoarderState& state = *this;
     state.StateMarker = 0xDEADBEF8;
     data->write(reinterpret_cast<const char*>(&state), 0x380);
-    int players[2] = { Unknown6CF4 != 0, Unknown6CF8 != 0 };
+    int players[2];
+    players[0] = Unknown6CF4 != 0;
+    players[1] = Unknown6CF8 != 0;
     data->write(reinterpret_cast<const char*>(players), 8);
     if (Unknown6CF4) {
         Unknown6CF4->writeToReplayFrame(data);
@@ -791,8 +793,6 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 86.6%: differing rows checked against the assembly; retail loads the animation player before the frame in the two
-// reads and keeps gPaths' address in another register.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -829,9 +829,8 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     cResetWaitControl::readFromReplayFrame(data);
     short index[2];
     data->read(reinterpret_cast<char*>(index), 4);
-    TrackPath = &gPaths.TrackPaths[index[0]];
-    ASSERT(index[1] >= 0 && index[1] < gPaths.NumAIPaths);
-    AIPath = &gPaths.AIPaths[index[1]];
+    TrackPath = gPaths.getTrackPath(index[0]);
+    AIPath = gPaths.getAIPath(index[1]);
 }
 #endif
 
