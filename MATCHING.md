@@ -13,12 +13,12 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 296 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5733 |
-| Code matching | 1,292,384 of 1,483,352 bytes of `.text` (87.13%); 1,325,264 bytes (89.34%) are split into source files |
+| Matching | 5735 |
+| Code matching | 1,294,472 of 1,483,352 bytes of `.text` (87.27%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 287,706 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.15%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
-| Named functions | 5,618 of 5,769 (97.38%): 2,332 original names, 3,286 created (`scripts/name_progress.py`) |
-| Named variables | 1,054 of 1,106 (95.30%): 333 original names, 721 created (`scripts/name_progress.py`) |
+| Named functions | 5,618 of 5,769 (97.38%): 2,330 original names, 3,288 created (`scripts/name_progress.py`) |
+| Named variables | 1,055 of 1,106 (95.39%): 333 original names, 722 created (`scripts/name_progress.py`) |
 | Named files | 286 of 296 (96.62%): 205 original names, 81 created (`scripts/name_progress.py`) |
 
 29 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -119,7 +119,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `render/2drender` | 12 | 12 | 12 |
 | `render/fontload` | 5 | 5 | 5 |
 | `render/font` | 31 | 31 | 29 |
-| `ui/overlayman` | 198 | 198 | 194 |
+| `ui/overlayman` | 198 | 198 | 196 |
 | `ui/hudoverlay` | 31 | 31 | 31 |
 | `render/graphicsinit` | 8 | 8 | 8 |
 | `render/lightman` | 3 | 3 | 3 |
@@ -341,10 +341,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `util/discfilesys` | `startDiscFileRead__FiPcii` | 93.7% |
 | `render/font` | `text__5cFontffPCcf` | 89.9% |
 | `render/font` | `text__5cFontffPCUsf` | 89.9% |
-| `ui/overlayman` | `drawTitledList` | 99.5% |
 | `ui/overlayman` | `onShow__16cUnlockedOverlayi` | 95.5% |
 | `ui/overlayman` | `drawSaving__12cSaveOverlay` | 99.4% |
-| `ui/overlayman` | `drawQuestion__12cSaveOverlayPCUsT1T1i` | 90.7% |
 | `ui/replayoverlay` | `drawHelp__21cReplayControlOverlay` | 98.1% |
 | `snd/mix/supmutf` | `SFILTER_unpackmtf` | 96.9% |
 | `snd/extern/coda/cmn/mtdecf` | `MUT_decodeframe` | 99.9% |
@@ -3620,7 +3618,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `drawPromptMessage__16cBackdropOverlay` | 848 | MATCH |
 | `ui/overlayman` | `drawPictureBox` | 520 | MATCH |
 | `ui/overlayman` | `drawDialogue` | 1136 | MATCH |
-| `ui/overlayman` | `drawTitledList` | 928 | 99.5% |
+| `ui/overlayman` | `drawTitledList` | 928 | MATCH |
 | `ui/overlayman` | `getMessageAnswer__16cBackdropOverlayi` | 168 | MATCH |
 | `ui/overlayman` | `animateBackdrop__16cBackdropOverlay` | 176 | MATCH |
 | `ui/overlayman` | `animateBackdropPanel` | 608 | MATCH |
@@ -3702,7 +3700,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `drawSaving__12cSaveOverlay` | 792 | 99.4% |
 | `ui/overlayman` | `drawCardWarning__12cSaveOverlay` | 256 | MATCH |
 | `ui/overlayman` | `drawSaveScreen__12cSaveOverlay` | 2240 | MATCH |
-| `ui/overlayman` | `drawQuestion__12cSaveOverlayPCUsT1T1i` | 1160 | 90.7% |
+| `ui/overlayman` | `drawQuestion__12cSaveOverlayPCUsT1T1i` | 1160 | MATCH |
 | `ui/overlayman` | `drawMessage__12cSaveOverlayPCUs` | 520 | MATCH |
 | `ui/overlayman` | `_GLOBAL_$I$_$_14cScreenOverlay` | 232 | MATCH |
 | `ui/overlayman` | `overlaySetColour__9c2DRenderRC5tARGB` | 24 | MATCH |
@@ -4212,7 +4210,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `render/particleman` | `freeParticle__12cParticleManP16tDynamicParticle` | 80 | MATCH |
 | `render/particleman` | `addSlot__12cParticleManPC17tParticleSettings` | 168 | MATCH |
 | `render/particleman` | `getSettings__12cParticleMani` | 64 | MATCH |
-| `render/particleman` | `updateSlot__12cParticleMani` | 208 | MATCH |
+| `render/particleman` | `removeSlot__12cParticleMani` | 208 | MATCH |
 | `render/particleman` | `updateSlot__12cParticleManiRC8t4VectorT2` | 1296 | MATCH |
 | `render/particleman` | `renderSlot__12cParticleMani` | 432 | MATCH |
 | `render/particleman` | `update__12cParticleMan` | 8 | MATCH |
@@ -5167,8 +5165,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/bxps2memcard` | `GetDir__11cPS2MemCard` | 48 | MATCH |
 | `util/bxps2memcard` | `StartGetSaveDir__11cPS2MemCard` | 176 | MATCH |
 | `util/bxps2memcard` | `GetNumFiles__11cPS2MemCard` | 120 | MATCH |
-| `util/bxps2memcard` | `RequestDeleteSlot__11cPS2MemCardi` | 64 | MATCH |
-| `util/bxps2memcard` | `StartDeleteLookup__11cPS2MemCard` | 160 | MATCH |
+| `util/bxps2memcard` | `RequestSlotInfo__11cPS2MemCardi` | 64 | MATCH |
+| `util/bxps2memcard` | `StartSlotInfo__11cPS2MemCard` | 160 | MATCH |
 | `util/bxps2memcard` | `Format__11cPS2MemCard` | 48 | MATCH |
 | `util/bxps2memcard` | `StartFormat__11cPS2MemCard` | 88 | MATCH |
 | `util/bxps2memcard` | `DeleteFileSlot__11cPS2MemCardi` | 64 | MATCH |
