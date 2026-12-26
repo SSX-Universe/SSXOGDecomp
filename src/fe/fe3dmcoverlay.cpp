@@ -446,7 +446,6 @@ void cFE3DMCOverlay::callbackReadStart()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
 int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
     if (Unknown190 == 0) {
@@ -471,10 +470,13 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
         }
         if (size > 0) {
             ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            return 1;
         }
-        return 1;
+    } else {
+        ASSERT(this);
+        return 0;
     }
-    return 0;
+    return 1;
 }
 #endif
 

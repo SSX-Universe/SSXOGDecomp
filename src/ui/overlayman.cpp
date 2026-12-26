@@ -2261,7 +2261,6 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::drawOptionsMenu()
 {
@@ -2281,7 +2280,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
         if (i == menu->Selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->textShadowed(menu->Unknown08 + 45.0f, y, (&menu->Items[i])->Unknown14);
+        float left = 45.0f;
+        left += menu->Unknown08;
+        font->textShadowed(left, y, (&menu->Items[i])->Unknown14);
         switch ((&menu->Items[i])->Type) {
         case 7:
             font->textShadowed(valueX, y, gPauseOptionTexts[(&menu->Items[i])->Value]);
@@ -2291,6 +2292,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
                                 gpBXAudio->SongNames[gpBXAudio->CurrentSong]);
             break;
         }
+        default:
+            left = 0.0f;
+            break;
         }
         y += line;
     }
