@@ -972,3 +972,8 @@ these first when a ported function is a near-match.
      each case ending in the same call (`cReplayOverlay::setState`).
 277. **Pad and device flags are `tBool`** (`tPS2PadInput`, `cPS2Device`). Path getters are inlines with a range assertion each
      (`cPaths::getTrackPath`, `getAIPath`).
+278. **GS and DMA packets written in index order** ([0], [1], ... and then the pointer advanced), with the colour's channels and the
+     programs' addresses in locals first (`drawUntextured`, `drawColouredRider`).
+279. **A value taken into a local before a store or an assertion** gives retail's later load or delay slot
+     (`cFE3DCharSelScreen::process`, `inputList`). An `lw` of a state member with an `li` beside it in front of a loop is a
+     compiled-out assertion. Three assertions in `drawUntextured`'s loop keep GCC from stepping the entry's offset.

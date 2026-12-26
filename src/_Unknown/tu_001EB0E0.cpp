@@ -464,35 +464,38 @@ void tUnknown1EBC68::initModel(const tUnknown1EBC68Header* header, const void* d
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
 #ifdef SKIP_ASM
-// 57%: the same packets; retail holds the two packet words and the draw state's members in saved registers
+// 99.6%: retail keeps the graphics manager's address in a1 and the first program in a2, ours the other way round
 void tUnknown1EBC68::buildPackets(int arg)
 {
-    unsigned long second = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000580) >> 3) | 0x14000000) << 32;
-    unsigned long first = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
-    void* list = D_002913B0.mDrawStateMan;
+    ASSERT(D_002913B0.State.Shader == 8);
+    unsigned int first = reinterpret_cast<unsigned int>(D_00000000) >> 3;
+    unsigned int second = reinterpret_cast<unsigned int>(D_00000580) >> 3;
+    unsigned long*& packet = D_002913B0.VifPtr;
+    cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
     for (int i = 0; i < Header->NumEntries; i++) {
         D_002913B0.SetTexture(Entries[i].Unknown04, 1);
-        tUnknown1EBB68* entry = &Entries[i];
+        tUnknown1EBB68* entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
+        ASSERT(!(entry->Flags & 0x10));
         if (entry->Flags & 1) {
             unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown10);
-            tail[1] = first;
             tail[0] = 0;
-            unsigned long* start = D_002913B0.VifPtr;
-            D_002913B0.VifPtr = start + 4;
-            start[1] = 0;
+            tail[1] = static_cast<unsigned long>(first | 0x14000000) << 32;
+            unsigned long* start = packet;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
+            start[1] = 0;
+            packet = start + 4;
+            list->AddDMA(start, start + 2, 0);
         }
-        entry = &Entries[i];
+        entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
         if (entry->Flags & 2) {
             unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown18);
-            tail[1] = second;
             tail[0] = 0;
-            unsigned long* start = D_002913B0.VifPtr;
-            D_002913B0.VifPtr = start + 4;
-            start[1] = 0;
+            tail[1] = static_cast<unsigned long>(second | 0x14000000) << 32;
+            unsigned long* start = packet;
             start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
-            static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 0);
+            start[1] = 0;
+            packet = start + 4;
+            list->AddDMA(start, start + 2, 0);
         }
     }
 }

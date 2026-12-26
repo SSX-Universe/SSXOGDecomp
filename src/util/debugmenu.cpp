@@ -138,13 +138,19 @@ cRenderOptionsMenu::cRenderOptionsMenu()
 
 INCLUDE_ASM("util/debugmenu", onChange__18cRenderOptionsMenuP9cMenuItem);
 #ifdef SKIP_ASM
-// 90.8%: retail builds the saved colour at sp+0x10 and copies it to sp+0; here it is built in place.
 // Descriptive names: inlines of the original, inferred from the repeated code. The draw state's colour is read
 // before the brightness is set and put back after it.
+static inline void setFilterBrightness(cPS2GraphicsMan* state, float value)
+{
+    state->FilterBrightness = bracket(0.0f, value, 2.0f);
+}
 static inline tRGB getStateColour(cPS2GraphicsMan* state)
 {
-    return tRGB(state->RGBAScale[0] * (1.0f / 128.0f), state->RGBAScale[1] * (1.0f / 128.0f),
-                state->RGBAScale[2] * (1.0f / 128.0f));
+    tRGB colour;
+    colour.R = state->RGBAScale[0] * (1.0f / 128.0f);
+    colour.G = state->RGBAScale[1] * (1.0f / 128.0f);
+    colour.B = state->RGBAScale[2] * (1.0f / 128.0f);
+    return colour;
 }
 static inline void setStateColour(cPS2GraphicsMan* state, tRGB colour)
 {
@@ -168,7 +174,7 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
         break;
     case 3: {
         tRGB colour = getStateColour(&D_002913B0);
-        D_002913B0.FilterBrightness = bracket(0.0f, Brightness, 2.0f);
+        setFilterBrightness(&D_002913B0, Brightness);
         D_002852F8.getGame()->setBrightness(Brightness);
         setStateColour(&D_002913B0, colour);
         break;
