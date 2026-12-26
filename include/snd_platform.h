@@ -17,8 +17,8 @@ struct SNDPLATSETTINGS {
     /* 0x07 */ unsigned char voicesspumax;
     /* 0x08 */ char Unknown08;
     /* 0x09 */ unsigned char Unknown09;
-    /* 0x0A */ unsigned char numrendermodes;
-    /* 0x0B */ unsigned char rendermode[4];
+    /* 0x0A */ unsigned char capnumrendermodes;
+    /* 0x0B */ unsigned char caprendermode[4];
     /* 0x0F */ char Unknown0F[0xF];
     /* 0x1E */ unsigned short outputrate;
     /* 0x20 */ unsigned char outputchannels;
@@ -30,8 +30,8 @@ struct SNDPLATSETTINGS {
     /* 0x2C */ unsigned char loadiopmodules;
     /* 0x2D */ unsigned char Unknown2D;
     /* 0x2E */ unsigned char resamplequality;
-    /* 0x2F */ unsigned char numoutputs;
-    /* 0x30 */ unsigned char outputflags[2]; // 4: fed by the software mixer
+    /* 0x2F */ unsigned char numrendermodes;
+    /* 0x30 */ unsigned char rendermode[2]; // 4: fed by the software mixer
     /* 0x32 */ char Unknown32[2];
     /* 0x34 */ unsigned short speaker[1]; // azimuths, the row for n channels starts at [2 * n]
 };

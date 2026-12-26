@@ -42,7 +42,7 @@ extern "C" void SNDSYSI_100hzserver(void)
     }
     for (int i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
-        if (chan->status == 1 && chan->handle >= 0) {
+        if (chan->status == CHANSTATUS_PLAYING && chan->handle >= 0) {
             if (chan->ppitchlfo) {
                 if (++chan->curpitchlfoentry >= chan->pitchlfolength) {
                     chan->curpitchlfoentry = 0;

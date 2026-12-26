@@ -118,15 +118,15 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     s->outputchannelsmin = 1;
     s->Unknown09 = 0;
     s->outputchannelsmax = 2;
-    s->numrendermodes = 4;
-    s->rendermode[2] = 72;
-    s->rendermode[0] = 40;
-    s->rendermode[1] = 36;
-    s->rendermode[3] = 68;
-    s->numoutputs = 2;
-    s->outputflags[0] = 40;
+    s->capnumrendermodes = 4;
+    s->caprendermode[2] = RENDERMODE_SURROUND | RENDERMODE_SPU;
+    s->caprendermode[0] = RENDERMODE_PAN | RENDERMODE_SPU;
+    s->caprendermode[1] = RENDERMODE_PAN | RENDERMODE_MAINCPU;
+    s->caprendermode[3] = RENDERMODE_SURROUND | RENDERMODE_MAINCPU;
+    s->numrendermodes = 2;
+    s->rendermode[0] = RENDERMODE_PAN | RENDERMODE_SPU;
     s->voicesmaincpu = 8;
-    s->outputflags[1] = 36;
+    s->rendermode[1] = RENDERMODE_PAN | RENDERMODE_MAINCPU;
     s->Unknown2D = 0;
     s->Unknown27 = 0;
     s->voicesspu = 48;
@@ -176,7 +176,7 @@ extern "C" int SNDPLATFORM_outputset(void)
     }
     if (sndgs.installed && SndDrvPs2.outputchannels != s->outputchannels) {
         for (i = 0; i < sndgs.voicestotal; i++) {
-            if (sndgs.chan[i].status == 1 && sndgs.chan[i].masterchan >= 0) {
+            if (sndgs.chan[i].status == CHANSTATUS_PLAYING && sndgs.chan[i].masterchan >= 0) {
                 SNDPLATFORM_setvol(i);
             }
         }

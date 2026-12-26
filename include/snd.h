@@ -33,6 +33,12 @@ struct SNDPLAYOPTS {
 
 int SNDplaysetdef(SNDPLAYOPTS* opts);
 
+// SNDREQUESTSTATUS::state. Descriptive names.
+#define REQUESTSTATE_WAITING 0 // none of it has been read yet
+#define REQUESTSTATE_QUEUED 1
+#define REQUESTSTATE_PLAYING 2
+#define REQUESTSTATE_FINISHED 3
+
 // A stream request's state (SSX 3's PSP layout). Only the members used by decompiled code are named.
 struct SNDREQUESTSTATUS {
     /* 0x0 */ int state;

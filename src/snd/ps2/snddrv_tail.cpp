@@ -36,7 +36,7 @@ extern "C" int SNDPLATFORM_packetplay(int chan, int voice, int rendermode, int t
     channel->frames = 0;
     plat->rendermode = rendermode;
     plat->numchan = format->channels;
-    if (!(plat->rendermode & 8) && (plat->rendermode & 4)) {
+    if (!(plat->rendermode & RENDERMODE_SPU) && (plat->rendermode & RENDERMODE_MAINCPU)) {
         for (i = 0; i < plat->numchan; i++) {
             MIX_playinit(channel->voices[i] - platsettings()->voicesspu, format->samplerep, 0, 0, ptsdata[i],
                          plat->numchan, channel->frames, -1, -1, i);

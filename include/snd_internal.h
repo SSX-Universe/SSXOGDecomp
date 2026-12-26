@@ -127,6 +127,32 @@ struct CHANPUB {
     /* 0x6A */ unsigned short finalpitch; // detunepitch * progpitch >> 12
 };
 
+// The constants' names are descriptive, by what the code does with them; SSX Tricky's decomp has the same.
+
+// How the samples are packed (samplerep).
+#define SAMPLEREP_MICROTALK 4 // speech
+#define SAMPLEREP_VAG 5       // the SPU's own ADPCM, the default
+#define SAMPLEREP_16BIT 8
+#define SAMPLEREP_8BIT 9
+#define SAMPLEREP_XA 10 // EA-XA ADPCM
+#define SAMPLEREP_MPEG 15
+
+// CHANPUB::status
+#define CHANSTATUS_FREE 0
+#define CHANSTATUS_PLAYING 1
+#define CHANSTATUS_ENDED 2 // the master of a multi-key patch, kept until the patch's other channels have ended
+
+// SNDUSERDATACBINFO::type: what happened to the data's owner
+#define USERDATA_BANKADDED 0
+#define USERDATA_PATCHPLAYED 1
+#define USERDATA_BANKREMOVED 2
+#define USERDATA_STREAM 3
+
+// Which voices an effect call is for; the bits below them are the bus. This game's calls mask 0x80 off too.
+#define FXFLAG_MAINCPU 0x20 // the software mixer's
+#define FXFLAG_SPU 0x40
+#define FXFLAG_ALL 0xE0
+
 // The library's globals.
 struct SNDGLOBALSTATE {
     /* 0x000 */ SNDSYSOPTS sso;

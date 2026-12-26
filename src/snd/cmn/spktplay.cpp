@@ -129,14 +129,14 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         chan->azimuth = azimuth;
         chan->fadePer100Hz = 0;
         chan->bhandle = -1;
-        chan->initialdetune = *reinterpret_cast<unsigned short*>(attr);
+        chan->initialdetune = attr->detune;
         chan->progpitch = options->pitchmult;
         chan->programmedVol = options->vol << 16;
         chan->envduration = 0x7FFFFFFF;
         chan->envpertick = 0;
         chan->envvol = 0x7F0000;
-        chan->builtinvol = reinterpret_cast<signed char*>(attr)[3];
-        chan->builtinpan = reinterpret_cast<signed char*>(attr)[4];
+        chan->builtinvol = attr->vol;
+        chan->builtinpan = attr->pan;
         chan->pitchbend = options->bend;
         chan->numenvelopes = 1;
         chan->curenvelope = 0;

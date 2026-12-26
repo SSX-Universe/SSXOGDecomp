@@ -73,7 +73,7 @@ struct SNDSTARTCMD {
     unsigned int psize : 8;
     unsigned int dsize : 24;
     void* dest;
-    int Unknown08; // the command number goes here, filled in by the send
+    int fcode; // the command number goes here, filled in by the send
     int command;
     int opt;
     void* reply; // a pointer: the order of the sends' stores depends on it
@@ -244,8 +244,8 @@ extern "C" int SNDPLATFORM_init(void)
     SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.fxflags[0] | 0x40),
                   sndgs.fxbus[0].type);
 
-    for (i = 0; i < platsettings()->numoutputs; i++) {
-        if (platsettings()->outputflags[i] & 4) {
+    for (i = 0; i < platsettings()->numrendermodes; i++) {
+        if (platsettings()->rendermode[i] & RENDERMODE_MAINCPU) {
             char* buffer;
             int id;
 
@@ -363,7 +363,7 @@ extern "C" int SNDPLATFORM_stop(int key)
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
             int voice = chan->voices[i];
 
@@ -389,7 +389,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         pitch = (static_cast<unsigned long>((chan->samplerate << 12) / 48000) * chan->finalpitch) >> 12;
 
         if (pitch >= 0x4000) {
@@ -419,7 +419,7 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
     CHANPUB* chan = &sndgs.chan[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
             if (chan->spufxlevel[0] != 0) {
                 SndDrvPs2.fxvoices |= 1UL << chan->voices[i];
@@ -444,7 +444,7 @@ extern "C" void SNDPLATFORM_setvol(int key)
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
     int i;
 
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         for (i = 0; i < plat->numchan; i++) {
             SndDrvPs2.hw[chan->voices[i]].volleft = SndDrvPs2.voice[chan->voices[i]].left * chan->finalvol / 127;
             SndDrvPs2.hw[chan->voices[i]].volright = SndDrvPs2.voice[chan->voices[i]].right * chan->finalvol / 127;
@@ -543,10 +543,10 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_getvoicerange);
 // The voices a render mode can use.
 extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 {
-    if (rendermode & 8) {
+    if (rendermode & RENDERMODE_SPU) {
         *first = 0;
         *end = platsettings()->voicesspu;
-    } else if (rendermode & 4) {
+    } else if (rendermode & RENDERMODE_MAINCPU) {
         *first = platsettings()->voicesspu;
         *end = sndgs.voicestotal;
     }
@@ -559,7 +559,7 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
@@ -576,7 +576,7 @@ extern "C" void SNDDRV_setcliplevel(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
@@ -593,7 +593,7 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         float part = frequency * (1.0f / (platsettings()->outputrate * 0.5f));
         CHANPUB* chan = &sndgs.chan[key];
 
@@ -610,7 +610,7 @@ extern "C" void SNDPLATFORM_highpass(int key, int value)
 {
     SNDPLATVOICE* plat = &SndDrvPs2.voice[key];
 
-    if (plat->rendermode & 4) {
+    if (plat->rendermode & RENDERMODE_MAINCPU) {
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
@@ -700,10 +700,10 @@ extern "C" void SNDDRV_initfx(int flags, int type)
     SNDFXBUS* fx = &sndgs.fxbus[0];
 
     SNDSYS_entercritical();
-    if (flags & 0x40) {
+    if (flags & FXFLAG_SPU) {
         SNDDRV_reverbmode(type, fx->param1, fx->param2);
     }
-    if (flags & 0x20) {
+    if (flags & FXFLAG_MAINCPU) {
         if (type == 0) {
             sndmix.fxclear = 0;
             sndmix.sendfn = 0;
@@ -731,7 +731,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDDRV_resetfx);
 #ifdef SKIP_ASM
 extern "C" int SNDDRV_resetfx(int flags)
 {
-    int bus = flags & ~0xE0;
+    int bus = flags & ~FXFLAG_ALL;
 
     platstate()->fxflags[bus] = flags;
     SndDrvPs2.initfx = SNDDRV_initfx;
@@ -826,7 +826,7 @@ extern "C" void SNDPLATFORM_set3dpos(int key)
     }
     if (plat->numchan == 1) {
         SNDI_aztospkrvol(chan->azimuth, &plat->left);
-        if (plat->rendermode & 0x40) {
+        if (plat->rendermode & RENDERMODE_SURROUND) {
             SNDDRV_mirrorgains(chan->azimuth, &plat->right, &plat->left, plat->prevright, plat->prevleft);
             plat->prevright = plat->right;
             plat->prevleft = plat->left;
@@ -849,7 +849,7 @@ INCLUDE_ASM("snd/ps2/snddrv", SNDPLATFORM_asyncresolvetimbre);
 // Gives a timbre in SPU2 memory its sample address within the block just allocated for the bank's samples.
 extern "C" int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state)
 {
-    if (patch->rendermode & 8) {
+    if (patch->rendermode & RENDERMODE_SPU) {
         if (*state == 0) {
             *state = patch->sampleoffset[0];
         }
@@ -875,7 +875,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
     for (i = 0; i < 2; i++) {
         plat->azimuth[i] = patch->azimuth[i];
     }
-    if (plat->rendermode & 8) {
+    if (plat->rendermode & RENDERMODE_SPU) {
         SNDPLATFORM_setpitch(voice);
         SNDPLATFORM_set3dpos(voice);
         SNDPLATFORM_setfxlevel(voice, 0);

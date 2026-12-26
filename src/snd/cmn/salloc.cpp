@@ -45,7 +45,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
         oldest = 0xFFFFFFFF;
         for (voice = first; voice < end; voice++) {
             chan = &sndgs.chan[voice];
-            if (chan->status == 0 && !isreserved(voice, found)) {
+            if (chan->status == CHANSTATUS_FREE && !isreserved(voice, found)) {
                 if (chan->timestamp < oldest) {
                     oldest = chan->timestamp;
                     best = voice;
@@ -103,13 +103,13 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
             chan = &sndgs.chan[sndvoicereserved[i]];
             int old = chan->handle;
 
-            if (chan->status == 1) {
+            if (chan->status == CHANSTATUS_PLAYING) {
                 if (old < 0) {
                     old = sndgs.chan[chan->masterchan].handle;
                 }
                 SNDstop(old);
             }
-            chan->status = 1;
+            chan->status = CHANSTATUS_PLAYING;
             chan->timestamp = sndgs.audiotick;
             chan->priority = priority;
         }
@@ -130,7 +130,7 @@ INCLUDE_ASM("snd/cmn/salloc", SNDVOICEI_free);
 #ifdef SKIP_ASM
 static inline void freevoice(CHANPUB* chan)
 {
-    chan->status = 0;
+    chan->status = CHANSTATUS_FREE;
     chan->patchkey = 0;
     chan->timestamp = sndgs.audiotick;
 }
@@ -148,7 +148,7 @@ extern "C" void SNDVOICEI_free(int voice)
         for (int i = 0; i < sndgs.voicestotal; i++) {
             CHANPUB* other = &sndgs.chan[i];
 
-            if (other->patchkey == patchkey && other->handle >= 0 && other->status != 0) {
+            if (other->patchkey == patchkey && other->handle >= 0 && other->status != CHANSTATUS_FREE) {
                 count++;
                 if (other->ismaster) {
                     master = i;
@@ -158,13 +158,13 @@ extern "C" void SNDVOICEI_free(int voice)
         chan = &sndgs.chan[voice];
         if (count == 1) {
             freevoice(chan);
-        } else if (sndgs.chan[master].status == 2 && voice != master && count == 2) {
+        } else if (sndgs.chan[master].status == CHANSTATUS_ENDED && voice != master && count == 2) {
             freevoice(chan);
-            sndgs.chan[master].status = 0;
+            sndgs.chan[master].status = CHANSTATUS_FREE;
             sndgs.chan[master].patchkey = 0;
             sndgs.chan[master].timestamp = sndgs.audiotick;
-        } else if (sndgs.chan[master].status == 1 && voice == master) {
-            sndgs.chan[master].status = 2;
+        } else if (sndgs.chan[master].status == CHANSTATUS_PLAYING && voice == master) {
+            sndgs.chan[master].status = CHANSTATUS_ENDED;
         } else {
             freevoice(chan);
         }
@@ -185,7 +185,7 @@ extern "C" int SNDVOICEI_get(int handle)
     }
     CHANPUB* chan = &sndgs.chan[voice];
 
-    if (chan->status == 0 || chan->handle != handle) {
+    if (chan->status == CHANSTATUS_FREE || chan->handle != handle) {
         voice = -8;
     }
     return voice;

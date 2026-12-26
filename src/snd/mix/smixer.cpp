@@ -218,19 +218,19 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
     psmv->Unknown40 = 0;
     upip.bits16 = 1;
     upip.unpackgetframe = 0;
-    if (samplerep == 8) {
+    if (samplerep == SAMPLEREP_16BIT) {
         index = 3;
     } else if (samplerep == 7) {
         index = 3;
-    } else if (samplerep == 9) {
+    } else if (samplerep == SAMPLEREP_8BIT) {
         upip.bits16 = 0;
-    } else if (samplerep == 10) {
+    } else if (samplerep == SAMPLEREP_XA) {
         index = 6;
-    } else if (samplerep == 4) {
+    } else if (samplerep == SAMPLEREP_MICROTALK) {
         index = 9;
     } else if (samplerep == 14) {
         index = 12;
-    } else if (samplerep == 15) {
+    } else if (samplerep == SAMPLEREP_MPEG) {
         index = 15;
     } else if (samplerep == 64) {
         index = 18;
@@ -250,7 +250,7 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         upip.sustainstart = sustainstart;
         upip.sustainend = sustainend;
         upip.voice = voice;
-        upip.cpu = reinterpret_cast<unsigned char*>(&sndgs)[0x87];
+        upip.cpu = sndgs.cputypes;
         static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->priority = 5;
         static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->restorefn = 0;
         static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups))->requester = requester;

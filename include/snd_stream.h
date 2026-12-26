@@ -16,9 +16,10 @@ struct SNDSAMPLEFORMAT {
 
 // Sample attributes (0x40 bytes in this game).
 struct SNDSAMPLEATTR {
-    /* 0x00 */ char Unknown00[2];
+    /* 0x00 */ short detune;
     /* 0x02 */ unsigned char priority;
-    /* 0x03 */ char Unknown03[2];
+    /* 0x03 */ signed char vol;
+    /* 0x04 */ signed char pan;
     /* 0x05 */ signed char fxlevel0;
     /* 0x06 */ signed char bendrange;
     /* 0x07 */ unsigned char platformver;
@@ -42,6 +43,11 @@ struct SNDPACKET {
     /* 0x08 */ int sizeofsamples;
     /* 0x0C */ void* psamples[4];
 };
+
+// SNDSTREAMCHANNEL::state. Descriptive names.
+#define STREAMSTATE_IDLE 0
+#define STREAMSTATE_PLAYING 1
+#define STREAMSTATE_RESTART 2 // the next request has another format: starts again once this one has played
 
 // A queued stream request (0x2C bytes).
 struct SNDSTREAMREQUEST {

@@ -100,8 +100,8 @@ static inline int ispieceover(SNDGRAPH* graph)
     SNDSTRM_requeststatus(graph->request, &status);
     int over = 1;
 
-    if (status.state != 3) {
-        over = status.state == 2 && status.timebuffered >= status.timetoend;
+    if (status.state != REQUESTSTATE_FINISHED) {
+        over = status.state == REQUESTSTATE_PLAYING && status.timebuffered >= status.timetoend;
     }
     return over;
 }
@@ -453,10 +453,10 @@ extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
     SNDREQUESTSTATUS status;
 
     SNDSTRM_requeststatus(graph->request, &status);
-    if (status.state == 3) {
+    if (status.state == REQUESTSTATE_FINISHED) {
         return 1;
     }
-    if (status.state == 2 && status.timebuffered >= status.timetoend) {
+    if (status.state == REQUESTSTATE_PLAYING && status.timebuffered >= status.timetoend) {
         return 1;
     }
     return 0;

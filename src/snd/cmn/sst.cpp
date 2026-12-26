@@ -29,7 +29,7 @@ static inline void removerequest(int request)
 static inline void startstream(SNDSTREAMCHANNEL* stream)
 {
     stream->shandle = SNDPKTPLAY_start(stream->packetinstancehandle, &stream->cursf, &stream->cursa, &stream->po);
-    stream->state = 1;
+    stream->state = STREAMSTATE_PLAYING;
 }
 
 static inline int calcdatarate(SNDSAMPLEFORMAT* format)
@@ -40,17 +40,17 @@ static inline int calcdatarate(SNDSAMPLEFORMAT* format)
     int rate = format->samplerate;
 
     rate *= channels;
-    if (codec == 5) {
+    if (codec == SAMPLEREP_VAG) {
         bytes = 0x92;
-    } else if (codec == 0xA) {
+    } else if (codec == SAMPLEREP_XA) {
         bytes = 0x88;
-    } else if (codec == 4) {
+    } else if (codec == SAMPLEREP_MICROTALK) {
         bytes = 0x33;
-    } else if (codec == 8) {
+    } else if (codec == SAMPLEREP_16BIT) {
         bytes = 0x200;
     } else if (codec == 0xE) {
         return channels * 12;
-    } else if (codec == 0xF) {
+    } else if (codec == SAMPLEREP_MPEG) {
         return channels * 8;
     }
     return (rate * bytes) >> 8;
@@ -243,7 +243,7 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
     SNDI_patchtohdr(static_cast<char*>(chunk) + 8, &stream->newsf, &stream->newsa, reinterpret_cast<SNDSAMPLEDESC*>(&totalframes));
     request->totalframes = totalframes;
     while (stream->newsa.puserdata[i] != 0) {
-        info.type = 3;
+        info.type = USERDATA_STREAM;
         info.pdata = stream->newsa.puserdata[i];
         info.size = stream->newsa.userdatasize[i];
         info.sndstrmrequest = request->sndrequesthandle;
@@ -257,14 +257,14 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
     if (memcmp(&stream->cursf, &stream->newsf, sizeof(SNDSAMPLEFORMAT)) != 0 ||
         memcmp(&stream->cursa, &stream->newsa, sizeof(SNDSAMPLEATTR)) != 0 || stream->newsa.ptsdata[0] != 0) {
         if (stream->cursf.samplerate != 0) {
-            stream->state = 2;
+            stream->state = STREAMSTATE_RESTART;
             return 0;
         }
         stream->cursf = stream->newsf;
         stream->cursa = stream->newsa;
         stream->newsa.ptsdata[0] = 0;
     }
-    if (stream->state != 1) {
+    if (stream->state != STREAMSTATE_PLAYING) {
         startstream(stream);
     }
     return 0;
@@ -314,7 +314,7 @@ extern "C" void SNDSTRMI_service(void)
         if (stream == 0 || stream->numrequests == 0) {
             continue;
         }
-        if (stream->state == 2) {
+        if (stream->state == STREAMSTATE_RESTART) {
             if (SNDPKTPLAY_framesoutstanding(stream->packetinstancehandle) > 0) {
                 continue;
             }
@@ -327,7 +327,7 @@ extern "C" void SNDSTRMI_service(void)
         if (isheld(stream)) {
             continue;
         }
-        if (stream->state == 1) {
+        if (stream->state == STREAMSTATE_PLAYING) {
             space = SNDPKTPLAY_submitspace(stream->packetinstancehandle);
             if (space == 0) {
                 continue;
@@ -441,7 +441,7 @@ extern "C" int SNDSTRM_purge(int handle)
     }
     stream->numrequests = 0;
     stream->parsingrequest = 0;
-    stream->state = 0;
+    stream->state = STREAMSTATE_IDLE;
     SNDI_memclear(&stream->cursf, sizeof(SNDSAMPLEFORMAT));
     SNDI_memclear(&stream->newsf, sizeof(SNDSAMPLEFORMAT));
     SNDI_memclear(&stream->cursa, sizeof(SNDSAMPLEATTR));

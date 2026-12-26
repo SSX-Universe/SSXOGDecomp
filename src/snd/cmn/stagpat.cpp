@@ -25,7 +25,7 @@ again:
     for (i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
 
-        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
+        if (chan->status != CHANSTATUS_FREE && chan->patchkey == gLastPatchKey[0]) {
             goto again;
         }
     }
@@ -215,7 +215,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
                 goto fail;
             }
             handles[count++] = result;
-            SNDBANKI_userdatacallback(&header, 1);
+            SNDBANKI_userdatacallback(&header, USERDATA_PATCHPLAYED);
         }
     } while (more);
     if (count != 0) {
@@ -261,7 +261,7 @@ extern "C" int SNDBANKI_findfreekey(void)
     for (int i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];
 
-        if (chan->status != 0 && chan->patchkey == gLastPatchKey[0]) {
+        if (chan->status != CHANSTATUS_FREE && chan->patchkey == gLastPatchKey[0]) {
             return SNDBANKI_findfreekey();
         }
     }

@@ -5,6 +5,15 @@
 // member names from EA's PSP debug info (SNDSYSOPTS), as SSX Tricky's decomp has them. This game's library is older:
 // 0x50 bytes in all (Tricky's is 0xF8), and only the members used here are placed.
 
+// How a sound is played: who plays it, and for which speakers. The settings have the modes to try, in order. The names
+// are descriptive.
+#define RENDERMODE_MAINCPU 0x4 // the software mixer
+#define RENDERMODE_SPU 0x8
+#define RENDERMODE_PAN 0x20
+#define RENDERMODE_SURROUND 0x40  // two speakers, with the channels behind the listener out of phase
+#define RENDERMODE_PLAYERS 0x1C   // every bit that says who plays it
+#define RENDERMODE_SPEAKERS 0xE0  // and every one for the speakers
+
 // The settings.
 struct SNDSYSSET {
     /* 0x00 */ char Unknown00[4];

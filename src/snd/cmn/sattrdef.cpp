@@ -11,11 +11,11 @@ INCLUDE_ASM("snd/cmn/sattrdef", SND_attrsetdef);
 extern "C" int SND_attrsetdef(SNDSAMPLEATTR* attr)
 {
     int i;
-    reinterpret_cast<signed char*>(attr)[3] = 0x7F;
-    reinterpret_cast<signed char*>(attr)[4] = 0x40;
+    attr->vol = 0x7F;
+    attr->pan = 0x40;
     attr->rendermode = 8;
     attr->priority = 0;
-    *reinterpret_cast<unsigned short*>(attr) = 0;
+    attr->detune = 0;
     attr->fxlevel0 = 0;
     attr->bendrange = 0;
     attr->platformver = 0;

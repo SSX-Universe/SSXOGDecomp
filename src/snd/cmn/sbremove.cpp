@@ -42,7 +42,7 @@ extern "C" int SNDbankremove(int bank)
             cursor = static_cast<char*>(cursor) + 4;
             do {
                 more = SNDI_parsetimbre(&cursor, &patch);
-                SNDBANKI_userdatacallback(&patch, 2);
+                SNDBANKI_userdatacallback(&patch, USERDATA_BANKREMOVED);
             } while (more);
         }
     }
