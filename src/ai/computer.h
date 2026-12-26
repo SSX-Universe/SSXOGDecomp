@@ -80,7 +80,7 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* data);
     void setCruiseLogic(int index);
 
-    /* 0x8A0 */ CruiseLogic CurrentHandler;
+    /* 0x8D0 */ CruiseLogic CurrentHandler;
 };
 
 extern cComputer::CruiseLogic _9cComputer$mCruiseLogic[];
