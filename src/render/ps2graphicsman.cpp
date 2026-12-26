@@ -861,8 +861,6 @@ void cPS2GraphicsMan::CopyImage(int src, int dst, int w, int h, int width, int p
 
 INCLUDE_ASM("render/ps2graphicsman", QueueImageUpload__15cPS2GraphicsManiiiiiiii);
 #ifdef SKIP_ASM
-// 94.61%: checked against the assembly; the behaviour is the same; registers differ, and ours keeps one more of the
-// packet's addresses on the stack.
 // The same upload as UploadImageRows, built in the frame's packet buffer and queued with the draw state instead of
 // being sent at once: every DMA tag carries a VIF DIRECT code and refers to its strip of the image.
 void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
@@ -895,12 +893,10 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
             rows = height;
         }
         int size = bpr * rows;
-        int qwc = size >> 4;
-        unsigned long code = static_cast<unsigned long>((qwc + 7) | 0x50000000) << 32;
         *VifPtr++ = 0x10000008;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = code;
+        *VifPtr++ = static_cast<unsigned long>(static_cast<unsigned int>((size >> 4) + 7) | 0x50000000) << 32;
         *VifPtr++ = 0x1000000000000005UL;
         *VifPtr++ = 0xE;
         *VifPtr++ = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
@@ -914,13 +910,13 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
         *VifPtr++ = 0x3F; // TEXFLUSH
         *VifPtr++ = 0;
         *VifPtr++ = 0x53; // TRXDIR
-        *VifPtr++ = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
+        *VifPtr++ = static_cast<unsigned long>((size >> 4) | 0x8000) | (2UL << 58);
         *VifPtr++ = 0;
-        *VifPtr++ = (static_cast<unsigned long>(src) << 32) | (qwc | 0x30000000);
+        *VifPtr++ = (static_cast<unsigned long>(src) << 32) | static_cast<unsigned long>((size >> 4) | 0x30000000);
         *VifPtr++ = 0;
+        src += size;
         height -= rows;
         dsay += rows;
-        src += size;
     } while (height != 0);
 
     unsigned long* end = VifPtr;
