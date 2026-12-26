@@ -97,6 +97,7 @@ struct tBoarderAI {
 };
 void debug_printf(const char* format, ...);
 
+#include "ui/overlaytextcolours.h"
 #include "render/unknown295e90.h"
 
 // The items of the rider's model object, only what is used here: they take the rider's index.
@@ -261,22 +262,6 @@ void* func_00260CB8(cCourseRefMan* man, int group, int node, int patch);
 // Unnamed functions of the rider's controls and handlers: they write and read what they keep at the address
 // they are given to a replay frame.
 // The controls' own functions the handler dispatches to by state, with the control object they work on.
-
-#ifdef SKIP_ASM
-// The unit's constant colours (nothing decompiled draws with them); the static initialiser at 0x10B248 fills them.
-// They are defined from the last address to the first: the initialiser's order shows it.
-tRGB D_002C5F80 = tRGB(1.0f, 0.0758f, 0.002f);
-tRGB D_002C5F70 = tRGB(1.0f, 0.4746f, 0.0f);
-tRGB D_002C5F60 = tRGB(1.0f, 0.9645f, 0.0f);
-tARGB D_002C5F50 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-tARGB D_002C5F40 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
-tARGB D_002C5F00[4] = {
-    tARGB(0.8f, 0.61960787f, 0.0f, 0.0f),
-    tARGB(0.8f, 0.61960787f, 0.61960787f, 0.0f),
-    tARGB(0.8f, 0.0f, 0.61960787f, 0.0f),
-    tARGB(0.8f, 0.61960787f, 0.0f, 0.61960787f),
-};
-#endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -3124,7 +3109,7 @@ bool cBoarder::func_0011F488()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F80);
+INCLUDE_ASM("ai/boarder", _GLOBAL_$I$__8cBoarder);
 
 INCLUDE_ASM("ai/boarder", setControlState__8cBoarderi);
 #ifdef SKIP_ASM
