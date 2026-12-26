@@ -16,8 +16,8 @@ struct SNDPLAYOPTS {
     /* 0x01 */ signed char bend;
     /* 0x02 */ signed char fxlevel0;
     // This game's order of the next bytes (sound/sndplayopts): Tricky has keynum at 3 and velocity at 4.
-    /* 0x03 */ signed char Unknown03; // a flag: OPTS_Position sets it
-    /* 0x04 */ signed char Unknown04;
+    /* 0x03 */ signed char use3dpos; // descriptive: azimuth and elevation place the sound, not pan
+    /* 0x04 */ signed char pan;      // descriptive: 0 to 127, 64 is the middle
     /* 0x05 */ signed char keynum;
     /* 0x06 */ signed char velocity;
     /* 0x07 */ char Unknown07;

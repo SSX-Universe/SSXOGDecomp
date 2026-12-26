@@ -38,7 +38,7 @@ struct SNDMIXVOICE {
 };
 
 struct MIXCONFIG {
-    /* 0x0 */ int Unknown0;
+    /* 0x0 */ int outputrate;
     /* 0x4 */ unsigned char numvoices;
     /* 0x5 */ unsigned char numoutputs;
     /* 0x6 */ char Unknown6[2];

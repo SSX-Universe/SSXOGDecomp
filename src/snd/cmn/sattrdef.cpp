@@ -37,9 +37,9 @@ INCLUDE_ASM("snd/cmn/sattrdef", SNDI_calcfxlevel);
 extern "C" void SNDI_calcfxlevel(int bus, int voice)
 {
     CHANPUB* chan = &sndgs.chan[voice];
-    int level = chan->Unknown40[bus] * chan->progfxlevel[bus];
+    int level = chan->builtinfxlevel[bus] * chan->progfxlevel[bus];
 
-    chan->fxlevel[bus] = level * sndgs.fxbus[bus].Unknown04 / 0x3F01;
-    chan->drylevel[bus] = level * sndgs.fxbus[bus].Unknown05 / 0x3F01;
+    chan->spufxlevel[bus] = level * sndgs.fxbus[bus].spulevel / 0x3F01;
+    chan->maincpufxlevel[bus] = level * sndgs.fxbus[bus].maincpulevel / 0x3F01;
 }
 #endif

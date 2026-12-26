@@ -144,8 +144,8 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
     patch->paudioramaddr = static_cast<int*>(platptr[10]);
     patch->sampleoffset[0] = platval[8];
     patch->sampleoffset[1] = platval[9];
-    patch->Unknown88[0] = platval[28];
-    patch->Unknown88[1] = platval[29];
+    patch->azimuth[0] = platval[28];
+    patch->azimuth[1] = platval[29];
     int modes = platval[33]; // the render modes as an older bank version gives them
     if (modes != 1 && patch->rendermode == 8) {
         patch->rendermode = 0;

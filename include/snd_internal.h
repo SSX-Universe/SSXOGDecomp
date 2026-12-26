@@ -22,7 +22,7 @@ struct BANKVER5 {
 
 struct BANKLIST {
     /* 0x00 */ BANKVER5* phdr;
-    /* 0x04 */ char* Unknown04; // the bank's samples in SPU memory
+    /* 0x04 */ char* pspumem; // the bank's samples in SPU memory
     /* 0x08 */ signed char locked;
     /* 0x09 */ char Unknown09[3];
 };
@@ -46,7 +46,9 @@ struct SNDUSERDATACBINFO {
     /* 0x00 */ int type;
     /* 0x04 */ void* pdata;
     /* 0x08 */ int size;
-    /* 0x0C */ char Unknown0C[0x14];
+    /* 0x0C */ int shandle;
+    /* 0x10 */ int sndstrmrequest; // the stream request the data came with
+    /* 0x14 */ char Unknown14[0xC];
 };
 
 // One step of a volume envelope.
@@ -57,13 +59,13 @@ struct ENVELOPE {
 
 // One effect bus record.
 struct SNDFXBUS {
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ signed char Unknown04;
-    /* 0x5 */ signed char Unknown05;
-    /* 0x6 */ signed char Unknown06;
+    /* 0x0 */ int type;
+    /* 0x4 */ signed char spulevel;
+    /* 0x5 */ signed char maincpulevel;
+    /* 0x6 */ signed char iopcpulevel; // nothing uses it: the PS2 driver mixes on the EE
     /* 0x7 */ char Unknown07;
-    /* 0x8 */ int Unknown08;
-    /* 0xC */ int Unknown0C;
+    /* 0x8 */ int param1; // the reverb's delay, or the SNDFXCONFIG of the custom type
+    /* 0xC */ int param2; // the reverb's feedback
 };
 
 // A table a level or an entry number looks its value up in (the PSP version's name).
@@ -102,10 +104,10 @@ struct CHANPUB {
     /* 0x3D */ signed char curenvelope;
     /* 0x3E */ signed char releaseenvelope;
     /* 0x3F */ signed char panmult;
-    /* 0x40 */ signed char Unknown40[1]; // the patch's fx level, per bus
+    /* 0x40 */ signed char builtinfxlevel[1]; // the patch's fx level, per bus
     /* 0x41 */ signed char progfxlevel[1]; // per fx bus (one)
-    /* 0x42 */ signed char fxlevel[1];  // the fx level worked out from the two
-    /* 0x43 */ signed char drylevel[1];
+    /* 0x42 */ signed char spufxlevel[1];     // what SNDI_calcfxlevel works out for each kind of voice
+    /* 0x43 */ signed char maincpufxlevel[1];
     /* 0x44 */ unsigned char vollfolength;
     /* 0x45 */ unsigned char pitchlfolength;
     /* 0x46 */ unsigned char curvollfoentry;
@@ -131,34 +133,34 @@ struct SNDGLOBALSTATE {
     /* 0x050 */ SNDSYSSET prevset; // the settings before the last change
     /* 0x080 */ signed char installed;
     /* 0x081 */ signed char mastervol;
-    /* 0x082 */ volatile unsigned char Unknown82; // set while the timer service runs
+    /* 0x082 */ volatile unsigned char inserver; // set while the timer service runs
     /* 0x083 */ volatile unsigned char incritical;
     /* 0x084 */ signed char numserverclients100hz;
     /* 0x085 */ signed char numserverclients;
     /* 0x086 */ signed char numuserdataclients;
-    /* 0x087 */ unsigned char Unknown87;
+    /* 0x087 */ unsigned char cputypes; // the software mixer's inner loops look at it
     /* 0x088 */ short voicestotal;
     /* 0x08A */ char Unknown8A[2];
     /* 0x08C */ volatile unsigned int audiotick; // counts the 100 Hz server's runs
-    /* 0x090 */ void (*Unknown90)(void);         // what the timer service calls
+    /* 0x090 */ void (*server100hz)(void);         // what the timer service calls
     /* 0x094 */ void (*serverclient100hz[6])(void);
     /* 0x0AC */ void (*serverclient[6])(void);
     /* 0x0C4 */ void (*userdataclient[4])(SNDUSERDATACBINFO* info);
-    /* 0x0D4 */ void (*UnknownD4)(void); // SNDSYS_restore calls it
+    /* 0x0D4 */ void (*aemsrestore)(void); // SNDSYS_restore calls it
     /* 0x0D8 */ int (*bankremove)(int handle);
     /* 0x0DC */ void (*midirestore)(void);
-    /* 0x0E0 */ void (*UnknownE0)(void); // SNDSYS_restore calls it
+    /* 0x0E0 */ void (*aemsstreamrestore)(void); // SNDSYS_restore calls it
     /* 0x0E4 */ void (*streamrestore)(void);
     /* 0x0E8 */ CHANPUB* chan;
     /* 0x0EC */ BANKLIST* banklist;
     /* 0x0F0 */ SNDFXBUS fxbus[1];
     /* 0x100 */ SNDMEMSTATE* mm;
     /* 0x104 */ unsigned short srcchancfg3d[2][2]; // azimuths of a sound's channels, by channel count - 1
-    /* 0x10C */ void (*serverenter)(void);         // the server thread calls it before the timer service
-    /* 0x110 */ void (*serverleave)(void);         // and after
+    /* 0x10C */ void (*profileenter)(void);         // the server thread calls it before the timer service
+    /* 0x110 */ void (*profileleave)(void);         // and after
     /* 0x114 */ volatile unsigned int servertick;  // counts the timer service's runs
     /* 0x118 */ volatile short currenttimerhz;     // the rate servertick counts at
-    /* 0x11A */ volatile short Unknown11A; // how often the timer service found the library in its critical section
+    /* 0x11A */ volatile short numskipped; // how often the timer service found the library in its critical section
 };
 
 extern SNDGLOBALSTATE sndgs; // the library's globals

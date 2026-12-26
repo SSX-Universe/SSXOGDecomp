@@ -99,7 +99,7 @@ INCLUDE_ASM("snd/cmn/srandom", SNDI_mixervoicedone);
 // The software mixer's "voice finished" call: it counts from the first software voice.
 extern "C" void SNDI_mixervoicedone(int voice)
 {
-    SNDVOICEI_free(voice + platsettings()->hwvoices);
+    SNDVOICEI_free(voice + platsettings()->voicesspu);
 }
 #endif
 
@@ -111,13 +111,13 @@ extern "C" int SNDPLATFORM_outputcaps(void)
 {
     unsigned char* g = reinterpret_cast<unsigned char*>(&sndgs);
     SNDPLATSETTINGS* s = platsettings();
-    s->maxhwvoices = 48;
-    s->maxswvoices = 32;
-    s->minrate = 24000;
-    s->maxrate = 48000;
-    s->minchannels = 1;
+    s->voicesspumax = 48;
+    s->voicesmaincpumax = 32;
+    s->outputratemin = 24000;
+    s->outputratemax = 48000;
+    s->outputchannelsmin = 1;
     s->Unknown09 = 0;
-    s->maxchannels = 2;
+    s->outputchannelsmax = 2;
     s->numrendermodes = 4;
     s->rendermode[2] = 72;
     s->rendermode[0] = 40;
@@ -125,11 +125,11 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     s->rendermode[3] = 68;
     s->numoutputs = 2;
     s->outputflags[0] = 40;
-    s->swvoices = 8;
+    s->voicesmaincpu = 8;
     s->outputflags[1] = 36;
     s->Unknown2D = 0;
     s->Unknown27 = 0;
-    s->hwvoices = 48;
+    s->voicesspu = 48;
     s->outputchannels = 2;
     s->speaker[4] = 0x4000;
     s->speaker[5] = 0xC000;
@@ -139,8 +139,8 @@ extern "C" int SNDPLATFORM_outputcaps(void)
     s->speaker[8] = eighth;
     s->outputrate = 48000;
     s->speaker[2] = 0;
-    s->loadmodules = 1;
-    s->modulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
+    s->loadiopmodules = 1;
+    s->iopmodulepath = reinterpret_cast<const char*>(kDefaultModulePath[0]);
     s->speaker[6] = 0;
     s->speaker[9] = s->speaker[11] = 0xE000;
     return 0;
@@ -156,18 +156,18 @@ extern "C" int SNDPLATFORM_outputset(void)
 // Retail works the settings' address out again at each use, not once into a register.
 #define s platsettings()
 
-    if (s->maxhwvoices < s->hwvoices) {
-        s->hwvoices = s->maxhwvoices;
+    if (s->voicesspumax < s->voicesspu) {
+        s->voicesspu = s->voicesspumax;
     }
-    if (s->maxswvoices < s->swvoices) {
-        s->swvoices = s->maxswvoices;
+    if (s->voicesmaincpumax < s->voicesmaincpu) {
+        s->voicesmaincpu = s->voicesmaincpumax;
     }
-    sndgs.voicestotal = s->hwvoices + s->swvoices;
-    if (s->outputchannels < s->minchannels) {
-        s->outputchannels = s->minchannels;
+    sndgs.voicestotal = s->voicesspu + s->voicesmaincpu;
+    if (s->outputchannels < s->outputchannelsmin) {
+        s->outputchannels = s->outputchannelsmin;
     }
-    if (s->maxchannels < s->outputchannels) {
-        s->outputchannels = s->maxchannels;
+    if (s->outputchannelsmax < s->outputchannels) {
+        s->outputchannels = s->outputchannelsmax;
     }
     if (s->outputrate <= 24000) {
         s->outputrate = 24000;

@@ -16,11 +16,11 @@ extern "C" int SNDplaysetdef(SNDPLAYOPTS* opts)
     opts->lowpasscutoff = 0xFFFF;
     opts->highpasscutoff = 0;
     opts->velocity = 127;
-    opts->Unknown04 = 64;
+    opts->pan = 64;
     opts->vol = 127;
     opts->bend = 64;
     opts->fxlevel0 = 127;
-    opts->Unknown03 = 0;
+    opts->use3dpos = 0;
     opts->azimuth = 0;
     opts->elevation = 0;
     return 0;

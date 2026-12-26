@@ -29,12 +29,12 @@ extern "C" int SNDSTRM_requeststatus(int handle, SNDREQUESTSTATUS* status)
     SNDSYS_entercritical();
     request = SNDSTRMI_getrequestptr(handle);
     if (request != 0) {
-        if (request->Unknown08 < 0) {
+        if (request->firstpacket < 0) {
             status->state = 0;
         } else {
             unsigned int rate;
 
-            if (stream->Unknown00 == request) {
+            if (stream->prequests == request) {
                 status->state = 2;
                 rate = stream->cursf.samplerate;
             } else {

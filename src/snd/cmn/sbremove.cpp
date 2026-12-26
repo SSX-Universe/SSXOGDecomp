@@ -46,8 +46,8 @@ extern "C" int SNDbankremove(int bank)
             } while (more);
         }
     }
-    if (sndgs.banklist[bank].Unknown04 != 0) {
-        SNDPLATFORM_memfree(sndgs.banklist[bank].Unknown04);
+    if (sndgs.banklist[bank].pspumem != 0) {
+        SNDPLATFORM_memfree(sndgs.banklist[bank].pspumem);
     }
     sndgs.banklist[bank].phdr = 0;
     sndgs.banklist[bank].locked = 0;

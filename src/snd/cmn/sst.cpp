@@ -10,19 +10,19 @@ static inline void removerequest(int request)
     int kept = 0;
     int i;
 
-    for (i = 0; i < stream->Unknown16; i++) {
-        SNDSTREAMREQUEST* candidate = &stream->Unknown00[i];
+    for (i = 0; i < stream->numrequests; i++) {
+        SNDSTREAMREQUEST* candidate = &stream->prequests[i];
 
         if (candidate->sndrequesthandle != request) {
-            if (stream->Unknown17 == i) {
-                stream->Unknown17 = kept;
+            if (stream->parsingrequest == i) {
+                stream->parsingrequest = kept;
             }
-            stream->Unknown00[kept++] = *candidate;
+            stream->prequests[kept++] = *candidate;
         }
     }
-    stream->Unknown16--;
-    if (stream->Unknown17 > stream->Unknown16) {
-        stream->Unknown17--;
+    stream->numrequests--;
+    if (stream->parsingrequest > stream->numrequests) {
+        stream->parsingrequest--;
     }
 }
 
@@ -73,9 +73,9 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
     for (i = 0; i < stream->cursf.channels; i++) {
         packet.psamples[i] = samples + offsets[i];
     }
-    request = &stream->Unknown00[stream->Unknown17];
+    request = &stream->prequests[stream->parsingrequest];
     if (packet.numframes == 0) {
-        request->Unknown20++;
+        request->numchunks++;
         STREAM_release(stream->streamhandle, chunk);
         return;
     }
@@ -84,10 +84,10 @@ static inline void parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
     offsets[-1] = reinterpret_cast<int>(chunk);
     words[0] = request->sndrequesthandle;
     request->outstandingframes += packet.numframes;
-    request->Unknown20++;
-    request->Unknown0C = SNDPKTPLAY_submit(stream->packetinstancehandle, &packet);
-    if (request->Unknown08 < 0) {
-        request->Unknown08 = request->Unknown0C;
+    request->numchunks++;
+    request->lastpacket = SNDPKTPLAY_submit(stream->packetinstancehandle, &packet);
+    if (request->firstpacket < 0) {
+        request->firstpacket = request->lastpacket;
     }
 }
 
@@ -96,10 +96,10 @@ static inline int isheld(SNDSTREAMCHANNEL* stream)
     SNDSTREAMREQUEST* request;
     unsigned int bytes;
 
-    if (stream->Unknown17 >= stream->Unknown15) {
+    if (stream->parsingrequest >= stream->maxrequests) {
         return 0;
     }
-    request = &stream->Unknown00[stream->Unknown17];
+    request = &stream->prequests[stream->parsingrequest];
     if (request->avgdatarate == 0) {
         return 0;
     }
@@ -150,7 +150,7 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
     if (stream == 0) {
         return -8;
     }
-    if (stream->Unknown16 >= stream->Unknown15) {
+    if (stream->numrequests >= stream->maxrequests) {
         return -13;
     }
     if (type == 0) {
@@ -164,7 +164,7 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
         return -1;
     }
     SNDSYS_entercritical();
-    request = &stream->Unknown00[stream->Unknown16];
+    request = &stream->prequests[stream->numrequests];
     request->streamrequestid = id;
     stream->lastsndrequesthandle += 0x100;
     if (stream->lastsndrequesthandle < 0) {
@@ -172,14 +172,14 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
     }
     request->sndrequesthandle = stream->lastsndrequesthandle | handle;
     request->holdtime = holdtime;
-    stream->Unknown16++;
+    stream->numrequests++;
     request->avgdatarate = 0;
-    request->Unknown08 = -1;
-    request->Unknown0C = -1;
+    request->firstpacket = -1;
+    request->lastpacket = -1;
     request->currentframe = 0;
     request->outstandingframes = 0;
-    request->Unknown20 = 0;
-    request->Unknown24 = 0;
+    request->numchunks = 0;
+    request->totalchunks = 0;
     SNDSYS_leavecritical();
     return request->sndrequesthandle;
 }
@@ -208,7 +208,7 @@ extern "C" void SNDSTRMI_framescallback(int chan, int frames)
 
 again: // a label and a goto, not a loop: retail hoists only the high half of &sndss
     {
-        SNDSTREAMREQUEST* request = stream->Unknown00;
+        SNDSTREAMREQUEST* request = stream->prequests;
         if (request->outstandingframes < played) {
             extra = played - request->outstandingframes;
             played -= extra;
@@ -234,7 +234,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseheader);
 extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
 {
     SNDSTREAMCHANNEL* stream = sndss.stream[handle];
-    SNDSTREAMREQUEST* request = &stream->Unknown00[stream->Unknown17];
+    SNDSTREAMREQUEST* request = &stream->prequests[stream->parsingrequest];
     SNDUSERDATACBINFO info;
     unsigned int totalframes; // retail keeps only the first word of the description here
     int i = 0;
@@ -246,7 +246,7 @@ extern "C" int SNDSTRMI_parseheader(int handle, void* chunk)
         info.type = 3;
         info.pdata = stream->newsa.puserdata[i];
         info.size = stream->newsa.userdatasize[i];
-        *reinterpret_cast<int*>(&info.Unknown0C[4]) = request->sndrequesthandle;
+        info.sndstrmrequest = request->sndrequesthandle;
         i++;
         for (j = 0; j < sndgs.numuserdataclients; j++) {
             sndgs.userdataclient[j](&info);
@@ -286,10 +286,10 @@ extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
         return 0;
     } else if (type == 0x6C454353) { // "SCEl", the end
         STREAM_release(stream->streamhandle, chunk);
-        stream->Unknown17++;
+        stream->parsingrequest++;
     } else if (type == 0x6C434353) { // "SCCl"
         STREAM_release(stream->streamhandle, chunk);
-        stream->Unknown00[stream->Unknown17].Unknown24 = static_cast<int*>(chunk)[2];
+        stream->prequests[stream->parsingrequest].totalchunks = static_cast<int*>(chunk)[2];
     } else {
         STREAM_release(stream->streamhandle, chunk);
     }
@@ -311,7 +311,7 @@ extern "C" void SNDSTRMI_service(void)
         int space;
         int more;
 
-        if (stream == 0 || stream->Unknown16 == 0) {
+        if (stream == 0 || stream->numrequests == 0) {
             continue;
         }
         if (stream->state == 2) {
@@ -369,7 +369,7 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
             stream = static_cast<SNDSTREAMCHANNEL*>(buffer);
             buffer = stream + 1;
             size -= sizeof(SNDSTREAMCHANNEL);
-            stream->Unknown00 = static_cast<SNDSTREAMREQUEST*>(buffer);
+            stream->prequests = static_cast<SNDSTREAMREQUEST*>(buffer);
             packetsize = requests * sizeof(SNDSTREAMREQUEST);
             buffer = static_cast<char*>(buffer) + packetsize;
             size -= packetsize;
@@ -399,7 +399,7 @@ made:
     }
     stream->lastsndrequesthandle = 0;
     stream->shandle = -1;
-    stream->Unknown15 = requests;
+    stream->maxrequests = requests;
     stream->po = *opts;
     if (numcreated() == 0) {
         iSNDserveraddclient(SNDSTRMI_service);
@@ -439,8 +439,8 @@ extern "C" int SNDSTRM_purge(int handle)
             SNDMEMI_free(stream->newsa.ptsdata[i]);
         }
     }
-    stream->Unknown16 = 0;
-    stream->Unknown17 = 0;
+    stream->numrequests = 0;
+    stream->parsingrequest = 0;
     stream->state = 0;
     SNDI_memclear(&stream->cursf, sizeof(SNDSAMPLEFORMAT));
     SNDI_memclear(&stream->newsf, sizeof(SNDSAMPLEFORMAT));
@@ -550,7 +550,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsecount);
 extern "C" void SNDSTRMI_parsecount(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
-    stream->Unknown00[stream->Unknown17].Unknown24 = static_cast<int*>(chunk)[2];
+    stream->prequests[stream->parsingrequest].totalchunks = static_cast<int*>(chunk)[2];
 }
 #endif
 
@@ -570,7 +570,7 @@ INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseend);
 extern "C" void SNDSTRMI_parseend(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
-    stream->Unknown17++;
+    stream->parsingrequest++;
 }
 #endif
 

@@ -120,10 +120,10 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         pc->masterpacketchan = gethighchannel(voice, format->channels);
         CHANPUB* chan = &sndgs.chan[voice];
         int azimuth;
-        if (options->Unknown03 != 0) {
+        if (options->use3dpos != 0) {
             azimuth = options->azimuth;
         } else {
-            azimuth = options->Unknown04 - 0x40;
+            azimuth = options->pan - 0x40;
             azimuth = static_cast<unsigned short>(azimuth * 256);
         }
         chan->azimuth = azimuth;
@@ -142,12 +142,12 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         chan->curenvelope = 0;
         chan->releaseenvelope = 0;
         chan->panmult = 1;
-        chan->Unknown40[0] = attr->fxlevel0;
+        chan->builtinfxlevel[0] = attr->fxlevel0;
         chan->progfxlevel[0] = options->fxlevel0;
         chan->bendrange = attr->bendrange * 100;
         chan->patchkey = 0;
         chan->ismaster = 0;
-        chan->progpan = options->Unknown04;
+        chan->progpan = options->pan;
         chan->paenvelope = 0;
         chan->pvoltable = 0;
         chan->pbendtable = 0;
@@ -431,9 +431,9 @@ extern "C" SNDSTREAMREQUEST* SNDSTRMI_getrequestptr(int request)
         SNDSTREAMCHANNEL* stream = SNDSTRMI_getstreamptr(request & 0xFF);
 
         if (stream != 0) {
-            for (int i = 0; i < stream->Unknown16; i++) {
-                if (stream->Unknown00[i].sndrequesthandle == request) {
-                    return &stream->Unknown00[i];
+            for (int i = 0; i < stream->numrequests; i++) {
+                if (stream->prequests[i].sndrequesthandle == request) {
+                    return &stream->prequests[i];
                 }
             }
         }

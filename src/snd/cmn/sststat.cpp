@@ -21,9 +21,9 @@ extern "C" int SNDSTRM_status(int handle, SNDSTREAMSTATUS* status)
         return -8;
     }
     SNDSYS_entercritical();
-    status->outstandingrequests = stream->Unknown16;
-    if (stream->Unknown16 != 0) {
-        status->currentrequest = stream->Unknown00->sndrequesthandle;
+    status->outstandingrequests = stream->numrequests;
+    if (stream->numrequests != 0) {
+        status->currentrequest = stream->prequests->sndrequesthandle;
         if (stream->cursf.samplerate != 0) {
             status->timebuffered =
                 SNDPKTPLAY_hardwareframesoutstanding(stream->packetinstancehandle) * 1000u / stream->cursf.samplerate;

@@ -219,7 +219,7 @@ found:
     gSndGraphs[index] = graph;
     if (numgraphs() == 1) {
         iSNDserveraddclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
-        sndgs.UnknownE0 = reinterpret_cast<void (*)()>(SNDGRAPH_destroyall);
+        sndgs.aemsstreamrestore = reinterpret_cast<void (*)()>(SNDGRAPH_destroyall);
     }
     return index;
 }
@@ -419,7 +419,7 @@ extern "C" int SNDGRAPH_destroy(int index)
     SNDSTRM_destroy(stream);
     if (numgraphs() == 0) {
         iSNDserverremoveclient(reinterpret_cast<void (*)()>(SNDGRAPH_server));
-        sndgs.UnknownE0 = 0;
+        sndgs.aemsstreamrestore = 0;
     }
     return 0;
 }

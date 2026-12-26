@@ -9,23 +9,23 @@ INCLUDE_ASM("snd/cmn/sserver", SNDSYSI_timerservice);
 // Runs the 100 Hz server as often as needed to keep up with a timer calling this at hz.
 extern "C" void SNDSYSI_timerservice(int hz)
 {
-    if (sndgs.installed && !sndgs.Unknown82) {
+    if (sndgs.installed && !sndgs.inserver) {
         if (hz != sndgs.currenttimerhz) {
             sndgs.currenttimerhz = hz;
             sndgs.audiotick = 0;
             sndgs.servertick = 0;
         }
         if (sndgs.incritical) {
-            sndgs.Unknown11A++;
+            sndgs.numskipped++;
             return;
         }
-        sndgs.Unknown82 = 1;
+        sndgs.inserver = 1;
         sndgs.servertick++;
         unsigned int target = sndgs.servertick * 100 / hz;
         while (target >= sndgs.audiotick) {
-            sndgs.Unknown90();
+            sndgs.server100hz();
         }
-        sndgs.Unknown82 = 0;
+        sndgs.inserver = 0;
     }
 }
 #endif

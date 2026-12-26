@@ -17,7 +17,7 @@ extern "C" int SNDSTRM_setazimuth(int handle, int azimuth, int elevation)
     if (stream == 0) {
         return -8;
     }
-    stream->po.Unknown03 = 1;
+    stream->po.use3dpos = 1;
     stream->po.azimuth = azimuth;
     stream->po.elevation = elevation;
     SND3dpos(stream->shandle, azimuth, elevation);

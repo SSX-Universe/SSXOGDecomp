@@ -47,7 +47,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
     int vol = options->vol;
     int bend = options->bend;
     int fxlevel = options->fxlevel0;
-    int progpan = options->Unknown04;
+    int progpan = options->pan;
     int pan = patch->pan;
     int rendermode;
     int i;
@@ -138,7 +138,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         chan->progpitch = options->pitchmult;
         chan->detunepitch = 0;
         iSNDcalcpitch(voice);
-        chan->Unknown40[0] = patch->fxlevel0;
+        chan->builtinfxlevel[0] = patch->fxlevel0;
         chan->progfxlevel[0] = fxlevel;
         SNDI_calcfxlevel(0, voice);
         iSNDcalcvol(voice);
@@ -147,7 +147,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
 
         int azimuth;
         int elevation;
-        if (options->Unknown03 != 0) {
+        if (options->use3dpos != 0) {
             azimuth = options->azimuth;
             elevation = options->elevation;
         } else {

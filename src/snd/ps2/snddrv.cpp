@@ -146,8 +146,8 @@ extern "C" void SNDDRV_thread(void)
     for (;;) {
         SleepThread();
         SNDI_mutexlock();
-        if (sndgs.serverenter != 0) {
-            sndgs.serverenter();
+        if (sndgs.profileenter != 0) {
+            sndgs.profileenter();
         }
         SNDSYSI_timerservice(0xBB);
         if (SndDrvPs2.iopbuffer != 0) {
@@ -167,8 +167,8 @@ extern "C" void SNDDRV_thread(void)
                 SndDrvPs2.mixhalf = 0;
             }
         }
-        if (sndgs.serverleave != 0) {
-            sndgs.serverleave();
+        if (sndgs.profileleave != 0) {
+            sndgs.profileleave();
         }
         SNDI_mutexunlock();
     }
@@ -190,23 +190,23 @@ extern "C" int SNDPLATFORM_init(void)
         sceSifInitRpc(0);
         sceSifInitIopHeap();
     }
-    if (platsettings()->loadmodules != 0 && gSndPlatformStarted[0] == 0) {
+    if (platsettings()->loadiopmodules != 0 && gSndPlatformStarted[0] == 0) {
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "libsd.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 &&
             sceSifLoadModule("host0:/usr/local/sce/iop/modules/libsd.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "sdrdrv.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 &&
             sceSifLoadModule("host0:/usr/local/sce/iop/modules/sdrdrv.irx", 0, 0) < 0) {
             return -1;
         }
         path[0] = 0;
-        append(path, platsettings()->modulepath);
+        append(path, platsettings()->iopmodulepath);
         append(path, "snddrv.irx");
         if (sceSifLoadModule(path, 0, 0) < 0 && sceSifLoadModule("host0:snddrv.irx", 0, 0) < 0) {
             return -1;
@@ -242,7 +242,7 @@ extern "C" int SNDPLATFORM_init(void)
     }
 
     SNDDRV_initfx(static_cast<signed char>(SndDrvPs2.fxflags[0] | 0x40),
-                  sndgs.fxbus[0].Unknown00);
+                  sndgs.fxbus[0].type);
 
     for (i = 0; i < platsettings()->numoutputs; i++) {
         if (platsettings()->outputflags[i] & 4) {
@@ -250,8 +250,8 @@ extern "C" int SNDPLATFORM_init(void)
             int id;
 
             output.numoutputs = 2;
-            output.numvoices = platsettings()->swvoices;
-            output.Unknown0 = platsettings()->outputrate;
+            output.numvoices = platsettings()->voicesmaincpu;
+            output.outputrate = platsettings()->outputrate;
             output.stopped = SNDI_mixervoicedone;
             output.Unknown6[0] = 0;
             MIX_create(&output);
@@ -336,7 +336,7 @@ extern "C" void iSNDserve(void)
                       &SndDrvPs2, 0x190);
         sceSifSendCmd(0, gSndServeCmd, 0x14, snddrvcmdbuffer, reinterpret_cast<void*>(snddrvcmdbuffer[200]), 0x190);
     }
-    for (i = 0; i < platsettings()->hwvoices; i++) {
+    for (i = 0; i < platsettings()->voicesspu; i++) {
         if (SndDrvPs2.hw[i].active != 0) {
             // (the address is summed this way round in retail)
             CHANPUB* chan = reinterpret_cast<CHANPUB*>(i * sizeof(CHANPUB) + reinterpret_cast<int>(sndgs.chan));
@@ -372,7 +372,7 @@ extern "C" int SNDPLATFORM_stop(int key)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_stop(chan->voices[i] - platsettings()->hwvoices);
+            MIX_stop(chan->voices[i] - platsettings()->voicesspu);
             SNDVOICEI_free(chan->voices[i]);
         }
     }
@@ -403,7 +403,7 @@ extern "C" int SNDPLATFORM_setpitch(int key)
         pitch = (pitch * chan->finalpitch) >> 12;
 
         for (i = 0; i < plat->numchan; i++) {
-            MIX_setpitch(chan->voices[i] - platsettings()->hwvoices, pitch);
+            MIX_setpitch(chan->voices[i] - platsettings()->voicesspu, pitch);
         }
     }
     return 0;
@@ -421,7 +421,7 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
 
     if (plat->rendermode & 8) {
         for (i = 0; i < plat->numchan; i++) {
-            if (chan->fxlevel[0] != 0) {
+            if (chan->spufxlevel[0] != 0) {
                 SndDrvPs2.fxvoices |= 1UL << chan->voices[i];
             } else {
                 SndDrvPs2.fxvoices &= ~(1UL << chan->voices[i]);
@@ -429,7 +429,7 @@ extern "C" int SNDPLATFORM_setfxlevel(int key, int bus)
         }
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_setfxlevel(chan->voices[i] - platsettings()->hwvoices, chan->drylevel[0] * (1.0f / 127.0f));
+            MIX_setfxlevel(chan->voices[i] - platsettings()->voicesspu, chan->maincpufxlevel[0] * (1.0f / 127.0f));
         }
     }
     return 0;
@@ -455,7 +455,7 @@ extern "C" void SNDPLATFORM_setvol(int key)
 
             levels[0] = SndDrvPs2.voice[chan->voices[i]].left * (1.0f / 127.0f);
             levels[1] = SndDrvPs2.voice[chan->voices[i]].right * (1.0f / 127.0f);
-            MIX_setvol(chan->voices[i] - platsettings()->hwvoices, chan->finalvol * (1.0f / 127.0f), levels);
+            MIX_setvol(chan->voices[i] - platsettings()->voicesspu, chan->finalvol * (1.0f / 127.0f), levels);
         }
     }
 }
@@ -545,9 +545,9 @@ extern "C" void SNDPLATFORM_getvoicerange(int rendermode, int* first, int* end)
 {
     if (rendermode & 8) {
         *first = 0;
-        *end = platsettings()->hwvoices;
+        *end = platsettings()->voicesspu;
     } else if (rendermode & 4) {
-        *first = platsettings()->hwvoices;
+        *first = platsettings()->voicesspu;
         *end = sndgs.voicestotal;
     }
 }
@@ -563,7 +563,7 @@ extern "C" int SNDPLATFORM_timemult(int key, int value)
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_settimemult(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_settimemult(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
     return 0;
@@ -580,7 +580,7 @@ extern "C" void SNDDRV_setcliplevel(int key, int value)
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_setclip(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_setclip(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
 }
@@ -598,7 +598,7 @@ extern "C" void SNDPLATFORM_lowpass(int key, int frequency)
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_setlowpass(chan->voices[i] - platsettings()->hwvoices, part);
+            MIX_setlowpass(chan->voices[i] - platsettings()->voicesspu, part);
         }
     }
 }
@@ -614,7 +614,7 @@ extern "C" void SNDPLATFORM_highpass(int key, int value)
         CHANPUB* chan = &sndgs.chan[key];
 
         for (int i = 0; i < plat->numchan; i++) {
-            MIX_sethighpass(chan->voices[i] - platsettings()->hwvoices, value);
+            MIX_sethighpass(chan->voices[i] - platsettings()->voicesspu, value);
         }
     }
 }
@@ -701,7 +701,7 @@ extern "C" void SNDDRV_initfx(int flags, int type)
 
     SNDSYS_entercritical();
     if (flags & 0x40) {
-        SNDDRV_reverbmode(type, fx->Unknown08, fx->Unknown0C);
+        SNDDRV_reverbmode(type, fx->param1, fx->param2);
     }
     if (flags & 0x20) {
         if (type == 0) {
@@ -713,7 +713,7 @@ extern "C" void SNDDRV_initfx(int flags, int type)
             const void* params;
 
             if (type == 1) {
-                params = reinterpret_cast<const void*>(fx->Unknown08);
+                params = reinterpret_cast<const void*>(fx->param1);
             } else {
                 params = snddrvdefaultfx;
             }
@@ -736,7 +736,7 @@ extern "C" int SNDDRV_resetfx(int flags)
     platstate()->fxflags[bus] = flags;
     SndDrvPs2.initfx = SNDDRV_initfx;
     if (sndgs.installed) {
-        SNDDRV_initfx(flags, sndgs.fxbus[bus].Unknown00);
+        SNDDRV_initfx(flags, sndgs.fxbus[bus].type);
     }
     return 0;
 }
@@ -873,7 +873,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
     plat->numchan = patch->numchan;
     plat->rendermode = rendermode;
     for (i = 0; i < 2; i++) {
-        plat->azimuth[i] = patch->Unknown88[i];
+        plat->azimuth[i] = patch->azimuth[i];
     }
     if (plat->rendermode & 8) {
         SNDPLATFORM_setpitch(voice);
@@ -892,7 +892,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         return -9;
     } else {
         for (i = 0; i < plat->numchan; i++) {
-            MIX_playinit(chan->voices[i] - platsettings()->hwvoices, patch->samplerep, 1,
+            MIX_playinit(chan->voices[i] - platsettings()->voicesspu, patch->samplerep, 1,
                           static_cast<char*>(bank) + patch->sampleoffset[i], patch->ptsdata[i], plat->numchan,
                           chan->frames, patch->sustainstart, patch->sustainend, i);
         }
@@ -904,7 +904,7 @@ extern "C" int SNDPLATFORM_playtimbre(SNDIPATCHHEADER* patch, int rendermode, vo
         SNDPLATFORM_lowpass(chan->voices[0], lowpass);
         SNDPLATFORM_highpass(chan->voices[0], highpass);
         for (i = 0; i < plat->numchan; i++) {
-            MIX_play(chan->voices[i] - platsettings()->hwvoices);
+            MIX_play(chan->voices[i] - platsettings()->voicesspu);
         }
     }
     return 0;
