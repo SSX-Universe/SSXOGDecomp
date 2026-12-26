@@ -90,10 +90,10 @@ public:
     int getPressed();
     int getHeld();
     int isConnected();
-    int func_00182948();
+    int func_00182948(); // reads Unknown00; nothing calls it
 
 
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int Unknown00; // nothing sets it
     /* 0x04 */ int Connected; // descriptive name
     /* 0x08 */ int LastButtons; // descriptive name
     /* 0x0C */ int Buttons; // the buttons held: ePadButton
@@ -152,11 +152,11 @@ public:
     /* 0x64 */ unsigned char Pressures[0x10]; // descriptive name: one byte per button
     /* 0x74 */ unsigned char SmallMotor; // descriptive name
     /* 0x75 */ unsigned char LargeMotor; // descriptive name
-    /* 0x76 */ char Unknown76[6];
+    /* 0x76 */ char Unknown76[6]; // nothing uses it
     /* 0x7C */ volatile int MotorsChanged; // descriptive name: the motor bytes need sending to the pad (volatile: PadReadImpl)
     /* 0x80 */ int SmallMotorFrames; // descriptive name: frames the small motor runs for (-1 forever)
     /* 0x84 */ int LargeMotorFrames; // descriptive name
-    /* 0x88 */ char Unknown88[0xC0 - 0x88];
+    /* 0x88 */ char Unknown88[0xC0 - 0x88]; // nothing uses it
     /* 0xC0 */ char PadDMABuf[0x100]; // SSX 3 name: libpad's buffer for the port
 };
 

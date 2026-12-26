@@ -460,7 +460,7 @@ public:
     /* 0x1D0 */ float MessageX;
     /* 0x1D4 */ tMedal Medal;
     /* 0x1D8 */ unsigned short Message[0x50];
-    /* 0x278 */ char Unknown278[4];
+    /* 0x278 */ char Unknown278[4]; // nothing uses it
     /* 0x27C */ int ShowsRaceMedal;
     /* 0x280 */ int ShowsBestTricks;
     /* 0x284 */ float MedalX;

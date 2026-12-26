@@ -42,7 +42,7 @@ public:
     /* 0x0C */ char* mpMainMemData;
     /* 0x10 */ int mMainMemDataSize;
     /* 0x14 */ int mChecksum; // descriptive name: what GetChecksum returned when the bank was loaded
-    /* 0x18 */ char Unknown18[0x4];
+    /* 0x18 */ char Unknown18[0x4]; // nothing uses it
 };
 
 // The sound banks. In this game it sits directly on cBankMonitor, and cBankSys and cAsyncSys derive from it

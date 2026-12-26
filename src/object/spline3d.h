@@ -17,7 +17,7 @@ class cBxReplayFrame;
 struct tSplineRecord {
     /* 0x00 */ t3Vector BoundMin; // descriptive names; the box around the spline
     /* 0x0C */ t3Vector BoundMax;
-    /* 0x18 */ char Unknown18[0xC];
+    /* 0x18 */ char Unknown18[0xC]; // nothing reads it
     /* 0x24 */ unsigned short Flags; // bit 0: the rail is on
     /* 0x26 */ unsigned short SavedFlags; // what a rail node puts back when it goes
     /* 0x28 */ int NumSegments;

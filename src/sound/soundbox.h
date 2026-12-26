@@ -14,9 +14,9 @@ struct tBoxVolume {
     /* 0x00 */ float Centre[3];
     /* 0x0C */ float Min[3];
     /* 0x18 */ float Max[3];
-    /* 0x24 */ int Unknown24;
+    /* 0x24 */ int Unknown24; // nothing reads it
     /* 0x28 */ float Radius;
-    /* 0x2C */ int Unknown2C;
+    /* 0x2C */ int Unknown2C; // nothing reads it
     /* 0x30 */ int Type; // a tBoxVolumeType
 };
 
@@ -36,17 +36,17 @@ struct tSoundBox {
     /* 0x36 */ short Kind; // a tSoundBoxKind
     /* 0x38 */ short Bank; // -1 for none; from 0x84 on one of the named banks
     /* 0x3A */ short Patch; // -1 for none
-    /* 0x3C */ char Unknown3C[4];
+    /* 0x3C */ char Unknown3C[4]; // nothing reads it
     /* 0x40 */ int Flags; // tSoundBoxFlag
-    /* 0x44 */ char Unknown44[0x8];
+    /* 0x44 */ char Unknown44[0x8]; // nothing reads it
     /* 0x4C */ int Ticks; // how long it goes on after the rider has left it; 0 or less for 100
     /* 0x50 */ float VanishDistance; // how far the sound is heard, in centimetres
-    /* 0x54 */ char Unknown54;
+    /* 0x54 */ char Unknown54; // nothing reads it
     /* 0x55 */ unsigned char SoundVolume;
-    /* 0x56 */ char Unknown56[2];
+    /* 0x56 */ char Unknown56[2]; // nothing reads it
     /* 0x58 */ signed char IsPlaced; // 1: the sound comes from the box's centre
     /* 0x5C */ float MinSpeed; // the rider has to be this fast, in a tenth of the unit of his Speed
-    /* 0x60 */ char Unknown60[0x1C];
+    /* 0x60 */ char Unknown60[0x1C]; // nothing reads it
 
     // Retail works these answers out as values.
     bool isPlaced() const { return IsPlaced == 1; }
@@ -58,21 +58,21 @@ struct tSoundBox {
 struct tSoundBoxCell {
     void clear();
 
-    /* 0x0 */ int Unknown0;
+    /* 0x0 */ int Unknown0; // nothing reads it
     /* 0x4 */ int Count;
     /* 0x8 */ int* Items; // their indices in Boxes; in the file, an offset into the grid's Items
 };
 
 // The file (.wds): its header, the cells, the items and the boxes.
 struct tSoundBoxFile {
-    /* 0x00 */ char Unknown00[4];
+    /* 0x00 */ char Unknown00[4]; // nothing reads it
     /* 0x04 */ float Version; // 0.01
     /* 0x08 */ t3Vector Origin;
-    /* 0x14 */ int Unknown14;
+    /* 0x14 */ int Unknown14; // copied from the file to the grid with the next one, and not read there
     /* 0x18 */ int Unknown18;
     /* 0x1C */ int Width;
     /* 0x20 */ int Height;
-    /* 0x24 */ char Unknown24[0x4C];
+    /* 0x24 */ char Unknown24[0x4C]; // nothing reads it
     /* 0x70 */ tSoundBoxCell Cells[1];
 };
 

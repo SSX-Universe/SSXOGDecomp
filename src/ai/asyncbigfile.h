@@ -22,7 +22,7 @@ public:
     virtual char* getFile(int index, int flags); // slot 8: the request's data, unpacked
     // Tricky has these two in its vtable; they are empty.
     void openAsync(const char* path, int flags);
-    void func_00219400();
+    void func_00219400(); // nothing calls it
     int getNumPending(); // how many requests are queued or loading
     int requestFile(const char* path, int flags, int callback, int callbackData); // queues a file
     char* takeFile(int index, int flags, const char* name); // the data in a buffer the caller keeps

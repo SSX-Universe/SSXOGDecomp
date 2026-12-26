@@ -62,7 +62,7 @@ struct tCarvePoint {
     /* 0x80 */ tBoarderRenderVector Colour; // the colour, alpha first
     /* 0x90 */ float TexU; // where its texture is along the trail
     /* 0x94 */ float Age; // its age
-    /* 0x98 */ char Unknown98[4];
+    /* 0x98 */ char Unknown98[4]; // nothing uses it
     /* 0x9C */ tBool IsEnd;
 };
 

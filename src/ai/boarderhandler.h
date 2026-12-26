@@ -29,7 +29,7 @@ class cPlayerIndicator;
 // The saved states. Each derives from cReplayRecordHeader (their type info).
 class cAirMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ char Unknown08[0x18];
+    /* 0x08 */ char Unknown08[0x18]; // saved in the replay, but nothing uses it
 };
 
 class cGroundMotionState : public cReplayRecordHeader {
@@ -141,9 +141,6 @@ public:
     /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (cBoarder::getAirTurn)
     /* 0x40 */ t4Vector LandTurnAxis;
     /* 0x50 */ int IsLateSpin; // checked: update reads it as an int
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ int Unknown58;
-    /* 0x5C */ int Unknown5C;
     /* 0x60 */ // this game: the state is 0x10 bytes smaller (checked: the next control is at 0x7C0). SSX Tricky's
     /* 0x60 */ // int Unknown60; int Unknown64; char Unknown68[8] are left out, which of them is not known
 };
@@ -260,7 +257,7 @@ public:
     /* 0x3F8 */ int SecondLOD; // descriptive name
     /* 0x3FC */ tBoarderRenderVector Ambient; // descriptive name
     /* 0x40C */ tBoarderRenderVector LightColours[3]; // descriptive name
-    /* 0x43C */ char Unknown43C[4];
+    /* 0x43C */ char Unknown43C[4]; // nothing uses it
     /* 0x440 */ tBoarderRenderVector LightDirections[3]; // descriptive name
     /* 0x470 */ tBoarderRenderVector TotalLight;
 };
@@ -558,7 +555,7 @@ struct cAirControlState : public cReplayRecordHeader {
     /* 0x20 */ float LandTurnAxisX;
     /* 0x24 */ float LandTurnAxisY; // with X and Z, the axis the rider turns back about
     /* 0x28 */ float LandTurnAxisZ;
-    /* 0x2C */ char Unknown2C_[4];
+    /* 0x2C */ char Unknown2C_[4]; // nothing uses it; saved with the rest
 };
 
 class cAirControl : virtual public cBoarder, public cAirControlState {

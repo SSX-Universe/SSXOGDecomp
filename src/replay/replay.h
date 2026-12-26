@@ -166,7 +166,7 @@ struct tReplayManSaveHeader {
     /* 0x20 */ int Players;
     /* 0x24 */ int SlotCounts[4]; // how many slots each player holds
     /* 0x34 */ int Player;
-    /* 0x38 */ char Unknown38[0x20];
+    /* 0x38 */ char Unknown38[0x20]; // nothing sets or reads it
 };
 // What fillSaveInfo fills in about the replay. Size 0x250.
 class cReplaySaveInfo {
@@ -327,7 +327,7 @@ public:
     /* 0x30 */ unsigned int SaveFrameTicks;
     /* 0x34 */ int ShowError; // frames left to show the error
     /* 0x38 */ bool ReplayError;
-    /* 0x3C */ int Unknown3C;
+    /* 0x3C */ int Unknown3C; // cleared by init, never read
     /* 0x40 */ int NextFrame;
     /* 0x44 */ int Loaded;
     /* 0x48 */ int EndReplay;

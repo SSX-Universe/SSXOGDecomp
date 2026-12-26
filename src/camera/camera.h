@@ -177,15 +177,15 @@ struct tCamDataValues {
     /* 0x028 */ tCamBool FollowsBone; // whether it is the place of the bone it follows
     /* 0x02C */ int Bone; // as tCamLookValues::Bone
     /* 0x030 */ int StageArea; // the stage area the position is relative to; nothing reads it here
-    /* 0x034 */ char Unknown034[4];
+    /* 0x034 */ char Unknown034[4]; // nothing reads it
     /* 0x038 */ float X; // the position: x
-    /* 0x03C */ char Unknown03C[0x28];
+    /* 0x03C */ char Unknown03C[0x28]; // nothing reads it
     /* 0x064 */ float Y; // y
-    /* 0x068 */ char Unknown068[0x28];
+    /* 0x068 */ char Unknown068[0x28]; // nothing reads it
     /* 0x090 */ float Z; // z
-    /* 0x094 */ char Unknown094[0x20];
+    /* 0x094 */ char Unknown094[0x20]; // nothing reads it
     /* 0x0B4 */ float ShakeTime; // the seconds left of a shake
-    /* 0x0B8 */ char Unknown0B8[8];
+    /* 0x0B8 */ char Unknown0B8[8]; // nothing reads it
     /* 0x0C0 */ float ShakeStrength; // how strong it is
     /* 0x0C4 */ tCamBool StaysBehind; // whether the camera stays behind the position
     /* 0x0C8 */ float Distance; // how far
@@ -194,11 +194,11 @@ struct tCamDataValues {
     /* 0x0D4 */ tCamBool TurnsWithBone; // whether it turns with the bone
     /* 0x0D8 */ float Yaw; // the turn about z
     /* 0x0DC */ tCamBool MirrorsForGoofy;
-    /* 0x0E0 */ char Unknown0E0[0x14];
+    /* 0x0E0 */ char Unknown0E0[0x14]; // nothing reads it
     /* 0x0F4 */ tCamBool TipsWithTarget; // whether it takes the slope of the target's direction
     /* 0x0F8 */ tCamBool TipsWithBone; // whether it takes the bone's
     /* 0x0FC */ float Pitch; // the turn about x
-    /* 0x100 */ char Unknown100[4];
+    /* 0x100 */ char Unknown100[4]; // nothing reads it
     /* 0x104 */ tCamBool LimitsPitch; // whether that one has limits
     /* 0x108 */ float MinPitch;
     /* 0x10C */ float MaxPitch;

@@ -14,7 +14,7 @@ public:
     cRosterFiller();
     ~cRosterFiller();
 
-    /* 0x0000 */ int Unknown0000;
+    /* 0x0000 */ int Unknown0000; // nothing uses it: the class has no state
 };
 
 // The sub-object at 0x1648 (SSX Tricky's cWorldCircuit; defined in main/raceprogress).
@@ -482,7 +482,7 @@ extern tVenueRecord gVenueRecords[];
 
 // Some of the options, offsets from the table's 0x4: retail reaches these from that address.
 struct tTableOptions {
-    /* 0x000 */ char Unknown000[0x738];
+    /* 0x000 */ char Skipped000[0x738];
     /* 0x738 */ int Widescreen;
     /* 0x73C */ int SplitHorizontal;
     /* 0x740 */ int PadConfigs[4];
@@ -490,16 +490,16 @@ struct tTableOptions {
     /* 0x758 */ int AutoLoad; // cGameData::AutoLoad: saved settings that have 0 here are not taken
     /* 0x75C */ int HUDDetail; // cGameData::HUDDetail
     /* 0x760 */ float Brightness; // 0.5 for normal
-    /* 0x764 */ char Unknown764[0x126C - 0x764];
+    /* 0x764 */ char Skipped764[0x126C - 0x764];
     /* 0x126C */ int Checksum; // of a saved file, with 0 here
     /* 0x1270 */ int SaveVersion; // cGameData::SaveVersion
 };
 
 // The part of the table from 0x714 (descriptive name; 0x5C bytes, to the course records).
 struct tTableSettings {
-    /* 0x00 */ char Unknown00[0x1C];
+    /* 0x00 */ char Skipped00[0x1C];
     /* 0x1C */ int Rumble[2]; // whether each pad rumbles (SSX Tricky's Unknown1670 and Unknown1674)
-    /* 0x24 */ char Unknown24[0x30];
+    /* 0x24 */ char Skipped24[0x30];
     /* 0x54 */ int MaxBoarders; // cGameData::MaxBoarders
 };
 
@@ -576,7 +576,7 @@ public:
     int getSlotHeadModelId(int player);
     int getSlotHeadModelId(int player, int value);
     int getSlotHeadModelIdWithSpecialBoard(int player, int board);
-    int func_00155A30(int player);
+    int func_00155A30(int player); // these two get and set Unknown04 of the rider's record; nothing calls them
     void func_00155A68(int player, unsigned char value);
     int getOutfit(int player);
     void setOutfit(int player, int value);
@@ -649,9 +649,9 @@ public:
     /* 0x0714 */ float MasterVolume;
     /* 0x0718 */ float MusicVolume;
     /* 0x071C */ float SpeechVolume;
-    /* 0x0720 */ float Unknown0720;
+    /* 0x0720 */ float Unknown0720; // nothing uses it; SSX Tricky has the amount of speech in this place
     /* 0x0724 */ float SFXVolume;
-    /* 0x0728 */ int Unknown0728;
+    /* 0x0728 */ int Unknown0728; // nothing uses it
     /* 0x072C */ int IsMono;
     /* 0x0730 */ int Vibration1;
     /* 0x0734 */ int Vibration2;

@@ -25,6 +25,7 @@ extern "C" void collectClipEvents(tSequenceEvents* flags, tSequenceAnim* clip, f
 class cBxReplayFrame;
 
 extern "C" void freeClipTree(tSequenceAnim* self);
+// The vtables by their addresses: the compiler's own names for them can't be declared.
 extern int kSkelSequenceVtable[] asm("_vt$13cSkelSequence"), kBoarderSequenceVtable[] asm("_vt$16cBoarderSequence");
 extern char kSkelSequenceListVtable[] asm("_vt$17cSkelSequenceList");
 #endif

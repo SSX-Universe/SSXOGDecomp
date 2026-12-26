@@ -25,21 +25,21 @@ struct tTexFlipRecord;
 // The header of the course (descriptive name): the grid of terrain groups. Only what decompiled code reads.
 struct tWorldHeader {
     /* 0x00 */ float Version; // 9.71
-    /* 0x04 */ char Unknown04[8];
+    /* 0x04 */ char Unknown04[8]; // nothing reads it
     /* 0x0C */ float OriginX; // the corner of the grid
     /* 0x10 */ float OriginY;
-    /* 0x14 */ char Unknown14[0x10];
+    /* 0x14 */ char Unknown14[0x10]; // nothing reads it
     /* 0x24 */ int GroupSize; // the side of a group, in world units
     /* 0x28 */ int GroupsWide;
     /* 0x2C */ int GroupsHigh;
     /* 0x30 */ int NumModels;
     /* 0x34 */ int NumMaterials;
     /* 0x38 */ int NumTexFlips;
-    /* 0x3C */ char Unknown3C[4];
+    /* 0x3C */ char Unknown3C[4]; // nothing reads it
     /* 0x40 */ short NodeSize; // the side of a node in metres; descriptive name
     /* 0x42 */ short NodesWide; // a group is this many nodes on a side
     /* 0x44 */ short LightmapSize; // what cPS2BezierMan::InitTables builds its tables for
-    /* 0x46 */ short Unknown46;
+    /* 0x46 */ short Unknown46; // nothing reads it
     // The models, the groups, the animated materials, the materials and the rails follow (loadCourse).
 };
 
@@ -72,7 +72,7 @@ struct tGroupRef {
 
 // The header of a group's data (descriptive name).
 struct tGroupHeader {
-    /* 0x00 */ char Unknown00[0xC];
+    /* 0x00 */ char Unknown00[0xC]; // nothing reads it
     /* 0x0C */ t3Vector BBoxMin;
     /* 0x18 */ t3Vector BBoxMax;
     /* 0x24 */ short NumInstances;
@@ -113,7 +113,7 @@ struct tScriptSet {
 // tCourseScripts).
 struct tWorldScripts { // in the file the pointers are offsets
     /* 0x00 */ float Version; // 1.01
-    /* 0x04 */ char Unknown04[4];
+    /* 0x04 */ char Unknown04[4]; // nothing reads it
     /* 0x08 */ int NumSets;
     /* 0x0C */ union { int SetsOffset; tScriptSet* Sets; };
     /* 0x10 */ int NumTreeLists;
@@ -129,13 +129,13 @@ struct tWorldMaterial {
     /* 0x0 */ int Flags; // 1 sorted by alpha, with 0x20 by depth, 0x10 first
     /* 0x4 */ short Texture; // -1 for none
     /* 0x6 */ short TexFlip; // the id of its texture flip, -1 for none
-    /* 0x8 */ char Unknown8[4];
+    /* 0x8 */ char Unknown8[4]; // nothing reads it
 };
 
 // An entry of the course's table of models; in the file it is an offset. Size 0x8.
 struct tWorldModelEntry {
     /* 0x0 */ tMdrModelFile* Model;
-    /* 0x4 */ int Unknown4;
+    /* 0x4 */ int Unknown4; // nothing reads it
 };
 
 // The textures of an animated material. Size 0x14.
@@ -282,7 +282,7 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
 void loadCourseTextures(cCourseData* table, const char* name);
 void loadLightmaps(cCourseData* table, const char* name);
-void func_00223348(cCourseData* table);
+void func_00223348(cCourseData* table); // empty; called at the end of the course's models
 tTexFlipRecord* getTexFlip(cCourseData* table, int id);
 tSplineRecord* getRailResource(cCourseData* table, int id);
 // Loads every image of a shape file as a texture; returns the first one's number.

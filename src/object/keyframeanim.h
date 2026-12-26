@@ -17,7 +17,7 @@ struct tAnimFrameSegment {
     /* 0x00 */ float Coefficients[4];
     /* 0x10 */ float Start;
     /* 0x14 */ float End;
-    /* 0x18 */ char Unknown18[0x8];
+    /* 0x18 */ char Unknown18[0x8]; // nothing reads it
 
     bool checkTime(float time) const { return time >= Start && time < End; }
     float getValue(float time) const
@@ -34,7 +34,7 @@ struct tAnimFrameChannel {
 
 // An animation, as far as the frame reads it.
 struct tAnimRecord {
-    /* 0x00 */ char Unknown00[0x40];
+    /* 0x00 */ char Unknown00[0x40]; // nothing reads it
     /* 0x40 */ unsigned short ChannelMask; // scale 6-8, angles 3-5, position 0-2
     /* 0x44 */ tAnimFrameChannel* Channels;
 };

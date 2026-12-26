@@ -52,7 +52,7 @@ public:
     /* 0x3C */ float HaloAlphas[3];  // one per square
     /* 0x48 */ int ScreenColour[3];  // the colour the screen is cleared to
     /* 0x54 */ float SnowChance;     // how likely it is to snow, 0 to 1
-    /* 0x58 */ float Unknown58;
+    /* 0x58 */ float Unknown58; // about 10 for every course; nothing reads it
     /* 0x5C */ float HaloDistance; // lights further away have no flare; it fades out from half of this
     /* 0x60 */ float FarClip;      // how far the view reaches
     /* 0x64 */ float SplitFarClip; // the same on a split screen
@@ -203,7 +203,7 @@ public:
     /* 0x6C */ float RiderLODScale; // descriptive name: with DynamicLOD on, less while the frame rate is low
     /* 0x70 */ bool IsSnowing; // whether snow falls (the debug menu)
     /* 0x74 */ float SnowDensity;
-    /* 0x78 */ char Unknown78[4];
+    /* 0x78 */ char Unknown78[4]; // nothing uses it
     /* 0x7C */ cEffectsLoader* EffectsLoader; // the particle and effect textures (visualfx/effectsloader.h)
     /* 0x80 */ cParticleMan* ParticleMan;
     /* 0x84 */ cCamControl* CamControl; // descriptive name

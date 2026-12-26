@@ -8,6 +8,7 @@
 #include "animation/sequencenode.h"
 extern "C" int abs(int);
 extern "C" void blendAngles(short* item, short* target, int level);
+// The vtable by its address: the compiler's own name for it can't be declared.
 extern void* kSkelSequenceVtable[] asm("_vt$13cSkelSequence");
 // Three angles (a full turn is 0x10000).
 struct tAngleSet {

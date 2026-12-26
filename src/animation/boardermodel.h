@@ -179,8 +179,8 @@ struct tCharModel : cMdfPoolUser {
     cBoarderModelPart* getPartAt(int index);
     void setPartIndices(int* indices);
     void func_001EF690(int* indices); // the same as setPartIndices; nothing calls it
-    void func_001EF698();
-    int func_001EF6A8();
+    void func_001EF698(); // sets the word at 0xC to 1; nothing calls it
+    int func_001EF6A8(); // nothing calls it
     int getPartCount(); // the same as getNumParts
 
     /* 0x08 */ int NumParts;

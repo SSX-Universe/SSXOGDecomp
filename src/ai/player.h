@@ -44,7 +44,7 @@ public:
     cInput* getInput();
 
     /* 0x890 */ tPlayerState State;
-    /* 0x89C */ int Unknown89C;
+    /* 0x89C */ int Unknown89C; // nothing uses it
     /* 0x8A0 */ cInput* Input;
     /* 0x8A4 */ cPadRumble* Rumble;
     /* 0x8A8 */ void* ReplayCache;

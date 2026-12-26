@@ -96,7 +96,7 @@ public:
     // Not a constructor: retail calls it in the middle of the constructors' bodies.
     cFE3DList* init();
     ~cFE3DList();
-    int func_00169738();
+    int func_00169738(); // always 0; nothing calls it
     void toHead();
     void toTail();
     int isAtTail();
@@ -243,7 +243,7 @@ public:
     virtual void onDraw();
     virtual void draw();
     virtual void reset();
-    virtual void func_0016A968();
+    virtual void func_0016A968(); // empty in every class
     void setAnimTime(float value);
     float getAnimEnd();
     float getAnimStart();
@@ -286,12 +286,12 @@ public:
     void show();
     int getFlags();
     void clearFlags();
-    void func_0016A8E8(int value, int value2, float time);
+    void func_0016A8E8(int value, int value2, float time); // sets Unknown108 to Unknown110
     void setScale(float scale);
     void enableDraw();
     void disableDraw();
     int isDrawEnabled();
-    void func_0016A970();
+    void func_0016A970(); // these three set, clear and get Unknown40; nothing calls them
     void func_0016A980();
     int func_0016A988();
     void setBoundsMin(const t4vect& value);
@@ -398,7 +398,7 @@ public:
     void setBoard(int value);
     int getOutfit();
     int getBoard();
-    void func_0017E960();
+    void func_0017E960(); // these three set, clear and get Unknown2C8
     void func_0017E970();
     int func_0017E978();
     void loadChoice();
@@ -689,7 +689,7 @@ public:
     virtual int process();
     virtual void drawModels(); // the scene; descriptive name
     virtual void draw(cFont* font); // what is drawn over it: the texts and boxes
-    virtual void func_0016DC58();
+    virtual void func_0016DC58(); // empty, and no screen has its own
     virtual void deactivate();
     virtual void activate();
     virtual void animate();
@@ -701,7 +701,7 @@ public:
     virtual int input(int arg);
     virtual int getEntryIndex(int id, int list);
     virtual void setCursorObject(int id, int list);
-    void func_0016FD88();
+    void func_0016FD88(); // nothing calls it
     void remAllObjects();
     cFE3DObject* getCurrentObject();
     class cFE3DObject* getCursorObject(int index);

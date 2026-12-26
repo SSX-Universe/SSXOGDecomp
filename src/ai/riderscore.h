@@ -68,7 +68,7 @@ public:
     /* 0x48 */ float ApexTime;
     /* 0x4C */ float CurAirTime; // the audio fades the music over it and ApexTimeLeft
     /* 0x50 */ float ApexTimeLeft; // descriptive name
-    /* 0x54 */ char Unknown54[0xC];
+    /* 0x54 */ char Unknown54[0xC]; // nothing uses it; the replay's part ends here
     /* 0x60 */ cBoarder* Rider; // the rider; descriptive name
 };
 // descriptive name

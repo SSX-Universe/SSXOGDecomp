@@ -121,7 +121,7 @@ public:
     virtual void setTrickScore(float value);
     virtual void endHighlight(); // slot 0x88: no argument
     virtual void clearHighlights();
-    virtual void func_0010DB80();
+    virtual void func_0010DB80(); // empty here and in the classes from it; no known caller
     void getAirTurn(float* first, float* second); // not written
     bool isLandableSurface(int type);
     float mixByte(float from, float to, unsigned char amount);
@@ -164,7 +164,7 @@ public:
     void updateTimeWarp(float value);
     void flagEventTrickMultiplier(float value);
     void flagEventTimeBonus(float value);
-    bool func_00109420();
+    bool func_00109420(); // nothing calls it: whether Unknown55 of his entry is -1
     int chooseBasicGrab();
     int chooseRandomGrab();
     float getMass();
