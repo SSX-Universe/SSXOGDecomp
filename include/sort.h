@@ -9,4 +9,6 @@ extern "C" {
 void SORT_shell(int count, int* keys, int* order);
 }
 
+extern "C" void SORT_radix(int count, int* values, int* temp);
+
 #endif /* SORT_H */

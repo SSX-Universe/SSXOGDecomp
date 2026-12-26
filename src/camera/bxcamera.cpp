@@ -22,15 +22,14 @@
 #include "sound/bxaudio.h"
 #include "string.h"
 #include "ui/overlaycolours.h"
+#include "camera/bxcamera.h"
+#include "camera/camcontrol.h"
+#include "camera/camdata.h"
+#include "camera/camfile.h"
+#include "camera/campath.h"
+#include "math/quat.h"
 
-extern "C" float fabsf(float);
-extern cPathSys gPaths;
-extern cBxCamera gReplayCamera; // the replay camera
 extern cBxCamera gBxCamera; // the file's own camera
-extern cGameData gGameData;
-extern void* gpTrackCameraFile; // the loaded camera files: the track's and the common one
-extern void* gpCommonCameraFile;
-extern int gReplayCameraOn; // whether the replay camera is the only one
 extern int gHoldFrames;
 extern int gFadeRunning;
 extern float gFadeTime;
@@ -38,12 +37,9 @@ extern float gUnusedFadeValue;
 
 // The C library's string functions under the names retail's symbols have.
 
-float angleFromCentre(float angle, float centre);
-float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 // The riders a scene is about: the followed one, the other player and the ones placed before and after.
 extern "C" void findRidersBeside(int* first, int* second, int* before, int* after);
 // Keeps the position within the distance of the aim (tu_00160D98).
-extern "C" void pushOffGround(t3Vector* position, t3Vector aim, float distance);
 static inline t3Vector divided(const t3Vector& v, float by)
 {
     return t3Vector(v.Vector.X / by, v.Vector.Y / by, v.Vector.Z / by);
@@ -1157,8 +1153,6 @@ struct tCamModeName {
 };
 extern tCamModeName kCameraModeNames[]; // ends with kNumCamModes
 extern char* gpBxCamera;
-void* getFirstRecord(void** file, int kind);               // the file's first record of the kind
-void* getNextRecord(void** file, void* record, int kind); // the one after it
 
 // Descriptive names, all of these.
 static inline tCamRegionData* getRecord(const CamRegion& region) { return region.Data; }

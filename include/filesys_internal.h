@@ -68,12 +68,13 @@ int FILE_loadatz(const char* name, void* address, int maxsize);
 int FILE_scatterload(int count, const char** names, void** results, int memFlags);
 int FILE_scatterloadz(int count, const char** names, void** results, int memFlags);
 void* FILE_loadbigheaderz(const char* name, int memFlags);
+int loadfileatom(int priority, void* data);
 int loadbigheaderatom(int priority, void* data);
 int FILE_size(const char* name);
 int FILE_sizez(const char* name);
 // Write a whole file; return whether it worked.
-int FILE_save(const char* path, const char* data, int size);
-int FILE_savez(const char* path, const char* data, int size);
+int FILE_save(const char* path, const void* data, int size);
+int FILE_savez(const char* path, const void* data, int size);
 // Runs func(priority, data) as one uninterrupted file operation and returns its result.
 int FILESYS_atomic(int (*func)(int priority, void* data), int arg1, int priority, void* data);
 void* FILE_loadpack(const char* name, int memFlags);
@@ -115,5 +116,16 @@ int FILEDEV_readreq(int fd, void* data, int offset, int size);
 int FILEDEV_write(int fd, void* data, int offset, int size);
 int FILEDEV_getsize(int handle);
 }
+
+extern "C" void FILE_setcurrentpath(const char* path); // the file system's current path
+extern int sync_priority; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
+extern "C" int loadfileatatom(int priority, void* data);
+extern "C" int FILE_unpacksizebytype(const void* source); // the unpacked size, 0 when not packed
+extern "C" int FILE_unpack(const void* source, void* dest); // unpacks
+extern "C" int FILEDEV_readexec(void);
+extern "C" void* FILE_loadbigheader(const char* name, int flags);
+extern "C" int FILESYS_opstatus(int op);
+extern "C" char* BIG_locateentry(const void* data, const char* name, int index, int* offset, int* size);
+extern "C" void* FILESYNC_loadfileadr(const char* path, int flags); // opens a shape file
 
 #endif /* FILESYS_INTERNAL_H */

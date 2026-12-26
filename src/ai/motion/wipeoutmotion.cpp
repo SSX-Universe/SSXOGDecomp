@@ -20,6 +20,8 @@
 #include "main/game.h"
 #include "bx/appman.h"
 #include "animation/animbank.h"
+#include "ai/boarderground.h"
+#include "intersect/riderspheretree.h"
 
 #ifdef SKIP_ASM
 
@@ -28,8 +30,6 @@
 #endif
 
 #ifdef SKIP_ASM
-void getMassProperties(const cBoarderSphereTree* spheres, float& mass, t4Vector& center, float* inertia);
-t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 
 // What a hit is made of here (tCollideInfo's four vectors, position, direction, reflection and speed).
 // Descriptive name: the dot product in line.
@@ -43,7 +43,6 @@ static inline const tSurfData* getSurface(const cSurfPropCache* table, int surfa
     ASSERT(static_cast<unsigned int>(surface) < eST_Num);
     return &table->SurfData[surface];
 }
-tquat slerp(const tquat& from, const tquat& to, float amount);
 
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
 static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
@@ -56,9 +55,7 @@ static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
     return t4Vector(p - (q.W + q.W) * cross + 2.0f * cross2, 0.0f);
 }
 
-
 extern int kLyingSphereMask; // the spheres to test while he lies
-void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 // tIntersectInfo as this function copies it: the instance is a 4-byte reference, copied unaligned.
 struct tWipeOutContact {
     int HitType;
@@ -89,7 +86,6 @@ struct tWipeOutHit {
 #endif
 
 #ifdef SKIP_ASM
-t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
 #endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", gainFocus__14cWipeOutMotioni);
@@ -830,7 +826,6 @@ void cWipeOutRecoverMotion::writeToReplayFrame(cBxReplayFrame* frame)
 }
 #endif
 
-
 INCLUDE_ASM("ai/motion/wipeoutmotion", readFromReplayFrame__21cWipeOutRecoverMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
 // Reads its state back from a frame of the replay.
@@ -843,7 +838,6 @@ void cWipeOutRecoverMotion::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", _GLOBAL_$I$gainFocus__14cWipeOutMotioni);
-
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", addMomentum__10cRigidBodyRC8t4Vector);
 #ifdef SKIP_ASM
@@ -877,7 +871,6 @@ extern "C" tquat& wipeOutMotionSetQuat(tquat& q, float w, float x, float y, floa
 }
 #endif
 
-
 INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C58);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line: an empty constructor.
@@ -886,7 +879,6 @@ extern "C" void* func_00145C58(void* self)
     return self;
 }
 #endif
-
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionScaleVector);
 #ifdef SKIP_ASM
@@ -897,7 +889,6 @@ extern "C" t4Vector wipeOutMotionScaleVector(const t4Vector& a, float scale)
 }
 #endif
 
-
 INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C90);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line: an empty constructor.
@@ -906,7 +897,6 @@ extern "C" void* func_00145C90(void* self)
     return self;
 }
 #endif
-
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionAddVector);
 #ifdef SKIP_ASM

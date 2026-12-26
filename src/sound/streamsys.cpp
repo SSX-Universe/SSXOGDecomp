@@ -6,12 +6,9 @@
 #include "string.h"
 #include "sound/sndplayopts.h"
 #include "sound/streamsys.h"
+#include "filesys_internal.h"
 
 // The sound library and the file library.
-extern "C" {
-void* FILE_loadbigheader(const char* name, int flags);
-int BIG_locateentry(void* header, const char* name, int index, int* offset, int* size);
-}
 
 INCLUDE_ASM("sound/streamsys", streamPrintNothing__FPce);
 #ifdef SKIP_ASM

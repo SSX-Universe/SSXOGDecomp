@@ -7,12 +7,8 @@
 #include "filesys_internal.h"
 #include "realthread.h"
 #include "string.h"
+#include "realmem.h"
 
-extern "C" {
-int libc__strlen__FPCc(const char* text); // strlen
-char* libc__strchr(const char* text, int ch);
-}
-extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #endif
 
 #ifdef SKIP_ASM
@@ -22,16 +18,11 @@ extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #include "filesys_internal.h"
 
 extern int gHostReadPos; // and where its read position is
-extern int gNoDiscFileSystem; // nonzero: no disc file system
 extern const char* kDiscPrefix; // "cd:"
 extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
 int sceRead(int fd, void* data, int size);
-char* libc__strncpy(char* dest, const char* src, int n); // strncpy
-void* REAL__MEM_alloc(const char* name, int size, int flags);
-void REAL__MEM_free(void* block);
-int MEM_size(void* block); // an allocated block's size
 int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int FILESYS_overhead(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
@@ -366,7 +357,7 @@ void FILESYS_setcurrentpath(const char* path)
     libc__strcpy_newlib_(currentdirectory, path);
     unsigned char* current = reinterpret_cast<unsigned char*>(currentdirectory);
     if (current[0x3F] == 0) {
-        int end = libc__strlen__FPCc(currentdirectory);
+        int end = libc__strlen(currentdirectory);
         if (end > 0 && current[end - 1] != '/') {
             libc__strcat(currentdirectory, "/");
         }

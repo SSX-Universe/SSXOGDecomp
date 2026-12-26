@@ -367,4 +367,7 @@ public:
     /* 0x5DA4 */ tReplayCacheSave* WriteCacheSave; // the cache header to save next (SSX 3 name)
 };
 
+class cReplayCache;
+extern "C" void resetReplayCache(cReplayCache* cache);
+
 #endif /* REPLAY_REPLAY_H */

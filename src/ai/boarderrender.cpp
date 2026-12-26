@@ -82,10 +82,11 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "main/game.h"
 #include "world/coursedata.h"
 #include "render/bxshadow.h"
+#include "animation/boardermodel.h"
+#include "object/animobject.h"
+#include "render/boardtrail.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
-void setLightMats(tLightMats* mats, const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& d,
-                   const t4Vector& e, const t4Vector& f, const t4Vector& g);
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
@@ -2266,9 +2267,7 @@ static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
 
 // Draws a trail's ribbon with its newest matrix (render/boardtrail).
-void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (animation/boardermodel).
-void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()

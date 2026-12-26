@@ -1,4 +1,7 @@
 #include "common.h"
+#include "filesys_internal.h"
+#include "realmem.h"
+#include "string.h"
 
 #ifdef SKIP_ASM
 // The parameters of a synchronous load (SSX 3's name). Size 0x10.
@@ -9,27 +12,10 @@ struct FILEREQUEST {
     /* 0xC */ int abortflag;
 };
 
-extern int sync_priority; // the priority the synchronous calls queue their operations with (SSX 3's sync_priority)
 extern void* (*gFileLoadFilter)(void* data, const char* name, int flags); // what a loaded file is passed through, if set
 
 extern "C" {
-void* REAL__MEM_alloc(const char* name, int size, int flags);
-void REAL__MEM_free(void* block);
-void MEM_copy(void* dest, const void* src, int size);
-int BIG_typeofheader(const void* data);
-int BIG_sizeofheader(const void* data);
-int FILESYS_opensync(const char* name, int mode, int priority, int* handle);
-int FILESYS_readsync(int handle, int offset, void* data, int size, int priority);
-int FILESYS_closesync(int handle, int priority);
-int FILESYS_sizesync(int handle, int priority);
-int FILESYS_existssync(const char* name, int priority);
 int returnZero(const char* name);
-int FILESYS_atomic(int (*atom)(int priority, void* data), int a1, int priority, void* data);
-int filesizeatom(int priority, void* data);
-int loadfileatatom(int priority, void* data);
-int scatterloadatom(int priority, void* data);
-int loadfileatom(int priority, void* data);
-int loadbigheaderatom(int priority, void* data);
 }
 #endif
 

@@ -3,8 +3,7 @@
 #include "math/eamath.h"
 #include "math/matrix3.h"
 #include "bxassert.h"
-
-bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float tolerance);
+#include "intersect/tree.h"
 
 INCLUDE_ASM("intersect/worldline", __10cWorldLineRC8t4VectorT1f13tIntPrecision);
 #ifdef SKIP_ASM

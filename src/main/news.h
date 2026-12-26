@@ -39,4 +39,7 @@ struct tNewRecord {
 };
 extern tNewRecord gNewRecords[5];
 
+int getShowoffMedal(int value, int track); // main/raceprogress
+int getRaceMedal(int value);
+
 #endif /* MAIN_NEWS_H */

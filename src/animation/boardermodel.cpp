@@ -11,6 +11,7 @@
 #include "math/eamath.h"
 #include "animation/mdfmembank.h"
 #include "animation/sequencenode.h"
+#include "filesys_internal.h"
 
 inline void* operator new(unsigned int, void* place) { return place; }
 extern "C" {
@@ -65,7 +66,6 @@ void poseChildBones(cBoarderModelPart* item, int parent, const tDrawMatrix* pare
 void poseRiderBones(cBoarderModelPart*, const t4Matrix*, const t4Vector*, const t4Vector*);
 void solveTwoBoneIK(cBoarderModelPart* item, int upper, int lower, int end, const t4Vector* target,
                    tDrawMatrix* matrices);
-void* FILE_loadpack(const char*, int);
 }
 #include "realmem.h"
 

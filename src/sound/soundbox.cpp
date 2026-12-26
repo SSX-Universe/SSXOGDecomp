@@ -9,16 +9,15 @@
 #include "sound/asyncsys.h"
 #include "sound/soundbox.h"
 #include "world/coursedata.h"
+#include "filesys.h"
+#include "filesys_internal.h"
 
-unsigned int libc__strlen(const char* string);
 struct tUnknown1650F8 {
     tUnknown1650F8();
     void func_00165140();
 };
 static inline int courseWidth() { return gCourseData.Header ? gCourseData.Header->GroupsWide : 0; }
 static inline int courseHeight() { return gCourseData.Header ? gCourseData.Header->GroupsHigh : 0; }
-extern "C" int FILE_exists(const char* name);
-extern "C" void* FILE_loadpack(const char* name, int flags);
 #endif
 
 INCLUDE_ASM("sound/soundbox", __14tUnknown1650F8);
@@ -291,7 +290,7 @@ INCLUDE_ASM("sound/soundbox", setName__13tSoundBoxGridPCc);
 // by their place among its functions and by the name's, the last 0x40 bytes of a grid.
 int tSoundBoxGrid::setName(const char* name)
 {
-    if (libc__strlen(name) >= 0x40) {
+    if (static_cast<unsigned int>(libc__strlen(name)) >= 0x40) {
         return 0;
     }
     libc__strcpy_newlib_(Name, name);

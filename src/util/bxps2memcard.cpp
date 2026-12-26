@@ -8,19 +8,12 @@
 #include "realmem.h"
 #include "string.h"
 #include "util/bxps2memcard.h"
+#include "render/font.h"
+#include "stdio.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 class cTextTable;
-
-extern "C" {
-int sprintf(char* out, const char* format, ...); // libc
-}
-int libc__strlen(const char* text); // the length of a text
-int textLength(const unsigned short* text); // the length of a 16-bit text
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
-unsigned short* widenText(unsigned short* out, const char* text); // widens a string
-void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
-const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 // What the last sceMcGetInfo returned (the card's type, free space and format flag) and the result of the last
 // libmc call. Tricky's D_00345F4C, D_00345F50, D_00345F58 and D_00345F54.

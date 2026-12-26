@@ -55,5 +55,8 @@ public:
     static cLightMan* TheLightMan; // set by the constructor
 };
 
+struct t4Matrix;
+void clearLightMats(tLightMats* mats); // render/lightman
+void turnLightMats(tLightMats* mats, const t4Matrix* transform); // turns the directions into the model's space
 
 #endif /* RENDER_LIGHTMAN_H */

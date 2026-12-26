@@ -2,14 +2,10 @@
 #include "path/pathsys.h"
 #include "realmem.h"
 #include "bxassert.h"
+#include "filesys_internal.h"
 
 // In this game loadPaths reads both kinds of path itself (SSX Tricky has loadTrackPaths and loadAIPaths), the path
 // data is read in place (no pathREAD functions) and there is no static initialiser.
-
-extern "C" {
-// Loads a file into a new block (SSX Tricky's FILE_loadpack?).
-void* FILE_loadpack(const char* name, int memFlags);
-}
 
 INCLUDE_ASM("path/pathsys", loadPaths__8cPathSysPCc);
 #ifdef SKIP_ASM

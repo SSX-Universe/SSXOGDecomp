@@ -51,4 +51,7 @@ public:
     /* 0x04 */ tFenceMesh* Meshes;
 };
 
+class cGame;
+void renderGame(cGame* game);
+
 #endif /* OBJECT_OBJNODES_H */

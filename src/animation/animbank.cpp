@@ -22,13 +22,9 @@ cAnimBankMan gAnimBankMan;
 
 extern "C" void collectClipEvents(tSequenceEvents* flags, tSequenceAnim* clip, float from, float to);
 
-extern cGameData gGameData;
-
 class cBxReplayFrame;
 
-extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern "C" void freeClipTree(tSequenceAnim* self);
-extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
 extern int D_002BBD98[] asm("_vt$13cSkelSequence"), D_002AC230[] asm("_vt$16cBoarderSequence");
 extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
 #endif
@@ -763,7 +759,8 @@ extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOu
         char* next = data + state->Frames->FrameSize * (frame + 1);
         float t = time - static_cast<float>(frame);
         MEM_copy(state->BlendedJoints, root, count * 6);
-        blendAngleList(state->BlendedJoints, next + 0xC, state->Frames->JointCount, t);
+        blendAngleList(reinterpret_cast<tAngleSet*>(state->BlendedJoints), reinterpret_cast<tAngleSet*>(next + 0xC),
+                       state->Frames->JointCount, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector* to = reinterpret_cast<t3Vector*>(next);
         t3Vector position = (*to - *from) * t + *from;

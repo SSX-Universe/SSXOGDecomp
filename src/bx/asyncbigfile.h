@@ -24,4 +24,6 @@ public:
     /* 0x88 */ int Handle;
 };
 
+void clearAsyncBigFileRequests();
+
 #endif /* BX_ASYNCBIGFILE_H */

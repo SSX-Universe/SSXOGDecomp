@@ -5,10 +5,9 @@
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
 #include "sound/asyncsys.h"
+#include "camera/bxcamera.h"
+#include "camera/camcontrol.h"
 
-float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
-extern void* gpTrackCameraFile; // the course's camera file and the common one
-extern void* gpCommonCameraFile;
 #endif
 
 INCLUDE_ASM("camera/campath", __7CamPathPCcPPvT2);
@@ -265,19 +264,15 @@ tCamShot CamPath::update(tCamTarget* targets, int* ended)
 
 INCLUDE_ASM("camera/campath", _GLOBAL_$I$__7CamPathPCcPPvT2);
 
-
 INCLUDE_ASM("camera/campath", _$_7CamPath);
-
 
 // No C++: this file's copy of ~CamCamera, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/campath", func_00163360);
 // compiled as: _$_9CamCamera
 
-
 // No C++: this file's copy of ~cOfflineObject, whose name another address has, so the compiled one can't be paired with it.
 INCLUDE_ASM("camera/campath", func_00163368);
 // compiled as: _$_14cOfflineObject
-
 
 INCLUDE_ASM("camera/campath", camPathDot);
 #ifdef SKIP_ASM

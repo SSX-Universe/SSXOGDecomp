@@ -9,7 +9,10 @@
 #include "fe/fe3dscreen.h"
 #include "fe/fe3dmodule.h"
 #include "main/gametable.h"
-extern cGameData gGameData;
+#include "fe/fe3dmcoverlay.h"
+#include "realmem.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 #include "bxassert.h"
 #include "util/bxps2memcard.h"
 #include "ui/textblock.h"
@@ -17,7 +20,6 @@ extern cGameData gGameData;
 #include "bx/appman.h"
 #include "main/textids.h"
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 extern "C" {
 void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, float scale,
                    float height, int a, int b, int c);
@@ -27,12 +29,8 @@ void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles, int count,
 void drawCardTitle(cFE3DMCOverlay* overlay);
 void drawFileSelectionBar(int x, int y, int width, int height);
 }
-int textLength(const unsigned short* text);
-extern float gPulseColour[];
-extern "C" int MEM_checksum(const void* data, int size);
 extern char* gReplaySaveBuffer[] asm("D_0027BEF4"); // gGameData.ReplayBuffer, by its own address as retail loads it
 static inline bool stateIs(int state, int value) { return state == value; }
-void getCardStatus(cPS2MemCard* card, unsigned short* out);
 #endif
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);

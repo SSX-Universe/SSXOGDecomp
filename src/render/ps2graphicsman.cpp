@@ -14,18 +14,20 @@
 #include "render/ps2intc.h"
 #include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
+#include "fe/fe3dcharselscreen.h"
+#include "math/quat.h"
+#include "render/dmautil.h"
+#include "render/ps2graphicsman.h"
+#include "stdio.h"
 
 extern "C" {
 void DisableDmac(int cause);
 void RemoveDmacHandler(int channel, int id);
 void BuildFlarePacket(class cPS2GraphicsMan* graphics);
 void sceVu0MulMatrix(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
-int sprintf(char* out, const char* format, ...);
 void sceGsResetGraph(short resetMode, short interlace, short outputMode, short fieldMode);
 }
-void movieFlipDisplayBuffers(cPS2GraphicsMan* graphics, int flag); // flips the pages
 extern "C" int sceGsSyncPath(int mode, int flag);
-void sendGifDma(void* packet, int count, int channel);
 static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
 static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
 extern "C" short* sceGsGetGParam(); // the readback's two GS packets
@@ -38,10 +40,8 @@ void sceGsResetPath();
 void sceDmaReset(int flag);
 int AddDmacHandler2(int channel, int (*handler)(int, void*, void*), int next, void* arg);
 void EnableDmac(int channel);
-void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
 int RenderThreadEntry(void* arg);
-void sendGifChain(void* packet, int channel);         // sends a packet by DMA
 
 extern int gScreenWidth; // the screen's width and height
 extern int gScreenHeight;
@@ -2726,8 +2726,6 @@ static inline unsigned long flareVertex(float x, float y)
 
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view);
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics);
-float fCos(float angle); // cosine
-float fSin(float angle); // sine
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__15cPS2GraphicsMan);

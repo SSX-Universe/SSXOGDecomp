@@ -26,4 +26,6 @@ public:
     /* 0xD0 */ tSphTreeInfo staticInfo;
 };
 
+void assertTrue(bool);
+
 #endif /* INTERSECT_BXTREE_H */

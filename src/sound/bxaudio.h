@@ -365,4 +365,6 @@ inline void cBXAudio::FreeBoardPrograms()
     }
 }
 
+extern float gMusicVolumeScale; // the music volume scale
+
 #endif /* SOUND_BXAUDIO_H */

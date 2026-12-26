@@ -2,21 +2,11 @@
 
 #ifdef SKIP_ASM
 #include "filesys_state.h"
-
+#include "filesys_internal.h"
+#include "string.h"
+#include "synctask.h"
 
 extern "C" {
-int libc__strncmp(const char* a, const char* b, int count);
-char* libc__strchr(const char* text, int ch);
-char* libc__strcat(char* dest, const char* src);
-int sceOpen(const char* name, int flags);
-int sceClose(int fd);
-int sceLseek(int fd, int offset, int whence);
-int sceWrite(int fd, const void* data, int size);
-void FILESYS_setcurrentpath(const char* path);
-void FILESYS_getcurrentpath(void);
-int FILEDEV_readexec(void);
-void SYNCTASK_add(int (*func)(void), int interval, int delay);
-void iFILESYS_CommandCompleteCallback(int ok);
 int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
 int startDiscFileRead__FiPcii(int handle, char* data, int offset, int size);
 int getDiscFileInfo__FiPcPi(int handle, char* a1, int* a2);
@@ -33,9 +23,9 @@ extern "C" void FILE_setcurrentpath(const char* path)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILE_getcurrentpath);
 #ifdef SKIP_ASM
-extern "C" void FILE_getcurrentpath(void)
+extern "C" void FILE_getcurrentpath(char* dest)
 {
-    FILESYS_getcurrentpath();
+    FILESYS_getcurrentpath(dest);
 }
 #endif
 

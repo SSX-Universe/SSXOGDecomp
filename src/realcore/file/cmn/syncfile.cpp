@@ -1,4 +1,9 @@
 #include "common.h"
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "filesys_state.h"
+#include "memclass.h"
+#include "realmem.h"
 
 #ifdef SKIP_ASM
 // A transfer syncblockio runs in blocks; the completion callback updates it. Size 0x24. The names are EA's
@@ -15,26 +20,10 @@ struct SYNC_TRANSFER_OP {
     /* 0x20 */ int fileop; // the operation in flight, or 0
 };
 
-extern int gDefaultBlockName; // the name of MEM_allocsize's blocks
-extern int mb_default; // the default memory flags
+extern const char* gDefaultBlockName; // the name of MEM_allocsize's blocks
 
 extern "C" {
-int BIG_locateentryz(void* a0, void* a1, void* a2, void* a3);
-unsigned int getm(const void* data, int bytes);
-int FILESYS_open(const char* name, int mode, int priority, void* userdata);          // FILESYS_open
-int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata); // read
-int FILESYS_write(int handle, int offset, void* data, int size, int priority, void* userdata); // write
-int FILESYS_size(int handle, int priority, void* userdata);                          // size
-int FILESYS_addbig(const char* name, int a1, int priority, void* userdata);            // addbig
-int FILESYS_delbig(int handle, int priority, void* userdata);                          // delbig
 int returnZero(int a0, int a1, int a2, void* userdata);                            // always 0 here
-int FILESYS_close(int handle, int priority, void* userdata);
-int FILESYS_exists(const char* name, int priority, void* userdata);
-int FILESYS_opstatus(int op);
-int FILESYS_completeop(int op);
-int FILESYS_waitop(int op);
-void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
-void* REAL__MEM_alloc(int name, int size, int flags);
 void synctransfercallback(int op, int status, void* userdata);
 }
 #endif
@@ -274,5 +263,5 @@ extern "C" void* MEM_allocsize(int size)
 #endif
 
 #ifdef SKIP_ASM
-int gDefaultBlockName = 0;
+const char* gDefaultBlockName = 0;
 #endif

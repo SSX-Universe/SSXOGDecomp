@@ -14,8 +14,6 @@ extern const int kShadowBoardCorners[4];
 
 #define FLOAT_MAX 3.40282347e+38f
 
-extern tRaceRoster gRoster;
-
 // The operators below are SSX 3's (t3vect's in the PSP build); retail has them in line here.
 static inline t3Vector operator-(const t3Vector& v) { return t3Vector(-v.Vector.X, -v.Vector.Y, -v.Vector.Z); }
 
@@ -283,7 +281,6 @@ t3Vector shadowDivideVector(const t3Vector& v, float divisor)
     return t3Vector(v.Vector.X / divisor, v.Vector.Y / divisor, v.Vector.Z / divisor);
 }
 #endif
-
 
 INCLUDE_ASM("render/bxshadow", shadowDotProduct__FRC8t3VectorT0);
 #ifdef SKIP_ASM

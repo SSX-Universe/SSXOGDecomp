@@ -9,6 +9,11 @@
 #include "ssort.h"
 #include "memfill.h"
 #include "sound/bxaudio.h"
+#include "realmem.h"
+#include "stdio.h"
+#include "stdlib.h"
+#include "string.h"
+#include "ustr.h"
 
 // Descriptive names: when a tip is shown, by the player's rank and the mode.
 enum tTipMask {
@@ -32,13 +37,9 @@ struct tAudioVolumes {
 };
 
 extern tTip gTips[70];
-extern "C" int sprintf(char* out, const char* format, ...);
 tRecordEntry* addEntry(struct tRecordTable* part, int value, const struct tRecordEntry* source);
 extern int D_002C4680;
-extern "C" int MEM_checksum(const void* data, int size);
-int libc__strlen(const char* text);
 int compareTips(const tTip* first, const tTip* second);
-extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 #include "ai/ai.h"
 #include "ai/boarder.h"
 #include "bx/appman.h"
@@ -51,10 +52,6 @@ extern "C" void qsort(void* base, int count, int size, int (*compare)(const void
 #include "ui/overlaycolours.h"
 
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-
-extern int gCheatUnlockAll; // a flag that unlocks everything
-extern int gMaxStats;
 
 cGameData gGameData;
 
@@ -975,7 +972,6 @@ tRiderProgress* cGameData::getProgress(int player)
 INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
 
-extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 struct tTrickBookEntry { // fe/fe3dflipbookscreen's tFE3DTrickName
     /* 0x0 */ const char* Name;
     /* 0x4 */ int Kind;

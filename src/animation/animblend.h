@@ -71,4 +71,8 @@ struct tBlendedPose {
 // Adds a sequence to a pose with its weight; one that only moves some of the joints is kept for applyBlend.
 extern "C" void addAnimToPose(tBlendedPose* pose, cSkelSequence* sequence);
 
+// Blends one list of angles towards another (animation/animblend; tAngleSet is defined there).
+struct tAngleSet;
+extern "C" void blendAngleList(tAngleSet* angles, tAngleSet* targets, int count, float amount);
+
 #endif

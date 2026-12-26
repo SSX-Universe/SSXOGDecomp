@@ -12,15 +12,15 @@
 #include "sound/fileparser.h"
 #include "sound/bxaudio.h"
 #include "util/debugmenu.h"
+#include "main/gametable.h"
+#include "snd2.h"
+#include "sound/bankmonitor.h"
+#include "sound/soundcurve.h"
+#include "spch_internal.h"
+#include "stdio.h"
 
 // The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and SNDpitchbend its
 // SNDpitchbend.
-extern "C" {
-int SNDpitchbend(int handle, int bend);
-int SPCH_GetEventCount(int value); // (unnamed)
-int sprintf(char* out, const char* format, ...); // libc
-void* libc__memcpy(void* dest, const void* src, int size);
-}
 
 #include "main/gametable.h"
 #include "main/lessonman.h"
@@ -74,14 +74,8 @@ enum tSoundSurface {
     SOUND_SURFACE_GLASS = 8,
 };
 
-extern cGameData gGameData;
-
-extern float gSfxVolumeScale;
-extern float gMusicVolumeScale;
 extern int gWindFadesMusic;
 extern int gLastPunchSoundTick; // the tick of the last punch sound
-
-int interpolateSoundCurve(int curve, int value); // unnamed (sound/soundcurve): a value on one of the volume curves
 
 int GetSlipSpeed(cBoarder* rider);
 int GetDigForce(cBoarder* rider);

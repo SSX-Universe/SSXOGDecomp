@@ -11,12 +11,10 @@
 #include "ai/riderscore.h"
 #include "intersect/intersect.h"
 #include "sound/asyncsys.h"
+#include "intersect/pointqueries.h"
 
 #ifdef SKIP_ASM
 
-tquat slerp(const tquat& from, const tquat& to, float amount);
-extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
-                             tIntersectInfo* info);
 #endif
 
 #endif
@@ -180,7 +178,6 @@ void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("ai/motion/railslidemotion", _GLOBAL_$I$gainFocus__16cRailSlideMotioni);
-
 
 INCLUDE_ASM("ai/motion/railslidemotion", func_00141760__5tquatffff);
 #ifdef SKIP_ASM

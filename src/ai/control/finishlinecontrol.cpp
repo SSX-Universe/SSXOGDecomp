@@ -12,15 +12,14 @@
 #include "sound/asyncsys.h"
 #include "camera/camera.h"
 #include "ui/overlays.h"
+#include "bx/bxutil.h"
+#include "camera/camcontrol.h"
+#include "main/news.h"
 #endif
 
 #ifdef SKIP_ASM
-extern cGameData gGameData;
-extern int gReplayCameraRider;
-extern cBxCamera gReplayCamera;
 extern "C" void putAtDistance__8cBoarderffi(cBoarder* rider, float first, float second);
 extern "C" void playFinishHoldClip(cFinishLineControl* control);
-int getShowoffMedal(int value, int track);
 // Descriptive names.
 static inline tRaceRoster& getRace(cGameData& table) { return table.Roster; }
 static inline cReplay* getReplay()
@@ -36,7 +35,6 @@ int playBadFinishClip(cFinishLineControl& control, int rider);
 extern int kFinishClips[];
 extern int kRiderFinishClipMasks[];
 
-unsigned int _AIrand();
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isFinishWaitOver__18cFinishLineControl);

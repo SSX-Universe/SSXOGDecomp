@@ -2,9 +2,7 @@
 #include "intersect/worldsphere.h"
 #include "intersect/tree.h"
 #include "math/eamath.h"
-
-bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
-                     t4Vector& inorm, float& param);
+#include "intersect/treedef.h"
 
 // An empty variadic function that nothing calls (a debug print); the file's first function, as it follows the
 // previous file's tail inlines.

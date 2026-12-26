@@ -208,4 +208,9 @@ inline void tquat::getAngleAxis(float& angle, t4Vector& axis) const
     }
 }
 
+struct tquat;
+float fCos(float x); // the cosine
+tquat slerp(const tquat& from, const tquat& to, float t);
+extern "C" float fabsf(float);
+
 #endif /* MATH_QUAT_H */

@@ -490,4 +490,6 @@ inline cFont* cMenuItem::getFont()
     return f;
 }
 
+extern cMenuSys gMenuSystem;
+
 #endif /* UTIL_MENU_H */

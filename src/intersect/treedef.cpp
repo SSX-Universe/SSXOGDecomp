@@ -4,12 +4,9 @@
 #include "intersect/tree.h"
 #include "math/vector.h"
 #include "math/vu0micro.h"
-
-bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
-                     t4Vector& inorm, float& param);
+#include "intersect/treedef.h"
 
 // The eight starting axes (PSP name).
-extern const t4Vector gSphTreeAlignAxis[8];
 #endif
 
 INCLUDE_ASM("intersect/treedef", gIsPointInsideTri__FRC8t3VectorT0T0T0f);

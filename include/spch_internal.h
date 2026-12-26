@@ -109,4 +109,6 @@ int iSPCH_MakeSampleRequests(VoxSentence* sentence, int key, int first);
 int iSPCH_ChooseSentence(int* data);
 }
 
+extern "C" int iSPCH_GetBankNumber(VoxDat* bank);
+
 #endif

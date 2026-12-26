@@ -18,6 +18,12 @@
 #include "sound/bxaudio.h"
 #include "util/menu.h"
 #include "realmem.h"
+#include "camera/bxcamera.h"
+#include "camera/camcontrol.h"
+#include "main/gametable.h"
+#include "main/lessonman.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 // This file's copies of cScreenOverlay's inline functions, which the overlays without their own have in their tables.
 // Descriptive names for this class and the three below.
@@ -45,23 +51,14 @@ struct tReplayScreenCopy {
     char Unknown00[0x18];
     virtual ~tReplayScreenCopy();
 };
-extern "C" {
-void PopViewport(cGraphicsMan* manager);
-}
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern cPadCache gPadCache;
 // Descriptive name: the right stick's four ways.
 enum { kStickButtons = PAD_RJOY_UP | PAD_RJOY_DOWN | PAD_RJOY_LEFT | PAD_RJOY_RIGHT };
 #include "main/gametable.h"
-extern cGameData gGameData;
 extern "C" {
 void drawDialogue(void* menu, const unsigned short* title, const unsigned short** lines, int count, int selected,
                   int arg);
-int MEM_checksum(const void* data, int size);
 }
-void startReplayCamera(int on);
-void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
 // Descriptive name: the part of a picture's record this unit reads.
 struct tPictureSize {
     char Unknown00[8];
@@ -89,12 +86,8 @@ extern tHelpPicture kReplayHelpPictures[13];
 extern tHelpText kReplayHelpTexts[18];
 extern "C" {
 tPictureSize* getOverlayPicture(cScreenOverlay* overlay, int index);
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
 extern "C" void beginTimelineView(cReplayControlOverlay* overlay);
 }
-int getReplayCameraMode();
-void moveReplayCamera(int a, float b);
-void nextReplayCamera(int a);
 // Descriptive name: the pad of a player (cPlayer's input at 0x8A0 starts with it).
 // Views of the AI manager's players (ai/aimanager.h's cAI, which can't be included here) and of the replay.
 struct tAIPlayersView {
@@ -127,7 +120,6 @@ static inline cPadDevice* padOf(const void* player)
 {
     return **reinterpret_cast<cPadDevice** const*>(reinterpret_cast<const char*>(player) + 0x8A0);
 }
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
 #endif
 
 INCLUDE_ASM("ui/replayoverlay", __21cReplayControlOverlay);
@@ -1379,8 +1371,6 @@ INCLUDE_ASM("ui/replayoverlay", setState__14cReplayOverlayi);
 #ifdef SKIP_ASM
 // Changes the state (checked against the assembly). Leaving the replay, playing it, its menu, saving, or asking
 // whether to quit.
-void startFade();
-extern cMenuSys gMenuSystem;
 // Descriptive name: the camera the view at index follows (cGame's Views[index] at 0xA0).
 static inline cBxCamera* replayViewCamera(cGame* game, int index)
 {
@@ -1714,7 +1704,6 @@ void replaySetBlendMode(cGraphicsMan*, int value)
 
 INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void replayPopViewport(cGraphicsMan* graphics)
 {

@@ -22,6 +22,11 @@
 #include "ui/overlaytextcolours.h"
 #include <huff.h>
 #include <string.h>
+#include "bx/bxutil.h"
+#include "camera/bxcamera.h"
+#include "camera/camcontrol.h"
+#include "camera/camera.h"
+#include "main/gametable.h"
 
 // How a world instance is saved in a replay frame with its node: its id, its flags and whether the node drives it.
 struct tReplayRefRecord {
@@ -59,24 +64,13 @@ static inline int replayRiderIndex(cBoarder* rider)
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x390);
 }
-void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
-void setReplayCamera(float yaw, float pitch, float distance, float fieldOfView, int rider, int update);
-
 
 class cBxCamera;
-extern "C" void stopScript(cBxCamera* camera);
 
 // The buckets a replay frame restores node by node.
 extern const int kReplayBuckets[4];
-void saveAIRandom(cBxReplayFrame* data);
-void restoreAIRandom(cBxReplayFrame* data);
 
-void startReplayCamera(int on);
-void setReplayCameraMode(int value);
-int getReplayCameraMode();
 #include "main/gametable.h"
-extern cGameData gGameData;
-void startFade();
 extern "C" int countCmdBlocks(const cReplayCache* cache);
 extern "C" int getRecordingCmdBlock(const cReplayCache* cache);
 extern "C" tReplayCmdBlock* newContinuationCmdBlock(cReplayCache* cache, const tControlCmd& cmd);

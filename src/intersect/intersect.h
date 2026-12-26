@@ -49,4 +49,7 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
 // The first hit on an instance without a surface type, or -1.
 float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 
+bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
+float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
+
 #endif /* INTERSECT_INTERSECT_H */

@@ -13,6 +13,7 @@
 #include "ai/boarderhandler.h"
 #include "bx/bxutil.h"
 #include "main/gametable.h"
+#include "filesys_internal.h"
 
 // One of the models in the riders' files.
 struct tRiderModelFile {
@@ -42,13 +43,11 @@ static inline void setSlot(cBoarderModel* model, int index, int id)
     model->MeshParts[index] = id;
     model->PartMeshes[id] = index;
 }
-extern "C" void initAnimation(cBoarder* rider);
 
 // The parts of each body: the body itself, what the rider wears on it, and the gloves; then those of each head (the
 // hair or none, and the head).
 extern int kBodyModelParts[][NUM_LODS][3];
 extern int kHeadModelParts[36][NUM_LODS][2];
-extern "C" void* FILE_loadpack(const char* name, int flags);
 // The files of each body, head, suit, head's textures and board; of the first two the front end's, then a race's.
 extern const char* kBodyModelFiles[][2];
 extern const char* kHeadModelFiles[][2];

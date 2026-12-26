@@ -27,14 +27,11 @@ inline void* operator new(unsigned int, void* place) { return place; }
 #include "ui/overlayman.h"
 #include "bxassert.h"
 #include "path/pathsys.h"
-extern cPathSys gPaths;
+#include "ai/boardersound.h"
+#include "main/gametable.h"
 #include "path/pathsys.h"
 
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 static inline int getMode() { return gRoster.Mode; }
-
-extern cGameData gGameData;
-cBxCamera* getCamera(int index);
 
 #include "ui/overlaytextcolours.h"
 #include "render/graphicsman.h"
@@ -92,8 +89,6 @@ static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surfac
     return &table->SurfData[surface];
 }
 
-extern int kTrickInputs[][3][15];
-extern "C" void startNearbyEmitters(cBoarder* rider);
 #endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);

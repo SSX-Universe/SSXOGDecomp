@@ -111,4 +111,14 @@ public:
     /* 0x0C */ cScreenOverlay* Items[kNumOverlays];
 };
 
+struct tARGB;
+extern "C" void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width,
+                            float height);
+extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines,
+                               int count, int selected, int picture, float x, float y);
+void formatTime(int time, unsigned short* out); // ui/overlayman
+void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
+extern "C" void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
+                           float height, float drop);
+
 #endif /* UI_OVERLAYMAN_H */

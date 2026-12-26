@@ -22,20 +22,19 @@
 #include "object/railmannode.h"
 #include "intersect/bxtree.h"
 #include "ai/riderscore.h"
+#include "ai/ridermetrix.h"
+#include "bx/bxutil.h"
+#include "intersect/pointqueries.h"
+#include "main/gametable.h"
+#include "object/scriptnode.h"
 
-extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
-                             tIntersectInfo* info);
-extern "C" float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe);
 // The tick of the race, from the AI manager (the game asked with its check).
 static inline int getTick() { return gApplication.getGame()->AI->Tick; }
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
-void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 static inline float clampTurn(float value, float low, float high)
 {
     return value < low ? low : (high < value ? high : value);
 }
 extern float kBumpSpins[5];
-unsigned int _AIrand();
 
 #endif
 

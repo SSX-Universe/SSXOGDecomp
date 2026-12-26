@@ -47,4 +47,16 @@ float fmodf(float x, float y); // fmodf
 }
 #endif
 
+extern "C" int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
+extern "C" int SNDGRAPH_destroy(int index);
+extern "C" void SNDI_mixervoicedone(int voice);
+extern "C" int SNDpitchbend(int handle, int bend);
+extern "C" int SNDGRAPH_getstream(int index);
+extern "C" int SNDGRAPH_jump(int index, int node, int mode);
+extern "C" int SNDGRAPH_gotokey(int index, int key);
+extern "C" int SNDGRAPH_setkey(int index, int key);
+extern "C" int SNDGRAPH_setleadtime(int index, int leadtime);
+extern "C" int SNDGRAPH_getplayingnode(int index, int* out);
+extern "C" int SNDGRAPH_overhead(int requests, int packets);
+
 #endif /* SND2_H */

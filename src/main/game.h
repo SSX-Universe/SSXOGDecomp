@@ -217,4 +217,6 @@ public:
     /* 0x2A0 */ cDebugMenu* DebugMenu; // descriptive name
 };
 
+cBxCamera* getCamera(int index);
+
 #endif /* MAIN_GAME_H */

@@ -219,4 +219,6 @@ public:
     /* 0x858C */ int mWipeoutSlideHandle; // unchecked; descriptive name
 };
 
+extern "C" void initAnimation(cBoarder* rider);
+
 #endif /* AI_BOARDER_H */

@@ -147,4 +147,6 @@ public:
     /* 0x329C0 */ cBankMonitorInstance mBankMonitorInstance[64]; // ends at 0x351C0
 };
 
+extern float gSfxVolumeScale;
+
 #endif /* SOUND_BANKMONITOR_H */

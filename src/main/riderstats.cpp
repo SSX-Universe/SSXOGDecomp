@@ -6,8 +6,7 @@
 #include "realmem.h"
 #include "string.h"
 #include "math/eamath.h"
-
-extern cGameData gGameData;
+#include "stdlib.h"
 
 // What a rider wears: the files its model and textures are loaded from (descriptive names).
 struct tRiderEquipment {
@@ -29,16 +28,11 @@ extern tStatAbilities kStatAverages[4];
 static tRiderEquipment gSpecialBoardEquipment[24][8];
 static tRiderEquipment gOutfitEquipment[24][4];
 static int gBoardTextures[8][11];
-extern int gRidersWalk;
-extern int gUnusedRiderFlag;
-extern int gMaxStats;
-extern int gCheatBoard;
 extern int gCheatCharacterA;
 extern int gCheatCharacterB;
 extern int gFillEquipment; // set until the tables are filled
 extern tBoardDef* gBoardsByName[8];
 extern tBoardDef* gBoardsByThreshold[8];
-extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 int compareByName(tBoardDef** first, tBoardDef** second);
 int compareByPoints(tBoardDef** first, tBoardDef** second);
 

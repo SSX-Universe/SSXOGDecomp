@@ -19,11 +19,12 @@
 #include "math/eamath.h"
 #include "ai/boardercmd.h"
 #include "ui/overlayman.h"
+#include "main/gametable.h"
+#include "math/quat.h"
 
 class cBoarder;
 
 // The words of the rider's roster entry that pick his buttons (descriptive name).
-extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
 
 // Descriptive name: the control and the command of one frame, for whoever asks the rider for them.
 struct tPadRecord {
@@ -40,8 +41,6 @@ static inline cReplay* getReplay()
     ASSERT(game != 0);
     return replay;
 }
-
-float fCos(float angle); // the cosine
 
 #endif
 

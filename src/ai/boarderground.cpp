@@ -16,15 +16,14 @@
 #include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "world/coursedata.h"
+#include "ai/boarderground.h"
 
-t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 // Descriptive name: whether a rider can land on the surface.
 static inline bool isLandable(int surface)
 {
     return surface != 6 && surface != eST_Rock_Surface && surface != eST_Rock_WipeOut;
 }
-float fCos(float angle); // the cosine
 
 // Descriptive names: a place and a velocity, or how fast the two change.
 struct tFlight {

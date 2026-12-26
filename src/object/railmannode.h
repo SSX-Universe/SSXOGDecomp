@@ -827,4 +827,7 @@ public:
     /* 0x30 */ tNodeEffect Effect;
 };
 
+struct t4Vector;
+t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
+
 #endif /* OBJECT_RAILMANNODE_H */

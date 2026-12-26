@@ -18,8 +18,6 @@ struct tPadButtonName {
 extern tPadButtonName kPadButtonNames[49];
 
 // C string functions (unnamed).
-int libc__strlen(const char* text);
-extern "C" int libc__strncmp(const char* a, const char* b, int length);
 
 INCLUDE_ASM("input/input", setDefaults);
 #ifdef SKIP_ASM

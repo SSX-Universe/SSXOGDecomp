@@ -9,6 +9,18 @@
 #include "stdarg.h"
 #include "string.h"
 #include "sound/asyncsys.h"
+#include "bx/bxutil.h"
+#include "cdvd_internal.h"
+#include "eekernel.h"
+#include "filesys_internal.h"
+#include "filesys_state.h"
+#include "realmem.h"
+#include "realthread.h"
+#include "render/graphicsinit.h"
+#include "sifrpc.h"
+#include "sound/bxaudio.h"
+#include "stdio.h"
+#include "stdlib.h"
 
 // The program's start on the PlayStation 2 (SSX Tricky's bx/ps2main): the stack and heap check, the loading of
 // the I/O processor's modules, the set-up of the libraries, and main. The execution manager is not in this file.
@@ -30,7 +42,6 @@ extern unsigned int* gPreHeapStart;
 extern unsigned int* gPostHeapStart;
 extern unsigned int* gPostHeapEnd;
 extern void (*gAbortHandler)(const char* format, ...); // the library's abort handler
-extern int gNoDiscFileSystem;
 extern const char* gAbortFile; // where an abort was raised: the file and the line, when known
 extern int gAbortLine;
 
@@ -42,33 +53,17 @@ void initLibraries();
 void runApplication(char* path);
 void bxShutdown();
 void bxInit();
-void BXsrand(unsigned int seed);
-void SSXAUDIO_Init();
-void SSXAUDIO_DeInit();
 
 extern "C" {
 // Not named yet, in units that are not split.
-void initGraphics(cGraphicsMan* graphics);
-void purgeGraphics(cGraphicsMan* graphics);
-void FILE_setcurrentpath(const char* path); // the file system's current path
-void FILESYS_init(int a, int b, int c);
-void MEM_initadr(void* start, int size); // the heap
-void REAL_exit();
-void THREAD_init(int value);
 void* sceDmaGetChan(int value); // the registers of a DMA channel
 void scePadInit(int value);
-void sceCdInit(int value);
 void sceCdReadClock(sceCdCLOCK* clock);
 void sceMcInit();
-int EndOfHeap(); // the end of the heap's memory
-void sceSifInitRpc(int value);
 void sceFsReset();
-int sceSifLoadModule(const char* path, int length, const char* arguments); // loads a module
 int sceSifSyncIop(); // whether the processor has restarted
 int sceSifRebootIop(const char* path); // restarts it with an image
 int libc__vprintf_(const char* format, va_list args);
-int libc__vsprintf(char* dest, const char* format, va_list args);
-void libc__free(void* block);
 }
 #endif
 

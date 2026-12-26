@@ -12,7 +12,8 @@
 #include "util/menu.h"
 #include "ui/overlaytextcolours.h"
 #include "sound/asyncsys.h"
-
+#include "camera/bxcamera.h"
+#include "camera/camfile.h"
 
 // The AI manager's rider count, as the camera uses it.
 struct tCamRidersView {
@@ -32,30 +33,18 @@ struct tCameraModeName {
 extern tCameraModeName kCameraModeNames[];
 
 // The camera files that are loaded: the track's and the common one.
-extern void* gpTrackCameraFile;
-extern void* gpCommonCameraFile;
 extern int gReplayCameraMode; // the replay camera's mode
-extern int gReplayCameraRider; // the rider it follows
-extern int gReplayCameraOn; // whether it is the only camera
 extern int gCameraFilesPending; // whether the camera files are still to be loaded
 extern int gNumPlayerCameras; // the players' cameras
 extern cBxCamera* gPlayerCameras[];
 extern CamAnimation gUnusedCamAnimations[8]; // of the riders a camera scene places
-extern cBxCamera gReplayCamera; // the replay camera
-extern tRaceRoster gRoster;
-extern cMenuSys gMenuSystem;
 
 extern "C" {
 void freeCameraFile(void** file); // frees a loaded file
-void loadCameraFile(void** file, const char* name);
 }
 
 void loadPendingCameraFiles();
 void loadCameraFiles();
-void setReplayCameraMode(int mode);
-void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
-void setReplayCamera(float yaw, float pitch, float distance, float fieldOfView, int rider, int update);
-float angleFromCentre(float angle, float centre);
 #endif
 
 INCLUDE_ASM("camera/camcontrol", __11cCamControli);

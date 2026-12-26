@@ -26,4 +26,7 @@ void USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list a
 void USTR_sprintf(unsigned short* dest, const unsigned short* format, ...);
 }
 
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
+
 #endif

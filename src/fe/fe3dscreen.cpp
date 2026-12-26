@@ -11,8 +11,13 @@
 #include "render/graphicsman.h"
 #include "bxassert.h"
 #include "render/2drender.h"
+#include "fe/fe3dcharselscreen.h"
+#include "input/padcache.h"
+#include "math/quat.h"
+#include "object/animobject.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 extern int gEntryIcons[];
-extern float gPulseColour[];
 #include "main/memcard.h"
 #include "main/textids.h"
 #include "bx/appman.h"
@@ -27,38 +32,18 @@ extern int gWasXShown;
 extern int gWasSquareShown;
 extern int gWasTriangleShown;
 int getPairedObject(int id);
-void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
-void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
-float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-int textLength(const unsigned short* text);
-void blankForMovie();
-void playMovie(const char* name);
-void restoreAfterMovie();
-float fCos(float angle);
-float fSin(float angle);
 #include "ui/textblock.h"
 #include "input/padcache.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "render/ps2graphicsman.h"
 #include "world/coursedata.h"
-extern cPadCache gPadCache;
 extern int gSelectPrompt[];
 extern int gPreviousPrompt[];
 extern int gOptionsPrompt[];
 struct tInstanceRecord;
-void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
-                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
-                   const t4Vector& colour2);
-void copyText(unsigned short* to, const unsigned short* from);
-unsigned short* getUnquotedString(int id);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-bool isInTweenWindow(float x, float length, float rate);
 // In line, so that the constructor's call goes through the vtable.
 static inline void startScreen(cFE3DScreen* screen)
 {

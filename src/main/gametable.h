@@ -693,4 +693,15 @@ extern "C" int getCircuitRound(cGameData* table); // main/gamedata
 // The time of a rider who didn't finish; descriptive name.
 enum { kDidNotFinishTime = 50000 };
 
+extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
+extern cGameData gGameData;
+extern int kTrickInputs[][3][15]; // the button rows, by board kind and control layout
+extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
+extern int gCheatUnlockAll; // a flag that unlocks everything
+extern int gRidersWalk;
+extern int gUnusedRiderFlag;
+extern int gMaxStats;
+extern int gCheatBoard;
+extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
+
 #endif /* MAIN_GAMETABLE_H */

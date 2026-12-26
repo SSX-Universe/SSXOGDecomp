@@ -7,9 +7,9 @@
 #include "render/graphicsman.h"
 #include "object/railmannode.h" // the world models
 #include "shape.h"
+#include "memclass.h"
+#include "memfill.h"
 
-extern "C" int getm(const void* data, int bytes); // reads a big-endian number
-extern "C" void MEM_bcopy(const void* src, void* dest, int size);
 int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
 
 #endif

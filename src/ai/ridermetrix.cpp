@@ -11,11 +11,10 @@
 #include "ui/overlaycolours.h"
 
 #include <string.h>
+#include "ai/ridermetrix.h"
+#include "ai/trickname.h"
+#include "stdio.h"
 
-extern "C" {
-void gGenTrickName(char* text, const tTrickName* trick);
-float evLand(cRiderMetrix* scoring, int railslideMode, int isFakie, int isPipe);
-}
 // The parts of a trick's name, by the fields of tTrickNameDef.
 extern const char* gStrTrickNameTakeoff[];
 extern const char* gStrTrickNameOrient[];
@@ -30,10 +29,7 @@ extern const char* gStrTrickNameRail[];
 extern const char* gStrTrickNameRailspin[];
 extern const char* gStrTrickNameGrab[];
 extern const char* gStrTrickNameTolate[2]; // sized: in small data, so addressed off gp
-extern int kRiderTrickIndex[];
-extern cGameData gGameData;
 extern tTrickName kTrickBooks[];
-extern "C" int sprintf(char* buffer, const char* format, ...);
 // The special tricks by the spin (which way and how far) and the flips; the second table for a steep take-off.
 extern unsigned char gKickerSpecial[][7][4];
 extern unsigned char gWallSpecial[][7][4];
@@ -64,9 +60,8 @@ extern "C" void checkTrickGoals(cRiderMetrix* scoring, const tTrickName* trick);
 INCLUDE_ASM("ai/ridermetrix", gGenTrickName);
 #ifdef SKIP_ASM
 // Writes a trick's name from the parts the tables give.
-void gGenTrickName(char* text, const tTrickName* trick)
+extern "C" void gGenTrickName(char* text, const tTrickNameDef* name)
 {
-    const tTrickNameDef* name = reinterpret_cast<const tTrickNameDef*>(trick);
     sprintf(text, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s", gStrTrickNameRail[name->rail], gStrTrickNameRailspin[name->railSpin], gStrTrickNameTakeoff[name->takeoff],
                   gStrTrickNameOrient[name->orient], gStrTrickNameSpin[name->spin], gStrTrickNameReps[name->reps], gStrTrickNameFlip[name->flip],
                   gStrTrickNameSpecial[name->special], gStrTrickNamePostspin[name->postSpin], gStrTrickNameGrab[name->grab],
@@ -902,7 +897,7 @@ INCLUDE_ASM("ai/ridermetrix", addTrick__12cRiderMetrixPC10tTrickNameb);
 void cRiderMetrix::addTrick(const tTrickName* trick, bool isRepeat)
 {
     Name = *trick;
-    gGenTrickName(Text, trick);
+    gGenTrickName(Text, reinterpret_cast<const tTrickNameDef*>(trick));
     if (isCommentedOn()) {
         if (isRepeat) {
             gpBXAudio->SayRepeatedTrick();
@@ -1167,7 +1162,7 @@ void cRiderMetrix::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x1A0);
     ASSERT(StateSize == 0x1A0);
-    gGenTrickName(Text, &Name);
+    gGenTrickName(Text, reinterpret_cast<const tTrickNameDef*>(&Name));
 }
 #endif
 

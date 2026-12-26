@@ -18,9 +18,7 @@
 // one file in this game.
 
 #ifdef SKIP_ASM
-extern tRaceRoster gRoster;
 
-float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 t4Vector intersectTransformVector(const t4Matrix& m, const t4Vector& v);
 #include "intersect/bxtree.h"
 
@@ -33,8 +31,6 @@ struct tCourseHit {
     /* 0x34 */ int Stype;
     /* 0x38 */ tInstanceId Inst;
 };
-
-
 
 // A node that gives its own transform: the controller node's last slot but one (its vtable has the slot as
 // getBounds, which here takes the matrix).

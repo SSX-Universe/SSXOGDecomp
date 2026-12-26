@@ -2,10 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "spch_internal.h"
+#include "sound/speechcallbacks.h"
 
-extern "C" {
-void spchFree(void* block);
-}
 #endif
 
 INCLUDE_ASM("lib/spch/spchinit", SPCH_Deinit);

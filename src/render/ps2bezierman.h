@@ -90,4 +90,7 @@ public:
     /* 0x5BC */ int mLmapStart;
 };
 
+class cCourseData;
+void renderPatches(cCourseData* course);
+
 #endif /* RENDER_PS2BEZIERMAN_H */

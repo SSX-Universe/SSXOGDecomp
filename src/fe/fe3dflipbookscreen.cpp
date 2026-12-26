@@ -10,14 +10,16 @@
 #include "object/counternode.h"
 #include "main/gametable.h"
 #include "input/padcache.h"
-extern cGameData gGameData;
+#include "main/lessonman.h"
+#include "math/quat.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 #include "bxassert.h"
 #include "realmem.h"
 #include "main/loadmodules.h"
 #include "render/2drender.h"
 extern int gLoadScreenEntries[];
 extern int gTrickMarkObjects[];
-extern int kRiderTrickIndex[];
 extern int gTrickPageTextureIds[];
 #include "sound/bxaudio.h"
 #include "render/font.h"
@@ -50,21 +52,10 @@ extern const char* kTrickBookPictures[];
 extern int gFlipbookHelp[];
 extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
-bool isInTweenWindow(float x, float length, float rate);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-float tweenFloat(float from, float to);
-float fSin(float angle);
-float fCos(float angle);
-unsigned short* getUnquotedString(int id);
 extern "C" {
-void USTR_copy(unsigned short* to, const unsigned short* from);
-int USTR_length(const unsigned short* text);
 void textShadowed__5cFontffPCce(cFont* font, float x, float y, const char* format, ...);
 void copyObjectTexture(cFE3DScreen* screen, int from, int to);
 void drawLoadingNotice(cFE3DCharFlipbookScreen* screen);
-void PopViewport(cGraphicsMan* manager);
 }
 #endif
 

@@ -2,8 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "spch_internal.h"
+#include "sound/speechcallbacks.h"
 
-extern "C" void* spchAlloc(const char* name, long size);
 #endif
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_InitBankMem);

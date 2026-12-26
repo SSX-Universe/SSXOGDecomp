@@ -1,7 +1,7 @@
 #include "common.h"
+#include "memclass.h"
 
 #ifdef SKIP_ASM
-extern "C" int getm(const void* data, int bytes); // a big-endian number
 #endif
 
 INCLUDE_ASM("realcore/codec/cmn/undxt", UNDXT_decode);

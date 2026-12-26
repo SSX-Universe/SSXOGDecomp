@@ -30,21 +30,22 @@
 #include "main/news.h"
 #include "main/textids.h"
 #include <string.h>
+#include "ai/boardersound.h"
+#include "ai/trickname.h"
+#include "fe/fe3dmcoverlay.h"
+#include "filesys_internal.h"
+#include "shape.h"
+#include "string.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
-extern cGameData gGameData;
-
-extern cPadCache gPadCache;
 extern float gResultsHeadingY;
 extern tBool gResultsText[];
 
 extern "C" {
-void* FILESYNC_loadfileadr(const char* file, int flags); // opens a shape file
-extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 // Gives the display its textures (unwritten; 0x1A3D20).
 void setupPictures(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
-void startNearbyEmitters(cBoarder* boarder);
-void lessonManSetViewportPerspective(cGraphicsMan* graphics, float a, float b, float c);
 }
 
 // Descriptive name (an inline of the original, inferred): the buttons newly pressed on a pad.
@@ -75,7 +76,6 @@ extern const unsigned short* gSaveBeforeExitText;
 extern const unsigned short* gAreYouSureText;
 extern tResultsColour gResultsColumnColours[];
 extern tResultsColour gResultsRowColours[];
-extern tRaceRoster gRoster;
 extern const unsigned short* gHUDDetailTexts[];
 extern const unsigned short* gHiScoreTitles[];
 extern const unsigned short* gHiScoreColumnTitles[];
@@ -87,7 +87,6 @@ extern const unsigned short* gUnlockedTextsPlural[];
 extern const unsigned short* gNameEntryButtonTexts[];
 extern char gNameEntryCharacters[];
 extern tResultsRider gResultsRiders[];
-extern "C" void libc__strncpy(char* dest, const char* src, int size);
 extern const int kNextRaceDescriptions[];
 extern const int kMedalPictures[3];   // the pictures of the three medals (descriptive names)
 extern const float kWinnerPictureX[6]; // and their places
@@ -96,11 +95,6 @@ extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int kGoalMedalPictures[];
 
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
-int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
 {
@@ -116,9 +110,6 @@ void drawPopLines(cScreenOverlay* overlay, tPopLine* lines, int flags, float x, 
 void animateBackdropPanel(cBackdropOverlay* overlay, int index);
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count,
                   int selected, int picture);
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
-                   float drop);
 }
 
 static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned short* label) // descriptive name
@@ -380,7 +371,6 @@ void cOverlayMan::setActivePad(int pad)
 #ifdef SKIP_ASM
 extern "C" void renderBackForView(cScreenOverlay* overlay);
 extern "C" void renderFrontForView(cScreenOverlay* overlay);
-extern "C" void PopViewport(cGraphicsMan* manager);
 #endif
 
 INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
@@ -545,7 +535,6 @@ INCLUDE_ASM("ui/overlayman", renderBackForView);
 #ifdef SKIP_ASM
 extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float width, float height);
 extern int gCoursePictures[];
-const unsigned short* getUnquotedString(int id);
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
 static inline void pushScreenView(cGraphicsMan& graphics)
 {
@@ -1657,7 +1646,6 @@ void cResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderFront__15cResultsOverlay);
 #ifdef SKIP_ASM
-extern "C" void drawLessonResults(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::renderFront()
 {
@@ -2578,8 +2566,6 @@ INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 extern const tPopLine kMedalPopLines[3]; // the medals' lines
 extern const tPopLine kPlaceWordPopLines[3];
 extern const tPopLine* kPlacePopLines[];
-int getShowoffMedal(int score, int track);
-int getRaceMedal(int place);
 void cPopFinishOverlay::updateOverlay()
 {
     if (gApplication.getGame()->OverlayMan->isGamePaused()) {
@@ -2987,7 +2973,6 @@ int cRaceResultsOverlay::addShowoffStats(tResultsRider* record, int row)
 INCLUDE_ASM("ui/overlayman", setupShowoffResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 struct tTrickName;
-extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 // Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::setupShowoffResults()
 {
@@ -3023,7 +3008,7 @@ void cRaceResultsOverlay::setupShowoffResults()
 
     for (i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
-                      reinterpret_cast<const tTrickName*>(results->Records[i].TrickName));
+                      reinterpret_cast<const tTrickNameDef*>(results->Records[i].TrickName));
     }
     cResultsOverlay::NumColumns = roster->NumPlayers * 4;
     copyText(gResultsTitle, text(kOvShowoffResults));
@@ -4180,7 +4165,6 @@ INCLUDE_ASM("ui/overlayman", renderBack__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
 // Draws the record screen: the table, the box under it with the buttons or the name being typed, and the cursor on
 // the letter chosen.
-int libc__strlen(const char* text);
 void cHiScoreRecordOverlay::renderBack()
 {
     drawResultsBackground();
@@ -4517,7 +4501,6 @@ void cSaveOverlay::drawCardWarning()
 
 INCLUDE_ASM("ui/overlayman", drawSaveScreen__12cSaveOverlay);
 #ifdef SKIP_ASM
-void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 void cSaveOverlay::drawSaveScreen()
 {

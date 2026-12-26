@@ -8,11 +8,11 @@
 #include "sound/musicsys.h"
 #include "sound/controller.h"
 #include "sound/soundsys.h"
+#include "sound/bxaudio.h"
+#include "stdio.h"
 
 // This game's unit has none of the PathFinder glue that opens Tricky's (pathxSND_play and the player table):
 // the music player is the sound library's own here, and the unit starts with cMusicStream.
-
-extern "C" int sprintf(char* out, const char* format, ...); // libc
 
 // The sound library and its music player (unnamed here). By their use: SNDGRAPH_getstream gives the stream of a
 // player (Tricky reads it from its player table), SNDSTRM_pitchmult is Tricky's SNDSTRM_pitchmult, SNDSTRM_vol
@@ -20,19 +20,9 @@ extern "C" int sprintf(char* out, const char* format, ...); // libc
 // SNDSTRM_requeststatus, SNDGRAPH_jump PATH_event, SNDGRAPH_getplayingnode PATH_status,
 // SNDGRAPH_destroy PATH_destroy, SNDGRAPH_play PATH_createstream and SNDGRAPH_overhead the memory a player needs.
 extern "C" {
-int SNDGRAPH_getstream(int player);
-int SNDGRAPH_jump(int player, int value, int flag);
-int SNDGRAPH_gotokey(int player, int value);
-int SNDGRAPH_setkey(int player, int value);
-int SNDGRAPH_setleadtime(int player, int value);
-int SNDGRAPH_getplayingnode(int player, void* status);
-int SNDGRAPH_destroy(int player);
-int SNDGRAPH_overhead(int requests, int packets);
 int SNDGRAPH_play(void* pathFile, const char* name, int arg2, SNDPLAYOPTS* opts, int requests, int packets,
                   void* buffer, int size);
 }
-
-extern float gMusicVolumeScale; // the music volume scale
 
 INCLUDE_ASM("sound/musicsys", __12cMusicStreamPCcT1P8cMonitorScPfi);
 #ifdef SKIP_ASM

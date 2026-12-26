@@ -751,4 +751,7 @@ public:
 int GSInterruptHandler(int cause, void* arg, void* addr);
 int DMAInterruptHandler(int channel, void* arg, void* addr);
 
+extern "C" void SetDisplayMode(cPS2GraphicsMan* graphics, int index); // sets the display mode
+extern "C" void clearFlareCounts(cPS2GraphicsMan* graphics);
+
 #endif /* RENDER_PS2GRAPHICSMAN_H */

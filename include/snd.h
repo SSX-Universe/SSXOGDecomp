@@ -104,7 +104,7 @@ int SNDMIDI_azimuth(int handle, int azimuth);
 #ifdef __cplusplus
 }
 
-int SNDSYSI_init(void* heap, int size, int flags); // starts the library on a heap
+extern "C" int SNDSYSI_init(void* heap, int size, int flags); // starts the library on a heap
 #endif
 
 #endif /* SND_H */

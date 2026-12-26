@@ -58,6 +58,6 @@ struct tTrickKeys {
     /* 0x08 */ char Unknown08[0x14];
 };
 
-void gGenTrickName(char* destBuf, const tTrickNameDef* name);
+extern "C" void gGenTrickName(char* destBuf, const tTrickNameDef* name);
 
 #endif /* AI_TRICKNAME_H */

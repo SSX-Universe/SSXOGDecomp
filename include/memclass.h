@@ -6,6 +6,7 @@
 
 // The memory classes (heaps) of EA's REAL library (src/mem, plain C). Struct and member names are SSX 3's.
 #include "realmem.h"
+#include "string.h"
 
 // The header in front of every block a memory class hands out. Size 0x10.
 struct MEMBLOCK {
@@ -43,8 +44,6 @@ struct MEMCLASS {
 
 // The memory classes by class id (SSX 3's memclass).
 extern MEMCLASS* memclass[16];
-
-int libc__strlen(const char* text); // strlen
 
 extern "C" {
 // This game's names.
@@ -115,5 +114,8 @@ inline void FREE_add(MEMCLASS* mem, MEMBLOCK* block)
     free->type |= 0x4000;
     free->signature = 0x4246;
 }
+
+extern "C" unsigned int geti(const void* data, int bytes); // reads size bytes at any alignment
+extern "C" unsigned int getm(const void* source, int bytes); // a big-endian number
 
 #endif /* MEMCLASS_H */

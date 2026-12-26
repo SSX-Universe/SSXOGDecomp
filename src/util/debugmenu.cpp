@@ -11,23 +11,17 @@
 #include "ui/overlayman.h"
 #include "ui/replayoverlay.h"
 #include "ui/overlaytextcolours.h"
+#include "main/gametable.h"
+#include "render/ps2graphicsman.h"
+#include "stdio.h"
+#include "util/menu.h"
 
 // This game's debug menus. SSX Tricky's _Unknown/tu_00186BB0 has the same six classes, but most of their members
 // and what they change differ, so the functions are written from this game's code.
 
-extern cMenuSys gMenuSystem;
 extern char gDebugMenuCaption[]; // the caption of the debug menu's second line
 #include "main/gametable.h"
 #include "render/ps2bezierman.h"
-extern cGameData gGameData;
-
-void bxLogPrint(const char* format, ...); // an empty log function; this file's copy
-
-extern "C" {
-int sprintf(char* out, const char* format, ...);
-// Not named yet, in units that are not split.
-void SetDisplayMode(cPS2GraphicsMan* state, int mode); // sets the display mode
-}
 
 static const tCFMEnumTag StereoModeNames[] = { // descriptive name
     { "Mono", 0 },

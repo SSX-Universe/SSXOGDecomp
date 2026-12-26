@@ -10,11 +10,8 @@
 #include "render/2drender.h"
 #include "ui/textblock.h"
 #include "ui/overlaytextcolours.h"
-
-int libc__strlen(const char* text); // the length of a text
-int textLength(const unsigned short* text); // the length of a 16-bit string
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-void appendText(unsigned short* dest, const unsigned short* src); // adds src to the end of dest
+#include "string.h"
+#include "util/bxustr.h"
 
 extern unsigned short kWideSpace[2];
 #endif

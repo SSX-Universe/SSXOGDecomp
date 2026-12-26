@@ -131,4 +131,6 @@ void releaseThreadLock(int mutex);
 
 #define OPVALID(op) (((op) & 0xFFFFF) == (gFileDevice.oplist[((OP_def*)&(op))->sep.index].op.id & 0xFFFFF))
 
+extern int gNoDiscFileSystem; // nonzero: no disc file system
+
 #endif /* FILESYS_STATE_H */

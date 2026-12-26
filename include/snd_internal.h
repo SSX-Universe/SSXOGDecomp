@@ -218,4 +218,7 @@ int SNDPLATFORM_downloadcomplete(int transfer);
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER* patch, char* mem, int* state);
 }
 
+extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int third);
+extern "C" void SNDSYSI_timerservice(int hz);
+
 #endif /* SND_INTERNAL_H */

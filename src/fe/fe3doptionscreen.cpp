@@ -16,7 +16,11 @@ int getSelectedIndex(cFE3DWidget* item);
 #include "main/gametable.h"
 #include "main/textids.h"
 #include "bx/appman.h"
-extern cGameData gGameData;
+#include "fe/fe3dcharselscreen.h"
+#include "fe/fe3dmcoverlay.h"
+#include "input/padcache.h"
+#include "main/lessonman.h"
+#include "ustr.h"
 #include "render/font.h"
 struct tFE3DChoice { // descriptive name
     int Mode; // a tGameMode
@@ -28,25 +32,16 @@ extern int gModeScreenHelpBeside[];
 extern int gModeScreenHelpUnder[];
 extern int gOptionScreenEntries[];
 extern int gOptionScreenHelp[];
-void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
-void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 #include "input/padcache.h"
 #include "render/ps2graphicsman.h"
 #include "util/bxps2memcard.h"
 #include "stdio.h"
 #include "string.h"
-extern cPadCache gPadCache;
 extern const int kControllerTexts[][18];
 // Descriptive name: where a layout has no text (there is no text of that number).
 enum { kNoControllerText = 0x4AC };
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 #define TEXT(id) LOCALE_getstr(gApplication.TextTable, id)
-bool isInTweenWindow(float x, float length, float rate);
-void getTweenTime(float* value, float* period);
-void restoreTweenTime(float value, float period);
-void shiftTweenTime(float delta, float period);
-float tweenFloat(float from, float to);
 extern "C" {
 void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour);
 void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
@@ -113,12 +108,6 @@ extern const char* kControllerLayoutNames[2];
 extern const char* kSoundPresetNames[];
 extern const char* kMaxBoarderNames[];
 extern char gCreditsText[];
-int isMemoryCardOverlayLoaded(const int* object);
-extern "C" int checkCheatCodes(int* out);
-void toggleCheat(int arg);
-extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
-extern float gPulseColour[];
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DModeScreenP11tFE3DModule);

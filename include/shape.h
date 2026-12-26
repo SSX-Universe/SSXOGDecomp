@@ -73,4 +73,6 @@ void s3DecodeRow(unsigned short* dst, int stride, const unsigned char* src);
 void ShapeUnpack(const unsigned char* src, unsigned short* dst, int width, int size, int format);
 }
 
+extern "C" SHAPE* SHAPE_findentry(void* data, const char* name); // finds a shape in a shape file
+
 #endif

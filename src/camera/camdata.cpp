@@ -14,11 +14,10 @@
 #include "math/matrix3.h"
 #include "world/coursedata.h"
 #include "sound/asyncsys.h"
+#include "camera/bxcamera.h"
+#include "camera/camdata.h"
 
 extern int gKeepClearCalls; // counts the calls of keepCameraClear
-float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
-bool testSolidHit(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
-extern "C" int pushOffGround(t3Vector* position, t3Vector target, float size);
 static inline int isNot(const t3Vector& a, const t3Vector& b)
 {
     return a.Vector.X != b.Vector.X || a.Vector.Y != b.Vector.Y || a.Vector.Z != b.Vector.Z;

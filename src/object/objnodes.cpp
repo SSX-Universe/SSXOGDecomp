@@ -19,7 +19,12 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "sound/asyncsys.h"
-extern cMenuSys gMenuSystem;
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "main/gamerender.h"
+#include "render/lightman.h"
+#include "stdio.h"
+#include "world/coursedata.h"
 // A texture coordinate and a normal in a mesh's packet, which tFenceMesh reads and writes (descriptive names).
 struct tFenceShort2 {
     tFenceShort2() {}
@@ -33,20 +38,9 @@ struct tFenceShort2 {
 struct tFenceShort3 {
     short X, Y, Z;
 };
-extern "C" void lessonManApplyView(cGraphicsMan* graphics);
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 
 #include "object/objnodes.h"
 #include "world/coursedata.h"
-void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
-extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
-void renderPatches(cCourseData* course);
-void renderModels(cCourseData* course);
-void drawCourseFlares(cCourseData* course);
-extern "C" int sprintf(char* out, const char* format, ...); // sprintf
-extern "C" void FILE_exists(const char* name);
-extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
-void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
 

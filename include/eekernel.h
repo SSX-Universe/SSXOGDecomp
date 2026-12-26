@@ -62,4 +62,6 @@ void FlushCache(int mode);
 }
 #endif
 
+extern "C" int EndOfHeap(); // the end of the heap's memory
+
 #endif /* EEKERNEL_H */

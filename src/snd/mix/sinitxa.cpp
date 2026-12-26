@@ -5,11 +5,6 @@
 
 extern float gXaSampleTable[16][16]; // a 4-bit sample at each shift (0 to 12)
 
-extern "C" {
-void SFILTER_unpackxafinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-void SFILTER_unpackxapfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
-}
 #endif
 
 INCLUDE_ASM("snd/mix/sinitxa", MIXI_initunpackxa);

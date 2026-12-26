@@ -6,7 +6,6 @@
 
 extern int gSndOptsDefaultsSet[]; // whether SNDSYS_getopts has set the defaults yet
 extern char* kSndAuthor[]; // the library's author string
-extern "C" void SNDI_fxrestore(int flags, int value, int first, int second, int third);
 
 // Retail has the bodies of SNDSYS_getopts and SNDSYS_setopts inside SNDSYSI_init as well as in the functions
 // themselves: these inline helpers give both.

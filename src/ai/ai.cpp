@@ -31,15 +31,11 @@
 #include "realmem.h"
 #include "ssort.h"
 #include "math/eamath.h"
+#include "ai/aistate.h"
+#include "memclass.h"
+#include "path/pathsys.h"
 
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
-extern cGameData gGameData;
-extern cPadCache gPadCache;
-extern cPathSys gPaths;
 class cCourseData;
-
-void streamStartGateBanks(void* self);
-extern "C" void streamFinishBanks(void* self);
 
 // The rows of gRaceCameraScripts: cPreRaceHandler::chooseScriptSet picks one by the mode, the round and the players
 // (descriptive names).
@@ -62,12 +58,7 @@ struct tAIRaceCameras {
 extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
-extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
-int getShowoffMedal(int arg, int track);
-int getRaceMedal(int place);
 extern "C" void clearAllNew__9cGameData(cGameData* table);
-extern "C" int MEM_totalunused();
-int MEM_largestunused();
 
 enum { kCharacterBankSize = 0x41000 }; // of cAI::SoundBuffer (descriptive name)
 // Whether the bank with the riders' voices is loaded (descriptive name).

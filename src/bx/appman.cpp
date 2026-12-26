@@ -22,30 +22,20 @@
 #include "main/textids.h"
 #include "filesys.h"
 #include "animation/animbank.h"
+#include "animation/mdfmembank.h"
+#include "bx/ps2main.h"
+#include "filesys_internal.h"
+#include "filesys_state.h"
+#include "input/padcache.h"
+#include "memclass.h"
+#include "shape.h"
+#include "stdio.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 extern "C" {
-void FILESYS_addbigsync(const char* path, int flags, int priority, int* handle);
-void FILESYS_delbigsync(int handle, int priority);
 
-void sprintf(char* dest, const char* format, ...);
-int geti(const void* source, int size); // reads size bytes at any alignment
-void puti(void* dest, int value, int size); // and writes them
-int MEM_checksum(const void* data, int size); // a checksum
-SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 }
-
-void reportUsedMemory();
-int libc__strlen(const char* path);
-void createMdfPools();
-void freeMdfPools();
-void clearAsyncBigFileRequests();
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-int textLength(const unsigned short* text); // its length
-void copyText(unsigned short* dest, const unsigned short* source);
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-
-extern cPadCache gPadCache;
-extern int mb_default; // the current memory class
 
 // The front end (fe/fe3dmodule). Size 0x4F8.
 struct tAppColour {
@@ -62,8 +52,6 @@ char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 // The big files' handles
 extern int gAnimBigFile, gModelBigFile, gTextureBigFile, gAudioBigFile, gMusicBigFile, gSpeechBigFile;
-
-extern cGameData gGameData;
 
 // Descriptive name: an inline of the original, inferred from retail's two-step address.
 static inline tRaceRoster& getRace()

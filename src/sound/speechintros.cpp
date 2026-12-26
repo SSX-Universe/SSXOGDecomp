@@ -12,7 +12,6 @@
 
 // The game's settings object (see sound/bxaudio.cpp).
 #include "main/gametable.h"
-extern cGameData gGameData;
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {

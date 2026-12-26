@@ -1,7 +1,7 @@
 #include "common.h"
+#include "string.h"
 
 #ifdef SKIP_ASM
-extern "C" void MEM_fill(void* dest, unsigned int value, int size);
 #endif
 
 INCLUDE_ASM("realcore/system/cmn/blkfill", MEM_fillbyte);

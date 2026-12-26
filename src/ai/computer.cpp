@@ -8,17 +8,13 @@
 #include "ai/ai.h"
 #include "string.h"
 #include "main/gametable.h"
+#include "bx/bxutil.h"
+#include "math/quat.h"
 // The table main/gamedata.h still declares under SSX Tricky's address.
-extern cGameData gGameData;
 #include "main/loadmodules.h"
 #include "math/eamath.h"
 #include "replay/frame.h"
 #include "ui/overlaycolours.h"
-
-unsigned int _AIrand(); // a random number
-float fCos(float angle); // cosine
-
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 
 // Descriptive name: whether a roll of 0 to 99, less 16, comes out below a rider's skill.
 static inline bool rollSkill(int skill)
@@ -60,7 +56,6 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
     }
     return getSkillTime(entry->Stats[kAbility_GrabSpeed]);
 }
-
 
 // The byte of a rider's roster entry that is read here.
 #endif
@@ -874,9 +869,7 @@ void cComputer::readFromReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/computer", _GLOBAL_$I$__9cComputerii);
 
-
 INCLUDE_ASM("ai/computer", setCruiseLogic__9cComputeri);
-
 
 INCLUDE_ASM("ai/computer", _$_9cComputer);
 #ifdef SKIP_ASM

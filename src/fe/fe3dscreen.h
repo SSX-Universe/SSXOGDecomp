@@ -1396,4 +1396,8 @@ inline cFE3DPopup::cFE3DPopup(class cFE3DScreen* screen, const char* title)
     BoxWidth = 0;
 }
 
+extern float gPulseColour[];
+void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
+void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
+
 #endif /* FE_FE3DSCREEN_H */

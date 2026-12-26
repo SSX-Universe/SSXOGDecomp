@@ -16,4 +16,8 @@ int sprintf(char* dest, const char* format, ...);
 }
 #endif
 
+#include "stdarg.h"
+extern "C" int libc__vsprintf(char* dest, const char* format, va_list args);
+extern "C" void REAL_sprintf(char* dest, const char* format, ...); // another sprintf, which cIntMenuItem uses
+
 #endif /* STDIO_H */

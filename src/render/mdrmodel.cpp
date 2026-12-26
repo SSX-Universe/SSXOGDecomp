@@ -8,15 +8,12 @@
 #include "object/railmannode.h"
 #include "world/coursedata.h"
 #include "render/graphicsman.h"
+#include "stdio.h"
 
 // A model loaded from an .mdr file and drawn as a world model is: the class is named in its allocation
 // ("cMdrModel_128"); the file's name isn't known. SSX Tricky has no counterpart. The functions from 0x21A870 on are
 // plain functions that turn a loaded file's offsets into pointers; they may be a file of their own (nothing marks
 // a boundary).
-
-extern "C" {
-int sprintf(char* out, const char* format, ...); // libc
-}
 
 INCLUDE_ASM("render/mdrmodel", __9cMdrModel);
 #ifdef SKIP_ASM

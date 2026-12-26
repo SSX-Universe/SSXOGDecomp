@@ -9,7 +9,6 @@
 #include "main/game.h"
 #include "main/gametable.h"
 #include "object/counternode.h"
-extern tRaceRoster gRoster;
 #endif
 
 INCLUDE_ASM("main/gamerender", renderModels__FP11cCourseData);

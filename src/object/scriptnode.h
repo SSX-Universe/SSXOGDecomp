@@ -241,4 +241,9 @@ public:
     /* 0xEC */ int Unknown0EC;
 };
 
+struct tInstanceRecord;
+struct tScriptPose;
+struct tScriptRider;
+void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
+
 #endif /* OBJECT_SCRIPTNODE_H */

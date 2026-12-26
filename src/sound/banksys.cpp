@@ -7,11 +7,11 @@
 #include "snd2.h"
 #include "sound/banksys.h"
 #include "sound/controller.h"
+#include "sound/bankmonitor.h"
 
 // The sound library's call that plays a bank's patch (unnamed here; Tricky's SNDBANK_play by its use).
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
-extern float gSfxVolumeScale;
 
 INCLUDE_ASM("sound/banksys", __8cBankSysi);
 #ifdef SKIP_ASM

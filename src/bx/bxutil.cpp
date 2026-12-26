@@ -3,11 +3,8 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
-extern "C" {
-extern int mb_default; // the current memory class
-const char* MEM_name(void* data); // the block's debug name, or 0
-int MEM_checksum(const void* data, int size); // a checksum
-}
+#include "filesys_state.h"
+#include "realmem.h"
 void debug_printf(const char* format, ...); // this game's printf
 
 extern char kMemoryMapLine[]; // a line of "="

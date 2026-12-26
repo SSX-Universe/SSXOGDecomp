@@ -6,6 +6,7 @@
 
 // The C library's string functions, under the names the executable's symbols give them (plain C).
 #ifdef __cplusplus
+int libc__strlen(const char* text); // C++ linkage in the original too
 extern "C" {
 #endif
 
@@ -23,5 +24,10 @@ void* memset(void* dest, int value, unsigned int size);
 #ifdef __cplusplus
 }
 #endif
+
+extern "C" int libc__strncmp(const char* a, const char* b, int length);
+extern "C" void* libc__memcpy(void* dest, const void* src, int size);
+extern "C" char* libc__strchr(const char* text, int ch);
+extern "C" char* libc__strncpy(char* dest, const char* src, int n); // strncpy
 
 #endif /* STRING_H */

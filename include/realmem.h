@@ -93,4 +93,15 @@ inline void* operator new[](unsigned int size, const char* name, int flags)
 }
 #endif
 
+int MEM_largestunused(void);
+extern "C" unsigned int MEM_checksum(const void* source, int size); // a checksum
+extern "C" const char* MEM_name(void* data); // the block's debug name, or 0
+extern "C" int MEM_initadr(void* memory, int size); // the heap
+extern void* gDefaultHeap; // the memory the classes were set up in
+extern "C" void MEM_shutdown(void);
+extern "C" int func_0023B458(void);
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+                    int endmarks, int arg9, int names, int lock, int (*arg12)(void));
+extern "C" int MEM_validaddress(const void* address, int size, int flags);
+
 #endif /* REALMEM_H */

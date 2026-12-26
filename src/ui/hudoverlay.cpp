@@ -22,9 +22,11 @@
 #include "replay/replay.h"
 #include "main/textids.h"
 #include "ui/overlaypictures.h"
+#include "stdio.h"
+#include "ui/overlayman.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
-extern cGameData gGameData;
-extern cPathSys gPaths;
 // A piece of the boost meter (descriptive names, Tricky's).
 struct tHUDMeterPart {
     /* 0x00 */ float EmptyScale;
@@ -55,16 +57,6 @@ static inline bool isHidingScreen(const cSaveOverlay* overlay)
 static inline bool isLessonRiding(const cLessonMan* man)
 {
     return man->State == 5;
-}
-void formatTime(int time, unsigned short* out); // ui/overlayman
-void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags);
-void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
-extern "C" int sprintf(char* out, const char* format, ...);
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern "C" {
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,
-                    float height, float drop);
 }
 // Descriptive name: an entry of the layout in use.
 static inline const tHUDEntry& hudEntry(int n)

@@ -21,7 +21,6 @@ union tAngleRow {
 // Blends eight sets of angles at once with the EE's parallel instructions.
 extern "C" void blendAngles8(tQuadWord* x, tQuadWord* y, tQuadWord* z, tQuadWord targetX, tQuadWord targetY,
                               tQuadWord targetZ, int level);
-extern "C" void blendAngleList(tAngleSet* angles, tAngleSet* targets, int count, float amount);
 #endif
 
 // The size of a number, with the EE's own instruction for it.

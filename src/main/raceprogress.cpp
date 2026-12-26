@@ -8,6 +8,7 @@
 #include "bx/bxutil.h"
 #include "ssort.h"
 #include "ui/overlaycolours.h"
+#include "stdlib.h"
 
 // An entry of the two lists of six heats.
 struct tHeatDef {
@@ -24,7 +25,6 @@ struct tHeatKey {
     /* 0x4 */ int Order;
 };
 
-extern cGameData gGameData;
 extern tHeatDef kCourseOrder[6];
 extern tHeatDef kShowoffCourseOrder[6];
 extern tBool gUntrackedOpened;
@@ -32,9 +32,6 @@ extern int gHasUnsavedChanges[] asm("D_0027BBFC"); // gGameData.HasUnsavedChange
 extern const int kMedalPoints[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
-int getShowoffMedal(int value, int track);
-int getRaceMedal(int value);
-extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 
 // Descriptive name: the outfit a heat count earns.
 struct tOutfitStep {
@@ -43,7 +40,6 @@ struct tOutfitStep {
     /* 0x8 */ int Threshold;
 };
 extern tOutfitStep* gBoardsByThreshold[8];
-extern tRaceRoster gRoster;
 
 // Descriptive name; a macro, for retail reads the count again after a value's call.
 #define ADD_NEWS(player, type, value)                                                                                  \
@@ -67,7 +63,6 @@ struct tUnlockList {
 
 // The bit sets of what a rider has done (main/gamedata's tTrickBook).
 struct tTrickBook;
-extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
 
 extern tHeatKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
