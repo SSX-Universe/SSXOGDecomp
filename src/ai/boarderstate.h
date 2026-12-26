@@ -10,6 +10,7 @@
 #include "math/matrix3.h"
 #include "main/gametable.h"
 #include "bxassert.h"
+#include "intersect/worldinttypes.h"
 #include "math/quat.h"
 #include "math/vector.h"
 #include "path/pathsys.h"
@@ -43,34 +44,6 @@ public:
     /* 0x04 */ float Theta; // checked. the direction to him
     /* 0x08 */ int CollideTick;   // checked
     /* 0x0C */ int Unknown0C;   // checked
-};
-
-// What the rider keeps at 0x354 (unnamed, 0x18 bytes, checked): three halfwords and the object the game finds from them
-// (func_00260CB8, in the table gCourseData), which the replay reader looks up again when it restores the rider.
-class tAIUnknownCell {
-public:
-    // Descriptive name. In line in function 0x116AB8, which stores through a pointer to this object.
-    void clear()
-    {
-        Unknown00 = 0;
-        Unknown04 = 0;
-        Unknown06 = 0;
-        Unknown08 = 0;
-        Unknown0C = 0;
-        Unknown14 = Unknown12 = Unknown10 = 0xFFFF;
-    }
-
-    /* 0x00 */ void* Unknown00;
-    /* 0x04 */ short Unknown04;
-    /* 0x06 */ short Unknown06;
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ unsigned short Unknown10;
-    /* 0x12 */ unsigned short Unknown12;
-    /* 0x14 */ unsigned short Unknown14;
-    /* 0x16 */ char Unknown16[2];
-
-    void func_0010DDD0(); // finds the object again from the three numbers
 };
 
 // Each of these rider values starts with equal X and Z and a zero Y.
@@ -225,7 +198,7 @@ public:
     /* 0x130 */ t4Vector Up; // checked; descriptive name
     /* 0x140 */ float Heading; // checked. the angle of Forward in the ground plane; descriptive name
     /* 0x144 */ int IsRidingFakie; // checked
-    /* 0x148 */ tBool IsGoofyStance; // unchecked
+    /* 0x148 */ tRiderStance IsGoofyStance; // checked (setEntry copies the entry's)
     /* 0x14C */ float SnowOffset; // unchecked
     /* 0x150 */ float KneeOffset; // unchecked
     /* 0x154 */ float TerminalVelocity; // checked. the fastest the rider may go now
@@ -295,7 +268,7 @@ public:
     // Descriptive name. An inline, as retail compares MotionState with two numbers one after the other, which GCC
     // makes a range test for the member itself.
     int getUnknown424() const { return MotionState; }
-    /* 0x354 */ tAIUnknownCell GroundHint; // checked; descriptive name
+    /* 0x354 */ tIntHint GroundHint; // checked. the terrain patch under him, for the next test; descriptive name
     /* 0x36C */ int PrevGridCell; // checked (-1 at the reset); descriptive name
     /* 0x370 */ float Opacity; // checked (1 at the reset); descriptive name
     /* 0x374 */ float FadeAlpha; // checked. the alpha cBlackFadeOverlay draws with; descriptive name

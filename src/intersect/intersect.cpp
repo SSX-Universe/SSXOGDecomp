@@ -151,8 +151,8 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
                             if (hint) {
                                 int index = getGroupIndex(table, x, y);
                                 ASSERT(index >= 0 && index < table->NumGroups);
-                                hint->Unknown08 = index;
-                                hint->Unknown0A = i;
+                                hint->GroupIndex = index;
+                                hint->NodeIndex = i;
                                 hint->PatchIndex = j;
                             }
                             if (EA::Math::fAbs(t - ideal) < EA::Math::fAbs(best - ideal) &&

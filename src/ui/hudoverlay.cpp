@@ -317,7 +317,7 @@ void cHUDOverlay::findTrackMarkers()
         tPathEventNode* event = path->Events;
         for (int j = 0; j < path->NumEvents; j++, event++) {
             switch (event->Type) {
-            case tPathEventType_Checkpoint:
+            case PE_Checkpoint:
                 if (gGameData.getRoster()->Track == kVenueTokyoMegaplex) {
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 0; lap < 3; lap++) {
@@ -337,7 +337,7 @@ void cHUDOverlay::findTrackMarkers()
                     }
                 }
                 break;
-            case tPathEventType_Lap:
+            case PE_Lap:
                 if (gGameData.getRoster()->Track == kVenueTokyoMegaplex) {
                     float lapLength = gPaths.getMainPath()->BaseDistanceLeft;
                     for (int lap = 1; lap < 3; lap++) {

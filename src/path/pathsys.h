@@ -10,13 +10,31 @@
 
 // What happens at a point along a path (SSX 3 name). This game's values are not Tricky's: the fork type is 0x13 here
 // (0x1F in Tricky), and the types cAIPath::getResetPos looks at are 14 and 15 (0x19, 0x1C and 0x1E in Tricky).
+// The kinds of event on a path. The names are SSX Tricky's and SSX 3's (PE_); the numbers are this game's, from what the
+// code does with each.
 enum tPathEventType {
-    tPathEventType_0,
-    tPathEventType_Checkpoint = 12, // descriptive names: the display marks these two on its bar (findTrackMarkers)
-    tPathEventType_Lap = 13,        // where a lap ends
-    tPathEventType_14 = 14, // a stretch a fallen rider is put back past
-    tPathEventType_15 = 15, // a reset zone; its argument says which end (0: the end, otherwise the start)
-    tPathEventType_19 = 19  // a fork
+    PE_Null = 0,
+    // The nine places where the music changes: cBoarder::flagEventPathEvent sends the song the event of the number less one.
+    PE_Music0 = 1,
+    PE_Music1 = 2,
+    PE_Music2 = 3,
+    PE_Music3 = 4,
+    PE_Music4 = 5,
+    PE_Music5 = 6,
+    PE_Music6 = 7,
+    PE_Music7 = 8,
+    PE_Music8 = 9,
+    PE_FinishLine = 10,
+    PE_StandingRemark = 11, // the commentator says how the rider is placed; descriptive name
+    PE_Checkpoint = 12,
+    PE_Lap = 13, // where a lap ends
+    PE_Jump = 14, // the computer riders get ready to jump; a fallen rider is put back past it
+    PE_ResetZone = 15, // its argument says which end a fallen rider is put at (0: the end, otherwise the start; 0x45: none)
+    PE_SpeedZone = 16, // its argument is the speed the computer riders want
+    PE_Railslide = 18, // a rail for the computer riders
+    PE_Fork = 19,
+    PE_Tunnel = 20, // no snow falls
+    PE_LessonEvent = 22 // tells the lesson that the rider is there
 };
 
 // An event on a path. Size 0x10.

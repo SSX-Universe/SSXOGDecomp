@@ -449,7 +449,7 @@ int cComputer::checkForRail()
     int count = AIPath->getEventsInRange(PrevPathParam, PathParam + 0.0f,
                                                      &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 18) {
+        if (events[i]->Type == PE_Railslide) {
             return 1;
         }
     }
@@ -465,7 +465,7 @@ bool cComputer::checkForJumpEvent(float* angle, int* passed, int* left, int* rig
     int mask = 0;
     int count = AIPath->getEventsInRange(PrevPathParam, PathParam + 300.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 14) {
+        if (events[i]->Type == PE_Jump) {
             int arg = events[i]->Arg;
             *angle = (arg >> 2) * 27.777777f;
             *left = (arg >> 1) & 1;
@@ -486,7 +486,7 @@ bool cComputer::checkForSpeedZone(float* angle, int* passed)
     int mask = 0;
     int count = AIPath->getEventsInRange(PrevPathParam, PathParam + 600.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 16) {
+        if (events[i]->Type == PE_SpeedZone) {
             *angle = events[i]->Arg * 27.777777f;
             *passed = PathParam >= events[i]->ParamStart;
             return true;

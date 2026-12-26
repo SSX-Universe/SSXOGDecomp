@@ -172,7 +172,7 @@ bool cBoarder::updateGround()
     t4Vector above = start + -100.0f * GroundNormal;
     t4Vector below = start + 200.0f * GroundNormal;
     cWorldLine line(above, below, 0.5f, kIntPrecision_High);
-    if (terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&GroundHint)) < 0.0f) {
+    if (terrainIntersect(&gCourseData, &line, &info, &GroundHint) < 0.0f) {
         GroundNormal = t4Vector(0.0f, 0.0f, 1.0f, 0.0f);
         SlipDir = !(Forward - (Forward * GroundNormal) * GroundNormal);
         DigDir = GroundNormal % SlipDir;

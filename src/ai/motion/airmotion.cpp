@@ -78,7 +78,7 @@ void cAirMotion::resolve()
     t4Vector start = Position + -100.0f * Up;
     t4Vector end = Position + 200.0f * Up;
     cWorldLine line(start, end, 0.5f, kIntPrecision_Med);
-    float depth = terrainIntersect(&gCourseData, &line, &info, reinterpret_cast<tIntHint*>(&GroundHint));
+    float depth = terrainIntersect(&gCourseData, &line, &info, &GroundHint);
     if (depth >= 0.0f) {
         GroundNormal = info.Inorm;
         closing = GroundNormal * Velocity;

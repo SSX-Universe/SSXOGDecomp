@@ -29,19 +29,20 @@ struct tIntHint {
         mPatch = 0;
         mU = 0;
         mV = 0;
-        Unknown08 = 0xFFFF;
-        Unknown0A = 0xFFFF;
+        GroupIndex = 0xFFFF;
+        NodeIndex = 0xFFFF;
         PatchIndex = 0xFFFF;
         mFirstTri = false;
         mPrecision = kIntPrecision_Low;
     }
+    void lookupPatch(); // descriptive name
 
     /* 0x00 */ const tPatchRecord* mPatch;
     /* 0x04 */ unsigned short mU;
     /* 0x06 */ unsigned short mV;
-    /* 0x08 */ unsigned short Unknown08;
-    /* 0x0A */ unsigned short Unknown0A;
-    /* 0x0C */ unsigned short PatchIndex; // descriptive name
+    /* 0x08 */ unsigned short GroupIndex; // the terrain group, the node in it and the patch in that; descriptive names
+    /* 0x0A */ unsigned short NodeIndex;
+    /* 0x0C */ unsigned short PatchIndex;
     /* 0x10 */ bool mFirstTri;
     /* 0x14 */ tIntPrecision mPrecision;
 };
