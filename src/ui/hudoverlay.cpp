@@ -1002,14 +1002,12 @@ void cHUDOverlay::drawPictures(int index, float top, float left, float width, fl
 
 INCLUDE_ASM("ui/hudoverlay", drawText__11cHUDOverlayiffff);
 #ifdef SKIP_ASM
-// 81.1%: checked against the assembly; the frame is 0x10 larger here, the float registers differ from the start and
-// retail's buffers are laid out differently.
 // The HUD's second layer: one view's texts (time, speed, rider count, laps, score, combo, trick name, score
 // events, the progress bar's captions, the medal to beat) and the replay error.
 void cHUDOverlay::drawText(int index, float top, float left, float width, float height)
 {
     cFont* font = gApplication.getGame()->TitleFont;
-    cBoarder* boarder = gApplication.getGame()->Views[index].Boarder;
+    cBoarder* boarder = (&gApplication.getGame()->Views[index])->Boarder;
     tHUDRider* rider = &Riders[index];
     float alpha;
     if (gApplication.getGame()->OverlayMan->isInputBlocked() || boarder->FinishTime >= 0) {
@@ -1032,35 +1030,36 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         unsigned short text[32];
         formatTime(time, text);
         float x = left + entry.X;
-        float timeX;
+        float timeX = x;
         if (entry.Flags & PICTURE_CENTRED) {
             int textWidth = font->textExtent("TIME", 0, entry.ScaleX);
             timeX = x - 50.0f;
             x -= textWidth * 0.5f;
-        } else {
-            timeX = x;
         }
         gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
         font->textShadowed(entry.ScaleX, timeX, top + entry.Y, text);
         font->textShadowed(entry.ScaleY, x, top + entry.Y - 24.0f, "TIME");
     }
     if (ShownParts & HUD_SPEED) {
-        char speed[32];
+        char speedText[32];
         char unit[32];
+        float speed;
         if (gGameData.IsMetric) {
-            sprintf(speed, "%d", static_cast<int>(boarder->Speed * (0.01f * 0.001f * 3600.0f)));
+            speed = boarder->Speed * (0.01f * 0.001f * 3600.0f);
+            sprintf(speedText, "%d", static_cast<int>(speed));
             sprintf(unit, " km/h");
         } else {
-            sprintf(speed, "%d", static_cast<int>(boarder->Speed * 0.022369362f));
+            speed = boarder->Speed * (0.022369362f);
+            sprintf(speedText, "%d", static_cast<int>(speed));
             sprintf(unit, " mph");
         }
         const tHUDEntry& entry = hudEntry(HUD_AT_SPEED);
         float bounce = getBounceOffset(rider->SpeedBounceTime, 1.5f);
-        int textWidth = font->textExtent(speed, 0, entry.ScaleX + bounce);
         float x = left + entry.X;
+        float textWidth = font->textExtent(speedText, 0, entry.ScaleX + bounce);
         float drop = font->MaxCharHeight * (entry.ScaleY + bounce) - font->MaxCharHeight;
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        font->textShadowed(entry.ScaleX + bounce, x - textWidth, top + entry.Y - drop, speed);
+        font->textShadowed(entry.ScaleX + bounce, x - textWidth, top + entry.Y - drop, speedText);
         font->textShadowed(entry.ScaleY + bounce, left + entry.X, top + entry.Y - drop + 4.0f, unit);
     }
     if ((ShownParts & (HUD_PLACE | HUD_MEDAL)) == HUD_PLACE) {
@@ -1073,9 +1072,8 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         font->textShadowed(entry.ScaleX, left + entry.X, top + entry.Y, count);
     }
     if (ShownParts & HUD_LAPS_LEFT) {
-        const tScoreMessage* events = boarder->getScoring()->Messages;
         for (int i = 0; i < 10; i++) {
-            const tScoreMessage& event = events[i];
+            const tScoreMessage& event = boarder->getScoring()->Messages[i];
             if (event.Type == kHFX_LapsLeft) {
                 float time = event.Time / event.Duration;
                 const tHUDEntry& entry = hudEntry(HUD_AT_LAPS_LEFT);
@@ -1110,17 +1108,16 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         if (entry.Flags & PICTURE_FROM_RIGHT) {
             scoreX -= font->textExtent(score, 0, scale);
         }
-        if (rider->PointsScale == 1.0f) {
-            gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        } else {
+        if (rider->PointsScale != 1.0f) {
             gShapeRenderer.setColour(alpha, 0.0f, 1.0f, 0.0f);
+        } else {
+            gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
         }
         font->textShadowed(scale, scoreX, top + entry.Y + 18.0f, score);
     }
     if (ShownParts & HUD_MULTIPLIER) {
-        const tScoreMessage* events = boarder->getScoring()->Messages;
         for (int i = 0; i < 10; i++) {
-            const tScoreMessage& event = events[i];
+            const tScoreMessage& event = boarder->getScoring()->Messages[i];
             if (event.Type == kHFX_TrickMultiplier) {
                 const tHUDEntry& entry = hudEntry(HUD_AT_MULTIPLIER);
                 if (event.Value == 2) {
@@ -1132,7 +1129,8 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                 }
                 char combo[4];
                 combo[0] = 'X';
-                combo[1] = event.Value + '0';
+                int value = event.Value;
+                combo[1] = value + '0';
                 combo[2] = 0;
                 int textWidth = font->textExtent(combo, 0, entry.ScaleX);
                 font->textShadowed(entry.ScaleX, left + entry.X - textWidth * 0.5f, top + entry.Y, combo);
@@ -1151,52 +1149,51 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
         }
     }
     if (ShownParts & HUD_CHECKPOINT) {
-        const tScoreMessage* events = boarder->getScoring()->Messages;
         for (int i = 0; i < 10; i++) {
-            const tScoreMessage& event = events[i];
+            const tScoreMessage& event = boarder->getScoring()->Messages[i];
             unsigned short text[32];
-            const tHUDEntry* entry;
-            float x;
             if (event.Type == kHFX_CheckpointTime) {
+                const tHUDEntry& entry = hudEntry(HUD_AT_CHECKPOINT);
                 float time = event.Time / event.Duration * 2.0f;
-                if (!(1.0f < time)) {
-                    break;
+                if (time > 1.0f) {
+                    USTR_asciisprintf(text, "%d seconds", event.Value);
+                    float x = left + entry.X;
+                    float textWidth = font->textExtent(text, 0, entry.ScaleY);
+                    font->textShadowed(entry.ScaleY, x - textWidth * 0.5f,
+                                       top + entry.Y - font->MaxCharHeight * entry.ScaleY * 0.5f, text);
                 }
-                entry = &hudEntry(HUD_AT_CHECKPOINT);
-                USTR_asciisprintf(text, "%d seconds", event.Value);
-                x = entry->X;
+                break;
             } else if (event.Type == kHFX_CheckpointLead) {
+                const tHUDEntry& entry = hudEntry(HUD_AT_CHECKPOINT);
                 float time = event.Time / event.Duration * 2.0f;
-                if (!(1.0f < time)) {
-                    break;
+                if (time > 1.0f) {
+                    time -= 1.0f;
+                    float fade = (1.0f - time) * alpha;
+                    if (event.Value < 0) {
+                        gShapeRenderer.setColour(fade, 1.0f, 0.0f, 0.0f);
+                        text[0] = '-';
+                        formatTime(-event.Value, text + 1);
+                    } else {
+                        gShapeRenderer.setColour(fade, 0.0f, 1.0f, 0.0f);
+                        text[0] = '+';
+                        formatTime(event.Value, text + 1);
+                    }
+                    float x = left + entry.X;
+                    float textWidth = font->textExtent(text, 0, entry.ScaleY);
+                    font->textShadowed(entry.ScaleY, x - textWidth * 0.5f,
+                                       top + entry.Y - font->MaxCharHeight * entry.ScaleY * 0.5f, text);
                 }
-                entry = &hudEntry(HUD_AT_CHECKPOINT);
-                float fade = (1.0f - (time - 1.0f)) * alpha;
-                if (event.Value < 0) {
-                    gShapeRenderer.setColour(fade, 1.0f, 0.0f, 0.0f);
-                    text[0] = '-';
-                    formatTime(-event.Value, text + 1);
-                } else {
-                    gShapeRenderer.setColour(fade, 0.0f, 1.0f, 0.0f);
-                    text[0] = '+';
-                    formatTime(event.Value, text + 1);
-                }
-                x = entry->X;
-            } else {
-                continue;
+                break;
             }
-            x += left;
-            int textWidth = font->textExtent(text, 0, entry->ScaleY);
-            font->textShadowed(entry->ScaleY, x - textWidth * 0.5f,
-                               top + entry->Y - font->MaxCharHeight * entry->ScaleY * 0.5f, text);
-            break;
         }
     }
     if (ShownParts & HUD_PROGRESS) {
         const tHUDEntry& entry = hudEntry(HUD_AT_PROGRESS);
         gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
-        for (int i = 0; i < NumMarkers; i++) {
-            float distance = rider->MarkerDistances[i] / 20000.0f;
+        // The view's index is used again as the counter.
+        for (index = 0; index < NumMarkers; index++) {
+            float distance = rider->MarkerDistances[index];
+            distance /= 20000.0f;
             if (distance > -1.0f && distance < 1.0f) {
                 float offset = distance * 150.0f;
                 float fade;
@@ -1215,9 +1212,9 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                 gShapeRenderer.setColour(fade, 1.0f, 1.0f, 1.0f);
                 float y = entry.Y - font->MaxCharHeight;
                 float x = entry.X;
-                switch (MarkerTypes[i]) {
+                switch (MarkerTypes[index]) {
                 case MARKER_FINISH: {
-                    int textWidth = font->textExtent("FINISH", 0, 1.0f);
+                    float textWidth = font->textExtent("FINISH", 0, 1.0f);
                     if (0.0f < offset) {
                         offset = 0.0f;
                     }
@@ -1231,12 +1228,15 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                     case HUD_LAYOUT_RIGHT:
                         x += 3.0f;
                         break;
+                    default:
+                        ASSERT(0);
+                        break;
                     }
                     font->textShadowed(1.0f, x, y + offset, "FINISH");
                     break;
                 }
-                case 0: {
-                    int textWidth = font->textExtent("CHECKPOINT", 0, 1.0f);
+                case MARKER_CHECKPOINT: {
+                    float textWidth = font->textExtent("CHECKPOINT", 0, 1.0f);
                     switch (gHUDLayout) {
                     case HUD_LAYOUT_FULL:
                         x -= textWidth * 0.5f;
@@ -1246,13 +1246,16 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                         break;
                     case HUD_LAYOUT_RIGHT:
                         x += 3.0f;
+                        break;
+                    default:
+                        ASSERT(0);
                         break;
                     }
                     font->textShadowed(1.0f, x, y + offset, "CHECKPOINT");
                     break;
                 }
-                case 2: {
-                    int textWidth = font->textExtent("LAP", 0, 1.0f);
+                case MARKER_LAP: {
+                    float textWidth = font->textExtent("LAP", 0, 1.0f);
                     switch (gHUDLayout) {
                     case HUD_LAYOUT_FULL:
                         x -= textWidth * 0.5f;
@@ -1263,10 +1266,17 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                     case HUD_LAYOUT_RIGHT:
                         x += 3.0f;
                         break;
+                    default:
+                        ASSERT(0);
+                        break;
                     }
                     font->textShadowed(1.0f, x, y + offset, "LAP");
                     break;
                 }
+                case MARKER_NONE:
+                default:
+                    ASSERT(0);
+                    break;
                 }
             }
         }
@@ -1274,10 +1284,10 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
     if (ShownParts & HUD_MEDAL) {
         if (gApplication.getGame()->AI->NumberOfRidersAllocated == 1) {
             const tHUDEntry& entry = hudEntry(HUD_AT_MEDAL_NAME);
-            char heading[16];
-            char name[16];
             char reason[48];
             char needed[16];
+            char name[16];
+            char heading[16];
             sprintf(heading, "MEDAL");
             switch (rider->Medal) {
             case kHUDMedal_Gold:
@@ -1297,35 +1307,37 @@ void cHUDOverlay::drawText(int index, float top, float left, float width, float 
                 sprintf(reason, "FOR BRONZE");
                 sprintf(needed, "%d", MedalScores[2]);
                 break;
+            default:
+                ASSERT(0);
+                break;
             }
             gShapeRenderer.setColour(alpha, 1.0f, 1.0f, 1.0f);
             if (rider->MedalBounceTime != 0.0f) {
                 float bounce = getBounceOffset(rider->MedalBounceTime, 0.7f);
-                float scale = entry.ScaleX + bounce;
-                font->textShadowed(scale, left + entry.X, top + entry.Y - font->MaxCharHeight * scale, name);
-                font->textShadowed(entry.ScaleY + bounce, left + entry.X, top + entry.Y, heading);
+                float nameScale = entry.ScaleX + bounce;
+                float headingScale = entry.ScaleY + bounce;
+                font->textShadowed(nameScale, left + entry.X, top + entry.Y - font->MaxCharHeight * nameScale, name);
+                font->textShadowed(headingScale, left + entry.X, top + entry.Y, heading);
             } else if (rider->Medal < kHUDMedal_Gold) {
-                const tHUDEntry* line;
-                if (rider->Medal == kHUDMedal_None) {
-                    line = &hudEntry(HUD_AT_FIRST_GOAL);
-                } else {
-                    line = &hudEntry(HUD_AT_NEXT_GOAL);
-                }
-                font->textShadowed(line->ScaleX, left + line->X, top + line->Y - font->MaxCharHeight * line->ScaleX,
-                                   reason);
-                font->textShadowed(line->ScaleY, left + line->X, top + line->Y, needed);
+                const tHUDEntry& next =
+                    rider->Medal == kHUDMedal_None ? hudEntry(HUD_AT_FIRST_GOAL) : hudEntry(HUD_AT_NEXT_GOAL);
+                float scale = next.ScaleX;
+                float height = font->MaxCharHeight * scale;
+                font->textShadowed(scale, left + next.X, top + next.Y - height, reason);
+                font->textShadowed(next.ScaleY, left + next.X, top + next.Y, needed);
             }
         }
     }
-    cReplay* replay = gApplication.getGame()->Replay;
-    if (replay && replay->ReplayError && replay->State == 0 && replay->ShowError > 0) {
-        int textWidth = gApplication.getGame()->MenuFont->textExtent(
+    if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->ReplayError &&
+        gApplication.getGame()->Replay->State == 0 && gApplication.getGame()->Replay->ShowError > 0) {
+        cFont* menuFont = gApplication.getGame()->MenuFont;
+        float textWidth = menuFont->textExtent(
             LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull), 0, 1.0f);
         float x = left + width * 0.5f - textWidth * 0.5f;
         float y = top + height - 30.0f;
         gShapeRenderer.setColour(alpha, 1.0f, 198.0f / 255.0f, 0.0f);
-        gApplication.getGame()->MenuFont->textShadowed(
-            x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull));
+        menuFont = gApplication.getGame()->MenuFont;
+        menuFont->textShadowed(x, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVReplayFull));
     }
 }
 #endif

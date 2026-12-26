@@ -3139,53 +3139,66 @@ void cRaceResultsOverlay::setupShowoffResults()
 
 INCLUDE_ASM("ui/overlayman", addFreerideStats__19cRaceResultsOverlayP13tResultsRideri);
 #ifdef SKIP_ASM
-// 64.5%: retail keeps the numbers of the lines on the stack, not their offsets, and works out each time before its cell
 // Writes a rider's result as eleven lines, labels in one column and values in the next, and returns the line after.
 int cRaceResultsOverlay::addFreerideStats(tResultsRider* rider, int row)
 {
     const tRiderResult* result = &gGameData.getResults()->Records[rider->Index];
     int column = rider->Column;
+    int line = row;
 
-    copyText(gResultsCells[column][row], text(kResultsStylePoints));
-    int row1 = row + 1;
-    copyText(gResultsCells[column][row1], text(kResultAvgSpeed));
-    int row2 = row + 2;
-    copyText(gResultsCells[column][row2], text(kResultTricksLanded));
-    int row3 = row + 3;
-    copyText(gResultsCells[column][row3], text(kResultWipeouts));
-    int row4 = row + 4;
-    copyText(gResultsCells[column][row4], text(kResultResets));
-    int row5 = row + 5;
-    copyText(gResultsCells[column][row5], text(kResultBiggestAir));
-    int row6 = row + 6;
-    copyText(gResultsCells[column][row6], text(kResultAirTime));
-    int row7 = row + 7;
-    copyText(gResultsCells[column][row7], text(kResultGrabTime));
-    int row8 = row + 8;
-    copyText(gResultsCells[column][row8], text(kResultRailTime));
-    int row9 = row + 9;
-    widenText(gResultsCells[column][row9], "");
-    int row10 = row + 10;
-    copyText(gResultsCells[column][row10], text(kResultTotalTime));
+    copyText(gResultsCells[column][line], text(kResultsStylePoints));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultAvgSpeed));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultTricksLanded));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultWipeouts));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultResets));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultBiggestAir));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultAirTime));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultGrabTime));
+    line++;
+    copyText(gResultsCells[column][line], text(kResultRailTime));
+    line++;
+    widenText(gResultsCells[column][line], "");
+    line++;
+    copyText(gResultsCells[column][line], text(kResultTotalTime));
+    line++;
+    line = row;
     column++;
-    USTR_asciisprintf(gResultsCells[column][row], "%d", result->Score);
-    USTR_asciisprintf(gResultsCells[column][row1], "%d km/h",
+    USTR_asciisprintf(gResultsCells[column][line], "%d", result->Score);
+    line++;
+    USTR_asciisprintf(gResultsCells[column][line], "%d km/h",
                   static_cast<int>(result->SpeedSum /
                                    result->SpeedCount));
-    USTR_asciisprintf(gResultsCells[column][row2], "%d", result->TricksLanded);
-    USTR_asciisprintf(gResultsCells[column][row3], "%d", result->Wipeouts);
-    USTR_asciisprintf(gResultsCells[column][row4], "%d", result->Resets);
-    formatTime(static_cast<int>(result->LongestAir * 100.0f),
-                  gResultsCells[column][row5]);
-    formatTime(static_cast<int>(result->AirTime * 100.0f),
-                  gResultsCells[column][row6]);
-    formatTime(static_cast<int>(result->GrabTime * 100.0f),
-                  gResultsCells[column][row7]);
-    formatTime(static_cast<int>(result->RailTime * 100.0f),
-                  gResultsCells[column][row8]);
-    widenText(gResultsCells[column][row9], "");
-    formatTime(gGameData.getResults()->Times[rider->Index], gResultsCells[column][row10]);
-    return row + 11;
+    line++;
+    USTR_asciisprintf(gResultsCells[column][line], "%d", result->TricksLanded);
+    line++;
+    USTR_asciisprintf(gResultsCells[column][line], "%d", result->Wipeouts);
+    line++;
+    USTR_asciisprintf(gResultsCells[column][line], "%d", result->Resets);
+    line++;
+    formatTime(EA::Math::floatToInt(result->LongestAir * 100.0f),
+                  gResultsCells[column][line]);
+    line++;
+    formatTime(EA::Math::floatToInt(result->AirTime * 100.0f),
+                  gResultsCells[column][line]);
+    line++;
+    formatTime(EA::Math::floatToInt(result->GrabTime * 100.0f),
+                  gResultsCells[column][line]);
+    line++;
+    formatTime(EA::Math::floatToInt(result->RailTime * 100.0f),
+                  gResultsCells[column][line]);
+    line++;
+    widenText(gResultsCells[column][line], "");
+    line++;
+    formatTime(gGameData.getResults()->Times[rider->Index], gResultsCells[column][line]);
+    line++;
+    return line;
 }
 #endif
 
