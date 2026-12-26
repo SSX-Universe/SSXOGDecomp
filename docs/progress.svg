@@ -17,37 +17,37 @@
   <text x="24" y="34" class="title">SSX (2000) decompilation progress</text>
   <text x="24" y="54" class="sub">NTSC-U SLUS_200.95 · matching C++ · updated 2026-12-27</text>
   <text x="24" y="76" class="label">Total matching</text>
-  <text x="616" y="76" class="pct" text-anchor="end">95.21%</text>
+  <text x="616" y="76" class="pct" text-anchor="end">96.72%</text>
   <rect x="24" y="86" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="86" width="563.6" height="18" rx="4" class="done"/>
-  <rect x="587.6" y="86" width="28.4" height="18" class="partial"/>
-  <text x="24" y="118" class="detail">1,258,032 of 1,321,376 bytes of code matched</text>
+  <rect x="24" y="86" width="572.6" height="18" rx="4" class="done"/>
+  <rect x="596.6" y="86" width="19.4" height="18" class="partial"/>
+  <text x="24" y="118" class="detail">1,278,080 of 1,321,376 bytes of code matched</text>
   <text x="24" y="136" class="label">Functions</text>
-  <text x="616" y="136" class="pct" text-anchor="end">99.27%</text>
+  <text x="616" y="136" class="pct" text-anchor="end">99.44%</text>
   <rect x="24" y="146" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="146" width="587.7" height="18" rx="4" class="done"/>
-  <rect x="611.7" y="146" width="4.3" height="18" class="partial"/>
-  <text x="24" y="178" class="detail">5,710 of 5,752 functions matched · 42 partial · without 17 in EA's assembly</text>
+  <rect x="24" y="146" width="588.7" height="18" rx="4" class="done"/>
+  <rect x="612.7" y="146" width="3.3" height="18" class="partial"/>
+  <text x="24" y="178" class="detail">5,720 of 5,752 functions matched · 32 partial · without 17 in EA's assembly</text>
   <text x="24" y="196" class="label">Data</text>
-  <text x="616" y="196" class="pct" text-anchor="end">98.96%</text>
+  <text x="616" y="196" class="pct" text-anchor="end">99.10%</text>
   <rect x="24" y="206" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="206" width="585.9" height="18" rx="4" class="done"/>
-  <rect x="609.9" y="206" width="0.0" height="18" class="partial"/>
-  <text x="24" y="238" class="detail">197,395 of 197,683 bytes of variables defined · 89,776 of 92,496 bytes of literals with their code matched</text>
+  <rect x="24" y="206" width="586.7" height="18" rx="4" class="done"/>
+  <rect x="610.7" y="206" width="0.0" height="18" class="partial"/>
+  <text x="24" y="238" class="detail">197,399 of 197,687 bytes of variables defined · 90,176 of 92,492 bytes of literals with their code matched</text>
   <line x1="24" y1="254" x2="616" y2="254" class="rule"/>
   <text x="24" y="280" class="section">Accuracy</text>
   <text x="24" y="304" class="label">Function names</text>
-  <text x="616" y="304" class="pct" text-anchor="end">94.85%</text>
+  <text x="616" y="304" class="pct" text-anchor="end">95.34%</text>
   <rect x="24" y="314" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="314" width="230.5" height="18" rx="4" class="done"/>
-  <rect x="254.5" y="314" width="331.0" height="18" class="created"/>
-  <text x="24" y="346" class="detail">5,472 of 5,769 functions named · 2,246 original (green) · 3,226 created (blue)</text>
+  <rect x="24" y="314" width="232.8" height="18" rx="4" class="done"/>
+  <rect x="256.8" y="314" width="331.6" height="18" class="created"/>
+  <text x="24" y="346" class="detail">5,500 of 5,769 functions named · 2,269 original (green) · 3,231 created (blue)</text>
   <text x="24" y="364" class="label">Variable names</text>
-  <text x="616" y="364" class="pct" text-anchor="end">88.67%</text>
+  <text x="616" y="364" class="pct" text-anchor="end">93.07%</text>
   <rect x="24" y="374" width="592" height="18" rx="4" class="track"/>
-  <rect x="24" y="374" width="172.9" height="18" rx="4" class="done"/>
-  <rect x="196.9" y="374" width="352.1" height="18" class="created"/>
-  <text x="24" y="406" class="detail">908 of 1,024 variables named · 299 original (green) · 609 created (blue)</text>
+  <rect x="24" y="374" width="184.4" height="18" rx="4" class="done"/>
+  <rect x="208.4" y="374" width="366.5" height="18" class="created"/>
+  <text x="24" y="406" class="detail">953 of 1,024 variables named · 319 original (green) · 634 created (blue)</text>
   <text x="24" y="424" class="label">Files</text>
   <text x="616" y="424" class="pct" text-anchor="end">63.07%</text>
   <rect x="24" y="434" width="592" height="18" rx="4" class="track"/>

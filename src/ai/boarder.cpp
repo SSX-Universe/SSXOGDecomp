@@ -737,7 +737,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     static_cast<cBoarderState&>(*this).StateSize = 0x380;
     state.StateMarker = 0xDEADBEF8;
     data->write(reinterpret_cast<const char*>(&state), 0x380);
-    ASSERT(Unknown6CF4);
+    ASSERT(RiderAnim);
     int players[2];
     players[0] = RiderAnim != 0;
     players[1] = HairAnim != 0;

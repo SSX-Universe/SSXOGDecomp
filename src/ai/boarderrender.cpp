@@ -1310,7 +1310,7 @@ void cBoardEmitters::update(cBoarder* boarder)
         throwing -= (along * 0.5f) * side;
         sideSpeed = along;
         forwardSpeed = 0.0f;
-        const tSpraySurfaceView* surface = surfaceRecord(D_002852F8.getGame()->SnowCache, boarder->SurfaceType);
+        const tSpraySurfaceView* surface = surfaceRecord(gApplication.getGame()->SnowCache, boarder->SurfaceType);
         rate *= surface->Rate;
         minSize = surface->Size * 0.8f;
         maxSize = surface->Size * 1.2f;
