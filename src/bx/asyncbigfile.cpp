@@ -267,7 +267,7 @@ int cAsyncBigFile::requestFile(const char* path, int flags, int callback, int ca
     int index = -1;
     for (int i = 0; i < 50; i++) {
         if (gBigFileRequests[i].Status == 0) {
-gBigFileRequests[i].CallbackData = reinterpret_cast<char*>(callbackData);
+            gBigFileRequests[i].CallbackData = reinterpret_cast<char*>(callbackData);
             index = i;
             gBigFileRequests[i].Callback = reinterpret_cast<void (*)(char*, void*)>(callback);
             gBigFileRequests[i].Status = 1;
