@@ -43,7 +43,6 @@ being named by another pass: only their functions are listed, as they stood.
 | `tFE3DModule.Unknown350`, `Unknown351`, `Unknown358`, `Unknown370`, `Unknown474`, `Unknown4BC`, `Unknown4C4` | set or cleared, not read; the last is freed at the end, but nothing sets it |
 | `tHeatDef.Unknown04`, `Unknown08` | 0, 5, 10 and so on to 25 for the circuit's courses; nothing reads them |
 | `cFE3DObject.UnknownC0`, `UnknownD4` to `UnknownE8`, `UnknownEC` | no meaning found |
-| `func_00168030` | stops a sound through `func_001FD340` |
 | `Popup.Unknown4` | no meaning found |
 
 ## Riders' models and animation
@@ -55,7 +54,7 @@ being named by another pass: only their functions are listed, as they stood.
 | `tMdfModelHeader.Unknown24`, `Unknown2D`; `tModelBone.Unknown00`; `cBoarderModelPart.Unknown30` | no meaning found |
 | `D_002C5420` | no meaning found |
 | `func_00148DD8`, `func_00148DE0`; `cBoarderSequence.Unknown204` | accessors nothing calls |
-| `tSequenceFrames.Unknown0C0`, `Unknown0C6`, `UnknownC29`, `UnknownC1F` | no meaning found |
+| `tSequenceFrames.Unknown0C0`, `Unknown0C6`, `Unknown0C29`, `Unknown1F` | no meaning found |
 | Animation bank set 1 | no meaning found |
 
 ## Game, replay and records
@@ -87,7 +86,6 @@ being named by another pass: only their functions are listed, as they stood.
 
 | Symbol | Known |
 |---|---|
-| `tInstanceRecord.UnknownF8` | no meaning found |
 | Script command 11, `func_001FEAF8` (`cBXAudio`) | asks the instance's node for its bounds, by virtual call |
 | `tInstanceRecord.m_iFlags`, bit 1 | `drawCourseModels` wants it set beside `INST_DRAWN_BY_COURSE`; no meaning found |
 | `cActiveAudio.Unknown24` to `Unknown60` (0x24, 0x2C, 0x3C, 0x44, 0x54, 0x56, 0x60) | no meaning found |
