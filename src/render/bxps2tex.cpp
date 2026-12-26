@@ -1076,8 +1076,6 @@ int cPS2TexMan::EvictSlot(int skip)
 
 INCLUDE_ASM("render/bxps2tex", EnsureResident__10cPS2TexManiiRPUl);
 #ifdef SKIP_ASM
-// 98.4%: checked against the assembly; the order of the last two register writes and the store of the packet's end;
-// agrees with retail when run (200 trials, 92% covered)
 int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1138,23 +1136,19 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
         break;
     }
     if (texture->NumMipLevels) {
-        unsigned long* p = packet;
-        *p++ = 0x10000005;
-        p[0] = 0;
-        p[1] = 0x1100000000000000;
-        p[2] = 0x5000000400000000;
-        p[3] = 0x1000000000008003;
-        p[4] = 0xE;
-        packet = p + 5;
+        *packet++ = 0x10000005;
+        *packet++ = 0;
+        *packet++ = 0x1100000000000000;
+        *packet++ = 0x5000000400000000;
+        *packet++ = 0x1000000000008003;
+        *packet++ = 0xE;
     } else {
-        unsigned long* p = packet;
-        *p++ = 0x10000004;
-        p[0] = 0;
-        p[1] = 0x1100000000000000;
-        p[2] = 0x5000000300000000;
-        p[3] = 0x1000000000008002;
-        p[4] = 0xE;
-        packet = p + 5;
+        *packet++ = 0x10000004;
+        *packet++ = 0;
+        *packet++ = 0x1100000000000000;
+        *packet++ = 0x5000000300000000;
+        *packet++ = 0x1000000000008002;
+        *packet++ = 0xE;
     }
     unsigned long tex0;
     unsigned long tex1;
@@ -1172,24 +1166,23 @@ int cPS2TexMan::EnsureResident(int textureId, int slot, unsigned long*& packet)
     if (width < 64) {
         width = 64;
     }
-    unsigned long* q = packet;
-    *q++ = texture->LodLCM | (static_cast<unsigned long>(texture->NumMipLevels) << 2) |
+    *packet++ = texture->LodLCM | (static_cast<unsigned long>(texture->NumMipLevels) << 2) |
             (static_cast<unsigned long>(1) << 5) | (static_cast<unsigned long>(5) << 6) |
             (static_cast<unsigned long>(texture->LodL) << 19) |
             (static_cast<unsigned long>(texture->LodK) << 32);
-    q[0] = tex1;
-    q[1] = Blocks[texture->Block].Address | (static_cast<unsigned long>(width / 64) << 14) |
+    *packet++ = tex1;
+    *packet++ = Blocks[texture->Block].Address | (static_cast<unsigned long>(width / 64) << 14) |
             (static_cast<unsigned long>(texture->TexelFormat) << 20) |
             (static_cast<unsigned long>(texture->WidthLog2) << 26) |
             (static_cast<unsigned long>(texture->HeightLog2) << 30) | (static_cast<unsigned long>(1) << 34) |
             (static_cast<unsigned long>(palette) << 37) | (static_cast<unsigned long>(1) << 61);
-    q[2] = tex0;
-    packet = q + 3;
+    *packet++ = tex0;
     if (texture->NumMipLevels) {
         ASSERT(texture->MipKind == 3);
-        q[3] = MipAddresses[texture->MipKind];
-        q[4] = miptbp;
-        packet = q + 5;
+        unsigned long address = MipAddresses[texture->MipKind];
+        ASSERT(texture);
+        *packet++ = address;
+        *packet++ = miptbp;
     }
     return result;
 }
@@ -1694,18 +1687,15 @@ void cPS2DrawStateMan::AddDMA(unsigned long* start, unsigned long* end, int link
 #endif
 
 INCLUDE_ASM("render/bxps2tex", BuildChain__16cPS2DrawStateManRPUl);
-// 74.4%: one more saved register here (a constant is kept out of the loop), so the frame differs
 #ifdef SKIP_ASM
-// 73.71%: checked against the assembly; the behaviour is the same; one more saved register here (a constant is kept
-// out of the loop), so the frame differs
 // Closes the frame's draw call list: sorts the draw states and chains their packets into the list at chain.
 unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
 {
-    CurrentUnknown20 = -1;
-    CurrentUnknown1C = -1;
     tTexStateNode* texState = 0;
     unsigned long* start = chain;
     cPS2TexMan* texMan = D_002913B0.mTexMan;
+    CurrentUnknown1C = -1;
+    CurrentUnknown20 = -1;
     SetDefaultState(&Current);
     WriteDrawState(chain);
     SortDrawStates();
@@ -1713,25 +1703,32 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
         for (tDrawStateNode* node = Sorted[SortKeys[i] >> 16]; node; node = node->Unknown60) {
             if (texState != node->TexState) {
                 texState = node->TexState;
-                int idA = texState->TextureA;
-                ASSERT(idA >= -1 && idA < D_002913B0.mTexMan->NumTextures);
-                if (idA >= 0) {
-                    texMan->EnsureResident(idA, 1, chain);
+                ASSERT(texState);
+                ASSERT(texState->TextureA >= -1 && texState->TextureA < D_002913B0.mTexMan->NumTextures);
+                if (texState->TextureA >= 0) {
+                    texMan->EnsureResident(texState->TextureA, 1, chain);
                 }
-                int idB = texState->TextureB;
-                ASSERT(idB >= -1 && idB < D_002913B0.mTexMan->NumTextures);
-                if (idB >= 0) {
-                    texMan->EnsureResident(idB, 2, chain);
+                ASSERT(texState->TextureB >= -1 && texState->TextureB < D_002913B0.mTexMan->NumTextures);
+                if (texState->TextureB >= 0) {
+                    texMan->EnsureResident(texState->TextureB, 2, chain);
                 }
             }
+            ASSERT(node);
+            ASSERT(node);
+            ASSERT(node);
             SetupDrawState(node, node->Unknown44, node->Unknown48, chain);
-            node->ChainEnd[0] = 0x60000000;
-            node->ChainEnd[1] = 0;
-            *chain++ = static_cast<unsigned long>(reinterpret_cast<unsigned int>(node->ChainStart)) << 32 | 0x50000000;
+            unsigned long* begin = node->ChainStart;
+            ASSERT(node);
+            unsigned long* end = node->ChainEnd;
+            *end++ = 0x60000000;
+            *end = 0;
+            unsigned long tag = (static_cast<unsigned long>(reinterpret_cast<int>(begin)) << 32);
+            *chain++ = tag | 0x50000000;
             *chain++ = 0;
         }
     }
     if (D_002913B0.HasQueuedFlares()) {
+        ASSERT(D_002852F8.Game);
         texMan->EnsureResident(D_002852F8.Game->EffectsLoader->Textures[28], 1, chain);
     }
     *chain++ = 0x70000000;

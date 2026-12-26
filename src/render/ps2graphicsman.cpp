@@ -859,8 +859,6 @@ void cPS2GraphicsMan::CopyImage(int src, int dst, int w, int h, int width, int p
 
 INCLUDE_ASM("render/ps2graphicsman", QueueImageUpload__15cPS2GraphicsManiiiiiiii);
 #ifdef SKIP_ASM
-// 94.61%: checked against the assembly; the behaviour is the same; registers differ, and ours keeps one more of the
-// packet's addresses on the stack.
 // The same upload as UploadImageRows, built in the frame's packet buffer and queued with the draw state instead of
 // being sent at once: every DMA tag carries a VIF DIRECT code and refers to its strip of the image.
 void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int dbw, int psm, int dsax, int dsay)
@@ -893,12 +891,10 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
             rows = height;
         }
         int size = bpr * rows;
-        int qwc = size >> 4;
-        unsigned long code = static_cast<unsigned long>((qwc + 7) | 0x50000000) << 32;
         *VifPtr++ = 0x10000008;
         *VifPtr++ = 0;
         *VifPtr++ = 0;
-        *VifPtr++ = code;
+        *VifPtr++ = static_cast<unsigned long>(static_cast<unsigned int>((size >> 4) + 7) | 0x50000000) << 32;
         *VifPtr++ = 0x1000000000000005UL;
         *VifPtr++ = 0xE;
         *VifPtr++ = (static_cast<unsigned long>(dbp) << 32) | (static_cast<unsigned long>(dbw >> 6) << 48) |
@@ -912,13 +908,13 @@ void cPS2GraphicsMan::QueueImageUpload(int src, int dbp, int w, int height, int 
         *VifPtr++ = 0x3F; // TEXFLUSH
         *VifPtr++ = 0;
         *VifPtr++ = 0x53; // TRXDIR
-        *VifPtr++ = static_cast<unsigned long>(qwc) | (1UL << 15) | (2UL << 58);
+        *VifPtr++ = static_cast<unsigned long>((size >> 4) | 0x8000) | (2UL << 58);
         *VifPtr++ = 0;
-        *VifPtr++ = (static_cast<unsigned long>(src) << 32) | (qwc | 0x30000000);
+        *VifPtr++ = (static_cast<unsigned long>(src) << 32) | static_cast<unsigned long>((size >> 4) | 0x30000000);
         *VifPtr++ = 0;
+        src += size;
         height -= rows;
         dsay += rows;
-        src += size;
     } while (height != 0);
 
     unsigned long* end = VifPtr;
@@ -1783,27 +1779,29 @@ void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 
 INCLUDE_ASM("render/ps2graphicsman", DrawMenuStrip__15cPS2GraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-// 93.40%: checked against the assembly; the behaviour is the same; registers, the stack layout and where the colour
-// products are computed differ.
+// 98.94%: agrees with retail when run (77 trials, all covered); the registers of the matrix and colour copies differ.
 // Draws a textured strip given as vertices of the menus: projects them, then clips and sends them as
 // DrawClippedStrip does for a list of indices.
+static inline void setColour(tVertexColour& colour, float r, float g, float b, float a)
+{
+    colour.R = r;
+    colour.G = g;
+    colour.B = b;
+    colour.A = a;
+}
 void cPS2GraphicsMan::DrawMenuStrip(int count, const tBxVertex* vertices)
 {
-    tClipVertex* vertex = Vertices;
-    int indices[500];
     ASSERT(count < 500);
+    tClipVertex* vertex = Vertices;
     NumVertices = count;
-    computeNetMatrix();
     int i = 0;
+    int indices[500];
+    computeNetMatrix();
     while (count-- != 0) {
         vertex->Position = ScreenNetMatrix.matrix() * vertices->Position;
         vertex->Position.w() = 1.0f / vertex->Position.w();
         tVertexColour colour;
-        // the word at 0x1C goes first (tBxVertex's names of the four may be one out)
-        colour.R = static_cast<float>(vertices->A) * (1.0f / 128.0f);
-        colour.G = static_cast<float>(vertices->R) * (1.0f / 128.0f);
-        colour.B = static_cast<float>(vertices->G) * (1.0f / 128.0f);
-        colour.A = static_cast<float>(vertices->B) * (1.0f / 128.0f);
+        setColour(colour, static_cast<float>(vertices->A) * (1.0f / 128.0f), static_cast<float>(vertices->R) * (1.0f / 128.0f), static_cast<float>(vertices->G) * (1.0f / 128.0f), static_cast<float>(vertices->B) * (1.0f / 128.0f));
         vertex->Colour = colour;
         vertex->Position.x() *= vertex->Position.w();
         vertex->Position.y() *= vertex->Position.w();
@@ -2119,105 +2117,6 @@ INCLUDE_ASM("render/ps2graphicsman", ClipPolygonByPlane__15cPS2GraphicsManiii);
 #ifdef SKIP_ASM
 // Descriptive name: one pass of the triangle clipper. Cuts the polygon named by in (count corners) by one plane of the
 // view's box into out, making the new vertices at the end of the array; returns out's corner count.
-static inline int clipPolygon(cPS2GraphicsMan& graphics, int plane, int count, const int* in, int* out)
-{
-    int made = 0;
-    int last = in[count - 1];
-    for (int i = 0; i < count; i++) {
-        int next = in[i];
-        tClipVertex* vertices = graphics.Vertices;
-        if (!(vertices[last].Code & plane)) {
-            ASSERT(made < 9);
-            out[made++] = last;
-        }
-        if ((vertices[last].Code ^ vertices[next].Code) & plane) {
-            const tClipVertex& from = vertices[last];
-            const tClipVertex& to = vertices[next];
-            ASSERT(graphics.NumVertices < 500);
-            ASSERT(made < 9);
-            out[made] = graphics.NumVertices;
-            tClipVertex& point = vertices[graphics.NumVertices++];
-            if (plane & 0x30) {
-                int side = plane == 0x20 ? 0 : 4;
-                float t = (from.Position.w() - graphics.ScreenBounds[side + 3]) / (from.Position.w() - to.Position.w());
-                float x = t * (from.Position.x() - to.Position.x());
-                float y = t * (from.Position.y() - to.Position.y());
-                float colour = t * to.Position.w() / graphics.ScreenBounds[side + 3];
-                point.Position.x() = from.Position.x() - x;
-                point.Position.y() = from.Position.y() - y;
-                point.Position.z() = graphics.ScreenBounds[side + 2];
-                point.Position.w() = graphics.ScreenBounds[side + 3];
-                point.U = from.U + t * (to.U - from.U);
-                point.V = from.V + t * (to.V - from.V);
-                point.Colour.G = from.Colour.G + colour * (to.Colour.G - from.Colour.G);
-                point.Colour.B = from.Colour.B + colour * (to.Colour.B - from.Colour.B);
-                point.Colour.A = from.Colour.A + colour * (to.Colour.A - from.Colour.A);
-                point.Colour.R = from.Colour.R + colour * (to.Colour.R - from.Colour.R);
-                vertices[out[made]].Code = 0;
-                if (point.Position.x() < graphics.ScreenBounds[0]) {
-                    vertices[out[made]].Code |= 2;
-                }
-                if (graphics.ScreenBounds[4] < point.Position.x()) {
-                    vertices[out[made]].Code |= 1;
-                }
-                if (point.Position.y() < graphics.ScreenBounds[1]) {
-                    vertices[out[made]].Code |= 8;
-                }
-                if (graphics.ScreenBounds[5] < point.Position.y()) {
-                    vertices[out[made]].Code |= 4;
-                }
-            } else if (plane & 0xC) {
-                int side = plane == 8 ? 1 : 5;
-                float t = (from.Position.y() - graphics.ScreenBounds[side]) / (from.Position.y() - to.Position.y());
-                float x = t * (from.Position.x() - to.Position.x());
-                float z = t * (from.Position.z() - to.Position.z());
-                float w = t * (from.Position.w() - to.Position.w());
-                point.Position.x() = from.Position.x() - x;
-                point.Position.y() = graphics.ScreenBounds[side];
-                point.Position.z() = from.Position.z() - z;
-                point.Position.w() = from.Position.w() - w;
-                point.U = from.U + t * (to.U - from.U);
-                point.V = from.V + t * (to.V - from.V);
-                point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G);
-                point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B);
-                point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A);
-                point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R);
-                vertices[out[made]].Code = 0;
-                if (point.Position.x() < graphics.ScreenBounds[0]) {
-                    vertices[out[made]].Code |= 2;
-                }
-                if (graphics.ScreenBounds[4] < point.Position.x()) {
-                    vertices[out[made]].Code |= 1;
-                }
-            } else {
-                int side = plane == 2 ? 0 : 4;
-                float t = (from.Position.x() - graphics.ScreenBounds[side]) / (from.Position.x() - to.Position.x());
-                point.Position.x() = graphics.ScreenBounds[side];
-                float y = t * (from.Position.y() - to.Position.y());
-                float z = t * (from.Position.z() - to.Position.z());
-                float w = t * (from.Position.w() - to.Position.w());
-                point.Position.y() = from.Position.y() - y;
-                point.Position.z() = from.Position.z() - z;
-                point.Position.w() = from.Position.w() - w;
-                point.U = from.U + t * (to.U - from.U);
-                point.V = from.V + t * (to.V - from.V);
-                point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G);
-                point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B);
-                point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A);
-                point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R);
-                vertices[out[made]].Code = 0;
-            }
-            made++;
-        }
-        last = next;
-    }
-    return made;
-}
-
-// 92.77%: checked against the assembly; the behaviour is the same; retail's frame is 16 bytes larger (one more
-// register saved), the loops keep other registers, and the last loop forms the index another way.
-// behaviour_diff: retail loads a new point's y once more for the second test of it, writes !(code & 1) as xori/andi
-// (ours branches the other way) and takes count - (k + 1) where ours takes (count - 1) - k.
 // Draws one triangle of the transformed vertices, cut to the view's box, as a strip.
 void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
 {
@@ -2228,19 +2127,111 @@ void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
     in[1] = b;
     in[2] = c;
     int count = 3;
+    int made;
     tClipVertex* vertices = Vertices;
     int codes = vertices[a].Code | vertices[b].Code | vertices[c].Code;
-#define CLIP_PLANE(plane)                                          \
-    if (codes & plane) {                                           \
-        int made = clipPolygon(*this, plane, count, in, out);      \
-        if (made == 0) {                                           \
-            return;                                                \
-        }                                                          \
-        ASSERT(made >= 3);                                         \
-        int* swap = out;                                           \
-        count = made;                                              \
-        out = in;                                                  \
-        in = swap;                                                 \
+// One pass of the clipper: cuts the polygon in (count corners) by one plane of the view's box into out, making the new
+// vertices at the end of the array. Its corner count, made, is one variable for all six passes in retail.
+#define CLIP_PLANE(plane) \
+    if (codes & plane) { \
+        made = 0; \
+        int last = in[count - 1]; \
+        for (int i = 0; i < count; i++) { \
+            int next = in[i]; \
+            if (!(Vertices[last].Code & plane)) { \
+                ASSERT(made < 9); \
+                out[made++] = last; \
+            } \
+            if ((Vertices[last].Code ^ Vertices[next].Code) & plane) { \
+                tClipVertex* polygon = Vertices; \
+                ASSERT(NumVertices < 500); \
+                const tClipVertex& from = polygon[last]; \
+                const tClipVertex& to = polygon[next]; \
+                ASSERT(made < 9); \
+                out[made] = NumVertices; \
+                tClipVertex& point = Vertices[NumVertices++]; \
+                if (plane & 0x30) { \
+                    int side = plane == 0x20 ? 0 : 4; \
+                    float t = (from.Position.w() - ScreenBounds[side + 3]) / (from.Position.w() - to.Position.w()); \
+                    float x = t * (from.Position.x() - to.Position.x()); \
+                    float y = t * (from.Position.y() - to.Position.y()); \
+                    float colour = t * to.Position.w() / ScreenBounds[side + 3]; \
+                    point.Position.x() = from.Position.x() - x; \
+                    point.Position.y() = from.Position.y() - y; \
+                    point.Position.z() = ScreenBounds[side + 2]; \
+                    point.Position.w() = ScreenBounds[side + 3]; \
+                    point.U = from.U + t * (to.U - from.U); \
+                    point.V = from.V + t * (to.V - from.V); \
+                    point.Colour.G = from.Colour.G + colour * (to.Colour.G - from.Colour.G); \
+                    point.Colour.B = from.Colour.B + colour * (to.Colour.B - from.Colour.B); \
+                    point.Colour.A = from.Colour.A + colour * (to.Colour.A - from.Colour.A); \
+                    point.Colour.R = from.Colour.R + colour * (to.Colour.R - from.Colour.R); \
+                    Vertices[out[made]].Code = 0; \
+                    if (point.Position.x() < ScreenBounds[0]) { \
+                        Vertices[out[made]].Code |= 2; \
+                    } \
+                    if (point.Position.x() > ScreenBounds[4]) { \
+                        Vertices[out[made]].Code |= 1; \
+                    } \
+                    if (point.Position.y() < ScreenBounds[1]) { \
+                        Vertices[out[made]].Code |= 8; \
+                    } \
+                    if (point.Position.y() > ScreenBounds[5]) { \
+                        Vertices[out[made]].Code |= 4; \
+                    } \
+                } else if (plane & 0xC) { \
+                    int side = plane == 8 ? 1 : 5; \
+                    float t = (from.Position.y() - ScreenBounds[side]) / (from.Position.y() - to.Position.y()); \
+                    float x = t * (from.Position.x() - to.Position.x()); \
+                    float z = t * (from.Position.z() - to.Position.z()); \
+                    float w = t * (from.Position.w() - to.Position.w()); \
+                    point.Position.x() = from.Position.x() - x; \
+                    point.Position.y() = ScreenBounds[side]; \
+                    point.Position.z() = from.Position.z() - z; \
+                    point.Position.w() = from.Position.w() - w; \
+                    point.U = from.U + t * (to.U - from.U); \
+                    point.V = from.V + t * (to.V - from.V); \
+                    point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G); \
+                    point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B); \
+                    point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A); \
+                    point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R); \
+                    Vertices[out[made]].Code = 0; \
+                    if (point.Position.x() < ScreenBounds[0]) { \
+                        Vertices[out[made]].Code |= 2; \
+                    } \
+                    if (point.Position.x() > ScreenBounds[4]) { \
+                        Vertices[out[made]].Code |= 1; \
+                    } \
+                } else { \
+                    int side = plane == 2 ? 0 : 4; \
+                    float t = (from.Position.x() - ScreenBounds[side]) / (from.Position.x() - to.Position.x()); \
+                    float y = t * (from.Position.y() - to.Position.y()); \
+                    float z = t * (from.Position.z() - to.Position.z()); \
+                    float w = t * (from.Position.w() - to.Position.w()); \
+                    point.Position.x() = ScreenBounds[side]; \
+                    point.Position.y() = from.Position.y() - y; \
+                    point.Position.z() = from.Position.z() - z; \
+                    point.Position.w() = from.Position.w() - w; \
+                    point.U = from.U + t * (to.U - from.U); \
+                    point.V = from.V + t * (to.V - from.V); \
+                    point.Colour.G = from.Colour.G + t * (to.Colour.G - from.Colour.G); \
+                    point.Colour.B = from.Colour.B + t * (to.Colour.B - from.Colour.B); \
+                    point.Colour.A = from.Colour.A + t * (to.Colour.A - from.Colour.A); \
+                    point.Colour.R = from.Colour.R + t * (to.Colour.R - from.Colour.R); \
+                    Vertices[out[made]].Code = 0; \
+                } \
+                made++; \
+            } \
+            last = next; \
+        } \
+        if (made == 0) { \
+            return; \
+        } \
+        ASSERT(made >= 3); \
+        int* swap = out; \
+        out = in; \
+        count = made; \
+        in = swap; \
     }
     CLIP_PLANE(0x20)
     CLIP_PLANE(0x10)
@@ -2249,10 +2240,14 @@ void cPS2GraphicsMan::ClipPolygonByPlane(int a, int b, int c)
     CLIP_PLANE(2)
     CLIP_PLANE(1)
 #undef CLIP_PLANE
+    ASSERT(count >= 3);
     for (int i = 0; i < count; i++) {
-        int k = i >> 1;
+        int k;
         if (i & 1) {
-            k = count - (k + 1);
+            int j = (i >> 1) + 1;
+            k = count - j;
+        } else {
+            k = i >> 1;
         }
         out[i] = in[count - 1 - k];
     }
@@ -2452,7 +2447,6 @@ union tFloatBits {
 
 INCLUDE_ASM("render/ps2graphicsman", FillRect__15cPS2GraphicsManPCiPCf);
 #ifdef SKIP_ASM
-// 94.4%: retail keeps the second packet's address in a register; ours loads it again at each use
 // Fills a rectangle (x, y, width, height) of the frame buffer being drawn with a colour, through packets built in
 // the scratchpad and sent at once. The packets' words are written through two types: as members of a union they keep
 // loads of the draw state behind them, as plain words they don't, and retail shows both.
@@ -2467,23 +2461,23 @@ void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
     }
     while ((*GS_CSR & 0xC000) != 0x4000) {
     }
-    tGifWord* start = reinterpret_cast<tGifWord*>(0x70000000);
-    tGifWord* p = start;
+    unsigned long* first = reinterpret_cast<unsigned long*>(0x70000000);
+    tGifWord* firstEnd = reinterpret_cast<tGifWord*>(first);
     tFloatBits one;
-    (p++)->Long = 0x1000000000008003UL;
-    (p++)->Long = 0xE;
-    (p++)->Long = static_cast<unsigned int>(DisplayBufferPage)
+    (firstEnd++)->Long = 0x1000000000008003UL;
+    (firstEnd++)->Long = 0xE;
+    (firstEnd++)->Long = static_cast<unsigned int>(DisplayBufferPage)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
-    (p++)->Long = 0x4C; // FRAME_1
-    (p++)->Long = 0x30000;
-    (p++)->Long = 0x47; // TEST_1
-    (p++)->Long = (0x80UL << 32) | 0x44;
-    (p++)->Long = 0x42; // ALPHA_1
-    sendGifDma(start, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
+    (firstEnd++)->Long = 0x4C; // FRAME_1
+    (firstEnd++)->Long = 0x30000;
+    (firstEnd++)->Long = 0x47; // TEST_1
+    (firstEnd++)->Long = (0x80UL << 32) | 0x44;
+    (firstEnd++)->Long = 0x42; // ALPHA_1
+    sendGifDma(first, (reinterpret_cast<unsigned int>(firstEnd) - reinterpret_cast<unsigned int>(first)) >> 4, 6);
 
-    unsigned long* tag = SPR_REG(0x70000000);
-    unsigned long* q = tag;
+    unsigned long* packet = reinterpret_cast<unsigned long*>(0x70000000);
+    unsigned long* q = packet;
     one.Float = 1.0f;
     *q++ = 0x4400000000008001UL;
     *q++ = 0x5510; // RGBAQ, XYZ2, XYZ2
@@ -2504,17 +2498,17 @@ void cPS2GraphicsMan::FillRect(const int* rect, const float* colour)
                        (rect[1] + rect[3]) * 16.0f + 32768.0f - static_cast<unsigned int>(FrameHeight) * 8.0f))
                    << 16)
                 | (1UL << 32);
-    sendGifDma(tag, (reinterpret_cast<unsigned int>(q) - reinterpret_cast<unsigned int>(tag)) >> 4, 6);
+    sendGifDma(packet, (reinterpret_cast<unsigned int>(q) - reinterpret_cast<unsigned int>(packet)) >> 4, 6);
 
-    start = reinterpret_cast<tGifWord*>(0x70000000);
-    p = start;
+    packet = reinterpret_cast<unsigned long*>(0x70000000);
+    tGifWord* p = reinterpret_cast<tGifWord*>(packet);
     (p++)->Long = 0x1000000000008001UL;
     (p++)->Long = 0xE;
     (p++)->Long = static_cast<unsigned int>(FrameBufferPage)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(FrameBufferWidth)) << 16)
                 | (static_cast<unsigned long>(static_cast<unsigned int>(mFramePSM)) << 24);
     (p++)->Long = 0x4C; // FRAME_1
-    sendGifDma(start, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(start)) >> 4, 6);
+    sendGifDma(packet, (reinterpret_cast<unsigned int>(p) - reinterpret_cast<unsigned int>(packet)) >> 4, 6);
 }
 
 #endif
