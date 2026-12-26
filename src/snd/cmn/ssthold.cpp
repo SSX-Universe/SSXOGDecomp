@@ -8,7 +8,7 @@ INCLUDE_ASM("snd/cmn/ssthold", SNDSTRM_modifyhold);
 #ifdef SKIP_ASM
 extern "C" int SNDSTRM_modifyhold(int handle, int hold)
 {
-    int result = -8;
+    int result = SNDERR_BADPARAM;
     SNDSTREAMREQUEST* request;
 
     if (!sndgs.installed) {

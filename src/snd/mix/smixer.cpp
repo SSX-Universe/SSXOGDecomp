@@ -258,7 +258,7 @@ extern "C" void MIX_playinit(int voice, int samplerep, int playtype, const void*
         psmv->unpackgetframe = upip.unpackgetframe;
         SFILTER_add(&psmv->filterhead, static_cast<SFILTERNODE*>(const_cast<void*>(psmv->pups)));
     }
-    psmv->status = 1;
+    psmv->status = MIXVOICE_READY;
 }
 #endif
 
@@ -273,7 +273,7 @@ extern "C" void MIX_play(int voice)
         psmv->drybusgainprev[i] = psmv->drybusgain[i];
     }
     psmv->level = psmv->targetlevel;
-    psmv->status = 2;
+    psmv->status = MIXVOICE_PLAYING;
     psmv->gainchanged = 0;
     psmv->fxgain = psmv->level * psmv->fxlevel * 1.5f;
 }
@@ -300,7 +300,7 @@ extern "C" void MIX_stop(int voice)
         SNDMEMI_free(node);
         psmv->filterhead = next;
     } while (psmv->filterhead != 0);
-    psmv->status = 0;
+    psmv->status = MIXVOICE_FREE;
 }
 #endif
 

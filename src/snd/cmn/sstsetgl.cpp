@@ -15,7 +15,7 @@ extern "C" int SNDSTRM_setgreedylevel(int handle, int level)
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     STREAM_setgreedylevel(stream->streamhandle, level);
     return 0;

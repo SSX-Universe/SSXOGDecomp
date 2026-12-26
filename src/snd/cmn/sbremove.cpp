@@ -26,7 +26,7 @@ extern "C" int SNDbankremove(int bank)
         return 0;
     }
     if (SNDBANKI_valid(bank) != 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     header = sndgs.banklist[bank].phdr;

@@ -13,7 +13,7 @@ extern "C" int SND_attrsetdef(SNDSAMPLEATTR* attr)
     int i;
     attr->vol = 0x7F;
     attr->pan = 0x40;
-    attr->rendermode = 8;
+    attr->rendermode = RENDERMODE_SPU;
     attr->priority = 0;
     attr->detune = 0;
     attr->fxlevel0 = 0;

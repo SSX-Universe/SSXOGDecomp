@@ -18,7 +18,7 @@ extern "C" int SNDSTRM_status(int handle, SNDSTREAMSTATUS* status)
     }
     stream = SNDSTRMI_getstreamptr(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     status->outstandingrequests = stream->numrequests;

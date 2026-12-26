@@ -137,6 +137,92 @@ struct CHANPUB {
 #define SAMPLEREP_XA 10 // EA-XA ADPCM
 #define SAMPLEREP_MPEG 15
 
+// The library's negative results. The names are descriptive.
+#define SNDERR_NOMEMORY -6
+#define SNDERR_BADPARAM -8  // a handle, number or address that isn't valid (any more)
+#define SNDERR_NONEFREE -9  // every channel, bank, stream or sequence is taken
+#define SNDERR_QUEUEFULL -13
+#define SNDERR_BANKLOCKED -18
+
+// CHANPUB::priority: a packet player's channel, which no other sound may take. The others' are at most 100. Descriptive name.
+#define PRIORITY_NEVERTAKEN 101
+
+// SNDFXBUS::type. Descriptive names; the reverbs are the SPU's, which SNDDRV_reverbmode turns into Sony's mode numbers.
+#define FXTYPE_NONE 0
+#define FXTYPE_CUSTOM 1 // param1 points to the settings
+
+// The tags of a patch: a number, the size, then the value or the data. The common ones are below SNDTAG_PLATFORM. The names
+// are descriptive, after the members that get the values; the numbers are the bank format's.
+#define SNDTAG_VELMIN 1
+#define SNDTAG_VELMAX 2
+#define SNDTAG_KEYMIN 3
+#define SNDTAG_KEYMAX 4
+#define SNDTAG_PRIORITY 6
+#define SNDTAG_BASEKEY 7
+#define SNDTAG_RELEASEENVELOPE 8
+#define SNDTAG_NUMENVELOPES 9
+#define SNDTAG_BENDRANGE 10
+#define SNDTAG_PAN 12
+#define SNDTAG_RANDPAN 13
+#define SNDTAG_VOL 14
+#define SNDTAG_RANDVOL 15
+#define SNDTAG_DETUNE 16
+#define SNDTAG_RANDDETUNE 17
+#define SNDTAG_VOLTABLE 18
+#define SNDTAG_FXLEVEL 19
+#define SNDTAG_USERDATA 20
+#define SNDTAG_BENDTABLE 23
+#define SNDTAG_ENVELOPE 25
+#define SNDTAG_INITIALENVVOL 28
+#define SNDTAG_LFOVOL 29
+#define SNDTAG_LFOVOLLENGTH 30
+#define SNDTAG_LFOVOLRAND 31
+#define SNDTAG_LFOPITCH 32
+#define SNDTAG_LFOPITCHLENGTH 33
+#define SNDTAG_LFOPITCHDEPTH 34
+#define SNDTAG_LFOPITCHRAND 35
+#define SNDTAG_MASTERRANDDETUNE 36
+#define SNDTAG_PANMULT 37
+#define SNDTAG_PLATFORM 0x80
+#define SNDTAG_PLATFORMVER 0x80
+#define SNDTAG_CHANNELS 0x82
+#define SNDTAG_SAMPLERATE 0x84
+#define SNDTAG_TOTALFRAMES 0x85
+#define SNDTAG_RENDERMODE 0x8C
+#define SNDTAG_TSDATA0 0x98 // each channel's time stretching data
+#define SNDTAG_TSDATA1 0x99
+#define SNDTAG_AZIMUTH0 0x9C // each channel's, added to the usual one
+#define SNDTAG_AZIMUTH1 0x9D
+#define SNDTAG_SAMPLEREP 0xA0
+#define SNDTAG_OLDRENDERMODES 0xA1 // an older version's, OLDRENDERMODE_...
+
+// These have no size and no value.
+#define SNDTAG_NEXTTIMBRE 0xFE
+
+// How many tags SNDI_parsetimbre has room for: the common ones, and those from SNDTAG_PLATFORM on.
+#define NUMCOMMONTAGS 38
+#define NUMPLATFORMTAGS 40
+
+// SNDTAG_OLDRENDERMODES' bits
+#define OLDRENDERMODE_SPU 0x1
+#define OLDRENDERMODE_MAINCPU 0x2
+#define OLDRENDERMODE_SURROUND 0x40
+#define OLDRENDERMODE_PAN 0x80
+
+// The chunks of a stream's file, each with its size after it.
+#define CHUNK_HEADER 0x6C484353 // "SCHl"
+#define CHUNK_COUNT 0x6C434353  // "SCCl"
+#define CHUNK_DATA 0x6C444353   // "SCDl"
+#define CHUNK_END 0x6C454353    // "SCEl"
+
+// What SNDSTRMI_queue queues. Descriptive names.
+#define STREAMSOURCE_FILE 0
+#define STREAMSOURCE_MEM 1
+#define STREAMSOURCE_REQUEST 2
+
+// The most bytes that times are worked out from: more, times 1000, wouldn't fit 32 bits. Descriptive name.
+#define STREAM_MAXTIMEDBYTES 4000000
+
 // CHANPUB::status
 #define CHANSTATUS_FREE 0
 #define CHANSTATUS_PLAYING 1

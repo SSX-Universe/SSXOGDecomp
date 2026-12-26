@@ -163,7 +163,7 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         for (i = 0; i < patch->numchan; i++) {
             SNDVOICEI_free(sndgs.chan[voice].voices[i]);
         }
-        handle = -9;
+        handle = SNDERR_NONEFREE;
     }
     return handle;
 }
@@ -179,7 +179,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     int handles[12];
     int count = 0;
     CHANPUB* chan = 0;
-    int result = -9;
+    int result = SNDERR_NONEFREE;
     int randomized = 0;
     int detune = 0;
     int i;
@@ -189,7 +189,7 @@ extern "C" int SNDBANKI_playpatch(BANKVER5* bank, void* patchdata, int bhandle, 
     void* base = bank;
 
     if (patch == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (base == 0) {
         base = patch;

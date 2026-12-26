@@ -115,6 +115,11 @@ void STREAM_setgreedylevel(int handle, int level);
 int STREAM_queuemem(int handle, void* data, int size, int id);
 int STREAM_gettable(int handle);
 int STREAM_state(int handle);
+
+// What STREAM_state returns. Descriptive names.
+#define STREAM_IDLE 0
+#define STREAM_READING 1
+#define STREAM_FULL 2 // waits until enough of the buffer has been released
 int STREAM_buffersize(int handle);
 int memcmp(const void* a, const void* b, int size);
 

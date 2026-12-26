@@ -17,7 +17,7 @@ extern "C" int SNDbankinuse(int bank)
         return -10;
     }
     if (SNDBANKI_valid(bank) != 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     for (i = 0; i < sndgs.voicestotal; i++) {
         CHANPUB* chan = &sndgs.chan[i];

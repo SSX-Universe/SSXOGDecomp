@@ -10,11 +10,11 @@ extern "C" int SNDBANKI_valid(int bank)
 {
     if (bank < 0 || bank >= sndgs.sso.set.maxbanks) {
     invalid:
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (sndgs.banklist[bank].phdr == 0) {
         goto invalid;
     }
-    return sndgs.banklist[bank].locked ? -18 : 0;
+    return sndgs.banklist[bank].locked ? SNDERR_BANKLOCKED : 0;
 }
 #endif

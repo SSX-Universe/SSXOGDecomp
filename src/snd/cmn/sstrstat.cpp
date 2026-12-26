@@ -20,11 +20,11 @@ extern "C" int SNDSTRM_requeststatus(int handle, SNDREQUESTSTATUS* status)
         return -10;
     }
     if (handle < 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     stream = SNDSTRMI_getstreamptr(handle & 0xFF);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSYS_entercritical();
     request = SNDSTRMI_getrequestptr(handle);

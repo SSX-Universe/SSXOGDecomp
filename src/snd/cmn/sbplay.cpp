@@ -12,11 +12,11 @@ extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts)
         return -10;
     }
     if (SNDBANKI_valid(bank) < 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     BANKVER5* header = sndgs.banklist[bank].phdr;
     if (patch < 0 || patch >= header->numpatches) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     return SNDBANKI_playpatch(header, SNDBANKI_getppatch(header, patch), bank, patch, opts);
 }

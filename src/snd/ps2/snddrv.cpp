@@ -704,7 +704,7 @@ extern "C" void SNDDRV_initfx(int flags, int type)
         SNDDRV_reverbmode(type, fx->param1, fx->param2);
     }
     if (flags & FXFLAG_MAINCPU) {
-        if (type == 0) {
+        if (type == FXTYPE_NONE) {
             sndmix.fxclear = 0;
             sndmix.sendfn = 0;
             sndmix.fxadd = 0;
@@ -712,7 +712,7 @@ extern "C" void SNDDRV_initfx(int flags, int type)
         } else {
             const void* params;
 
-            if (type == 1) {
+            if (type == FXTYPE_CUSTOM) {
                 params = reinterpret_cast<const void*>(fx->param1);
             } else {
                 params = snddrvdefaultfx;
@@ -1162,7 +1162,7 @@ extern "C" int SNDPLATFORM_memfree(void* data)
             return 0;
         }
     }
-    return -8;
+    return SNDERR_BADPARAM;
 #undef SPU
 }
 #endif

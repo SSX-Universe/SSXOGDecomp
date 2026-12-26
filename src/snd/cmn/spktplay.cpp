@@ -111,9 +111,9 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
     }
     while ((rendermode = SNDI_validrendermode(&index, &patch)) != 0) {
         SNDPLATFORM_getvoicerange(rendermode, &first, &end);
-        int voice = SNDVOICEI_alloc(numchan, 0x65, &handle, first, end);
+        int voice = SNDVOICEI_alloc(numchan, PRIORITY_NEVERTAKEN, &handle, first, end);
         if (voice < 0) {
-            pc->shandle = -9;
+            pc->shandle = SNDERR_NONEFREE;
             continue;
         }
         pc->shandle = handle;
@@ -187,7 +187,7 @@ extern "C" int SNDPKTPLAY_submit(int chan, SNDPACKET* packet)
 
     SNDSYS_entercritical();
     if (pc->outstandingpackets[0] >= pc->maxpackets - 1) {
-        handle = -13;
+        handle = SNDERR_QUEUEFULL;
     } else {
         SNDPACKETENTRY* pe = &pc->pe[pc->submitpacket];
         pe->numframes = packet->numframes;
@@ -281,12 +281,12 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
     for (handle = 0; handle < 8; handle++) {
         if (sndpps[handle] == 0) {
             if (SNDPLATFORM_packetplaycreate(handle, mem) < 0) {
-                return -6;
+                return SNDERR_NOMEMORY;
             }
             goto found;
         }
     }
-    return -9;
+    return SNDERR_NONEFREE;
 found:
             void* platformmem = mem;
             mem = static_cast<char*>(mem) + SNDPLATFORM_packetoverhead();

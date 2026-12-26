@@ -29,7 +29,7 @@ extern "C" int SNDbankadd(int* handle, void* data)
         bank->pspumem = static_cast<char*>(SNDPLATFORM_memalloc(header->spusize + 0x30));
         if (bank->pspumem == 0) {
             bank->phdr = 0;
-            return -6;
+            return SNDERR_NOMEMORY;
         }
     } else {
         bank->pspumem = 0;

@@ -26,7 +26,7 @@ extern "C" int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first
 {
     int i;
     int found = 0;
-    int result = -9;
+    int result = SNDERR_NONEFREE;
     CHANPUB* chan;
     int voice;
     int best;
@@ -181,12 +181,12 @@ extern "C" int SNDVOICEI_get(int handle)
     int voice;
 
     if (handle < 0 || (voice = handle & 0xFF) >= sndgs.voicestotal) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     CHANPUB* chan = &sndgs.chan[voice];
 
     if (chan->status == CHANSTATUS_FREE || chan->handle != handle) {
-        voice = -8;
+        voice = SNDERR_BADPARAM;
     }
     return voice;
 }

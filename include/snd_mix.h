@@ -4,6 +4,14 @@
 #include "snd_internal.h"
 #include "string.h"
 
+// SNDMIXVOICE::status
+#define MIXVOICE_FREE 0
+#define MIXVOICE_READY 1 // MIX_playinit has set it up
+#define MIXVOICE_PLAYING 2
+
+// EA-XA packs 28 samples of a channel in a block of 15 bytes.
+#define XA_BLOCKFRAMES 28
+
 // The sound library's software mixer (snd/mix): 32-bit mix buffers, gains in floating point.
 
 // A filter in a voice's chain; the unpacker, the resampler and the effects all start with one. Lower priorities come

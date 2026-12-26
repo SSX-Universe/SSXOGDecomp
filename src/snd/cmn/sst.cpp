@@ -110,15 +110,15 @@ static inline int isheld(SNDSTREAMCHANNEL* stream)
         return 0;
     }
     bytes = STREAM_gettable(stream->streamhandle);
-    if (bytes > 4000000) {
-        bytes = 4000000;
+    if (bytes > STREAM_MAXTIMEDBYTES) {
+        bytes = STREAM_MAXTIMEDBYTES;
     }
     if (bytes * 1000 / request->avgdatarate >= static_cast<unsigned int>(request->holdtime)) {
     clear:
         request->holdtime = 0;
         return 0;
     }
-    if (STREAM_state(stream->streamhandle) == 2) {
+    if (STREAM_state(stream->streamhandle) == STREAM_FULL) {
         goto clear;
     }
     return 1;
@@ -148,14 +148,14 @@ static inline int queue(int handle, int holdtime, const char* name, int offset, 
     }
     stream = getstream(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (stream->numrequests >= stream->maxrequests) {
-        return -13;
+        return SNDERR_QUEUEFULL;
     }
-    if (type == 0) {
+    if (type == STREAMSOURCE_FILE) {
         id = STREAM_queuefile(stream->streamhandle, name, offset, 0x6C454353); // up to the "SCEl" chunk
-    } else if (type == 1) {
+    } else if (type == STREAMSOURCE_MEM) {
         id = STREAM_queuemem(stream->streamhandle, const_cast<char*>(name), 0, 0x6C454353);
     } else {
         id = offset;
@@ -279,15 +279,15 @@ extern "C" int SNDSTRMI_parsechunk(int handle, void* chunk)
     SNDSTREAMCHANNEL* stream = sndss.stream[handle];
     int type = *static_cast<int*>(chunk);
 
-    if (type == 0x6C444353) { // "SCDl", data
+    if (type == CHUNK_DATA) { // "SCDl", data
         parsedata(stream, chunk);
-    } else if (type == 0x6C484353) { // "SCHl", a header
+    } else if (type == CHUNK_HEADER) { // "SCHl", a header
         SNDSTRMI_parseheader(handle, chunk);
         return 0;
-    } else if (type == 0x6C454353) { // "SCEl", the end
+    } else if (type == CHUNK_END) { // "SCEl", the end
         STREAM_release(stream->streamhandle, chunk);
         stream->parsingrequest++;
-    } else if (type == 0x6C434353) { // "SCCl"
+    } else if (type == CHUNK_COUNT) { // "SCCl"
         STREAM_release(stream->streamhandle, chunk);
         stream->prequests[stream->parsingrequest].totalchunks = static_cast<int*>(chunk)[2];
     } else {
@@ -385,7 +385,7 @@ extern "C" int SNDSTRMI_create(SNDPLAYOPTS* opts, int requests, int packets, voi
             return stream->packetinstancehandle;
         }
     }
-    return -9;
+    return SNDERR_NONEFREE;
 made:
     sndss.packetstream[stream->packetinstancehandle] = i;
     if (fromtap != 0) {
@@ -425,7 +425,7 @@ extern "C" int SNDSTRM_purge(int handle)
     }
     stream = getstream(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     if (stream->shandle >= 0) {
         SNDPKTPLAY_stop(stream->packetinstancehandle);
@@ -470,7 +470,7 @@ extern "C" int SNDSTRM_destroy(int handle)
     }
     stream = getstream(handle);
     if (stream == 0) {
-        return -8;
+        return SNDERR_BADPARAM;
     }
     SNDSTRM_purge(handle);
     if (numcreated() == 1) {
