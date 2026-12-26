@@ -797,9 +797,6 @@ void cPreRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 91.2%: checked against the assembly; the behaviour is the same; the pad index and the pressed flag trade
-// registers, retail sets the flag with a conditional move and lays out state 0's two exits differently.
-// behaviour_diff: the "extra" call and load are retail's two tail jumps to startPreRace, laid out differently.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
     int mirrored = 0;
@@ -814,15 +811,14 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         if (ai.isPadInUse(i) && gPadCache.getKey(i)) {
             cPadDevice* pad = gPadCache.GetPad(i);
             pad->Key = 0;
+            int hits = pad->Buttons & ~pad->LastButtons;
             if (D_002852F8.Language == static_cast<tLanguage>(1)) {
-                pressed = 1;
-                if (!((pad->Buttons & ~pad->LastButtons) & 0xC0)) {
-                    pressed = 0;
+                if (hits & 0xC0) {
+                    pressed = 1;
                 }
             } else {
-                pressed = 1;
-                if (!((pad->Buttons & ~pad->LastButtons) & 0x880)) {
-                    pressed = 0;
+                if (hits & 0x880) {
+                    pressed = 1;
                 }
             }
             break;
@@ -835,14 +831,14 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
                 startPreLoad(ai);
             }
         } else {
-            if (pressed) {
-                holdPicture();
-                gpBXAudio->STREAM_Purge(2);
-                gpBXAudio->ClearAndPurge(0);
-            } else if (!done) {
-                break;
+            if (pressed || done) {
+                if (pressed) {
+                    holdPicture();
+                    gpBXAudio->STREAM_Purge(2);
+                    gpBXAudio->ClearAndPurge(0);
+                }
+                startPreRace(ai);
             }
-            startPreRace(ai);
         }
         break;
     case 1:
@@ -851,8 +847,8 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         }
         break;
     case 2:
+        ASSERT(!ai.IsLoading);
         if (pressed || done) {
-            ASSERT(!ai.IsLoading);
             startLoadBlocks(ai);
         }
         break;
