@@ -32,7 +32,7 @@ char* getSharedShot(char* camera);
 
 static inline cBoarder* getRider(int i)
 {
-    return D_002852F8.getGame()->AI->Boarders[i];
+    return gApplication.getGame()->AI->Boarders[i];
 }
 
 // Descriptive name.
@@ -95,10 +95,10 @@ void cAIWorld::update()
 {
     gCourseData.FwdDiffCache.ageHits();
     int i;
-    for (i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        D_002852F8.getGame()->AI->Boarders[i]->updateGridCell();
+    for (i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        gApplication.getGame()->AI->Boarders[i]->updateGridCell();
     }
-    int count = D_002852F8.getGame()->AI->getNumRiders();
+    int count = gApplication.getGame()->AI->getNumRiders();
     int useCamera = 0;
     int j;
     for (j = 0;; j++) {
@@ -109,7 +109,7 @@ void cAIWorld::update()
         if (rider->PrevGridCell != rider->GridCell) {
             break;
         }
-        if (D_002852F8.getGame()->AI->CurrentAIState < 2) {
+        if (gApplication.getGame()->AI->CurrentAIState < 2) {
             useCamera = 1;
             break;
         }
@@ -120,7 +120,7 @@ void cAIWorld::update()
             requestGroupsAround(getRider(i)->Position);
         }
         if (useCamera) {
-            float* position = reinterpret_cast<float*>(getSharedShot(reinterpret_cast<char*>(D_002852F8.getGame()->Views[0].Camera)));
+            float* position = reinterpret_cast<float*>(getSharedShot(reinterpret_cast<char*>(gApplication.getGame()->Views[0].Camera)));
             t4vect point;
             point.Vector.X = position[0];
             point.Vector.Y = position[1];
@@ -137,7 +137,7 @@ INCLUDE_ASM("ai/aiworld", func_00104210__FP8cAIWorld);
 #ifdef SKIP_ASM
 void func_00104210(cAIWorld* world)
 {
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         getRider(i)->PrevGridCell = -1;
     }
     for (int section = 0; section < gCourseData.NumGroups; section++) {

@@ -1,7 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/boarderhandler.h" // tBoarderRenderRecord
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 extern float kTrailFade[]; // the trail's alpha along its length, eight steps
 #include "bxassert.h"
 // Four floats: a level, then three that are at most one (descriptive name).
@@ -78,11 +78,11 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
     tBxVertex* second = &vertices[1];
     tBxVertex* first = &vertices[0];
 
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.SetAlphaSort(2, 0);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetAlphaSort(2, 0);
 
     // the first ribbon
     {
@@ -107,7 +107,7 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
             inner.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[1];
             index--;
         }
-        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+        gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
     }
     // the second
     {
@@ -132,65 +132,65 @@ void func_001E6620(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
             inner.Position = reinterpret_cast<const t4Vector*>(&record->Matrices[index])[3];
             index--;
         }
-        D_00295E90.boarderrenderRenderStrip(count, vertices, 0);
+        gGraphicsMan.boarderrenderRenderStrip(count, vertices, 0);
     }
 
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
-    D_00295E90.SetAlphaSort(0, 0);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
+    gGraphicsMan.SetAlphaSort(0, 0);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6AF8__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void func_001E6AF8(cUnknown295E90*, int textureId, int context)
+void func_001E6AF8(cGraphicsMan*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B18__FP14cUnknown295E90ii);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B18__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void func_001E6B18(cUnknown295E90*, int value, int value2)
+void func_001E6B18(cGraphicsMan*, int value, int value2)
 {
-    D_002913B0.SetAlphaSort(value, value2);
+    gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B28__FP14cUnknown295E90iif);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B28__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void func_001E6B28(cUnknown295E90*, int value, int value2, float f)
+void func_001E6B28(cGraphicsMan*, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B38__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B38__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E6B38(cUnknown295E90*, int value)
+void func_001E6B38(cGraphicsMan*, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B48__FP14cUnknown295E90i);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B48__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void func_001E6B48(cUnknown295E90*, int value)
+void func_001E6B48(cGraphicsMan*, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP14cUnknown295E90iPC9tBxVertex);
+INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6B58__FP12cGraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-void func_001E6B58(cUnknown295E90*, int count, const tBxVertex* vertices)
+void func_001E6B58(cGraphicsMan*, int count, const tBxVertex* vertices)
 {
-    D_002913B0.RenderPointStrip(count, vertices);
+    gPS2GraphicsMan.RenderPointStrip(count, vertices);
 }
 #endif
 

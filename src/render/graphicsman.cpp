@@ -4,7 +4,7 @@
 #include "math/vector.h"
 #include "realmem.h"
 #include "render/bxps2tex.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/railmannode.h" // the world models
 #include "shape.h"
 
@@ -14,12 +14,12 @@ int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/ap
 
 #endif
 
-INCLUDE_ASM("render/unknown295e90", DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
+INCLUDE_ASM("render/graphicsman", DrawSphere__12cGraphicsManRC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // 99.1%: checked against the assembly; the behaviour is the same; the static table's guard is stored one instruction
 // earlier.
 // Draws a circle of the radius around the point, facing the view (the outline of a sphere).
-void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
+void cGraphicsMan::DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail)
 {
     t4Matrix m = CurrentView->matrix();
     t4Vector viewCenter = m * center;
@@ -49,14 +49,14 @@ void cUnknown295E90::DrawSphere(const t4Vector& center, float radius, const tARG
         t4Vector(-0.71f, 0.71f, 0.0f, 0.0f), t4Vector(-0.38f, 0.92f, 0.0f, 0.0f),
     };
 
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
-    D_00295E90.SetBlendMode(0);
-    ASSERT(D_00295E90.mViewStackIdx < 12);
-    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
-    D_00295E90.mViewStackIdx++;
-    D_00295E90.CurrentView++;
-    D_00295E90.CurrentView->identity();
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(0);
+    ASSERT(gGraphicsMan.mViewStackIdx < 12);
+    gGraphicsMan.CurrentView[1] = gGraphicsMan.CurrentView[0];
+    gGraphicsMan.mViewStackIdx++;
+    gGraphicsMan.CurrentView++;
+    gGraphicsMan.CurrentView->identity();
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
 
     tBxVertex vertices[17];
     int count = 0;
@@ -78,24 +78,24 @@ vertices[count].Position = viewCenter + circle[k] * radius;
 vertices[count].Position = viewCenter + circle[0] * radius;
     count++;
 
-    D_00295E90.RenderLineStrip(count, vertices, 0);
-    D_00295E90.SetBlendMode(0);
+    gGraphicsMan.RenderLineStrip(count, vertices, 0);
+    gGraphicsMan.SetBlendMode(0);
 
-    D_00295E90.popMatrix();
+    gGraphicsMan.popMatrix();
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", ClipBoxToView__14cUnknown295E90RC8t4VectorT1);
+INCLUDE_ASM("render/graphicsman", ClipBoxToView__12cGraphicsManRC8t4VectorT1);
 #ifdef SKIP_ASM
 // Which way the box is out of the view: 1 when every corner is outside the same side, 2 when some corner is
 // outside, 0 when the box is inside.
-int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
+int cGraphicsMan::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 {
     int any = 0;
     int all = -1;
     for (int i = 0; i < 8; i++) {
         t4Vector corner(i & 1 ? min.x() : max.x(), i & 2 ? min.y() : max.y(), i & 4 ? min.z() : max.z(), 1.0f);
-        cPS2GraphicsMan& graphics = D_002913B0;
+        cPS2GraphicsMan& graphics = gPS2GraphicsMan;
         int outside = graphics.pointOutCode(corner);
         any |= outside;
         all &= outside;
@@ -107,12 +107,12 @@ int cUnknown295E90::ClipBoxToView(const t4Vector& min, const t4Vector& max)
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", SetNewTextureData__14cUnknown295E90P5SHAPEi);
+INCLUDE_ASM("render/graphicsman", SetNewTextureData__12cGraphicsManP5SHAPEi);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
+void cGraphicsMan::SetNewTextureData(SHAPE* shape, int textureId)
 {
-    ASSERT(D_002913B0.GetTextureWidth(textureId) == shape->width);
-    ASSERT(D_002913B0.GetTextureHeight(textureId) == shape->height);
+    ASSERT(gPS2GraphicsMan.GetTextureWidth(textureId) == shape->width);
+    ASSERT(gPS2GraphicsMan.GetTextureHeight(textureId) == shape->height);
     const char* palette = 0;
     if (*reinterpret_cast<const int*>(shape) & 0xFFFFFF00) {
         const SHAPE* clut = reinterpret_cast<const SHAPE*>(reinterpret_cast<const char*>(shape) + shape->next);
@@ -127,17 +127,17 @@ void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
         MEM_bcopy(shape, buffer, 0x10);
         unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), data, 1);
         reinterpret_cast<SHAPE*>(buffer)->type &= 0x7F;
-        D_002913B0.mTexMan->SetNewTextureData(data, palette, textureId);
+        gPS2GraphicsMan.mTexMan->SetNewTextureData(data, palette, textureId);
         REAL__MEM_free(buffer);
     } else {
-        D_002913B0.mTexMan->SetNewTextureData(reinterpret_cast<const char*>(shape + 1), palette, textureId);
+        gPS2GraphicsMan.mTexMan->SetNewTextureData(reinterpret_cast<const char*>(shape + 1), palette, textureId);
     }
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPEPCci);
+INCLUDE_ASM("render/graphicsman", AddTexture__12cGraphicsManP5SHAPEPCci);
 #ifdef SKIP_ASM
-int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
+int cGraphicsMan::AddTexture(SHAPE* shape, const char* name, int type)
 {
     int bits = 1;
     switch (shape->type) {
@@ -159,10 +159,10 @@ int cUnknown295E90::AddTexture(SHAPE* shape, const char* name, int type)
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90P5SHAPET1PCci);
+INCLUDE_ASM("render/graphicsman", AddTexture__12cGraphicsManP5SHAPET1PCci);
 #ifdef SKIP_ASM
 // The two compiled-out assertions in the cases keep the flags as branches (without them: conditional moves).
-int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
+int cGraphicsMan::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type)
 {
     int bits = 1;
     int one = 0;
@@ -184,24 +184,24 @@ int cUnknown295E90::AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int 
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", AddTexture__14cUnknown295E90PviiiiPCcT1ii);
+INCLUDE_ASM("render/graphicsman", AddTexture__12cGraphicsManPviiiiPCcT1ii);
 #ifdef SKIP_ASM
-int cUnknown295E90::AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
+int cGraphicsMan::AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name,
                                   void* palette, int one, int type)
 {
-    return D_002913B0.AddTexture(pixels, width, height, mipmaps, bits, name, palette, one, type);
+    return gPS2GraphicsMan.AddTexture(pixels, width, height, mipmaps, bits, name, palette, one, type);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", AddLockedFrameTexture__14cUnknown295E90iii);
+INCLUDE_ASM("render/graphicsman", AddLockedFrameTexture__12cGraphicsManiii);
 #ifdef SKIP_ASM
-int cUnknown295E90::AddLockedFrameTexture(int width, int height, int one)
+int cGraphicsMan::AddLockedFrameTexture(int width, int height, int one)
 {
-    return D_002913B0.AddLockedFrameTexture(width, height, one);
+    return gPS2GraphicsMan.AddLockedFrameTexture(width, height, one);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
+INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP14tUVScrollModelP14tWorldMaterialPC15tInstanceRecordPC8t4MatrixiPC8t2Vector);
 #ifdef SKIP_ASM
 // Adds a matrix to the packet at *at (descriptive name).
 static inline void addMatrix(unsigned long** at, const tDrawMatrix& matrix)
@@ -275,18 +275,18 @@ static inline t4Matrix scaleRows(const t4Matrix& m, const t4Vector& scale)
 // Draws each mesh of a world model: sets its material's texture and draw state, patches the UV offset into the
 // mesh's packet, and queues the packet behind the mesh's net matrix and the lighting matrices. The names in the
 // symbol are guesses: matrix is the lighting matrices and arg the address of a matrix for each mesh (or 0).
-void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
+void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const tInstanceRecord* inst,
                                    const t4Matrix* matrix, int arg, const t2Vector* offsets)
 {
     if (model->Flags & 1) {
         return;
     }
     tDrawMatrix rows;
-    ASSERT(D_002913B0.State.Shader == 5);
+    ASSERT(gPS2GraphicsMan.State.Shader == 5);
     tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
-    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
-    D_002913B0.SetBlendMode(3, 1);
-    unsigned long** vifPtr = &D_002913B0.VifPtr;
+    cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
+    gPS2GraphicsMan.SetBlendMode(3, 1);
+    unsigned long** vifPtr = &gPS2GraphicsMan.VifPtr;
     t3Vector scale = model->Scale;
     const float* offset = reinterpret_cast<const float*>(offsets);
     const t4Matrix* own = reinterpret_cast<const t4Matrix*>(arg);
@@ -294,16 +294,16 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
     for (int i = 0; i < model->NumMeshes; meshes++, i++) {
         tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
-        D_002913B0.SetTexture(material->Texture, 1);
+        gPS2GraphicsMan.SetTexture(material->Texture, 1);
         int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
-                D_002913B0.SetAlphaSort(2, getSortKey(&D_002913B0, &inst->m_fmTransform));
+                gPS2GraphicsMan.SetAlphaSort(2, getSortKey(&gPS2GraphicsMan, &inst->m_fmTransform));
             } else if (flags & 0x10) {
-                D_002913B0.SetAlphaSort(1, 0);
+                gPS2GraphicsMan.SetAlphaSort(1, 0);
             }
         } else {
-            D_002913B0.SetAlphaSort(0, 0);
+            gPS2GraphicsMan.SetAlphaSort(0, 0);
         }
         if (offsets) {
             unsigned long* words = reinterpret_cast<unsigned long*>(mesh->Unknown34);
@@ -358,16 +358,16 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         *vifPtr = packet + 2;
         world->AddDMA(start, packet, 0);
     }
-    D_002913B0.SetAlphaSort(0, 0);
+    gPS2GraphicsMan.SetAlphaSort(0, 0);
 }
 
 #endif
 
-INCLUDE_ASM("render/unknown295e90", RenderModel__14cUnknown295E90P14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
+INCLUDE_ASM("render/graphicsman", RenderModel__12cGraphicsManP14tUVScrollModelP14tWorldMaterialPC8t4VectorP10tLightMatsPP8t4MatrixP8t4Vector);
 #ifdef SKIP_ASM
 // Tricky's RenderModel for a model whose meshes each have a rotation and an offset of their own: each is scaled by
 // the model's scale and queued for the world's microprogram with the two lighting matrices.
-void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
+void cGraphicsMan::RenderModel(tUVScrollModel* model, tWorldMaterial* materials, const t4Vector* position,
                                    tLightMats* lights, t4Matrix** rotations, t4Vector* offsets)
 {
     ASSERT(rotations);
@@ -375,29 +375,29 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         return;
     }
     tDrawMatrix rows;
-    ASSERT(D_002913B0.State.Shader == 5);
+    ASSERT(gPS2GraphicsMan.State.Shader == 5);
     tUVScrollMesh** meshes; // declared here: its place on the stack is before world's
-    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
-    D_002913B0.SetBlendMode(3, 1);
-    unsigned long** vifPtr = &D_002913B0.VifPtr;
+    cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
+    gPS2GraphicsMan.SetBlendMode(3, 1);
+    unsigned long** vifPtr = &gPS2GraphicsMan.VifPtr;
     t3Vector scale = model->Scale;
     meshes = model->Meshes;
     for (int i = 0; i < model->NumMeshes; meshes++, i++) {
         tUVScrollMesh* mesh = *meshes;
         const tWorldMaterial* material = &materials[mesh->Material];
-        D_002913B0.SetTexture(material->Texture, 1);
+        gPS2GraphicsMan.SetTexture(material->Texture, 1);
         int flags = material->Flags;
         if (flags & 1) {
             if (flags & 0x20) {
-                D_002913B0.SetAlphaSort(
+                gPS2GraphicsMan.SetAlphaSort(
                     2, vu0CalcSortZ(*position,
-                                    reinterpret_cast<const t4Matrix&>(D_002913B0.ViewState.CurrentNetMatrix),
-                                    D_002913B0.SortZScale));
+                                    reinterpret_cast<const t4Matrix&>(gPS2GraphicsMan.ViewState.CurrentNetMatrix),
+                                    gPS2GraphicsMan.SortZScale));
             } else if (flags & 0x10) {
-                D_002913B0.SetAlphaSort(1, 0);
+                gPS2GraphicsMan.SetAlphaSort(1, 0);
             }
         } else {
-            D_002913B0.SetAlphaSort(0, 0);
+            gPS2GraphicsMan.SetAlphaSort(0, 0);
         }
         unsigned long* start = *vifPtr;
         *(*vifPtr)++ = 0x1000000C;
@@ -437,52 +437,52 @@ void cUnknown295E90::RenderModel(tUVScrollModel* model, tWorldMaterial* material
         *vifPtr = packet + 2;
         world->AddDMA(start, packet, 0);
     }
-    D_002913B0.SetAlphaSort(0, 0);
+    gPS2GraphicsMan.SetAlphaSort(0, 0);
 }
 
 #endif
 
-INCLUDE_ASM("render/unknown295e90", __15cPS2GraphicsMan);
+INCLUDE_ASM("render/graphicsman", __15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 // The constructor is the compiler's own, made for the definition below.
 #endif
 
-INCLUDE_ASM("render/unknown295e90", _GLOBAL_$I$DrawSphere__14cUnknown295E90RC8t4VectorfRC5tARGBi);
+INCLUDE_ASM("render/graphicsman", _GLOBAL_$I$DrawSphere__12cGraphicsManRC8t4VectorfRC5tARGBi);
 #ifdef SKIP_ASM
 // The static initialiser constructs the two graphics objects of these definitions.
-cPS2GraphicsMan D_002913B0;
-cUnknown295E90 D_00295E90;
+cPS2GraphicsMan gPS2GraphicsMan;
+cGraphicsMan gGraphicsMan;
 #endif
 
-INCLUDE_ASM("render/unknown295e90", graphicsSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("render/graphicsman", graphicsSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::graphicsSetTexture(int textureId, int context)
+void cGraphicsMan::graphicsSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", graphicsSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("render/graphicsman", graphicsSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::graphicsSetBlendMode(int value)
+void cGraphicsMan::graphicsSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", graphicsRenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("render/graphicsman", graphicsRenderLineStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
+void cGraphicsMan::graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
+    gPS2GraphicsMan.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif
 
-INCLUDE_ASM("render/unknown295e90", func_001BF2D0__FRC8t4Vectorf);
+INCLUDE_ASM("render/graphicsman", func_001BF2D0__FRC8t4Vectorf);
 #ifdef SKIP_ASM
 // This file's copy of operator*(const t4Vector&, float).
 t4Vector func_001BF2D0(const t4Vector& a, float scale) { return a * scale; }

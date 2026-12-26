@@ -6,7 +6,7 @@
 #include "main/game.h"
 #include "math/eamath.h"
 #include "math/vector.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
 
 // A box of snow, sent to VU1 as it is (SSX 3 has another layout under this name). Size 0x90.
@@ -179,7 +179,7 @@ void cSnowFallMan::drawBox(const t4Vector& corner, tSnowBoxData* cell)
     if (cell->Count) {
         t4Vector origin = corner - t4Vector(CellSize, CellSize, CellSize, 0.0f);
         cell->Origin = origin;
-        D_00295E90.RenderSnowBoxFlakes(*cell);
+        gGraphicsMan.RenderSnowBoxFlakes(*cell);
     }
 }
 #endif
@@ -202,7 +202,7 @@ void cSnowFallMan::drawBoxes(const t4Vector& centre, int x, int y, int z, int de
         t4Vector corner = centre - t4Vector(half, half, half, 0.0f);
         float limit = CellSize * 7.0f;
         tSnowBoxData* cell = &Cells[wrapIndex(x, 2)][wrapIndex(y, 2)][wrapIndex(z, 2)];
-        cGame* game = D_002852F8.getGame();
+        cGame* game = gApplication.getGame();
         tGameView* view = &game->Views[game->CurrentView];
         float distance = ~(corner - view->View.Position);
         if (distance < limit) {
@@ -228,7 +228,7 @@ void cSnowFallMan::drawBoxes(const t4Vector& centre, int x, int y, int z, int de
             if (!seen) {
                 t4Vector min = part - extent;
                 t4Vector max = part + extent;
-                int clip = D_00295E90.ClipBoxToView(min, max);
+                int clip = gGraphicsMan.ClipBoxToView(min, max);
                 seen = 1;
                 if (clip == 1) {
                     continue;
@@ -249,27 +249,27 @@ INCLUDE_ASM("visualfx/snowfall", render__12cSnowFallMan);
 // Draws the snow around the current view.
 void cSnowFallMan::render()
 {
-    if (!D_002852F8.getGame()->IsSnowing) {
+    if (!gApplication.getGame()->IsSnowing) {
         return;
     }
-    tGameView* view = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView];
+    tGameView* view = &gApplication.getGame()->Views[gApplication.getGame()->CurrentView];
     float density = *reinterpret_cast<float*>(reinterpret_cast<char*>(view->Boarder) + 0x18);
     if (density != Density) {
         setDensity(density);
     }
-    cRenderView* eye = &D_002852F8.getGame()->Views[D_002852F8.getGame()->CurrentView].View;
+    cRenderView* eye = &gApplication.getGame()->Views[gApplication.getGame()->CurrentView].View;
     t4Vector position = eye->Position - Offset;
     int x = static_cast<int>(EA::Math::fFloor(position.Vector.X / CellSize + 0.5f));
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
-    D_00295E90.SetDepthMask(1);
-    D_00295E90.SetPixelTest(0, 0, 0.08f);
-    D_00295E90.SetBlendMode(GM_BLEND_ADD);
-    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[19], 1);
+    gGraphicsMan.SetDepthMask(1);
+    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
+    gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_00295E90.SetDepthMask(0);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetDepthMask(0);
 }
 #endif
 
@@ -278,47 +278,47 @@ INCLUDE_ASM("visualfx/snowfall", _GLOBAL_$I$__12cSnowFallMani);
 #include "ui/overlaycolours.h"
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", snowfallSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::snowfallSetTexture(int textureId, int context)
+void cGraphicsMan::snowfallSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", snowfallSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::snowfallSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::snowfallSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", snowfallSetDepthMask__14cUnknown295E90i);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetDepthMask__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::snowfallSetDepthMask(int value)
+void cGraphicsMan::snowfallSetDepthMask(int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", snowfallSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("visualfx/snowfall", snowfallSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::snowfallSetBlendMode(int value)
+void cGraphicsMan::snowfallSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("visualfx/snowfall", RenderSnowBoxFlakes__14cUnknown295E90RC12tSnowBoxData);
+INCLUDE_ASM("visualfx/snowfall", RenderSnowBoxFlakes__12cGraphicsManRC12tSnowBoxData);
 #ifdef SKIP_ASM
-void cUnknown295E90::RenderSnowBoxFlakes(const tSnowBoxData& box)
+void cGraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& box)
 {
-    D_002913B0.RenderSnowBoxFlakes(box);
+    gPS2GraphicsMan.RenderSnowBoxFlakes(box);
 }
 #endif
 

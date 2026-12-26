@@ -14,7 +14,6 @@
 #include "shape.h"
 #include "render/bxps2tex.h"
 #include "render/font.h"
-#include "_Unknown/tu_00196128.h"
 #include "_Unknown/tu_001F8C98.h"
 
 class cBXAudio;
@@ -178,7 +177,7 @@ extern cBXAudio* gpBXAudio;
 // Tricky's: a module here has four virtual functions and draws from the vertical-blank handler while the main
 // thread loads. Only cLoadModule's name is known (Tricky's RTTI); the others are named after their constructors.
 
-class cUnknownTextTable;
+class cTextTable;
 class cLoadModule;
 
 // The module the vertical-blank handler draws, or 0 (0x2C58B4). It is volatile: retail does not move its reads
@@ -244,7 +243,7 @@ public:
     virtual void drawBackground(); // 0x217570
 
     /* 0x0068 */ int Track;
-    /* 0x006C */ cUnknown19AA08 Text;
+    /* 0x006C */ cTextBlock Text;
     /* 0x14B8 */ int Picture; // which of the nine track pictures
     /* 0x14BC */ int Background;
     /* 0x14C0 */ volatile float Unknown14C0; // the time the tip has been up

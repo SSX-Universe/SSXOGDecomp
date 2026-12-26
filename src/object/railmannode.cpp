@@ -18,7 +18,7 @@
 #include "math/matrix.h"
 #include "math/vector.h"
 #include "render/ps2graphicsman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/scriptnode.h"
 #include "object/animobject.h"
 #include "_Unknown/tu_00257DC0.h"
@@ -98,7 +98,7 @@ cRollerNode::cRollerNode(const int bucket, tInstanceRecord* inst, cBoarder* ride
     }
     OverlapBox.setOwner(this);
     OverlapBox.setBox(reinterpret_cast<t4vect*>(&Unknown2A0));
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -146,7 +146,7 @@ cRollerNode::cRollerNode(const int bucket, cBxReplayFrame* data) : cControllerNo
                  + t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
     OverlapBox.setOwner(this);
     OverlapBox.setBox(reinterpret_cast<t4vect*>(&Unknown2A0));
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -154,7 +154,7 @@ INCLUDE_ASM("object/railmannode", _$_11cRollerNode);
 #ifdef SKIP_ASM
 cRollerNode::~cRollerNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->removeBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
     Instance->m_iFlags &= 0xFFFF0100;
     Instance->m_iFlags = Instance->m_iFlags | (Instance->m_iFlags >> 16) | 2;
 }
@@ -204,7 +204,7 @@ INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 // stops and expires.
 void cRollerNode::update()
 {
-    if (D_002852F8.getGame()->isPaused()) {
+    if (gApplication.getGame()->isPaused()) {
         return;
     }
     if (isIdle()) {
@@ -232,7 +232,7 @@ void cRollerNode::update()
                  - t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
     Unknown2A0.MaxPoint = SphTree.transCenter
                  + t4Vector(SphTree.GetRadius(), SphTree.GetRadius(), SphTree.GetRadius(), 0.0f);
-    D_002852F8.getGame()->getBroadPhase()->updateBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->updateBox(&OverlapBox);
     collide();
 }
 #endif
@@ -245,7 +245,7 @@ void cRollerNode::translateMe(const t4Vector& offset)
     SphTree.addOffset(offset);
     Unknown2A0.MinPoint += offset;
     Unknown2A0.MaxPoint += offset;
-    D_002852F8.getGame()->getBroadPhase()->updateBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->updateBox(&OverlapBox);
 }
 #endif
 
@@ -387,7 +387,7 @@ INCLUDE_ASM("object/railmannode", render__11cRollerNode);
 void cRollerNode::render()
 {
     if (Instance->m_iFlags & 4) {
-        if (D_00295E90.ClipBoxToView(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
+        if (gGraphicsMan.ClipBoxToView(Unknown2A0.MinPoint, Unknown2A0.MaxPoint) == 1) {
             return;
         }
         tLightMats lights;
@@ -692,7 +692,7 @@ cBoostNode::cBoostNode(const int bucket, const int type, tInstanceRecord* inst, 
     Time = Type == 1 ? BoostTime : 0;
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -704,7 +704,7 @@ cBoostNode::cBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNode
     ASSERT(cBoostNodeState::StateSize == sizeof(cBoostNodeState));
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -712,7 +712,7 @@ INCLUDE_ASM("object/railmannode", _$_10cBoostNode);
 #ifdef SKIP_ASM
 cBoostNode::~cBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->removeBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
 }
 #endif
 
@@ -807,13 +807,13 @@ cLapBoostNode::cLapBoostNode(const int bucket, tInstanceRecord* inst, tMakeLapBo
     StateUnknown10 = t4Vector(data->X, data->Y, data->Z, 0.0f);
     StateMaxSpeed = data->MaxSpeed * 100.0f;
     StateDrag = data->Drag;
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
-        StateUnknown28[i] = D_002852F8.getGame()->getRider(i)->LapsLeft;
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
+        StateUnknown28[i] = gApplication.getGame()->getRider(i)->LapsLeft;
         StateUnknown34[i] = 0;
     }
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -825,7 +825,7 @@ cLapBoostNode::cLapBoostNode(const int bucket, cBxReplayFrame* data) : cControll
     ASSERT(cLapBoostNodeState::StateSize == sizeof(cLapBoostNodeState));
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -833,7 +833,7 @@ INCLUDE_ASM("object/railmannode", _$_13cLapBoostNode);
 #ifdef SKIP_ASM
 cLapBoostNode::~cLapBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->removeBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
 }
 #endif
 
@@ -844,7 +844,7 @@ INCLUDE_ASM("object/railmannode", update__13cLapBoostNode);
 void cLapBoostNode::update()
 {
     short touched[6];
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         touched[i] = 0;
     }
     for (cBroadPhasePair* pair = OverlapBox.Pairs; pair; pair = pair->Next[pair->isSecond(&OverlapBox)]) {
@@ -888,11 +888,11 @@ void cLapBoostNode::update()
             if (speed > 0.0f) {
                 t4Vector push = StateUnknown10 * (speed * StateDrag * (1.0f / 60.0f));
                 velocity += push;
-                rider->Unknown160 = ~velocity;
+                rider->Speed = ~velocity;
             }
         }
     }
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         if (touched[i] == 0) {
             StateUnknown34[i] = 0;
         }
@@ -998,7 +998,7 @@ INCLUDE_ASM("object/railmannode", boostEnd__16cRandomBoostNode);
 void cRandomBoostNode::boostEnd()
 {
     if (Time <= 0) {
-        for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+        for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
             if (StateUnknown80[i] == 0) {
                 StateUnknown20[i].Vector.X = 1e10f;
             }
@@ -1030,7 +1030,7 @@ cZBoostNode::cZBoostNode(const int bucket, tInstanceRecord* inst, tMakeZBoostDat
     MEM_fill(StateUnknown34, 0, 6);
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -1042,7 +1042,7 @@ cZBoostNode::cZBoostNode(const int bucket, cBxReplayFrame* data) : cControllerNo
     ASSERT(cZBoostNodeState::StateSize == sizeof(cZBoostNodeState));
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -1050,7 +1050,7 @@ INCLUDE_ASM("object/railmannode", _$_11cZBoostNode);
 #ifdef SKIP_ASM
 cZBoostNode::~cZBoostNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->removeBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
 }
 #endif
 
@@ -1077,9 +1077,9 @@ void cZBoostNode::update()
         pair = pair->Next[pair->isSecond(&OverlapBox)];
         ASSERT(this);
     }
-    for (int i = 0; i < D_002852F8.getGame()->AI->getNumRiders(); i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
         if (StateUnknown34[i]) {
-            cBoarder* rider = D_002852F8.getGame()->AI->Boarders[i];
+            cBoarder* rider = gApplication.getGame()->AI->Boarders[i];
             float height = rider->Position.Vector.Z;
             if (height < StateUnknown2C) {
                 if (StateUnknown2C - height < 40000.0f) {
@@ -1248,7 +1248,7 @@ void cUVScrollNode::render()
         offsets[i] = UVOffset;
     }
     tUVScrollModel* model = getWorldModel(inst);
-    cUnknown295E90* graphics = &D_00295E90;
+    cGraphicsMan* graphics = &gGraphicsMan;
     t4Vector min(inst->m_fvMin, 1.0f);
     t4Vector max(inst->m_fvMax, 1.0f);
     if (graphics->ClipBoxToView(min, max) == 1) {
@@ -1260,11 +1260,11 @@ void cUVScrollNode::render()
                           | (static_cast<long>(EA::Math::floatToInt(offsets[i].Vector.Y * 4096.0f)) << 32);
         }
     } else {
-        D_002913B0.SetVu1Program(5, 0);
+        gPS2GraphicsMan.SetVu1Program(5, 0);
         tWorldMaterial* materials = getWorldMaterials();
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
         graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, offsets);
-        D_002913B0.SetVu1Program(0, 0);
+        gPS2GraphicsMan.SetVu1Program(0, 0);
     }
 }
 #endif
@@ -1277,7 +1277,7 @@ void cUVScrollNode::renderMeshes(int* meshes, int count)
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -1293,13 +1293,13 @@ void cUVScrollNode::renderMeshes(int* meshes, int count)
             offsets[i] = zero;
         }
     }
-    D_002913B0.SetVu1Program(5, 0);
-    cUnknown295E90* graphics = &D_00295E90;
+    gPS2GraphicsMan.SetVu1Program(5, 0);
+    cGraphicsMan* graphics = &gGraphicsMan;
     tUVScrollModel* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
     graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, offsets);
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -1474,7 +1474,7 @@ void cTexFlip::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -1489,13 +1489,13 @@ INCLUDE_ASM("object/railmannode", drawModel__8cTexFlip);
 #ifdef SKIP_ASM
 void cTexFlip::drawModel()
 {
-    D_002913B0.SetVu1Program(5, 0);
-    cUnknown295E90* graphics = &D_00295E90;
+    gPS2GraphicsMan.SetVu1Program(5, 0);
+    cGraphicsMan* graphics = &gGraphicsMan;
     tUVScrollModel* model = getWorldModel(Instance);
     tWorldMaterial* materials = getWorldMaterials();
     ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
     graphics->RenderModel(model, materials, Instance, &Instance->LightMats, 0, 0);
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -1663,7 +1663,7 @@ INCLUDE_ASM("object/railmannode", _$_10cFenceNode);
 cFenceNode::~cFenceNode()
 {
     if (GridMesh) {
-        D_002852F8.getGame()->Unknown34->freeMesh(GridMesh);
+        gApplication.getGame()->Unknown34->freeMesh(GridMesh);
     }
 }
 #endif
@@ -1783,7 +1783,7 @@ void cFenceNode::setupFence()
         PrevInstance = findCourseInstance(&gCourseData, Instance->UnknownC4);
     }
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = D_002852F8.getGame()->Unknown34->allocMesh();
+    GridMesh = gApplication.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->init(Instance, Top, Base);
@@ -1868,7 +1868,7 @@ void cFenceNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -1983,7 +1983,7 @@ INCLUDE_ASM("object/railmannode", _$_9cFlagNode);
 cFlagNode::~cFlagNode()
 {
     if (GridMesh) {
-        D_002852F8.getGame()->Unknown34->freeMesh(GridMesh);
+        gApplication.getGame()->Unknown34->freeMesh(GridMesh);
     }
 }
 #endif
@@ -2000,7 +2000,7 @@ void cFlagNode::setupFlag()
     StateUnknown44 = 0.0f;
     GridMesh = 0;
     Instance->m_iFlags = (Instance->m_iFlags & ~4u) | 2;
-    GridMesh = D_002852F8.getGame()->Unknown34->allocMesh();
+    GridMesh = gApplication.getGame()->Unknown34->allocMesh();
     if (GridMesh) {
         Instance->m_iFlags = (Instance->m_iFlags & ~2u) | 4;
         GridMesh->init(Instance, Top, Base);
@@ -2039,7 +2039,7 @@ void cFlagNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -2304,7 +2304,7 @@ void cCrowdBoxNode::update()
         return;
     }
     if (StateActive) {
-        if (D_002852F8.getGame()->AI->Tick % 5 == 0) {
+        if (gApplication.getGame()->AI->Tick % 5 == 0) {
             animate();
         }
     }
@@ -2605,14 +2605,14 @@ void cCrowdBoxNode::render()
     {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
     if ((DrawCount++ & 0xF) == 0) {
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
         t4Vector distance = getMatrixPosition(Instance->m_fmTransform);
-        cGame* game = D_002852F8.getGame();
+        cGame* game = gApplication.getGame();
         distance -= game->parseButtons()->View.Position;
         int detail = EA::Math::floatToInt(~distance * 0.00128f);
         if (detail > 5) {
@@ -2650,7 +2650,7 @@ INCLUDE_ASM("object/railmannode", renderSingleRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row of four models, each with two meshes.
 void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
 {
-    D_002913B0.SetVu1Program(5, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i++, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2669,10 +2669,10 @@ void cCrowdBoxNode::renderSingleRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2681,7 +2681,7 @@ INCLUDE_ASM("object/railmannode", renderDoubleRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row of two models, each with four meshes: two for each block it covers.
 void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
 {
-    D_002913B0.SetVu1Program(5, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 2, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2711,10 +2711,10 @@ void cCrowdBoxNode::renderDoubleRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -2723,7 +2723,7 @@ INCLUDE_ASM("object/railmannode", renderQuadRow__13cCrowdBoxNodeP9tCrowdRow);
 // Draws a row that is one model of eight meshes.
 void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
 {
-    D_002913B0.SetVu1Program(5, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
     tCrowdBlock* block = row->Blocks;
     for (int i = 0; i < 4; i += 4, block++) {
         setCrowdPosition(Transforms[0], block->Position);
@@ -2775,10 +2775,10 @@ void cCrowdBoxNode::renderQuadRow(tCrowdRow* row)
         flip = getTexFlip(&gCourseData.Resolver.RefMan, material->TexFlip);
         ASSERT(block->Texture[1] < flip->NumTextures);
         material->Texture = flip->Textures[block->Texture[1]];
-        D_00295E90.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
+        gGraphicsMan.RenderModel(model, getWorldMaterials(), reinterpret_cast<const tInstanceRecord*>(&Transforms[0]),
                                  reinterpret_cast<const t4Matrix*>(&Transforms[1]), 0, 0);
     }
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -3052,7 +3052,7 @@ void cMeshAnimNode::render()
     if (!WasInView) {
         t4Vector min(Instance->m_fvMin, 1.0f);
         t4Vector max(Instance->m_fvMax, 1.0f);
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             return;
         }
     }
@@ -3087,13 +3087,13 @@ void cMeshAnimNode::render()
         setLightMats(&lights, ambient, directions[0], colours[0], directions[1], colours[1], directions[2],
                       colours[2]);
         turnLightMats(&lights, &inst->m_fmTransform);
-        D_002913B0.SetVu1Program(5, 0);
+        gPS2GraphicsMan.SetVu1Program(5, 0);
         unsigned int flags = model->Flags;
         model->Flags = flags & 0xFFFFFFFE;
         position = getMatrixPosition(inst->m_fmTransform);
-        D_00295E90.RenderModel(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
+        gGraphicsMan.RenderModel(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
         model->Flags = flags;
-        D_002913B0.SetVu1Program(0, 0);
+        gPS2GraphicsMan.SetVu1Program(0, 0);
     }
 }
 #endif
@@ -3123,9 +3123,9 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, tInstanceRecord* inst, tM
     Rider = rider;
     StateUnknown14 = rider->AIIndex;
     OverlapBox.setOwner(this);
-    StateUnknown10 = rider->getUnknown83D0().Unknown70;
+    StateUnknown10 = rider->getRaceStats().Score;
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -3135,10 +3135,10 @@ cTrickTriggerNode::cTrickTriggerNode(const int bucket, cBxReplayFrame* data) : c
 {
     data->read(reinterpret_cast<char*>(static_cast<cTrickTriggerNodeState*>(this)), sizeof(cTrickTriggerNodeState));
     ASSERT(cTrickTriggerNodeState::StateSize == sizeof(cTrickTriggerNodeState));
-    Rider = D_002852F8.getGame()->getRider(StateUnknown14);
+    Rider = gApplication.getGame()->getRider(StateUnknown14);
     OverlapBox.setOwner(this);
     OverlapBox.setBounds(&Instance->m_fvMin, &Instance->m_fvMax);
-    D_002852F8.getGame()->getBroadPhase()->addBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->addBox(&OverlapBox);
 }
 #endif
 
@@ -3146,7 +3146,7 @@ INCLUDE_ASM("object/railmannode", _$_17cTrickTriggerNode);
 #ifdef SKIP_ASM
 cTrickTriggerNode::~cTrickTriggerNode()
 {
-    D_002852F8.getGame()->getBroadPhase()->removeBox(&OverlapBox);
+    gApplication.getGame()->getBroadPhase()->removeBox(&OverlapBox);
 }
 #endif
 
@@ -3165,7 +3165,7 @@ void cTrickTriggerNode::update()
                     if (rider->MotionState == MS_Air) {
                         return;
                     }
-                    if (rider->getUnknown83D0().Unknown70 - StateUnknown10 >= StateUnknown0C) {
+                    if (rider->getRaceStats().Score - StateUnknown10 >= StateUnknown0C) {
                         int script = getWScriptHeaderId(&gCourseData, Instance, kInstanceScript_OnTrigger);
                         if (script != -1) {
                             new ("Script", 0x40000000) cScriptNode(kBucket_Objects, script, Instance, 0, 0, 0);
@@ -3544,8 +3544,8 @@ INCLUDE_ASM("object/railmannode", railmanNodeFreeBlock__FPv);
 // This file's copy of the game's free: back to the pool the block lies in, or to REAL.
 void railmanNodeFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

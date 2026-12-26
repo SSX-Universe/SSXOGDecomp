@@ -9,7 +9,7 @@
 #include "realmem.h"
 #include "render/bxps2tex.h"
 #include "render/ps2graphicsman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 
 // This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
 // application to a cPS2GraphicsMan. Only what this file calls is declared.
@@ -148,7 +148,7 @@ void bxSphereTree::drawLeaves(int depth, const t4Vector& center, int level, int 
             }
         }
     } else {
-        D_00295E90.DrawSphere(center, treeInfo->levels[level].radius, tARGB(1.0f, 0.0f, 1.0f, 0.0f), 4);
+        gGraphicsMan.DrawSphere(center, treeInfo->levels[level].radius, tARGB(1.0f, 0.0f, 1.0f, 0.0f), 4);
     }
 }
 #endif

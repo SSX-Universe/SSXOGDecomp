@@ -2,7 +2,7 @@
 #ifdef SKIP_ASM
 #include "_Unknown/tu_00256188.h"
 #include "bx/appman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "eeasm.h"
 #include "memclass.h"
 #include "stdarg.h"
@@ -49,8 +49,8 @@ void ASYNCFILE_restore();
 void ASYNCFILE_init(int a, int b);
 extern "C" {
 // Not named yet, in units that are not split.
-void func_001BD2F8(cUnknown295E90* graphics);
-void func_001BD318(cUnknown295E90* graphics);
+void func_001BD2F8(cGraphicsMan* graphics);
+void func_001BD318(cGraphicsMan* graphics);
 int REAL__inittimer(int rate);
 void FILE_setcurrentpath(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
@@ -219,7 +219,7 @@ void initLibraries()
     gPatchTessellator.Channel = func_00243F08(0);
     gPatchTessellator.uploadVu0BootProgram();
     setBootColour(0x2020);
-    func_001BD2F8(&D_00295E90);
+    func_001BD2F8(&gGraphicsMan);
     debug_printf("Renderer initialised\n");
     SYNCTASK_run(0);
     SSXAUDIO_Init();
@@ -232,9 +232,9 @@ INCLUDE_ASM("bx/ps2main", runApplication__FPc);
 // Runs the application.
 void runApplication(char* path)
 {
-    D_002852F8.Init(path);
-    D_002852F8.Run();
-    D_002852F8.Purge();
+    gApplication.Init(path);
+    gApplication.Run();
+    gApplication.Purge();
 }
 #endif
 
@@ -243,7 +243,7 @@ INCLUDE_ASM("bx/ps2main", bxShutdown__Fv);
 void bxShutdown()
 {
     ASYNCFILE_restore();
-    func_001BD318(&D_00295E90);
+    func_001BD318(&gGraphicsMan);
     SSXAUDIO_DeInit();
     REAL_exit();
 }

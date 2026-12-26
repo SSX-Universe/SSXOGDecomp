@@ -147,7 +147,7 @@ struct tRiderSlot {
 struct tCourseEntry {
     /* 0x00 */ char Name[0xC];
     /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
+    /* 0x10 */ int Rider; // the rider, in gRiderRecords; descriptive name
     /* 0x14 */ int Value;
 };
 
@@ -157,7 +157,7 @@ struct tCoursePart {
 
     /* 0x00 */ tCourseEntry Entries[5];
     /* 0x78 */ int Unknown78; // whether the lower value is the better one
-    /* 0x7C */ int Unknown7C;
+    /* 0x7C */ int IsTime; // whether the values are times; descriptive name
 };
 
 struct tCourseRecords {
@@ -188,41 +188,42 @@ struct tRacePlayer {
     /* 0x60 */ char Unknown60[8];
 };
 
-// Descriptive names: the venues, named after the records of D_00332F28 they index. An enum, as retail's stores of one
-// move past stores of ints (func_001C0050__23cSelectNextVenueOverlayi).
+// Descriptive names: the courses, by their place in gVenueRecords (Tricky's enum, with this game's order: the texts of
+// the course screen tell the same). An enum, as retail's stores of one move past stores of ints
+// (func_001C0050__23cSelectNextVenueOverlayi).
 enum tVenue {
     kVenueNone = -1,
-    kVenueGaribaldi = 0,
-    kVenueSnowdream = 1,
-    kVenueElysiumAlps = 2,
-    kVenueMesablanca = 3,
-    kVenueMerquryCity = 4,
-    kVenueAlohaIceJam = 5,
-    kVenuePipedream = 6,
-    kVenueUntracked = 7,
-    kVenueTokyoMegaplex = 8,
-    kVenueBigAirDome = 9,
-    kVenueTrickTutorial = 10,
-    kVenueAlaska = 11,
-    kVenueFe = 12
+    kVenueSnowdream = 0,
+    kVenueMesablanca = 1,
+    kVenueRamstein = 2, // cut: it has a record, but no files on the disc
+    kVenuePipedream = 3,
+    kVenueTokyoMegaplex = 4,
+    kVenueElysiumAlps = 5,
+    kVenueAlohaIceJam = 6,
+    kVenueBigAirDome = 7, // cut too: no menu has it
+    kVenueMerquryCity = 8,
+    kVenueUntracked = 9,
+    kVenueWarmUp = 10 // the lessons' course
 };
 
-// Descriptive names: the game's modes (func_00163BB8 has a mask of venues for each). An enum for the same reason; the
-// constants are only numbered, as nothing names the modes.
+// The game's modes. The names are SSX Tricky's, from its own table of them; this game has no table, but the results'
+// titles (getResultsTitle in ui/overlayman.cpp) name the same modes by the same numbers: single event for 2 and 8,
+// knockdown for 0, showoff for 3 and 5, freeride for 1, the lessons for 6 and the circuit's rounds for 4. 7 and 9 are
+// Tricky's alone. An enum for the same reason as tVenue; func_00163BB8 has a mask of venues for each.
 enum tGameMode {
-    kGameMode0 = 0,
-    kGameMode1 = 1,
-    kGameMode2 = 2,
-    kGameMode3 = 3,
-    kGameMode4 = 4,
-    kGameMode5 = 5,
-    kGameMode6 = 6,
-    kGameMode7 = 7,
-    kGameMode8 = 8,
-    kGameMode9 = 9
+    kGameModePracticeKnockdown = 0,
+    kGameModePracticeFreeride = 1,
+    kGameModePracticeRace = 2,
+    kGameModePracticeShowoff = 3,
+    kGameModeCircuitRace = 4,
+    kGameModeCircuitShowoff = 5,
+    kGameModeLesson = 6,
+    kGameModePracticeTimedRace = 7,
+    kGameModeDemo = 8,
+    kGameModeTest = 9
 };
 
-// The part of the table from 0x1278, D_0027B810 by its own symbol (0x290 bytes: the replay saves it as one
+// The part of the table from 0x1278, gRoster by its own symbol (0x290 bytes: the replay saves it as one
 // block): the race being set up. SSX Tricky's tRaceRoster; the second name of a member is the one Tricky's
 // offsets give it, which src/ai still uses.
 struct tRaceRoster {
@@ -242,24 +243,25 @@ struct tRaceRoster {
     /* 0x28C */ int Unknown28C;
 };
 
-// A rider's statistics of a race (0x74 bytes; names by offset).
+// A rider's statistics of a race (0x74 bytes): cRiderMetrix keeps them from its 0x60 on. Descriptive names,
+// from the text that the result screens show beside each.
 struct tRiderResult {
-    /* 0x00 */ int Unknown00; // shown divided by 180
-    /* 0x04 */ int Unknown04; // shown divided by 360
-    /* 0x08 */ int Unknown08;
-    /* 0x0C */ int Unknown0C;
-    /* 0x10 */ int Unknown10;
-    /* 0x14 */ int Unknown14;
-    /* 0x18 */ int Unknown18;
+    /* 0x00 */ int SpinDegrees; // shown divided by 180
+    /* 0x04 */ int FlipDegrees; // shown divided by 360
+    /* 0x08 */ int NumGrabs;
+    /* 0x0C */ int NumRails;
+    /* 0x10 */ int TricksLanded;
+    /* 0x14 */ int Resets;
+    /* 0x18 */ int Wipeouts;
     /* 0x1C */ char Unknown1C[0x28];
-    /* 0x44 */ int Unknown44;
-    /* 0x48 */ int Unknown48;
-    /* 0x4C */ float Unknown4C; // times in seconds
-    /* 0x50 */ float Unknown50;
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
-    /* 0x5C */ float Unknown5C; // divided by Unknown60: the speed shown in km/h
-    /* 0x60 */ float Unknown60;
+    /* 0x44 */ int Hits; // riders knocked down (evFrag), and times knocked down
+    /* 0x48 */ int Falls;
+    /* 0x4C */ float AirTime; // times in seconds
+    /* 0x50 */ float GrabTime;
+    /* 0x54 */ float RailTime;
+    /* 0x58 */ float LongestAir;
+    /* 0x5C */ float SpeedSum; // divided by SpeedCount: the average speed shown
+    /* 0x60 */ float SpeedCount;
     /* 0x64 */ char Unknown64[4];
     /* 0x68 */ char TrickName[8]; // a tTrickNameDef: what gGenTrickName spells
     /* 0x70 */ int Score;
@@ -331,6 +333,18 @@ struct tTableSettings {
     /* 0x1C */ int Rumble[2]; // whether each pad rumbles (SSX Tricky's Unknown1670 and Unknown1674)
     /* 0x24 */ char Unknown24[0x30];
     /* 0x54 */ int NumPlayers; // cGameData::Unknown0768
+};
+
+// Descriptive names: what cGameData::EventKind has the track screen offer.
+enum tEventKind { kEventKind_Single = 0, kEventKind_Circuit = 1, kEventKind_None = 2 };
+
+// Descriptive names: what runs next (cGameData::NextModule); the front end, except for a race.
+enum tNextModule {
+    kNext_Start = 1, // the front end as the game starts
+    kNext_FrontEnd = 2,
+    kNext_Race = 4,
+    kNext_CharCustom = 8,    // the front end at the rider's screen, between the circuit's races
+    kNext_TrackSelect = 0x10 // the front end at the track screen
 };
 
 class cGameData : public cUnknown1572D0 {
@@ -442,59 +456,59 @@ public:
     tRaceRoster* getRoster() { return &Roster; }
     tRaceResults* getResults() { return &Results; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
-    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
+    tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&MasterVolume); }
     // Where the option menus change them (retail keeps the table's address in a register, so in line).
-    int* getUnknown072C() { return &Unknown072C; }
-    int* getUnknown0730() { return &Unknown0730; }
-    int* getUnknown0734() { return &Unknown0734; }
-    int* getUnknown0738() { return &Unknown0738; }
-    int* getUnknown073C() { return &Unknown073C; }
-    int* getUnknown0740() { return &Unknown0740; }
-    int* getUnknown0744(int i) { return &Unknown0744[i]; }
-    int* getUnknown075C() { return &Unknown075C; }
-    float* getUnknown0764() { return &Unknown0764; }
-    int* getUnknown0768() { return &Unknown0768; }
-    int* getUnknown076C() { return &Unknown076C; }
+    int* getIsMono() { return &IsMono; }
+    int* getVibration1() { return &Vibration1; }
+    int* getVibration2() { return &Vibration2; }
+    int* getIsMetric() { return &IsMetric; }
+    int* getWidescreen() { return &Widescreen; }
+    int* getSplitHorizontal() { return &SplitHorizontal; }
+    int* getPadConfig(int i) { return &PadConfigs[i]; }
+    int* getAutoLoad() { return &AutoLoad; }
+    float* getBrightness() { return &Brightness; }
+    int* getMaxBoarders() { return &MaxBoarders; }
+    int* getAdvancedReplay() { return &AdvancedReplay; }
     int getTrack() const { return Roster.Track; }
     int getMode() const { return Roster.Mode; }
 
     // 0x0004-0x1278: the options (0x1274 bytes, cleared as one block)
     /* 0x0004 */ int Unknown0004;
-    /* 0x0008 */ int Unknown0008; // a bit set
+    /* 0x0008 */ int OpenRiders; // a bit set
     /* 0x000C */ tRiderRecord Records[8];
     /* 0x00CC */ tRiderCareer Careers[8];
     /* 0x06EC */ char Names[4][10];
-    /* 0x0714 */ float Unknown0714;
-    /* 0x0718 */ float Unknown0718;
-    /* 0x071C */ float Unknown071C;
+    /* 0x0714 */ float MasterVolume;
+    /* 0x0718 */ float MusicVolume;
+    /* 0x071C */ float SpeechVolume;
     /* 0x0720 */ float Unknown0720;
-    /* 0x0724 */ float Unknown0724;
+    /* 0x0724 */ float SFXVolume;
     /* 0x0728 */ int Unknown0728;
-    /* 0x072C */ int Unknown072C;
-    /* 0x0730 */ int Unknown0730;
-    /* 0x0734 */ int Unknown0734;
-    /* 0x0738 */ int Unknown0738;
-    /* 0x073C */ int Unknown073C;
-    /* 0x0740 */ int Unknown0740;
-    /* 0x0744 */ int Unknown0744[4];
+    /* 0x072C */ int IsMono;
+    /* 0x0730 */ int Vibration1;
+    /* 0x0734 */ int Vibration2;
+    /* 0x0738 */ int IsMetric;
+    /* 0x073C */ int Widescreen;
+    /* 0x0740 */ int SplitHorizontal;
+    /* 0x0744 */ int PadConfigs[4];
     /* 0x0754 */ int Unknown0754;
     /* 0x0758 */ int Unknown0758;
-    /* 0x075C */ int Unknown075C;
+    /* 0x075C */ int AutoLoad;
     /* 0x0760 */ int Unknown0760;
-    /* 0x0764 */ float Unknown0764;
-    /* 0x0768 */ int Unknown0768;
-    /* 0x076C */ int Unknown076C;
+    /* 0x0764 */ float Brightness;
+    /* 0x0768 */ int MaxBoarders;
+    /* 0x076C */ int AdvancedReplay;
     /* 0x0770 */ tCourseRecords Courses[11];
     /* 0x1270 */ char Unknown1270[8];
     /* 0x1278 */ tRaceRoster Roster;
     /* 0x1508 */ tRiderSlot Slots[4];
     /* 0x1648 */ cWorldCircuit Circuit;
     /* 0x1664 */ int HasUnsavedChanges; // set when there is something to save; descriptive name
-    /* 0x1668 */ int Unknown1668;
-    /* 0x166C */ int Unknown166C;
-    /* 0x1670 */ int Unknown1670;
+    /* 0x1668 */ int ReplayPad;
+    /* 0x166C */ int EventKind; // a tEventKind
+    /* 0x1670 */ int NextModule; // a tNextModule
     /* 0x1674 */ tRaceResults Results; // the race's places and times, and each rider's statistics
-    /* 0x195C */ char* Unknown195C; // the replay's save buffer
+    /* 0x195C */ char* ReplayBuffer; // the replay's save buffer
     /* 0x1960 */ int Unknown1960[4];
     /* 0x1970 */ int Unknown1970[4];
     /* 0x1980 */ int Unknown1980[4];
@@ -503,6 +517,11 @@ public:
     /* 0x1A10 */ int Unknown1A10[4][4];
 };
 
-extern "C" int func_00154078(cGameData* table); // main/gamedata
+// Descriptive names: the rounds of the circuit. An int: getCircuitRound gives them.
+enum tCircuitRound { kRoundTimeTrial = 0, kRoundQuarterFinal = 1, kRoundSemiFinal = 2, kRoundFinal = 3 };
+extern "C" int getCircuitRound(cGameData* table); // main/gamedata
+
+// The time of a rider who didn't finish; descriptive name.
+enum { kDidNotFinishTime = 50000 };
 
 #endif /* MAIN_GAMETABLE_H */

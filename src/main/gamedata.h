@@ -436,7 +436,7 @@ public:
     void func_00114F70();
     void clearAllNew();
     int isLastCourse();
-    int func_00154078();
+    int getCircuitRound();
     void setupRoster();
     void chooseNextScreen();
     void endRace();

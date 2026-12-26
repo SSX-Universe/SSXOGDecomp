@@ -9,9 +9,9 @@
 #include "ai/trickname.h"
 #include "bx/appman.h"
 #include "main/gamedata.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 
-class cUnknownTextTable;
+class cTextTable;
 
 class cScreenOverlay;
 class tTrickyTable;
@@ -35,12 +35,12 @@ class cFont;
 class t4Vector;
 float func_00250D60(float angle); // a sine or cosine (range reduction by 1/pi)
 
-const unsigned short* func_002C5160(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* func_002C5160(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
 // Descriptive name: appText. The text of a string id from the application's table.
 inline const unsigned short* appText(int id)
 {
-    return func_002C5160(static_cast<cUnknownTextTable*>(D_00337C58->TextTable), id);
+    return func_002C5160(static_cast<cTextTable*>(gpApplication->TextTable), id);
 }
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
 // These two return nothing: only then does cHUDOverlay::func_001A4F70 match, and nobody uses a result.

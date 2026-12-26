@@ -71,7 +71,7 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 tquat slerp(const tquat& from, const tquat& to, float amount);
 
@@ -142,20 +142,20 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", gainFocus__14cWipeOutMotioni);
 void cWipeOutMotion::gainFocus(int previous)
 {
     setupBody();
-    Unknown6CF4->reset();
+    RiderAnim->reset();
     if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
-        Unknown6CF4->IsFlipped = kTrue;
-        Unknown6CF4->setHeadingOffset(3.1415927f);
+        RiderAnim->IsFlipped = kTrue;
+        RiderAnim->setHeadingOffset(3.1415927f);
         IsRidingFakie = 1;
     } else {
-        Unknown6CF4->IsFlipped = kFalse;
-        Unknown6CF4->setHeadingOffset(0.0f);
+        RiderAnim->IsFlipped = kFalse;
+        RiderAnim->setHeadingOffset(0.0f);
         IsRidingFakie = 0;
     }
     cWipeoutMotionState::InAirSec = 0.0f;
     cWipeoutMotionState::WipeoutSec = 0.0f;
     cWipeoutMotionState::OnGroundSec = 0.0f;
-    SurfaceType = 0xA;
+    SurfaceType = eST_Rock_WipeOut;
     RailslideMode = kRSM_None;
     playFallAnim();
 }
@@ -167,11 +167,11 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", resolve__14cWipeOutMotion);
 void cWipeOutMotion::resolve()
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    int animation = Unknown6CF4->CurrentAnimID;
+    int animation = RiderAnim->CurrentAnimID;
     cWipeoutMotionState::WipeoutSec += time;
-    if (animation == 0x79 || animation == 0x7A) {
+    if (animation == kAID_CC_BUTTSLIDE || animation == kAID_CC_FACESLIDE) {
         cWipeoutMotionState::OnGroundSec += time;
-        const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
+        const tSurfData* surface = getSurface(gApplication.getGame()->SnowCache, SurfaceType);
         float along = GroundNormal.Vector.Z * surface->Gravity;
         t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Gravity, 0.0f);
         Position += Velocity * (1.0f / 60.0f);
@@ -181,17 +181,17 @@ void cWipeOutMotion::resolve()
         Position -= GroundNormal * offset;
         SnowOffset -= offset;
         Velocity -= GroundNormal * (Velocity * GroundNormal);
-        Unknown160 = ~Velocity;
+        Speed = ~Velocity;
         if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
-            Unknown6CF4->play(0x7B, 0, 5);
+            RiderAnim->play(kAID_F_FALLINGCYCLE, 0, 5);
             WipeOut.Unknown00 = Position;
             WipeOut.Unknown10 = GroundNormal;
             WipeOut.Velocity = GroundNormal;
-            WipeOut.Unknown30 = Unknown160;
+            WipeOut.Unknown30 = Speed;
             setupBody();
         }
         t4Vector side = GroundNormal % Forward;
-        if (animation == 0x7A) {
+        if (animation == kAID_CC_FACESLIDE) {
             side = -side;
         }
         float sine = ~side;
@@ -205,7 +205,7 @@ void cWipeOutMotion::resolve()
         }
         float slow = cWipeoutMotionState::OnGroundSec * 694.4444f + 833.3333f;
         slow = 2222.2222f < slow ? 2222.2222f : slow;
-        if (sine < 0.1f && Unknown160 < slow && EA::Math::fAbs(Forward * GroundNormal) > 0.9f && updateGround()) {
+        if (sine < 0.1f && Speed < slow && EA::Math::fAbs(Forward * GroundNormal) > 0.9f && updateGround()) {
             playGetUpAnim();
             return;
         }
@@ -238,10 +238,10 @@ void cWipeOutMotion::resolve()
             if (info.HitType == static_cast<tUnknown2E0>(0) || info.HitType == static_cast<tUnknown2E0>(2)) {
                 SurfaceType = info.Stype;
             } else {
-                SurfaceType = 0xA;
+                SurfaceType = eST_Rock_WipeOut;
             }
-            if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == 0x7C) || animation == 0x7B ||
-                animation == 0x7D) {
+            if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == kAID_CC_CRUNCHCYCLE) || animation == kAID_F_FALLINGCYCLE ||
+                animation == kAID_CT_CRUNCH2STRETCH) {
                 playFallAnim();
                 AirPredictor.land();
             }
@@ -249,8 +249,8 @@ void cWipeOutMotion::resolve()
             cWipeoutMotionState::OnGroundSec += time;
         } else {
             if (cWipeoutMotionState::InAirSec > 0.1f) {
-                if (animation == 0x7C) {
-                    Unknown6CF4->play(0x7D, 0, 5);
+                if (animation == kAID_CC_CRUNCHCYCLE) {
+                    RiderAnim->play(kAID_CT_CRUNCH2STRETCH, 0, 5);
                     AirPredictor.startLaunchIntoAir();
                 } else {
                     AirPredictor.updateTimes();
@@ -275,9 +275,9 @@ void cWipeOutMotion::resolve()
                         float spin = ~Body.getW();
                         if (facing > 0.9f && spin < 4.0f) {
                             AirCycle.clear();
-                            Unknown6CF4->play(0x53, 0, 5);
+                            RiderAnim->play(kAID_A_FALLRECOVER, 0, 5);
                             setMotionState(MS_Air);
-                            setControlState(0xD);
+                            setControlState(CS_NaturalAir);
                             return;
                         }
                     }
@@ -295,9 +295,9 @@ void cWipeOutMotion::resolve()
             float up = Forward * GroundNormal;
             if (GroundNormal.Vector.Z > 0.34906584f) {
                 if (up > 0.75f) {
-                    Unknown6CF4->play(0x79, 0, 5);
+                    RiderAnim->play(kAID_CC_BUTTSLIDE, 0, 5);
                 } else if (up < -0.75f) {
-                    Unknown6CF4->play(0x7A, 0, 5);
+                    RiderAnim->play(kAID_CC_FACESLIDE, 0, 5);
                 } else {
                     t4Vector torque = Forward % GroundNormal;
                     torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Body.getM();
@@ -310,13 +310,13 @@ void cWipeOutMotion::resolve()
             t4Vector toPath = !(IntersectPos - Position);
             if (EA::Math::fAbs(toPath * Forward) > 0.8f && Up * GroundNormal > 0.85f && updateGround() &&
                 isSafeSurface(SurfaceType)) {
-                if (isClipType(Unknown6CF4->CurrentAnimID, 0x11)) {
-                    Unknown6CF4->play(0x90, 0, 5);
+                if (isClipType(RiderAnim->CurrentAnimID, kAnimCategory_WCrunched)) {
+                    RiderAnim->play(kAID_CT_CRUNCH2BASE, 0, 5);
                 } else {
-                    Unknown6CF4->play(0x91, 0, 5);
+                    RiderAnim->play(kAID_CT_STRETCH2BASE, 0, 5);
                 }
                 setMotionState(MS_Ground);
-                setControlState(3);
+                setControlState(CS_Cruise);
                 return;
             }
         }
@@ -330,9 +330,9 @@ void cWipeOutMotion::resolve()
         if (cWipeoutMotionState::OnGroundSec >= 3.0f || cWipeoutMotionState::WipeoutSec > 7.0f) {
             if (FinishTime >= 0) {
                 if (Forward * GroundNormal > 0.0f) {
-                    Unknown6CF4->play(0x79, 0, 5);
+                    RiderAnim->play(kAID_CC_BUTTSLIDE, 0, 5);
                 } else {
-                    Unknown6CF4->play(0x7A, 0, 5);
+                    RiderAnim->play(kAID_CC_FACESLIDE, 0, 5);
                 }
                 playGetUpAnim();
                 return;
@@ -340,8 +340,8 @@ void cWipeOutMotion::resolve()
             NormalDivergence = 1000000.0f;
         }
     }
-    ASSERT(isClipType(Unknown6CF4->CurrentAnimID, 0x12) ||
-           isClipType(Unknown6CF4->CurrentAnimID, 0x11));
+    ASSERT(isClipType(RiderAnim->CurrentAnimID, kAnimCategory_WStretched) ||
+           isClipType(RiderAnim->CurrentAnimID, kAnimCategory_WCrunched));
 }
 #endif
 
@@ -429,7 +429,7 @@ void cWipeOutMotion::stepBody(float time, tIntersectInfo* info)
     Rotation = Body.Pose.Q;
     Position = Body.Pose.P - Rotation.xform(offset);
     Velocity = Body.Vel;
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     updateOrientationImplicit();
 }
 #endif
@@ -608,76 +608,76 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector ahead = !(IntersectPos - Position);
     float side = Up * ahead;
     float front = Side * ahead;
-    if (Unknown6CF4->CurrentAnimID == 0x7A) {
+    if (RiderAnim->CurrentAnimID == kAID_CC_FACESLIDE) {
         rotateOrientation(Side, 1.5707964f);
         if (side > limit) {
-            Unknown6CF4->play(0x8E, 0, 5);
+            RiderAnim->play(kAID_GU_FROMFACEFWD, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
-                Unknown6CF4->setHeadingOffset(0.0f);
+                RiderAnim->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
             } else {
                 rotateOrientation(Up, -1.5707964f);
-                Unknown6CF4->setHeadingOffset(3.1415927f);
+                RiderAnim->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                Unknown6CF4->play(0x93, 0, 5);
+                RiderAnim->play(kAID_GU_FROMFACERIGHT2FAKIE, 0, 5);
             } else {
-                Unknown6CF4->IsFlipped = kTrue;
-                Unknown6CF4->play(0x8F, 0, 5);
+                RiderAnim->IsFlipped = kTrue;
+                RiderAnim->play(kAID_GU_FROMFACERIGHT, 0, 5);
             }
         } else if (side < -limit) {
             rotateOrientation(Up, 3.1415927f);
-            Unknown6CF4->play(0x8D, 0, 5);
+            RiderAnim->play(kAID_GU_FROMFACEBWD, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            Unknown6CF4->play(0x8F, 0, 5);
+            RiderAnim->play(kAID_GU_FROMFACERIGHT, 0, 5);
         }
     } else {
         rotateOrientation(Side, -1.5707964f);
         if (side > limit) {
             rotateOrientation(Up, 3.1415927f);
-            Unknown6CF4->play(0x8A, 0, 5);
+            RiderAnim->play(kAID_CT_ROLLBWD2BASE, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
-                Unknown6CF4->setHeadingOffset(0.0f);
+                RiderAnim->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
             } else {
                 rotateOrientation(Up, -1.5707964f);
-                Unknown6CF4->setHeadingOffset(3.1415927f);
+                RiderAnim->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                Unknown6CF4->play(0x92, 0, 5);
+                RiderAnim->play(kAID_GU_FROMBUTTRIGHT2FAKIE, 0, 5);
             } else {
-                Unknown6CF4->IsFlipped = kTrue;
-                Unknown6CF4->play(0x8C, 0, 5);
+                RiderAnim->IsFlipped = kTrue;
+                RiderAnim->play(kAID_GU_FROMBUTTRIGHT, 0, 5);
             }
         } else if (side < -limit) {
-            Unknown6CF4->play(0x8B, 0, 5);
+            RiderAnim->play(kAID_GU_FROMBUTTFWD, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            Unknown6CF4->play(0x8C, 0, 5);
+            RiderAnim->play(kAID_GU_FROMBUTTRIGHT, 0, 5);
         }
     }
-    unsigned int clip = Unknown6CF4->getClipCode();
+    unsigned int clip = RiderAnim->getClipCode();
     tUnknownAnimEntry* bank = gAnimBankMan + (clip & 0x3F);
     t4Vector moved(*reinterpret_cast<const t3Vector*>(bank->getClipData((clip & 0xFFFF) >> 6)), 0.0f);
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
     setMotionState(6);
-    setControlState(0x15);
+    setControlState(CS_WipeoutRecover);
 }
 #endif
 
@@ -686,53 +686,53 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", playFallAnim__14cWipeOutMotion);
 // Starts the animation for the way he falls, by which way up he meets the ground.
 void cWipeOutMotion::playFallAnim()
 {
-    bool lying = gRiderSequenceInfo[Unknown6CF4->CurrentAnimID].AnimCategory == 0x11;
+    bool lying = gRiderSequenceInfo[RiderAnim->CurrentAnimID].AnimCategory == kAnimCategory_WCrunched;
     float along = Up * GroundNormal;
     if (along < -0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x81, 0, 5);
+            RiderAnim->play(kAID_CI_HEAD, 0, 5);
         } else {
-            Unknown6CF4->play(0x87, 0, 5);
+            RiderAnim->play(kAID_I_HEAD, 0, 5);
         }
         return;
     }
     if (along > 0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x80, 0, 5);
+            RiderAnim->play(kAID_CI_FEET, 0, 5);
         } else {
-            Unknown6CF4->play(0x86, 0, 5);
+            RiderAnim->play(kAID_I_FEET, 0, 5);
         }
         return;
     }
     along = Side * GroundNormal;
     if (along > 0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x82, 0, 5);
+            RiderAnim->play(kAID_CI_LEFT, 0, 5);
         } else {
-            Unknown6CF4->play(0x88, 0, 5);
+            RiderAnim->play(kAID_I_LEFT, 0, 5);
         }
         return;
     }
     if (along < -0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x83, 0, 5);
+            RiderAnim->play(kAID_CI_RIGHT, 0, 5);
         } else {
-            Unknown6CF4->play(0x89, 0, 5);
+            RiderAnim->play(kAID_I_RIGHT, 0, 5);
         }
         return;
     }
     along = Forward * GroundNormal;
     if (along > 0.0f) {
         if (lying) {
-            Unknown6CF4->play(0x7E, 0, 5);
+            RiderAnim->play(kAID_CI_BUTT, 0, 5);
         } else {
-            Unknown6CF4->play(0x84, 0, 5);
+            RiderAnim->play(kAID_I_BUTT, 0, 5);
         }
     } else {
         if (lying) {
-            Unknown6CF4->play(0x7F, 0, 5);
+            RiderAnim->play(kAID_CI_FACE, 0, 5);
         } else {
-            Unknown6CF4->play(0x85, 0, 5);
+            RiderAnim->play(kAID_I_FACE, 0, 5);
         }
     }
 }
@@ -849,19 +849,19 @@ static inline tquat& identityRotation(tquat& q)
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {
-    const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
+    const tSurfData* surface = getSurface(gApplication.getGame()->SnowCache, SurfaceType);
     float along = GroundNormal.Vector.Z * surface->Gravity;
     t4Vector accel(GroundNormal.Vector.X * along, GroundNormal.Vector.Y * along, along - surface->Gravity, 0.0f);
     Position += Velocity * (1.0f / 60.0f);
     Velocity += accel * (1.0f / 60.0f);
     Velocity *= 0.98333335f;
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     updateGround();
     float offset = bracket(-8.333333f, SnowOffset + PowderDepth1G, 8.333333f);
     Position -= GroundNormal * offset;
     SnowOffset -= offset;
     Velocity -= GroundNormal * (Velocity * GroundNormal);
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     tquat rotation;
     identityRotation(rotation);
     rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), GroundNormal);

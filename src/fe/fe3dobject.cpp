@@ -5,11 +5,11 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "fe/fe3dscreen.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/instanceid.h"
 #include "object/counternode.h"
 #include "realmem.h"
-#include "render/unknown337fe8.h"
+#include "render/2drender.h"
 #include "bx/appman.h"
 #include "render/ps2graphicsman.h"
 #include "object/objunknown346488.h"
@@ -29,7 +29,7 @@ static inline char* modelOf(cFE3DObject* object)
 // parameters get registers of their own, which retail does not have.
 #define POSE_OBJECT(object, frame) \
     ASSERT((reinterpret_cast<int>((object)->Instance) & 0xF) == 0); \
-    (object)->Unknown50 = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>((object)->Instance->m_fmTransform * reinterpret_cast<const t4Matrix&>((frame).FrameMatrix)));
+    (object)->Matrix = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>((object)->Instance->m_fmTransform * reinterpret_cast<const t4Matrix&>((frame).FrameMatrix)));
 static inline t4Vector positionRow(const tDrawMatrix& m)
 {
     return t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
@@ -53,27 +53,27 @@ INCLUDE_ASM("fe/fe3dobject", __11cFE3DObject);
 cFE3DObject::cFE3DObject()
     : BoundsMax(0.0f, 0.0f, 0.0f, 0.0f), BoundsMin(0.0f, 0.0f, 0.0f, 0.0f)
 {
-    UnknownA0.set(1.0f, 1.0f, 1.0f, 1.0f);
-    UnknownCallback0.Unknown0 = 0;
-    UnknownCallback0.Func = 0;
-    UnknownCallback8.Unknown0 = 0;
-    UnknownCallback8.Func = 0;
+    Colour.set(1.0f, 1.0f, 1.0f, 1.0f);
+    GainFocusCallback.Unknown0 = 0;
+    GainFocusCallback.Func = 0;
+    LoseFocusCallback.Unknown0 = 0;
+    LoseFocusCallback.Func = 0;
     UnknownCallback10.Unknown0 = 0;
     UnknownCallback10.Func = 0;
-    Unknown118.init();
+    Children.init();
     UnknownD8 = 0;
     UnknownD4 = 0;
     UnknownE8 = 0;
     UnknownE4 = 0;
     UnknownE0 = 0;
     UnknownDC = 0;
-    UnknownD0 = 0;
-    UnknownCC = 0;
-    UnknownC8 = 0;
-    UnknownC4 = 0;
+    Down = 0;
+    Up = 0;
+    Right = 0;
+    Left = 0;
     SelectFlags = 0;
     Flags = 1;
-    UnknownB0 = 0;
+    HasColour = 0;
     NumQueued = 0;
     Alpha = 1.0f;
     UnknownB8 = 1.0f;
@@ -81,7 +81,7 @@ cFE3DObject::cFE3DObject()
     UnknownF4 = 1.0f;
     UnknownF0 = 1.0f;
     AnimTime = 1.0f;
-    UnknownB4 = D_002852F8.Unknown6DC;
+    UnknownB4 = gApplication.Unknown6DC;
     PlayFlags = 0;
     Unknown280 = 0;
     UnknownEC = 0;
@@ -99,7 +99,7 @@ INCLUDE_ASM("fe/fe3dobject", draw__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::draw()
 {
-    if (Unknown44) {
+    if (DrawEnabled) {
         onDraw();
     }
 }
@@ -110,13 +110,13 @@ INCLUDE_ASM("fe/fe3dobject", pushScreenView__Fv);
 // Pushes the matrix, sets up a flat view of the whole screen and makes the matrix the view's.
 void pushScreenView()
 {
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
-    D_00295E90.pushMatrix();
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
-    D_00295E90.CurrentView->identity();
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    float width = gPS2GraphicsMan.FrameWidth;
+    float height = gPS2GraphicsMan.FrameHeight;
+    gGraphicsMan.pushMatrix();
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    gGraphicsMan.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
+    gGraphicsMan.CurrentView->identity();
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
     D_0028AD40[0] = 0.01f;
 }
 #endif
@@ -125,7 +125,7 @@ INCLUDE_ASM("fe/fe3dobject", popScreenView__Fv);
 #ifdef SKIP_ASM
 void popScreenView()
 {
-    D_00295E90.popMatrix();
+    gGraphicsMan.popMatrix();
 }
 #endif
 
@@ -135,7 +135,7 @@ void cFE3DObject::reset()
 {
     Focused = 0;
     Unknown40 = 0;
-    Unknown44 = 0;
+    DrawEnabled = 0;
 }
 #endif
 
@@ -148,10 +148,10 @@ int cFE3DObject::addInstance(int id, int value)
     ref.Index = id & 0xFF;
     tInstanceRecord* inst = findCourseInstance(&gCourseData, ref);
     if (inst) {
-        if (!Unknown118.Owner) {
-            Unknown118.Owner = this;
+        if (!Children.Owner) {
+            Children.Owner = this;
         }
-        Unknown118.addNode(inst, value);
+        Children.addNode(inst, value);
         return 0;
     }
     return 1;
@@ -206,7 +206,7 @@ void cFE3DObject::advanceAnim(float step)
             playNextAnim(this);
             return;
         } else if (flags & 2) {
-            UnknownB4 = D_002852F8.Unknown6DC;
+            UnknownB4 = gApplication.Unknown6DC;
         } else if (flags & 0x10) {
             AnimTime += step;
             if (AnimEnd <= AnimTime) {
@@ -315,7 +315,7 @@ int cFE3DObject::queueAnim(int id, int frames, int type)
         Instance = findInstance(id);
         playRange(0.0f, -1.0f, frames);
         PlayFlags = flags;
-        UnknownB4 = D_002852F8.Unknown6DC;
+        UnknownB4 = gApplication.Unknown6DC;
         return 1;
     } else {
         if (++NumQueued >= 0x15) {
@@ -378,11 +378,11 @@ void cFE3DObject::render(const tLightMats* source)
         tLightMats lights;
         lights.Matrix0 = source->Matrix0;
         lights.Matrix1 = source->Matrix1;
-        if (UnknownB0) {
-            float red = UnknownA0.R;
-            float green = UnknownA0.G;
-            float blue = UnknownA0.B;
-            float alpha = UnknownA0.A;
+        if (HasColour) {
+            float red = Colour.R;
+            float green = Colour.G;
+            float blue = Colour.B;
+            float alpha = Colour.A;
             lights.Matrix1.Rows[3].Vector.X = red;
             lights.Matrix1.Rows[3].Vector.Y = green;
             lights.Matrix1.Rows[3].Vector.Z = blue;
@@ -395,11 +395,11 @@ void cFE3DObject::render(const tLightMats* source)
         if (Unknown24C) {
             nextSwapInstance();
             drawRecordInstance(&gCourseData, reinterpret_cast<tInstanceRecord*>(&Unknown250[Unknown278]),
-                          reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
+                          reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         } else {
             drawRecordInstance(&gCourseData,
                           reinterpret_cast<tInstanceRecord*>(&Instance->UnknownC0),
-                          reinterpret_cast<const t4Matrix*>(&Unknown50), &lights);
+                          reinterpret_cast<const t4Matrix*>(&Matrix), &lights);
         }
     }
 }
@@ -471,7 +471,7 @@ INCLUDE_ASM("fe/fe3dobject", init__9cFE3DList);
 cFE3DList* cFE3DList::init()
 {
     Tail = 0;
-    Unknown8 = 1;
+    IsEmpty = 1;
     Head = 0;
     Owner = 0;
     return this;
@@ -497,7 +497,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
     Current->Next = 0;
     Current->Previous = 0;
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
-    Current->Object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(inst);
+    Current->Object->Matrix = *reinterpret_cast<const tDrawMatrix*>(inst);
     Current->Object->Id = value;
     Current->init();
     cFE3DObject* object = Current->Object;
@@ -508,7 +508,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
         POSE_OBJECT(Current->Object, frame);
     } else {
         ASSERT((reinterpret_cast<int>(object->Instance) & 0xF) == 0);
-        object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(object->Instance);
+        object->Matrix = *reinterpret_cast<const tDrawMatrix*>(object->Instance);
     }
     if (!Head && !Tail) {
         Tail = Current;
@@ -520,7 +520,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
         Current->Previous = Tail;
         Tail = Current;
     }
-    Unknown8 = 0;
+    IsEmpty = 0;
 }
 #endif
 
@@ -559,7 +559,7 @@ void cFE3DList::remAll()
         }
     }
     Current = 0;
-    Unknown8 = 1;
+    IsEmpty = 1;
     Tail = 0;
     Head = 0;
 }
@@ -666,10 +666,10 @@ extern "C" void renderObjectList(cFE3DList* list, const tLightMats* lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_00295E90.getDrawLayer();
-        D_00295E90.SetDrawLayer(list->Current->Layer);
+        int layer = gGraphicsMan.getDrawLayer();
+        gGraphicsMan.SetDrawLayer(list->Current->Layer);
         list->Current->Object->render(lights);
-        D_00295E90.SetDrawLayer(layer);
+        gGraphicsMan.SetDrawLayer(layer);
         list->toNext();
     }
 }
@@ -679,7 +679,7 @@ INCLUDE_ASM("fe/fe3dobject", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
 void cFE3DList::updateAnims()
 {
-    float time = D_002852F8.Unknown6DC;
+    float time = gApplication.Unknown6DC;
     toHead();
     while (Current) {
         Current->Object->advanceAnim(0.1f);
@@ -704,10 +704,10 @@ void cFE3DList::poseAll()
             ASSERT((reinterpret_cast<int>(Current->Object->Instance) & 0xF) == 0);
             t4Matrix instance = Current->Object->Instance->m_fmTransform;
             t4Matrix result = instance * pose;
-            Current->Object->Unknown50 = reinterpret_cast<const tDrawMatrix&>(result);
+            Current->Object->Matrix = reinterpret_cast<const tDrawMatrix&>(result);
             cFE3DObject* object = Current->Object;
-            object->Unknown50.M[3][2] += object->Unknown90;
-            object->Unknown50.M[3][1] += object->Unknown94;
+            object->Matrix.M[3][2] += object->Unknown90;
+            object->Matrix.M[3][1] += object->Unknown94;
         }
         toNext();
     }
@@ -718,7 +718,7 @@ INCLUDE_ASM("fe/fe3dobject", __14cFE3DModelView);
 #ifdef SKIP_ASM
 cFE3DModelView::cFE3DModelView()
 {
-    Unknown2D0 = 0;
+    NumEntries = 0;
     remAllEntries();
 }
 #endif
@@ -734,11 +734,11 @@ INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DModelView::addEntry(cFE3DObject* object)
 {
-    ASSERT(Unknown2D0 < 16);
+    ASSERT(NumEntries < 16);
     for (int i = 0; i < 16; i++) {
         if (!Entries[i]) {
             Entries[i] = object;
-            Unknown2D0++;
+            NumEntries++;
             return;
         }
     }
@@ -751,9 +751,9 @@ void cFE3DModelView::remEntry(cFE3DObject* object)
 {
     for (int i = 0; i < 16; i++) {
         if (Entries[i] == object) {
-            int count = Unknown2D0;
+            int count = NumEntries;
             Entries[i] = 0;
-            Unknown2D0 = count - 1;
+            NumEntries = count - 1;
         }
     }
 }
@@ -763,7 +763,7 @@ INCLUDE_ASM("fe/fe3dobject", remAllEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::remAllEntries()
 {
-    Unknown2D0 = 0;
+    NumEntries = 0;
     MEM_fill(Entries, 0, sizeof(Entries));
 }
 #endif
@@ -839,7 +839,7 @@ INCLUDE_ASM("fe/fe3dobject", draw__14cFE3DModelView);
 #ifdef SKIP_ASM
 void cFE3DModelView::draw()
 {
-    if (Unknown44) {
+    if (DrawEnabled) {
         onDraw();
         cFE3DModelView::onDraw();
     }
@@ -872,19 +872,19 @@ INCLUDE_ASM("fe/fe3dobject", setDrawLayer__11cFE3DObjecti);
 #ifdef SKIP_ASM
 void cFE3DObject::setDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dobject", ObjectSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dobject", ObjectSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ObjectSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ObjectSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -906,7 +906,7 @@ INCLUDE_ASM("fe/fe3dobject", getNumEntries__14cFE3DModelView);
 #ifdef SKIP_ASM
 int cFE3DModelView::getNumEntries()
 {
-    return Unknown2D0;
+    return NumEntries;
 }
 #endif
 
@@ -914,7 +914,7 @@ INCLUDE_ASM("fe/fe3dobject", getEntry__14cFE3DModelViewi);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DModelView::getEntry(int index)
 {
-    ASSERT(index < Unknown2D0);
+    ASSERT(index < NumEntries);
     return Entries[index];
 }
 #endif
@@ -1162,7 +1162,7 @@ INCLUDE_ASM("fe/fe3dobject", clearColour__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::clearColour()
 {
-    UnknownB0 = 0;
+    HasColour = 0;
 }
 #endif
 
@@ -1170,9 +1170,9 @@ INCLUDE_ASM("fe/fe3dobject", setColour__11cFE3DObjectRC11tFE3DColour);
 #ifdef SKIP_ASM
 void cFE3DObject::setColour(const tFE3DColour& colour)
 {
-    UnknownA0 = colour;
-    UnknownB0 = 1;
-    UnknownA0.scale(128.0f);
+    Colour = colour;
+    HasColour = 1;
+    Colour.scale(128.0f);
 }
 #endif
 
@@ -1277,8 +1277,8 @@ INCLUDE_ASM("fe/fe3dobject", getPosition__11cFE3DObject);
 // The object's position: its matrix's last row.
 t3Vector cFE3DObject::getPosition()
 {
-    return t3Vector(positionRow(Unknown50).Vector.X, positionRow(Unknown50).Vector.Y,
-                    positionRow(Unknown50).Vector.Z);
+    return t3Vector(positionRow(Matrix).Vector.X, positionRow(Matrix).Vector.Y,
+                    positionRow(Matrix).Vector.Z);
 }
 #endif
 
@@ -1306,11 +1306,11 @@ INCLUDE_ASM("fe/fe3dobject", setNeighbours__11cFE3DObjectiiiiiiiiii);
 #ifdef SKIP_ASM
 void cFE3DObject::setNeighbours(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
 {
-    UnknownBC = 1;
-    UnknownC4 = a;
-    UnknownC8 = b;
-    UnknownCC = c;
-    UnknownD0 = d;
+    HasNeighbours = 1;
+    Left = a;
+    Right = b;
+    Up = c;
+    Down = d;
     UnknownDC = e;
     UnknownE0 = f;
     UnknownE4 = g;
@@ -1325,7 +1325,7 @@ INCLUDE_ASM("fe/fe3dobject", enableDraw__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::enableDraw()
 {
-    Unknown44 = 1;
+    DrawEnabled = 1;
 }
 #endif
 
@@ -1333,7 +1333,7 @@ INCLUDE_ASM("fe/fe3dobject", disableDraw__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::disableDraw()
 {
-    Unknown44 = 0;
+    DrawEnabled = 0;
 }
 #endif
 
@@ -1341,7 +1341,7 @@ INCLUDE_ASM("fe/fe3dobject", isDrawEnabled__11cFE3DObject);
 #ifdef SKIP_ASM
 int cFE3DObject::isDrawEnabled()
 {
-    return Unknown44;
+    return DrawEnabled;
 }
 #endif
 
@@ -1470,7 +1470,7 @@ void cFE3DObject::loseFocus()
 {
     ASSERT(Focused);
     Focused = 0;
-    UnknownCallback8.call(this);
+    LoseFocusCallback.call(this);
     onLoseFocus();
 }
 #endif
@@ -1481,8 +1481,8 @@ void cFE3DObject::gainFocus()
 {
     ASSERT(!Focused);
     Focused = 1;
-    if (UnknownCallback0.Unknown0 && UnknownCallback0.Func) {
-        UnknownCallback0.Func(this, &UnknownCallback0);
+    if (GainFocusCallback.Unknown0 && GainFocusCallback.Func) {
+        GainFocusCallback.Func(this, &GainFocusCallback);
     }
     onGainFocus();
 }
@@ -1528,8 +1528,8 @@ INCLUDE_ASM("fe/fe3dobject", setLoseFocusCallback__11cFE3DObjectiPFP11cFE3DObjec
 #ifdef SKIP_ASM
 void cFE3DObject::setLoseFocusCallback(int value, tCallbackFunc func)
 {
-    UnknownCallback8.Unknown0 = value;
-    UnknownCallback8.Func = func;
+    LoseFocusCallback.Unknown0 = value;
+    LoseFocusCallback.Func = func;
 }
 #endif
 
@@ -1537,7 +1537,7 @@ INCLUDE_ASM("fe/fe3dobject", callLoseFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::callLoseFocusCallback()
 {
-    tCallback* callback = &UnknownCallback8;
+    tCallback* callback = &LoseFocusCallback;
     if (callback->Unknown0 && callback->Func) {
         callback->Func(this, callback);
     }
@@ -1548,8 +1548,8 @@ INCLUDE_ASM("fe/fe3dobject", setGainFocusCallback__11cFE3DObjectiPFP11cFE3DObjec
 #ifdef SKIP_ASM
 void cFE3DObject::setGainFocusCallback(int value, tCallbackFunc func)
 {
-    UnknownCallback0.Unknown0 = value;
-    UnknownCallback0.Func = func;
+    GainFocusCallback.Unknown0 = value;
+    GainFocusCallback.Func = func;
 }
 #endif
 
@@ -1557,8 +1557,8 @@ INCLUDE_ASM("fe/fe3dobject", callGainFocusCallback__11cFE3DObject);
 #ifdef SKIP_ASM
 void cFE3DObject::callGainFocusCallback()
 {
-    if (UnknownCallback0.Unknown0 && UnknownCallback0.Func) {
-        UnknownCallback0.Func(this, &UnknownCallback0);
+    if (GainFocusCallback.Unknown0 && GainFocusCallback.Func) {
+        GainFocusCallback.Func(this, &GainFocusCallback);
     }
 }
 #endif
@@ -1581,8 +1581,8 @@ INCLUDE_ASM("fe/fe3dobject", objectFreeBlock__FPv);
 #ifdef SKIP_ASM
 void objectFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

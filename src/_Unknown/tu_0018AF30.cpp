@@ -45,8 +45,8 @@ INCLUDE_ASM("_Unknown/tu_0018AF30", func_0018AFA8__FPv);
 // The file's copy of the memory header's delete (see bx/bxobjnode.cpp).
 void func_0018AFA8(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

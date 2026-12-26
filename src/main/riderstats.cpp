@@ -1470,8 +1470,8 @@ INCLUDE_ASM("main/riderstats", riderStatsFreeBlock__FPv);
 // The same code as operator delete, once more.
 void riderStatsFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

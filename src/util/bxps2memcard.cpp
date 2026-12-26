@@ -7,7 +7,7 @@
 #include "string.h"
 #include "util/bxps2memcard.h"
 
-class cUnknownTextTable;
+class cTextTable;
 
 extern "C" {
 int sprintf(char* out, const char* format, ...); // libc
@@ -18,16 +18,16 @@ unsigned short* copyText(unsigned short* dest, const unsigned short* src); // co
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string
 void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
 const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 // This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
 // layout, so it is not included here.)
-struct tUnknown2852F8 {
+struct tApplicationView {
     /* 0x000 */ int Unknown000;
-    /* 0x004 */ cUnknownTextTable* TextTable;
+    /* 0x004 */ cTextTable* TextTable;
     /* 0x008 */ char Unknown008[0x780];
 };
-extern tUnknown2852F8 D_002852F8;
+extern tApplicationView gApplication;
 
 // What the last sceMcGetInfo returned (the card's type, free space and format flag) and the result of the last
 // libmc call. Tricky's D_00345F4C, D_00345F50, D_00345F58 and D_00345F54.
@@ -102,37 +102,37 @@ void cPS2MemCard::Init()
 {
     State = kMC_Idle;
     setFileType(1);
-    Unknown08 = 0;
+    TitleLineFeed = 0;
     Device = 0;
-    Unknown5C = 0;
-    Unknown60 = 0;
-    Unknown64 = 0;
+    InfoDevice = 0;
+    InfoWait = 0;
+    CheckStep = 0;
     Unknown14 = 0;
     gMcInfoType = 0;
     gMcInfoFree = 0;
     gLastMcSyncResult = 0;
-    Unknown58 = 0;
+    HasSecondSlot = 0;
     InfoPending = tBool(0);
     NumDirEntries = 0;
     TransferSize = 0;
     SaveDataSize = 0;
-    Unknown28 = 0;
-    Unknown2C = 0;
-    Unknown30 = 0;
+    BytesWritten = 0;
+    WriteSize = 0;
+    BytesRead = 0;
     TransferData = 0;
     FileHandle = -1;
     DeleteSlot = -1;
-    memset(UnknownAE, 0, sizeof(UnknownAE));
+    memset(FileTypeName, 0, sizeof(FileTypeName));
     memset(FileName, 0, sizeof(FileName));
     memset(FilePath, 0, sizeof(FilePath));
     memset(IconPath, 0, sizeof(IconPath));
     LoadBuffer = 0;
-    Unknown40 = 1;
+    IconNumber = 1;
     LoadSize = 0;
     ReadFailed = 0;
     WriteFailed = 0;
     for (int i = 0; i < 2; i++) {
-        Devices[Device].Unknown04 = 0;
+        Devices[Device].CardType = 0;
         Devices[Device].FreeSpace = 0;
         Devices[Device].Result = 0;
         Devices[Device].Formatted = 0;
@@ -149,14 +149,14 @@ INCLUDE_ASM("util/bxps2memcard", setFileType__11cPS2MemCardi);
 void cPS2MemCard::setFileType(int mode)
 {
     ASSERT(mode >= 0 && mode < 2);
-    Unknown04 = mode;
+    FileType = mode;
     if (mode == 1) {
-        Unknown08 = 0;
-        strcpy(UnknownAE, "SET");
+        TitleLineFeed = 0;
+        strcpy(FileTypeName, "SET");
         MaxFiles = 1;
     } else {
-        Unknown08 = 0x16;
-        strcpy(UnknownAE, "REP");
+        TitleLineFeed = 0x16;
+        strcpy(FileTypeName, "REP");
         MaxFiles = 4;
     }
 }
@@ -166,7 +166,7 @@ INCLUDE_ASM("util/bxps2memcard", SetDevice__11cPS2MemCardi);
 #ifdef SKIP_ASM
 void cPS2MemCard::SetDevice(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     Device = device;
 }
 #endif
@@ -184,7 +184,7 @@ INCLUDE_ASM("util/bxps2memcard", StartGetSaveDir__11cPS2MemCard);
 #ifdef SKIP_ASM
 void cPS2MemCard::StartGetSaveDir()
 {
-    sprintf(FileName, "%s-%s*", "BASLUS-20095", UnknownAE);
+    sprintf(FileName, "%s-%s*", "BASLUS-20095", FileTypeName);
     MEM_fill(DirEntries, 0, sizeof(DirEntries));
     gLastMcSyncResult = func_002518C8(Device, 0, FileName, 0, 0x10, DirEntries);
     if (gLastMcSyncResult < 0) {
@@ -310,7 +310,7 @@ void cPS2MemCard::CreateFileSlot(int slot)
 {
     ASSERT(!IsBusy());
     MEM_fill(FileName, 0, sizeof(FileName));
-    sprintf(FileName, "%s-%s%04d", "BASLUS-20095", UnknownAE, slot + 1);
+    sprintf(FileName, "%s-%s%04d", "BASLUS-20095", FileTypeName, slot + 1);
     SetState(0x11);
 }
 #endif
@@ -421,12 +421,12 @@ void cPS2MemCard::SetState(int state)
         DeleteSlot = -1;
         break;
     case 3:
-        Unknown64 = 0;
+        CheckStep = 0;
         break;
     case 29:
         WriteFailed = 0;
-        Unknown28 = 0;
-        Unknown2C = 0;
+        BytesWritten = 0;
+        WriteSize = 0;
         sprintf(FilePath, "/%s", FileName);
         gLastMcSyncResult = func_00251240(Device, 0, FilePath);
         if (gLastMcSyncResult < 0) {
@@ -444,11 +444,11 @@ void cPS2MemCard::SetState(int state)
         }
         break;
     case 31:
-        Unknown40 = 1;
+        IconNumber = 1;
         MEM_fill(&gMemCardIconSys, 0, sizeof(gMemCardIconSys));
         strcpy(gMemCardIconSys.Head, "PS2D");
         AsciiToShiftJIS(this, gMemCardIconSys.Title, TitleString);
-        gMemCardIconSys.LineBreak = Unknown08;
+        gMemCardIconSys.LineBreak = TitleLineFeed;
         gMemCardIconSys.Transparency = 0x60;
         MEM_copy(gMemCardIconSys.BackColour, kMemCardIconBgColour, sizeof(gMemCardIconSys.BackColour));
         MEM_copy(gMemCardIconSys.LightDirection, kMemCardIconLightDir, sizeof(gMemCardIconSys.LightDirection));
@@ -458,7 +458,7 @@ void cPS2MemCard::SetState(int state)
         strcpy(gMemCardIconSys.CopyIcon, "ssx2.ico");
         strcpy(gMemCardIconSys.DeleteIcon, "ssx3.ico");
         gLastMcSyncResult = func_00251500(FileHandle, &gMemCardIconSys, sizeof(gMemCardIconSys));
-        Unknown2C = sizeof(gMemCardIconSys);
+        WriteSize = sizeof(gMemCardIconSys);
         if (gLastMcSyncResult < 0) {
             SetState(1);
         }
@@ -478,12 +478,12 @@ void cPS2MemCard::SetState(int state)
             LoadBuffer = 0;
         }
         char path[0x20];
-        sprintf(path, "data/icon/ssx%d.ico", Unknown40);
+        sprintf(path, "data/icon/ssx%d.ico", IconNumber);
         LoadHandle = ASYNCFILE_load(path, 0x10);
         break;
     }
     case 34:
-        sprintf(IconPath, "/%s/ssx%d.ico", FileName, Unknown40);
+        sprintf(IconPath, "/%s/ssx%d.ico", FileName, IconNumber);
         gLastMcSyncResult = func_00251158(0, 0, IconPath, 0x203);
         if (gLastMcSyncResult < 0) {
             FileHandle = -1;
@@ -494,7 +494,7 @@ void cPS2MemCard::SetState(int state)
         break;
     case 35:
         gLastMcSyncResult = func_00251500(FileHandle, LoadBuffer, LoadSize);
-        Unknown2C = LoadSize;
+        WriteSize = LoadSize;
         if (gLastMcSyncResult < 0) {
             SetState(1);
         }
@@ -504,7 +504,7 @@ void cPS2MemCard::SetState(int state)
             REAL__MEM_free(LoadBuffer);
             LoadBuffer = 0;
         }
-        Unknown40++;
+        IconNumber++;
         gLastMcSyncResult = func_00251278(FileHandle);
         if (gLastMcSyncResult < 0) {
             FileHandle = -1;
@@ -526,7 +526,7 @@ void cPS2MemCard::SetState(int state)
     case 18:
         ASSERT(TransferData);
         gLastMcSyncResult = func_00251500(FileHandle, TransferData, TransferSize);
-        Unknown2C = TransferSize;
+        WriteSize = TransferSize;
         TransferData = 0;
         TransferSize = 0;
         if (gLastMcSyncResult < 0) {
@@ -693,16 +693,16 @@ static inline bool isInfoPending(cPS2MemCard* card)
 
 bool cPS2MemCard::StartGetInfo(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     ASSERT(InfoPending == 0);
     gMcInfoType = 0;
     TransferSize = 0;
-    Unknown5C = device;
+    InfoDevice = device;
     gMcInfoFormat = 0;
     gMcInfoFree = 0;
     InfoPending = tBool(func_00251780(device, 0, &gMcInfoType, &gMcInfoFree, &gMcInfoFormat) == 0);
     ASSERT(this);
-    Unknown60 = 5;
+    InfoWait = 5;
     return isInfoPending(this);
 }
 #endif
@@ -719,7 +719,7 @@ INCLUDE_ASM("util/bxps2memcard", GetResult__11cPS2MemCardi);
 #ifdef SKIP_ASM
 int cPS2MemCard::GetResult(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     switch (Devices[device].Result) {
     case -7 ... 0:
     case -10002:
@@ -736,7 +736,7 @@ INCLUDE_ASM("util/bxps2memcard", ClearDeviceInfo__11cPS2MemCard);
 #ifdef SKIP_ASM
 void cPS2MemCard::ClearDeviceInfo()
 {
-    Devices[Device].Unknown04 = 0;
+    Devices[Device].CardType = 0;
     Devices[Device].FreeSpace = 0;
 }
 #endif
@@ -761,12 +761,12 @@ void cPS2MemCard::ClearDirEntry()
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00211DA0__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", GetCardType__11cPS2MemCardi);
 #ifdef SKIP_ASM
-int cPS2MemCard::func_00211DA0(int device)
+int cPS2MemCard::GetCardType(int device)
 {
-    ASSERT(Unknown58 != 0);
-    return Devices[Device].Unknown04;
+    ASSERT(HasSecondSlot != 0);
+    return Devices[Device].CardType;
 }
 #endif
 
@@ -774,7 +774,7 @@ INCLUDE_ASM("util/bxps2memcard", IsInvalid__11cPS2MemCardi);
 #ifdef SKIP_ASM
 bool cPS2MemCard::IsInvalid(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     return GetResult(device) == -10002;
 }
 #endif
@@ -783,7 +783,7 @@ INCLUDE_ASM("util/bxps2memcard", GetFreeSpace__11cPS2MemCardi);
 #ifdef SKIP_ASM
 int cPS2MemCard::GetFreeSpace(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     return Devices[device].FreeSpace - 2;
 }
 #endif
@@ -792,7 +792,7 @@ INCLUDE_ASM("util/bxps2memcard", IsAvailable__11cPS2MemCardi);
 #ifdef SKIP_ASM
 bool cPS2MemCard::IsAvailable(int device)
 {
-    if (device == 1 && Unknown58 == 0) {
+    if (device == 1 && HasSecondSlot == 0) {
         return false;
     }
     switch (Devices[device].Result) {
@@ -809,7 +809,7 @@ INCLUDE_ASM("util/bxps2memcard", hasDeviceError__11cPS2MemCardi);
 #ifdef SKIP_ASM
 bool cPS2MemCard::hasDeviceError(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     switch (Devices[device].Result) {
     case -5 ... -3:
     case -1:
@@ -823,7 +823,7 @@ INCLUDE_ASM("util/bxps2memcard", IsFormatted__11cPS2MemCardi);
 #ifdef SKIP_ASM
 bool cPS2MemCard::IsFormatted(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     return Devices[device].Formatted != 0;
 }
 #endif
@@ -832,7 +832,7 @@ INCLUDE_ASM("util/bxps2memcard", CardChanged__11cPS2MemCardi);
 #ifdef SKIP_ASM
 bool cPS2MemCard::CardChanged(int device)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     return Devices[device].Result == -1;
 }
 #endif
@@ -842,13 +842,13 @@ INCLUDE_ASM("util/bxps2memcard", GetStatus__11cPS2MemCardiPUs);
 // The card's state as a text: nothing while it is being checked, the free space when all is well.
 void cPS2MemCard::GetStatus(int device, unsigned short* text)
 {
-    ASSERT(Unknown58 != 0);
+    ASSERT(HasSecondSlot != 0);
     ASSERT(device >= 0 && device < 2);
     if (!Devices[device].Formatted) {
         if (!IsAvailable(device) || State == 3) {
             widenText(text, "");
         } else {
-            copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
+            copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8C));
         }
         return;
     }
@@ -857,10 +857,10 @@ void cPS2MemCard::GetStatus(int device, unsigned short* text)
     case -7:
     case -5 ... -3:
     case -1:
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8E));
         break;
     case -2:
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x8C));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x8C));
         break;
     case 0: {
         USTR_asciisprintf(text, "(%d KB Free)", GetFreeSpace(device) >? 0); // the maximum (a g++ operator)
@@ -881,7 +881,7 @@ int cPS2MemCard::countAvailableDevices()
     if (IsAvailable(0)) {
         count++;
     }
-    if (Unknown58 != 0) {
+    if (HasSecondSlot != 0) {
         if (IsAvailable(1)) {
             count++;
         }
@@ -912,15 +912,15 @@ void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
     if (State == 3 || isReadingDir()) {
         widenText(text, "");
     } else if (!IsAvailable(Device)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x7E));
     } else if (!IsFormatted(Device)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x91));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x91));
     } else if (Files[slot].Broken) {
         copyText(text, Files[slot].Title);
     } else if (Files[slot].Disabled) {
         copyText(text, getUnquotedString(0xB7));
     } else if (!HasFileName(slot)) {
-        copyText(text, LOCALE_getstr(D_002852F8.TextTable, 0x7E));
+        copyText(text, LOCALE_getstr(gApplication.TextTable, 0x7E));
     } else {
         copyText(text, Files[slot].Title);
     }
@@ -953,7 +953,7 @@ INCLUDE_ASM("util/bxps2memcard", SetBrokenFile__11cPS2MemCardi);
 void cPS2MemCard::SetBrokenFile(int slot)
 {
     ASSERT(slot >= 0 && slot < MaxFiles);
-    copyText(Files[slot].Title, LOCALE_getstr(D_002852F8.TextTable, 0xC9));
+    copyText(Files[slot].Title, LOCALE_getstr(gApplication.TextTable, 0xC9));
     Files[slot].Broken = 1;
 }
 #endif
@@ -999,10 +999,10 @@ void cPS2MemCard::Update()
             }
         }
         InfoPending = tBool(0);
-        Devices[Unknown5C].Result = gLastMcSyncResult;
-        Devices[Unknown5C].Unknown04 = gMcInfoType;
-        Devices[Unknown5C].FreeSpace = gMcInfoFree;
-        Devices[Unknown5C].Formatted = gMcInfoFormat;
+        Devices[InfoDevice].Result = gLastMcSyncResult;
+        Devices[InfoDevice].CardType = gMcInfoType;
+        Devices[InfoDevice].FreeSpace = gMcInfoFree;
+        Devices[InfoDevice].Formatted = gMcInfoFormat;
     }
     switch (State) {
     case 5:
@@ -1034,9 +1034,9 @@ void cPS2MemCard::Update()
         if (!func_00251638(1, 0, &gLastMcSyncResult)) {
             return;
         }
-        if (Unknown2C > 0) {
-            Unknown28 += Unknown2C;
-            Unknown2C = 0;
+        if (WriteSize > 0) {
+            BytesWritten += WriteSize;
+            WriteSize = 0;
         }
         if (gLastMcSyncResult < 0) {
             if (State == 0x1D || static_cast<unsigned int>(State - 0x29) < 4) {
@@ -1098,28 +1098,28 @@ void cPS2MemCard::Update()
         }
         break;
     case 0:
-        if (Unknown60 > 0) {
-            Unknown60--;
-            if (Unknown60 > 0) {
+        if (InfoWait > 0) {
+            InfoWait--;
+            if (InfoWait > 0) {
                 break;
             }
         }
-        if (Unknown58) {
-            StartGetInfo((Unknown5C + 1) % 2);
+        if (HasSecondSlot) {
+            StartGetInfo((InfoDevice + 1) % 2);
         } else {
             StartGetInfo(0);
         }
         break;
     case 3:
-        switch (Unknown64) {
+        switch (CheckStep) {
         case 0:
             StartGetInfo(0);
-            Unknown64++;
+            CheckStep++;
             return;
         case 1:
-            if (Unknown58) {
+            if (HasSecondSlot) {
                 StartGetInfo(1);
-                Unknown64++;
+                CheckStep++;
                 return;
             }
             break;
@@ -1199,7 +1199,7 @@ void cPS2MemCard::Update()
         gLastMcSyncResult = 0;
         break;
     case 14:
-        if (!Devices[Unknown5C].Formatted) {
+        if (!Devices[InfoDevice].Formatted) {
             StartFormat();
             return;
         }
@@ -1212,8 +1212,8 @@ void cPS2MemCard::Update()
         break;
     case 17:
         if (!GetResult(Device)) {
-            Unknown28 = 0;
-            Unknown2C = 0;
+            BytesWritten = 0;
+            WriteSize = 0;
             SetState(0x1D);
             return;
         }
@@ -1247,7 +1247,7 @@ void cPS2MemCard::Update()
         return;
     case 22:
         if (!GetResult(Device)) {
-            Unknown30 = 0;
+            BytesRead = 0;
             SetState(0x27);
             return;
         }
@@ -1320,7 +1320,7 @@ void cPS2MemCard::CleanUp()
     InfoPending = tBool(0);
     Device = 0;
     for (int i = 0; i < 2; i++) {
-        Devices[Device].Unknown04 = 0;
+        Devices[Device].CardType = 0;
         Devices[Device].FreeSpace = 0;
         Devices[Device].Result = 0;
         Devices[Device].Formatted = 0;
@@ -1429,8 +1429,8 @@ INCLUDE_ASM("util/bxps2memcard", memCardFreeBlock__FPv);
 // (other units end with the same code); nothing in this file calls it.
 void memCardFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

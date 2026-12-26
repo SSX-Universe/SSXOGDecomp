@@ -12,7 +12,7 @@
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "object/animobject.h"
 #include "object/spline3d.h"
 #include "realmem.h"
@@ -124,7 +124,7 @@ INCLUDE_ASM("object/splinepathnode", update__15cSplinePathNode);
 // 94.23%: checked against the assembly; the behaviour is the same; the order of three stores of zero differs.
 void cSplinePathNode::update()
 {
-    if (D_002852F8.getGame()->isPaused()) {
+    if (gApplication.getGame()->isPaused()) {
         return;
     }
     if (IsDone) {
@@ -212,13 +212,13 @@ INCLUDE_ASM("object/splinepathnode", updateSpeed__15cSplinePathNodeP8t4Vector);
 void cSplinePathNode::updateSpeed(t4Vector* direction)
 {
     ASSERT(NumPoses == 1);
-    tPathRider* last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[0];
-    for (int i = 1; i < reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->getNumPlayers(); i++) {
+    tPathRider* last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[0];
+    for (int i = 1; i < reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->getNumPlayers(); i++) {
         ASSERT(last);
-        if (reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i]->Boarder->Unknown9C <
+        if (reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i]->Boarder->Unknown9C <
             last->Boarder->Unknown9C) {
             ASSERT(i >= 0);
-            last = reinterpret_cast<tPathRiders*>(D_002852F8.getGame()->AI)->Riders[i];
+            last = reinterpret_cast<tPathRiders*>(gApplication.getGame()->AI)->Riders[i];
         }
     }
     Speed = (Poses[0].Position * *direction - (last->Boarder->Position * *direction + 6000.0f)) / -10.0f;
@@ -275,7 +275,7 @@ void cSplinePathNode::render()
     for (int i = 0; i < NumPoses; i++) {
         t4Vector min = BoxMin + Poses[i].Position;
         t4Vector max = BoxMax + Poses[i].Position;
-        if (D_00295E90.ClipBoxToView(min, max) == 1) {
+        if (gGraphicsMan.ClipBoxToView(min, max) == 1) {
             continue;
         }
         t4Matrix transform;
@@ -293,11 +293,11 @@ void cSplinePathNode::render()
         } else {
             tLightMats lights;
             clearLightMats(&lights);
-            D_002913B0.SetVu1Program(5, 0);
-            D_00295E90.RenderModel(model, courseMaterials(&gCourseData),
+            gPS2GraphicsMan.SetVu1Program(5, 0);
+            gGraphicsMan.RenderModel(model, courseMaterials(&gCourseData),
                                      reinterpret_cast<const tInstanceRecord*>(&transform),
                                      reinterpret_cast<const t4Matrix*>(&lights), 0, 0);
-            D_002913B0.SetVu1Program(0, 0);
+            gPS2GraphicsMan.SetVu1Program(0, 0);
         }
     }
 }
@@ -348,8 +348,8 @@ INCLUDE_ASM("object/splinepathnode", splinePathNodeFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void splinePathNodeFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -363,8 +363,8 @@ INCLUDE_ASM("object/splinepathnode", splinePathNodeFreeArray__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void splinePathNodeFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

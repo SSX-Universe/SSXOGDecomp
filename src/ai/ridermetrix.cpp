@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ai/ai.h"
+#include "ai/ridersequenceinfo.h"
 #include "bxassert.h"
 #include "main/game.h"
 #include "replay/frame.h"
@@ -221,9 +222,9 @@ void cRiderMetrix::evCheckpoint(int kind, float value)
 {
     gpBXAudio->SayCheckpoint();
     if (kind) {
-        addHUDfx(0xB, EA::Math::floatToInt(value), 2.5f);
+        addHUDfx(kHFX_CheckpointTime, EA::Math::floatToInt(value), 2.5f);
     } else {
-        addHUDfx(0xA, EA::Math::floatToInt(-value), 5.0f);
+        addHUDfx(kHFX_CheckpointLead, EA::Math::floatToInt(-value), 5.0f);
     }
 }
 #endif
@@ -264,7 +265,7 @@ void cRiderMetrix::evCollectMultiplier(float multiplier)
         UnknownA0++;
     }
     if (Multiplier < multiplier) {
-        addHUDfx(0xC, EA::Math::floatToInt(multiplier), -1.0f);
+        addHUDfx(kHFX_TrickMultiplier, EA::Math::floatToInt(multiplier), -1.0f);
         Multiplier = multiplier;
     }
 }
@@ -275,7 +276,7 @@ INCLUDE_ASM("ai/ridermetrix", evFrag__12cRiderMetrix);
 void cRiderMetrix::evFrag()
 {
     UnknownA4++;
-    addHUDfx(4, 0, 1.5f);
+    addHUDfx(kHFX_Frag, 0, 1.5f);
 }
 #endif
 
@@ -328,76 +329,76 @@ void cRiderMetrix::evGrabHold(int clip)
     CurGrabHoldTicks = 0;
     CurTrickPower += (count + 1) * 0.04229752f;
     switch (clip) {
-    case 0xB8:
-    case 0xB9:
-    case 0xBA:
-    case 0xBD:
-    case 0xC1:
-    case 0xC7:
-    case 0xC9:
-    case 0xCA:
-    case 0xCB:
-    case 0xCD:
-    case 0xCF:
-    case 0xD8:
-    case 0xDC:
-    case 0xDD:
-    case 0xE6:
+    case kAID_T_CANADIAN:
+    case kAID_T_CHICKENSALAD:
+    case kAID_T_CRAIL:
+    case kAID_T_IGUANA:
+    case kAID_T_MELANCHOLY:
+    case kAID_T_ROCKET:
+    case kAID_T_SKUNK:
+    case kAID_T_SLOBAIR:
+    case kAID_T_SPAGHETTI:
+    case kAID_T_STALEMASKY:
+    case kAID_T_SWISSCHEESE:
+    case kAID_TW_INDY:
+    case kAID_TW_METHOD:
+    case kAID_TW_MUTE:
+    case kAID_TW_STALEFISH:
         Unknown28 = 2.0f;
         break;
-    case 0xD2:
-    case 0xD3:
-    case 0xD4:
-    case 0xD7:
-    case 0xDB:
-    case 0xE1:
-    case 0xE3:
-    case 0xE4:
-    case 0xE5:
-    case 0xE7:
-    case 0xE9:
+    case kAID_TW_CANADIAN:
+    case kAID_TW_CHICKENSALAD:
+    case kAID_TW_CRAIL:
+    case kAID_TW_IGUANA:
+    case kAID_TW_MELANCHOLY:
+    case kAID_TW_ROCKET:
+    case kAID_TW_SKUNK:
+    case kAID_TW_SLOBAIR:
+    case kAID_TW_SPAGHETTI:
+    case kAID_TW_STALEMASKY:
+    case kAID_TW_SWISSCHEESE:
         Unknown28 = 4.0f;
         break;
-    case 0xBB:
-    case 0xD1:
-    case 0xD6:
-    case 0xE8:
+    case kAID_T_CROSS:
+    case kAID_T_EXPERIMENT:
+    case kAID_TW_FLYINGSQUIRREL:
+    case kAID_TW_STIFFY:
         Unknown28 = 2.5f;
         break;
-    case 0xD5:
-    case 0xEB:
+    case kAID_TW_CROSS:
+    case kAID_TW_EXPERIMENT:
         Unknown28 = 5.0f;
         break;
-    case 0xBC:
-    case 0xCE:
+    case kAID_T_FLYINGSQUIRREL:
+    case kAID_T_STIFFY:
         Unknown28 = 1.25f;
         break;
-    case 0xBE:
-    case 0xC2:
-    case 0xC3:
-    case 0xCC:
+    case kAID_T_INDY:
+    case kAID_T_METHOD:
+    case kAID_T_MUTE:
+    case kAID_T_STALEFISH:
         Unknown28 = 1.0f;
         break;
-    case 0xBF:
-    case 0xC0:
-    case 0xC5:
-    case 0xC6:
-    case 0xC8:
+    case kAID_T_JAPAN:
+    case kAID_T_LEIN:
+    case kAID_T_NUCLEAR:
+    case kAID_T_ROASTBEEF:
+    case kAID_T_SEATBELTAIR:
         Unknown28 = 1.5f;
         break;
-    case 0xD9:
-    case 0xDA:
-    case 0xDF:
-    case 0xE0:
-    case 0xE2:
+    case kAID_TW_JAPAN:
+    case kAID_TW_LEIN:
+    case kAID_TW_NUCLEAR:
+    case kAID_TW_ROASTBEEF:
+    case kAID_TW_SEATBELTAIR:
         Unknown28 = 3.0f;
         break;
-    case 0xC4:
-    case 0xD0:
+    case kAID_T_NOSEGRAB:
+    case kAID_T_TAILGRAB:
         Unknown28 = 1.75f;
         break;
-    case 0xDE:
-    case 0xEA:
+    case kAID_TW_NOSEGRAB:
+    case kAID_TW_TAILGRAB:
         Unknown28 = 3.5f;
         break;
     default:
@@ -413,76 +414,76 @@ INCLUDE_ASM("ai/ridermetrix", setGrabPower__12cRiderMetrixi);
 void cRiderMetrix::setGrabPower(int clip)
 {
     switch (clip) {
-    case 0xB8:
-    case 0xB9:
-    case 0xBA:
-    case 0xBD:
-    case 0xC1:
-    case 0xC7:
-    case 0xC9:
-    case 0xCA:
-    case 0xCB:
-    case 0xCD:
-    case 0xCF:
-    case 0xD8:
-    case 0xDC:
-    case 0xDD:
-    case 0xE6:
+    case kAID_T_CANADIAN:
+    case kAID_T_CHICKENSALAD:
+    case kAID_T_CRAIL:
+    case kAID_T_IGUANA:
+    case kAID_T_MELANCHOLY:
+    case kAID_T_ROCKET:
+    case kAID_T_SKUNK:
+    case kAID_T_SLOBAIR:
+    case kAID_T_SPAGHETTI:
+    case kAID_T_STALEMASKY:
+    case kAID_T_SWISSCHEESE:
+    case kAID_TW_INDY:
+    case kAID_TW_METHOD:
+    case kAID_TW_MUTE:
+    case kAID_TW_STALEFISH:
         Unknown28 = 2.0f;
         break;
-    case 0xD2:
-    case 0xD3:
-    case 0xD4:
-    case 0xD7:
-    case 0xDB:
-    case 0xE1:
-    case 0xE3:
-    case 0xE4:
-    case 0xE5:
-    case 0xE7:
-    case 0xE9:
+    case kAID_TW_CANADIAN:
+    case kAID_TW_CHICKENSALAD:
+    case kAID_TW_CRAIL:
+    case kAID_TW_IGUANA:
+    case kAID_TW_MELANCHOLY:
+    case kAID_TW_ROCKET:
+    case kAID_TW_SKUNK:
+    case kAID_TW_SLOBAIR:
+    case kAID_TW_SPAGHETTI:
+    case kAID_TW_STALEMASKY:
+    case kAID_TW_SWISSCHEESE:
         Unknown28 = 4.0f;
         break;
-    case 0xBB:
-    case 0xD1:
-    case 0xD6:
-    case 0xE8:
+    case kAID_T_CROSS:
+    case kAID_T_EXPERIMENT:
+    case kAID_TW_FLYINGSQUIRREL:
+    case kAID_TW_STIFFY:
         Unknown28 = 2.5f;
         break;
-    case 0xD5:
-    case 0xEB:
+    case kAID_TW_CROSS:
+    case kAID_TW_EXPERIMENT:
         Unknown28 = 5.0f;
         break;
-    case 0xBC:
-    case 0xCE:
+    case kAID_T_FLYINGSQUIRREL:
+    case kAID_T_STIFFY:
         Unknown28 = 1.25f;
         break;
-    case 0xBE:
-    case 0xC2:
-    case 0xC3:
-    case 0xCC:
+    case kAID_T_INDY:
+    case kAID_T_METHOD:
+    case kAID_T_MUTE:
+    case kAID_T_STALEFISH:
         Unknown28 = 1.0f;
         break;
-    case 0xBF:
-    case 0xC0:
-    case 0xC5:
-    case 0xC6:
-    case 0xC8:
+    case kAID_T_JAPAN:
+    case kAID_T_LEIN:
+    case kAID_T_NUCLEAR:
+    case kAID_T_ROASTBEEF:
+    case kAID_T_SEATBELTAIR:
         Unknown28 = 1.5f;
         break;
-    case 0xD9:
-    case 0xDA:
-    case 0xDF:
-    case 0xE0:
-    case 0xE2:
+    case kAID_TW_JAPAN:
+    case kAID_TW_LEIN:
+    case kAID_TW_NUCLEAR:
+    case kAID_TW_ROASTBEEF:
+    case kAID_TW_SEATBELTAIR:
         Unknown28 = 3.0f;
         break;
-    case 0xC4:
-    case 0xD0:
+    case kAID_T_NOSEGRAB:
+    case kAID_T_TAILGRAB:
         Unknown28 = 1.75f;
         break;
-    case 0xDE:
-    case 0xEA:
+    case kAID_TW_NOSEGRAB:
+    case kAID_TW_TAILGRAB:
         Unknown28 = 3.5f;
         break;
     default:
@@ -500,160 +501,160 @@ void cRiderMetrix::evReleaseGrab(int clip)
     if (CurGrabHoldTicks >= 0) {
         int id = 0;
         switch (clip) {
-        case 0xB8:
+        case kAID_T_CANADIAN:
             id = 1;
             break;
-        case 0xD2:
+        case kAID_TW_CANADIAN:
             id = 2;
             break;
-        case 0xB9:
+        case kAID_T_CHICKENSALAD:
             id = 3;
             break;
-        case 0xD3:
+        case kAID_TW_CHICKENSALAD:
             id = 4;
             break;
-        case 0xBA:
+        case kAID_T_CRAIL:
             id = 5;
             break;
-        case 0xD4:
+        case kAID_TW_CRAIL:
             id = 6;
             break;
-        case 0xBB:
+        case kAID_T_CROSS:
             id = 7;
             break;
-        case 0xD5:
+        case kAID_TW_CROSS:
             id = 8;
             break;
-        case 0xD1:
+        case kAID_T_EXPERIMENT:
             id = 9;
             break;
-        case 0xEB:
+        case kAID_TW_EXPERIMENT:
             id = 10;
             break;
-        case 0xBC:
+        case kAID_T_FLYINGSQUIRREL:
             id = 11;
             break;
-        case 0xD6:
+        case kAID_TW_FLYINGSQUIRREL:
             id = 12;
             break;
-        case 0xBD:
+        case kAID_T_IGUANA:
             id = 13;
             break;
-        case 0xD7:
+        case kAID_TW_IGUANA:
             id = 14;
             break;
-        case 0xBE:
+        case kAID_T_INDY:
             id = 15;
             break;
-        case 0xD8:
+        case kAID_TW_INDY:
             id = 16;
             break;
-        case 0xBF:
+        case kAID_T_JAPAN:
             id = 17;
             break;
-        case 0xD9:
+        case kAID_TW_JAPAN:
             id = 18;
             break;
-        case 0xC0:
+        case kAID_T_LEIN:
             id = 19;
             break;
-        case 0xDA:
+        case kAID_TW_LEIN:
             id = 20;
             break;
-        case 0xC1:
+        case kAID_T_MELANCHOLY:
             id = 21;
             break;
-        case 0xDB:
+        case kAID_TW_MELANCHOLY:
             id = 22;
             break;
-        case 0xC2:
+        case kAID_T_METHOD:
             id = 23;
             break;
-        case 0xDC:
+        case kAID_TW_METHOD:
             id = 24;
             break;
-        case 0xC3:
+        case kAID_T_MUTE:
             id = 25;
             break;
-        case 0xDD:
+        case kAID_TW_MUTE:
             id = 26;
             break;
-        case 0xC4:
+        case kAID_T_NOSEGRAB:
             id = 27;
             break;
-        case 0xDE:
+        case kAID_TW_NOSEGRAB:
             id = 28;
             break;
-        case 0xC5:
+        case kAID_T_NUCLEAR:
             id = 29;
             break;
-        case 0xDF:
+        case kAID_TW_NUCLEAR:
             id = 30;
             break;
-        case 0xC6:
+        case kAID_T_ROASTBEEF:
             id = 31;
             break;
-        case 0xE0:
+        case kAID_TW_ROASTBEEF:
             id = 32;
             break;
-        case 0xC7:
+        case kAID_T_ROCKET:
             id = 33;
             break;
-        case 0xE1:
+        case kAID_TW_ROCKET:
             id = 34;
             break;
-        case 0xC8:
+        case kAID_T_SEATBELTAIR:
             id = 35;
             break;
-        case 0xE2:
+        case kAID_TW_SEATBELTAIR:
             id = 36;
             break;
-        case 0xC9:
+        case kAID_T_SKUNK:
             id = 37;
             break;
-        case 0xE3:
+        case kAID_TW_SKUNK:
             id = 38;
             break;
-        case 0xCA:
+        case kAID_T_SLOBAIR:
             id = 39;
             break;
-        case 0xE4:
+        case kAID_TW_SLOBAIR:
             id = 40;
             break;
-        case 0xCB:
+        case kAID_T_SPAGHETTI:
             id = 41;
             break;
-        case 0xE5:
+        case kAID_TW_SPAGHETTI:
             id = 42;
             break;
-        case 0xCE:
+        case kAID_T_STIFFY:
             id = 43;
             break;
-        case 0xE8:
+        case kAID_TW_STIFFY:
             id = 44;
             break;
-        case 0xCC:
+        case kAID_T_STALEFISH:
             id = 45;
             break;
-        case 0xE6:
+        case kAID_TW_STALEFISH:
             id = 46;
             break;
-        case 0xCD:
+        case kAID_T_STALEMASKY:
             id = 47;
             break;
-        case 0xE7:
+        case kAID_TW_STALEMASKY:
             id = 48;
             break;
-        case 0xCF:
+        case kAID_T_SWISSCHEESE:
             id = 49;
             break;
-        case 0xE9:
+        case kAID_TW_SWISSCHEESE:
             id = 50;
             break;
-        case 0xD0:
+        case kAID_T_TAILGRAB:
             id = 51;
             break;
-        case 0xEA:
+        case kAID_TW_TAILGRAB:
             id = 52;
             break;
         }
@@ -778,9 +779,9 @@ float evLand(cRiderMetrix* scoring, int which, int fakie, int steep)
     int points = scoring->getCurTrickPointsWithMult() / (repeats + 1);
     if (points > 0) {
         if (repeats > 0) {
-            scoring->addHUDfx(3, points, 2.5f);
+            scoring->addHUDfx(kHFX_EarnRepeatPoints, points, 2.5f);
         } else {
-            scoring->addHUDfx(2, points, 2.5f);
+            scoring->addHUDfx(kHFX_EarnPoints, points, 2.5f);
         }
         scoring->UnknownD0 += points;
         scoring->Unknown60[4]++;
@@ -815,7 +816,7 @@ float cRiderMetrix::evWipeout(bool value)
 {
     if (value) {
         UnknownA8++;
-        addHUDfx(5, 0, 1.5f);
+        addHUDfx(kHFX_Death, 0, 1.5f);
     } else {
         Unknown78++;
     }
@@ -855,7 +856,7 @@ void cRiderMetrix::update()
             if (message->Duration > 0.0f) {
                 message->Time += 0.016666668f;
                 if (message->Duration <= message->Time) {
-                    message->Type = 0;
+                    message->Type = kHFX_None;
                 }
             }
         }
@@ -882,7 +883,7 @@ void cRiderMetrix::resetCurTrick()
     CurTrickAirTicks = -1;
     Multiplier = 1.0f;
     MEM_fill(Grabs, 0, sizeof(Grabs));
-    removeHUDfx(0xC);
+    removeHUDfx(kHFX_TrickMultiplier);
 }
 #endif
 
@@ -987,7 +988,7 @@ void cRiderMetrix::addHUDfx(int type, int value, float duration)
     if (type == kHFX_TrickName || type == kHFX_RepeatTrickName) {
         for (int i = 0; i < 10; i++) {
             ASSERT(i >= 0);
-            if ((*(Messages + i)).Type == 7) {
+            if ((*(Messages + i)).Type == kHFX_TrickName) {
                 slot = i;
                 break;
             }
@@ -1229,10 +1230,10 @@ void func_00138540(cRiderMetrix* scoring, const tTrickName* trick)
         bits->reps = 0;
     }
     cBoarder* rider = scoring->Rider;
-    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
+    if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback()) {
         return;
     }
-    if (D_002852F8.getGame()->LessonMan) {
+    if (gApplication.getGame()->LessonMan) {
         return;
     }
     int player = reinterpret_cast<const tScoringRiderEntry*>(rider->Entry)->Unknown54;
@@ -1277,7 +1278,7 @@ bool cRiderMetrix::isCommentedOn()
     ASSERT(Rider);
     bool result = false;
     cBoarder* rider = Rider;
-    if (D_002852F8.getGame()->isFocusRider(rider->AIIndex)) {
+    if (gApplication.getGame()->isFocusRider(rider->AIIndex)) {
         result = false;
         if (Rider->FinishTime < 0) {
             result = true;

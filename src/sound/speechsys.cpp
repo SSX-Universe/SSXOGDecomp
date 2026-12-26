@@ -456,8 +456,8 @@ INCLUDE_ASM("sound/speechsys", speechFreeBlock__FPv);
 // the destructors call __builtin_delete.
 void speechFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -5,7 +5,7 @@
 #include "ai/ai.h"
 #include "bx/appman.h"
 #include "main/game.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
 #include "ui/overlayman.h"
@@ -65,8 +65,8 @@ cResolutionMenu::cResolutionMenu()
 {
     addItem(&Title, -1);
     addItem(&Space, -1);
-    for (int i = 0; i < D_002913B0.NumDisplayModes; i++) {
-        const char* name = getDisplayModeName(&D_002913B0, i);
+    for (int i = 0; i < gPS2GraphicsMan.NumDisplayModes; i++) {
+        const char* name = getDisplayModeName(&gPS2GraphicsMan, i);
         cCommandMenuItem* item = &Modes[i];
         item->ID = i;
         item->setCaption(name);
@@ -80,7 +80,7 @@ INCLUDE_ASM("util/debugmenu", onGainFocus__15cResolutionMenuP8cMenuSys);
 void cResolutionMenu::onGainFocus(cMenuSys* menuSys)
 {
     cMenu::onGainFocus(menuSys);
-    int mode = D_002913B0.CurrentDisplayMode;
+    int mode = gPS2GraphicsMan.CurrentDisplayMode;
     for (int i = 0; i < NumItems; i++) {
         if (Items[i]->canHaveFocus() && Items[i]->ID == mode) {
             setFocus(i);
@@ -93,10 +93,10 @@ INCLUDE_ASM("util/debugmenu", onCommand__15cResolutionMenuP9cMenuItemi);
 #ifdef SKIP_ASM
 tMIR cResolutionMenu::onCommand(cMenuItem* item, int command)
 {
-    D_002852F8.func_001839D0(0);
-    SetDisplayMode(&D_002913B0, item->ID);
-    divideScreen(D_002852F8.getGame());
-    D_002852F8.func_001839D0(1);
+    gApplication.func_001839D0(0);
+    SetDisplayMode(&gPS2GraphicsMan, item->ID);
+    divideScreen(gApplication.getGame());
+    gApplication.func_001839D0(1);
     return MIR_PopMenu;
 }
 #endif
@@ -111,11 +111,11 @@ cRenderOptionsMenu::cRenderOptionsMenu()
       AspectRatioItem(4, &AspectRatio, "Aspect Ratio:", "16/9", "4/3"),
       WideScreenItem(5, &WideScreen, "WideScreen:", "On", "Off"), ResolutionItem(&ResolutionMenu, "Resolution")
 {
-    DynamicLOD = D_002852F8.getGame()->DynamicLOD;
-    SnowFall = D_002852F8.getGame()->IsSnowing;
+    DynamicLOD = gApplication.getGame()->DynamicLOD;
+    SnowFall = gApplication.getGame()->IsSnowing;
     SplitScreen = true;
-    Brightness = D_002913B0.FilterBrightness;
-    if (D_002913B0.Widescreen == kTrue) {
+    Brightness = gPS2GraphicsMan.FilterBrightness;
+    if (gPS2GraphicsMan.Widescreen == kTrue) {
         AspectRatio = true;
     } else {
         AspectRatio = false;
@@ -127,7 +127,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
     addItem(&BezierItem, -1);
     addItem(&DynamicLODItem, -1);
     addItem(&SnowFallItem, -1);
-    if (D_002852F8.getGame()->NumViews == 2) {
+    if (gApplication.getGame()->NumViews == 2) {
         addItem(&SplitScreenItem, -1);
     }
     addItem(&BrightnessItem, -1);
@@ -143,27 +143,27 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.getGame()->DynamicLOD = DynamicLOD;
+        gApplication.getGame()->DynamicLOD = DynamicLOD;
         break;
     case 1:
-        D_002852F8.getGame()->IsSnowing = SnowFall;
+        gApplication.getGame()->IsSnowing = SnowFall;
         break;
     case 2:
-        D_002852F8.getGame()->SideBySide = SplitScreen;
-        divideScreen(D_002852F8.getGame());
+        gApplication.getGame()->SideBySide = SplitScreen;
+        divideScreen(gApplication.getGame());
         break;
     case 3: {
-        tRGB colour = D_002913B0.GetRGBScale();
-        D_002913B0.SetFilterBrightness(Brightness);
-        D_002852F8.getGame()->setBrightness(Brightness);
-        D_002913B0.SetRGBScale(colour);
+        tRGB colour = gPS2GraphicsMan.GetRGBScale();
+        gPS2GraphicsMan.SetFilterBrightness(Brightness);
+        gApplication.getGame()->setBrightness(Brightness);
+        gPS2GraphicsMan.SetRGBScale(colour);
         break;
     }
     case 4:
         if (AspectRatio) {
-            D_002913B0.Widescreen = kTrue;
+            gPS2GraphicsMan.Widescreen = kTrue;
         } else {
-            D_002913B0.Widescreen = kFalse;
+            gPS2GraphicsMan.Widescreen = kFalse;
         }
         break;
     case 5:
@@ -180,12 +180,12 @@ cBezierOptionsMenu::cBezierOptionsMenu()
       FarLODItem(3, &FarLOD, 0.0f, 1000.0f, "Far LOD"), FarDistItem(4, &FarDist, 100.0f, 500000.0f, "Far Dist"),
       TesselateItem(5, &Tesselate, "Tesselate", "On", "Off")
 {
-    WireMode = D_002852F8.Unknown6D8->WireMode;
+    WireMode = gApplication.Unknown6D8->WireMode;
     LightMaps = false;
-    NearLOD = D_002852F8.Unknown6D8->NearLOD;
-    FarLOD = D_002852F8.Unknown6D8->FarLOD;
-    FarDist = D_002852F8.Unknown6D8->FarDist;
-    Tesselate = D_002852F8.Unknown6D8->Tesselate;
+    NearLOD = gApplication.Unknown6D8->NearLOD;
+    FarLOD = gApplication.Unknown6D8->FarLOD;
+    FarDist = gApplication.Unknown6D8->FarDist;
+    Tesselate = gApplication.Unknown6D8->Tesselate;
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&WireModeItem, -1);
@@ -203,22 +203,22 @@ void cBezierOptionsMenu::onChange(cMenuItem* item)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.Unknown6D8->WireMode = WireMode;
+        gApplication.Unknown6D8->WireMode = WireMode;
         break;
     case 1:
         LightMaps = false;
         break;
     case 2:
-        D_002852F8.Unknown6D8->NearLOD = NearLOD;
+        gApplication.Unknown6D8->NearLOD = NearLOD;
         break;
     case 3:
-        D_002852F8.Unknown6D8->FarLOD = FarLOD;
+        gApplication.Unknown6D8->FarLOD = FarLOD;
         break;
     case 4:
-        D_002852F8.Unknown6D8->FarDist = FarDist;
+        gApplication.Unknown6D8->FarDist = FarDist;
         break;
     case 5:
-        D_002852F8.Unknown6D8->Tesselate = Tesselate;
+        gApplication.Unknown6D8->Tesselate = Tesselate;
         break;
     }
 }
@@ -227,13 +227,13 @@ void cBezierOptionsMenu::onChange(cMenuItem* item)
 INCLUDE_ASM("util/debugmenu", __16cGameOptionsMenu);
 #ifdef SKIP_ASM
 cGameOptionsMenu::cGameOptionsMenu()
-    : Title("Game Options"), Space(10), GameRateItem(-1, &D_002852F8.Unknown6E0, 0.01f, 1.0f, "Game Rate:"),
+    : Title("Game Options"), Space(10), GameRateItem(-1, &gApplication.Unknown6E0, 0.01f, 1.0f, "Game Rate:"),
       AIPausedItem(0, &AIPaused, "AI Paused:", "On", "Off"), EndRankItem(1, &EndRank, 1, 6, "End Race: User Rank"),
       EndGameItem(2, "Force End Game", 0)
 {
-    AIPaused = D_002852F8.getGame()->isPaused();
+    AIPaused = gApplication.getGame()->isPaused();
     EndRank = 1;
-    EndRankItem.setMinMax(1, D_002852F8.getGame()->AI->NumberOfRidersAllocated);
+    EndRankItem.setMinMax(1, gApplication.getGame()->AI->NumberOfRidersAllocated);
     addItem(&Title, -1);
     addItem(&Space, -1);
     addItem(&GameRateItem, -1);
@@ -248,7 +248,7 @@ INCLUDE_ASM("util/debugmenu", onCommand__16cGameOptionsMenuP9cMenuItemi);
 tMIR cGameOptionsMenu::onCommand(cMenuItem* item, int command)
 {
     if (item->ID == 2) {
-        D_002852F8.getGame()->AI->finishRace(EndRank - 1);
+        gApplication.getGame()->AI->finishRace(EndRank - 1);
         return MIR_ExitMenu;
     }
     return MIR_Null;
@@ -260,7 +260,7 @@ INCLUDE_ASM("util/debugmenu", onChange__16cGameOptionsMenuP9cMenuItem);
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
     if (item->ID == 0) {
-        D_002852F8.getGame()->AIPaused = AIPaused;
+        gApplication.getGame()->AIPaused = AIPaused;
     }
 }
 #endif
@@ -278,7 +278,7 @@ cDebugMenu::cDebugMenu()
     addItem(&NameItem, -1);
     addItem(&Space, -1);
     addItem(&ReturnItem, -1);
-    if (D_002852F8.getGame()->Replay) {
+    if (gApplication.getGame()->Replay) {
         addItem(&ReplayItem, -1);
     }
     addItem(&RestartItem, -1);
@@ -303,16 +303,16 @@ tMIR cDebugMenu::onCommand(cMenuItem* item, int command)
 {
     switch (item->ID) {
     case 0:
-        D_002852F8.getGame()->IsLeaving = true;
+        gApplication.getGame()->IsLeaving = true;
         gGameData.clearAllNew();
         return MIR_PopMenu;
     case 1:
-        D_002852F8.getGame()->restart();
+        gApplication.getGame()->restart();
         return MIR_PopMenu;
     case 2:
         gMenuSystem.activate(0);
-        D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
-        D_002852F8.getGame()->OverlayMan->getReplayOverlay()->setState(1);
+        gApplication.getGame()->OverlayMan->showOverlay(kOverlayReplay, -1);
+        gApplication.getGame()->OverlayMan->getReplayOverlay()->setState(1);
         return MIR_Null;
     }
     return MIR_Null;
@@ -333,12 +333,12 @@ INCLUDE_ASM("util/debugmenu", onLoseFocus__10cDebugMenu);
 #ifdef SKIP_ASM
 void cDebugMenu::onLoseFocus()
 {
-    if (!MenuSys->MenuDepth && !D_002852F8.getGame()->IsLeaving) {
+    if (!MenuSys->MenuDepth && !gApplication.getGame()->IsLeaving) {
         bxLogPrint("Resume\n");
         gpBXAudio->ResumeAudio();
     }
-    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->Loaded) {
-        D_002852F8.getGame()->OverlayMan->showOverlay(9, -1);
+    if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->Loaded) {
+        gApplication.getGame()->OverlayMan->showOverlay(kOverlayReplay, -1);
     }
 }
 #endif
@@ -356,10 +356,10 @@ cSoundVolumeMenu::cSoundVolumeMenu()
       SongItem(kSoundItem_Song)
 {
     Preset = gpBXAudio->mPreset;
-    MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
-    MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
-    SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
-    PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
+    MasterVolume = static_cast<int>(gpBXAudio->MasterVolume);
+    MusicVolume = static_cast<int>(gpBXAudio->MusicVolume);
+    SFXVolume = static_cast<int>(gpBXAudio->SFXVolume);
+    PAVolume = static_cast<int>(gpBXAudio->SpeechVolume);
     fillSongList();
     addItem(&MasterVolumeItem, -1);
     addItem(&MusicVolumeItem, -1);
@@ -409,17 +409,17 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
         gpBXAudio->SetMusicVolume(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_SFXVolume:
-        gpBXAudio->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSFXVolume(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_PAVolume:
         gpBXAudio->SetSpeechVolume(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_Preset:
         gpBXAudio->SetPreset(Preset);
-        MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
-        MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
-        SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
-        PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
+        MasterVolume = static_cast<int>(gpBXAudio->MasterVolume);
+        MusicVolume = static_cast<int>(gpBXAudio->MusicVolume);
+        SFXVolume = static_cast<int>(gpBXAudio->SFXVolume);
+        PAVolume = static_cast<int>(gpBXAudio->SpeechVolume);
         break;
     case kSoundItem_Song:
         gpBXAudio->MUSIC_SelectSong(Song);

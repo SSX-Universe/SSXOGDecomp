@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "realmem.h"
 #endif
 #ifdef SKIP_ASM
@@ -10,7 +10,7 @@
 #include "bx/bxutil.h"
 #include "math/eamath.h"
 #include "render/particleman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "ui/overlaycolours.h"
 #include "math/vector2.h"
 #include "bx/appman.h"
@@ -272,13 +272,13 @@ int cParticleMan::renderSlot(int index)
     }
     tParticleSlot* slot = &Slots[index];
     tDynamicParticle* particle = slot->Head;
-    D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[28], 1);
-    D_00295E90.DrawSprite(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
+    gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[28], 1);
+    gGraphicsMan.DrawSprite(slot->Settings.Position, t2Vector(18.871937f, 18.871937f), t2Vector(0.0f, 0.0f),
                   t2Vector(0.5f, 0.5f),
                   tARGB(slot->Settings.Brightness * 1.6129689f + 0.37703115f, 0.9979741f, 0.998004f, 0.9905221f));
-    D_00295E90.BoarderRenderSetTexture(slot->Settings.TextureId, 1);
+    gGraphicsMan.BoarderRenderSetTexture(slot->Settings.TextureId, 1);
     while (particle) {
-        D_00295E90.DrawSprite(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
+        gGraphicsMan.DrawSprite(particle->Position, t2Vector(particle->Size, particle->Size), t2Vector(0.0f, 0.0f),
                       t2Vector(1.0f, 1.0f),
                       tARGB(particle->Colour.Vector.X, particle->Colour.Vector.Y, particle->Colour.Vector.Z,
                             particle->Colour.Vector.W));
@@ -300,19 +300,19 @@ INCLUDE_ASM("render/particleman", render__12cParticleMan);
 void cParticleMan::render()
 {
     if (ActiveSlots) {
-        D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-        D_00295E90.SetAlphaSort(2, 0);
-        D_00295E90.SetPixelTest(0, 0, 0.08f);
-        D_00295E90.SetDepthMask(1);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+        gGraphicsMan.SetAlphaSort(2, 0);
+        gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+        gGraphicsMan.SetDepthMask(1);
         for (int i = 0; i < 12; i++) {
             if (Slots[i].Active) {
                 renderSlot(i);
             }
         }
-        D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-        D_00295E90.SetPixelTest(0, 2, 0.08f);
-        D_00295E90.SetDepthMask(0);
-        D_00295E90.SetAlphaSort(0, 0);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
+        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetDepthMask(0);
+        gGraphicsMan.SetAlphaSort(0, 0);
     }
 }
 #endif
@@ -320,56 +320,56 @@ void cParticleMan::render()
 INCLUDE_ASM("render/particleman", _GLOBAL_$I$__12cParticleMani);
 
 
-INCLUDE_ASM("render/particleman", particleManSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("render/particleman", particleManSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
-void particleManSetTexture(cUnknown295E90*, int textureId, int context)
+void particleManSetTexture(cGraphicsMan*, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("render/particleman", particleManSetAlphaSort__FP14cUnknown295E90ii);
+INCLUDE_ASM("render/particleman", particleManSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void particleManSetAlphaSort(cUnknown295E90*, int value, int value2)
+void particleManSetAlphaSort(cGraphicsMan*, int value, int value2)
 {
-    D_002913B0.SetAlphaSort(value, value2);
+    gPS2GraphicsMan.SetAlphaSort(value, value2);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", particleManSetPixelTest__FP14cUnknown295E90iif);
+INCLUDE_ASM("render/particleman", particleManSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
-void particleManSetPixelTest(cUnknown295E90*, int value, int value2, float f)
+void particleManSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", particleManSetDepthMask__FP14cUnknown295E90i);
+INCLUDE_ASM("render/particleman", particleManSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void particleManSetDepthMask(cUnknown295E90*, int value)
+void particleManSetDepthMask(cGraphicsMan*, int value)
 {
-    D_002913B0.SetDepthMask(value, 1);
+    gPS2GraphicsMan.SetDepthMask(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", particleManSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("render/particleman", particleManSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void particleManSetBlendMode(cUnknown295E90*, int value)
+void particleManSetBlendMode(cGraphicsMan*, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("render/particleman", particleManDrawSprite__FP14cUnknown295E90RC8t4VectorRC8t2VectorT2T2RC5tARGB);
+INCLUDE_ASM("render/particleman", particleManDrawSprite__FP12cGraphicsManRC8t4VectorRC8t2VectorT2T2RC5tARGB);
 #ifdef SKIP_ASM
-void particleManDrawSprite(cUnknown295E90*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
+void particleManDrawSprite(cGraphicsMan*, const t4Vector& position, const t2Vector& size, const t2Vector& uv0, const t2Vector& uv1, const tARGB& colour)
 {
-    D_002913B0.DrawSprite(position, size, uv0, uv1, colour);
+    gPS2GraphicsMan.DrawSprite(position, size, uv0, uv1, colour);
 }
 #endif
 
@@ -378,8 +378,8 @@ INCLUDE_ASM("render/particleman", particleManFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void particleManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

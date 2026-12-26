@@ -47,7 +47,7 @@ extern "C" void startNearbyEmitters(cBoarder* rider)
     if (rider->AIIndex != 0) {
         return;
     }
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     tCullWorld* world = gCullWorld[0];
     t3Vector position;
     position = game->parseButtons()->View.Position;

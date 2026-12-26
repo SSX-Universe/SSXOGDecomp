@@ -37,7 +37,7 @@ static inline const tRiderScoreState* getScoreState(const cBoarder* rider)
 {
     return reinterpret_cast<const tRiderScoreState*>(reinterpret_cast<const char*>(rider) + 0x8370);
 }
-extern tRaceSettingsView D_0027B810;
+extern tRaceSettingsView gRoster;
 extern cPathSys gPaths;
 extern "C" void SORT_shell(int count, int* keys, int* order);
 
@@ -97,19 +97,19 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     int i;
     int order[6];
     int keys[6];
-    int mode = D_0027B810.Mode;
+    int mode = gRoster.Mode;
     for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
         order[i] = i;
         const tScoreView* score = &getScoreState(ai.Boarders[i])->View;
         switch (mode) {
-        case 0:
+        case kGameModePracticeKnockdown:
             keys[i] = score->Unknown44 - score->Unknown48;
             break;
-        case 3:
-        case 5:
+        case kGameModePracticeShowoff:
+        case kGameModeCircuitShowoff:
             keys[i] = score->Unknown70;
             break;
-        case 6:
+        case kGameModeLesson:
             keys[i] = i;
             break;
         default: {
@@ -139,7 +139,7 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
     float ahead4[6] = { -10.1100044f, -7465.17871f, -22944.1875f, -44159.5781f, -61101.7578f, -88903.2656f };
     float behind4[6] = { 100000.0f, 81163.1953f, 52716.8945f, 21452.5566f, 3172.0747f, 893.559937f };
     switch (mode) {
-    case 0: {
+    case kGameModePracticeKnockdown: {
         int first = order[0];
         int second = order[1];
         for (i = 0; i < ai.NumberOfRidersAllocated; i++) {
@@ -152,8 +152,8 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
         }
         break;
     }
-    case 2:
-    case 4: {
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace: {
         int computers[6];
         int players[4];
         int numComputers = 0;
@@ -179,13 +179,13 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
             rider->HiCheckOffset = length;
             rider->LoCheckOffset = -length;
             if (rider->RaceRanking < other->RaceRanking) {
-                float limit = mode == 2 ? behind2[computers[i]] : behind4[computers[i]];
+                float limit = mode == kGameModePracticeRace ? behind2[computers[i]] : behind4[computers[i]];
                 if (limit < 0.0f) {
                     limit = length;
                 }
                 rider->HiCheckOffset = limit + left * 206.383484f;
             } else {
-                float limit = mode == 2 ? ahead2[computers[i]] : ahead4[computers[i]];
+                float limit = mode == kGameModePracticeRace ? ahead2[computers[i]] : ahead4[computers[i]];
                 if (0.0f < limit) {
                     limit = -length;
                 }

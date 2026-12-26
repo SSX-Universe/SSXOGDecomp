@@ -13,8 +13,8 @@
 #include "realmem.h"
 #include "render/font.h"
 #include "render/ps2bezierman.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "string.h"
 #include "ui/textblock.h"
 #include "util/bxps2memcard.h"
@@ -37,7 +37,7 @@ int libc__strlen(const char* path);
 void func_001EAED8();
 void func_001EAF88();
 void clearAsyncBigFileRequests();
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
+const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int textLength(const unsigned short* text); // its length
 void copyText(unsigned short* dest, const unsigned short* source);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
@@ -132,7 +132,7 @@ public:
     /* 0x0054 */ int Unknown54;
     /* 0x0058 */ char Unknown58[0x28];
     /* 0x0080 */ cPS2MemCard Card;
-    /* 0x0D00 */ cUnknown19AA08 Box;
+    /* 0x0D00 */ cTextBlock Box;
     /* 0x214C */ char SaveData[0x1274];
 };
 
@@ -220,7 +220,7 @@ int onVBlankInterrupt(int cause)
     asm volatile(FPR_SAVE(24, 0) FPR_SAVE(25, 1) FPR_SAVE(26, 2) FPR_SAVE(27, 3)
                  FPR_SAVE(28, 4) FPR_SAVE(29, 5) FPR_SAVE(30, 6) FPR_SAVE(31, 7)
                  : FPR_SLOTS("=m", 24) : : "$2");
-    D_002852F8.OnVBlankEnd();
+    gApplication.OnVBlankEnd();
     asm volatile(FPR_LOAD(0, 0) FPR_LOAD(1, 1) FPR_LOAD(2, 2) FPR_LOAD(3, 3)
                  FPR_LOAD(4, 4) FPR_LOAD(5, 5) FPR_LOAD(6, 6) FPR_LOAD(7, 7)
                  : : FPR_SLOTS("m", 0) : "$2");
@@ -425,7 +425,7 @@ void cApplication::Run()
 {
     debug_printf("cApplication::Run\n");
     while (1) {
-        if (gGameData.Unknown1670 & 0x1B) {
+        if (gGameData.NextModule & 0x1B) {
             gAnimBankMan.streamFrontEndBanks();
             Unknown6F0 = new ("Front End", 0x80000000) tFE3DModule;
             int quit = Unknown6F0->run();
@@ -562,21 +562,21 @@ INCLUDE_ASM("bx/appman", __14cUnknown184250);
 #ifdef SKIP_ASM
 cUnknown184250::cUnknown184250()
 {
-    D_00295E90.ModuleInitTextures(0);
+    gGraphicsMan.ModuleInitTextures(0);
     Font.loadFont("data/fonts/locale.sfn", 0);
     Font.ScaleY = 1.0f;
     Font.ScaleX = 1.5f;
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0x10);
     SHAPE* shape = SHAPE_findentry(file, "blay");
-    Texture = D_00295E90.AddTexture(shape, "blay", 0);
+    Texture = gGraphicsMan.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
-    D_00295E90.ModuleUploadTextures();
+    gGraphicsMan.ModuleUploadTextures();
     tRGB tint;
     tint.R = 1.0f;
     tint.G = 1.0f;
     tint.B = 1.0f;
-    setTint(&D_002913B0, tint);
-    setTintAlpha(&D_002913B0, 1.0f);
+    setTint(&gPS2GraphicsMan, tint);
+    setTintAlpha(&gPS2GraphicsMan, 1.0f);
     State = 0;
     Timer = 0;
     CardChanged = 0;
@@ -594,7 +594,7 @@ cUnknown184250::~cUnknown184250()
 {
     Card.CleanUp();
     Font.purge();
-    D_00295E90.ModulePurgeTextures();
+    gGraphicsMan.ModulePurgeTextures();
 }
 #endif
 
@@ -602,7 +602,7 @@ INCLUDE_ASM("bx/appman", run__14cUnknown184250);
 #ifdef SKIP_ASM
 void cUnknown184250::run()
 {
-    D_002852F8.func_001839D0(1);
+    gApplication.func_001839D0(1);
     while (!Done) {
         int steps = 0;
         do {
@@ -610,33 +610,33 @@ void cUnknown184250::run()
                 update();
                 steps++;
             }
-        } while (!Done && (!steps || !D_002913B0.IsFrameReady()));
+        } while (!Done && (!steps || !gPS2GraphicsMan.IsFrameReady()));
         if (!Done) {
             draw();
         }
     }
     int ready = 0; // a local: retail makes the draw state's address anew after the loop
     while (!ready) {
-        ready = D_002913B0.IsFrameReady();
+        ready = gPS2GraphicsMan.IsFrameReady();
     }
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
-    D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
+    gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     matrix->identity();
-    D_002913B0.setView(*matrix);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
-    D_00295E90.SetDrawLayer(6);
+    gPS2GraphicsMan.setView(*matrix);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.BoarderRenderSetTexture(-1, 1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     tRGB black;
     setColour(black, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(black);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.ModuleDrawFrame();
-    while (!D_002913B0.isRenderThreadIdle()) {
+    gGraphicsMan.ModuleDrawFrame();
+    while (!gPS2GraphicsMan.isRenderThreadIdle()) {
     }
-    D_002852F8.func_001839D0(0);
+    gApplication.func_001839D0(0);
 }
 
 #endif
@@ -747,13 +747,13 @@ void cUnknown184250::update()
                 }
                 MEM_copy(gGameData.getOptions(), SaveData, sizeof(SaveData));
                 gGameData.applyOptions();
-                tRGB tint = getTint(&D_002913B0);
-                setBrightness(&D_002913B0, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
-                setTint(&D_002913B0, tint);
+                tRGB tint = getTint(&gPS2GraphicsMan);
+                setBrightness(&gPS2GraphicsMan, *reinterpret_cast<float*>(&SaveData[0x760]) + 0.5f);
+                setTint(&gPS2GraphicsMan, tint);
                 if (*reinterpret_cast<int*>(&SaveData[0x738])) {
-                    D_002913B0.Widescreen = kTrue;
+                    gPS2GraphicsMan.Widescreen = kTrue;
                 } else {
-                    D_002913B0.Widescreen = kFalse;
+                    gPS2GraphicsMan.Widescreen = kFalse;
                 }
             }
             setState(7);
@@ -850,22 +850,22 @@ INCLUDE_ASM("bx/appman", draw__14cUnknown184250);
 #ifdef SKIP_ASM
 void cUnknown184250::draw()
 {
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
-    D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
+    gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     matrix->identity();
-    D_002913B0.setView(*matrix);
-    D_00295E90.SetPixelTest(2, 0, 0.08f);
-    D_00295E90.SetDrawLayer(6);
+    gPS2GraphicsMan.setView(*matrix);
+    gGraphicsMan.SetPixelTest(2, 0, 0.08f);
+    gGraphicsMan.SetDrawLayer(6);
     gShapeRenderer.Depth = 0.01f;
-    D_00295E90.SetBlendMode(3);
-    D_00295E90.BoarderRenderSetTexture(Texture, 1);
+    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
     tRGB white;
     setColour(white, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.setColour(white);
     gShapeRenderer.drawTexturedRect(0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     drawMessage();
-    D_00295E90.ModuleDrawFrame();
+    gGraphicsMan.ModuleDrawFrame();
 }
 #endif
 
@@ -997,7 +997,7 @@ void cUnknown184250::drawMessage()
         break;
     case 15: {
         Box.setLineFlags(1, 0);
-        const unsigned short* title = LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0xA9);
+        const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0xA9);
         drawMessageBox(title, 0, getText(0xA7));
         break;
     }
@@ -1035,7 +1035,7 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
         Box.addText(message);
     }
     Box.getNumLines();
-    D_00295E90.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(3);
     tRGB white;
     white.R = 1.0f;
     white.G = 1.0f;
@@ -1053,9 +1053,9 @@ void cUnknown184250::drawMessageBox(const unsigned short* title, const unsigned 
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x77));
-        Font.text(403.2f, y, LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), 0x78));
-        D_00295E90.BoarderRenderSetTexture(Texture, 1);
+        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x77));
+        Font.text(403.2f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x78));
+        gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
         white.B = 1.0f;
@@ -1071,7 +1071,7 @@ INCLUDE_ASM("bx/appman", getText__14cUnknown184250i);
 unsigned short* cUnknown184250::getText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
+        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
     if (*text == '"') {
         text++;
     }
@@ -1236,7 +1236,7 @@ INCLUDE_ASM("bx/appman", _GLOBAL_$D$__12cApplication);
 
 INCLUDE_ASM("bx/appman", _GLOBAL_$I$__12cApplication);
 #ifdef SKIP_ASM
-cApplication D_002852F8;
+cApplication gApplication;
 #endif
 
 INCLUDE_ASM("bx/appman", appSetColour__9c2DRenderRC4tRGB);
@@ -1247,83 +1247,83 @@ void c2DRender::appSetColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("bx/appman", PurgeTextures__14cUnknown295E90);
+INCLUDE_ASM("bx/appman", PurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::PurgeTextures()
+void cGraphicsMan::PurgeTextures()
 {
-    D_002913B0.PurgeTextures();
+    gPS2GraphicsMan.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("bx/appman", UploadTextures__14cUnknown295E90);
+INCLUDE_ASM("bx/appman", UploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::UploadTextures()
+void cGraphicsMan::UploadTextures()
 {
-    D_002913B0.UploadTextures();
+    gPS2GraphicsMan.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("bx/appman", InitTextures__14cUnknown295E90i);
+INCLUDE_ASM("bx/appman", InitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::InitTextures(int value)
+void cGraphicsMan::InitTextures(int value)
 {
-    D_002913B0.InitTextures(value);
+    gPS2GraphicsMan.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", appManSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("bx/appman", appManSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::appManSetTexture(int textureId, int context)
+void cGraphicsMan::appManSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("bx/appman", appManSetDrawLayer__14cUnknown295E90i);
+INCLUDE_ASM("bx/appman", appManSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::appManSetDrawLayer(int layer)
+void cGraphicsMan::appManSetDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", appManSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("bx/appman", appManSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
-void cUnknown295E90::appManSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::appManSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", appManSetBlendMode__14cUnknown295E90i);
+INCLUDE_ASM("bx/appman", appManSetBlendMode__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::appManSetBlendMode(int value)
+void cGraphicsMan::appManSetBlendMode(int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", appManSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("bx/appman", appManSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::appManSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::appManSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
-INCLUDE_ASM("bx/appman", DrawFrame__14cUnknown295E90);
+INCLUDE_ASM("bx/appman", DrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::DrawFrame()
+void cGraphicsMan::DrawFrame()
 {
-    D_002913B0.DrawFrame();
+    gPS2GraphicsMan.DrawFrame();
 }
 #endif
 
@@ -1332,8 +1332,8 @@ INCLUDE_ASM("bx/appman", appManFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void appManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

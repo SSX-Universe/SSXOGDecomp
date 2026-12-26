@@ -21,15 +21,15 @@ INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCm
 #ifdef SKIP_ASM
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     tAIState state = static_cast<tAIState>(reinterpret_cast<tAIManagerView*>(game->AI)->CurrentAIState);
     ASSERT(state != AIS_PreRace); // leaves the unused load of 1 in the branch's delay slot
     ASSERT(game);
     if (state == AIS_Race) {
         if (ViewIndex >= 0) {
-            game->func_00181D40(ViewIndex)->Camera->startScript("RaceStarted2");
+            game->getView(ViewIndex)->Camera->startScript("RaceStarted2");
         }
-        Unknown6CF4->play(3, 0, 5);
+        RiderAnim->play(3, 0, 5);
         setMotionState(6);
         setControlState(0x12);
     }
@@ -40,21 +40,21 @@ INCLUDE_ASM("ai/control/gatecontrol", update__20cGetupFromSitControlRC11tControl
 #ifdef SKIP_ASM
 void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     int anim = player->CurrentAnimID;
     if (anim == 0x34 || anim == 0x50 || player->isClipFinished()) {
         if (anim != 0x50) {
-            Unknown6CF4->play(0x50, 0, 5);
+            RiderAnim->play(0x50, 0, 5);
         }
         setControlState(3);
         setMotionState(MS_Ground);
         Velocity += Forward * 416.66666f;
-        Unknown160 = ~Velocity;
+        Speed = ~Velocity;
     } else {
         Velocity[0] = 0.0f;
         Velocity[1] = 0.0f;
         Velocity[2] = 0.0f;
-        Unknown160 = 0.0f;
+        Speed = 0.0f;
     }
     Lean.clear();
     Crouch.clear();
@@ -68,7 +68,7 @@ void cGate2BaseControl::gainFocus(int previous)
 {
     if (ViewIndex >= 0) {
         {
-            cBxCamera* camera = D_002852F8.getGame()->func_00181D40(ViewIndex)->Camera;
+            cBxCamera* camera = gApplication.getGame()->getView(ViewIndex)->Camera;
             camera->startScript("RaceStarted");
         }
     }
@@ -79,7 +79,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__17cGate2BaseControlRC11tControlCmd
 #ifdef SKIP_ASM
 void cGate2BaseControl::update(const tControlCmd& cmd)
 {
-    if (Unknown6CF4->CurrentAnimID != 2) {
+    if (RiderAnim->CurrentAnimID != 2) {
         setMotionState(MS_Ground);
         setControlState(3);
     }
@@ -102,7 +102,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__22cGateAnticipateControlRC11tContr
 void cGateAnticipateControl::update(const tControlCmd& cmd)
 {
     float previous = GateRock.X;
-    float target = 0.5f - cmd.GateCmd.getUnknown0() * 0.5f;
+    float target = 0.5f - cmd.GateCmd.getAnticipate() * 0.5f;
     KneeOffset = getStartGateKneeOffset();
     float rate = (Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
     float difference = EA::Math::fAbs(target - GateRock.X);
@@ -160,17 +160,17 @@ INCLUDE_ASM("ai/control/gatecontrol", update__18cGateLaunchControlRC11tControlCm
 #ifdef SKIP_ASM
 void cGateLaunchControl::update(const tControlCmd& cmd)
 {
-    int anim = Unknown6CF4->CurrentAnimID;
+    int anim = RiderAnim->CurrentAnimID;
     KneeOffset = getStartGateKneeOffset();
     float scale = Entry->Stats[7] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
     if (anim == 0) {
-        Unknown6CF4->play(1, 0, 5);
+        RiderAnim->play(1, 0, 5);
         GateRock.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);
     } else if (anim != 1) {
         setMotionState(2);
         setControlState(7);
         Velocity = Forward * (scale * LaunchAmount);
-        Unknown160 = ~Velocity;
+        Speed = ~Velocity;
     }
     GateRock.update();
 }

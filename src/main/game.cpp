@@ -18,7 +18,7 @@
 #include "object/objunknown346488.h"
 #include "realmem.h"
 #include "render/font.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
 #include "bx/blockman.h"
@@ -85,7 +85,7 @@ extern "C" {
 extern "C" void stopScript(cBxCamera* camera);
 void holdPicture();
 }
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 extern char gAnimBankMan[];
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
@@ -168,7 +168,7 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 
 extern "C" {
 // Deleting destructors in units that are not split.
-void func_0021B420__14cSurfPropCache(cSurfPropCache* object);
+void purge__14cSurfPropCache(cSurfPropCache* object);
 void func_0021C648(cCourseConf* object);
 void freeCourse(void* object);
 void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
@@ -336,7 +336,7 @@ void cGame::Init()
 {
     tTableSettings* settings = gGameData.getSettings();
     gPatchTessellator.uploadVu0GameProgram();
-    D_00295E90.ModuleInitTextures(0);
+    gGraphicsMan.ModuleInitTextures(0);
     gPadCache.GetPad(0)->setMotorsOn(settings->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(settings->Rumble[1] != 0);
     LeaderView = 0;
@@ -347,14 +347,14 @@ void cGame::Init()
     seedAIRandom(gGameData.getRoster()->Unknown280);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
-    reinterpret_cast<cBlockMan*>(&D_00298590)->init(12, D_002B37C0);
+    reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, D_002B37C0);
     reinterpret_cast<cBlockMan*>(&gBlockMan)->init(4, D_002B3820);
     gBucketMan.init(kNumBuckets);
     gBucketMan.setsortflag(3);
     AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
     AI = new ("AI", kZeroFill) cAI(kBucket_AI);
     PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
-    if (D_0027B810.Mode != 6) {
+    if (gRoster.Mode != 6) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
         Replay->init();
@@ -364,7 +364,7 @@ void cGame::Init()
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
     SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
-    CourseIndex = D_002852F8.findCourse(D_0027B810.Track);
+    CourseIndex = gApplication.findCourse(gRoster.Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
     initCourseConfigs(WorldConf);
     CourseConf = WorldConf->getConfig(bracket(0, gGameData.getTrack(), 10));
@@ -379,7 +379,7 @@ void cGame::Init()
     }
     cEffectsLoader* loader = new ("EffectsLoader", 0) cEffectsLoader;
     EffectsLoader = loader;
-    cPS2TexMan* textures = D_002913B0.mTexMan;
+    cPS2TexMan* textures = gPS2GraphicsMan.mTexMan;
     textures->MipTextureHigh8 = loader->Textures[30];
     textures->MipTexture8Bit = loader->Textures[31];
     textures->MipTexture32Bit = loader->Textures[32];
@@ -403,24 +403,24 @@ void cGame::Init()
     MenuFont->ScaleX = 1.25f;
     gMenuSystem.init();
     gMenuSystem.Font = TitleFont;
-    D_002852F8.openCourseArchive(CourseIndex);
+    gApplication.openCourseArchive(CourseIndex);
     loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
-        D_002852F8.Unknown6D8->mLmapStart = patchSet;
-        D_002852F8.Unknown6D8->Unknown24 = 1;
-        D_002852F8.Unknown6D8->Unknown20 = 1;
+        gApplication.Unknown6D8->mLmapStart = patchSet;
+        gApplication.Unknown6D8->Unknown24 = 1;
+        gApplication.Unknown6D8->Unknown20 = 1;
     } else {
-        D_002852F8.Unknown6D8->Unknown24 = 0;
+        gApplication.Unknown6D8->Unknown24 = 0;
     }
     char name[0x40];
     int i = 0;
-    libc__strcpy_newlib_(name, D_002852F8.getCourseName(CourseIndex));
+    libc__strcpy_newlib_(name, gApplication.getCourseName(CourseIndex));
     for (; name[i]; i++) {
         name[i] = toUpper(name[i]);
     }
     gpBXAudio->SetSectionSongs(name);
-    if (D_0027B810.Mode == 6) {
+    if (gRoster.Mode == 6) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;
@@ -434,7 +434,7 @@ void cGame::Init()
     setHUDDetail(getHUDDetail());
     setBrightness(getBrightness());
     setSplitMode(getSplitMode());
-    D_002852F8.closeCourseArchive();
+    gApplication.closeCourseArchive();
 }
 
 #endif
@@ -454,16 +454,16 @@ cGame::~cGame()
     delete TitleFont;
     MenuFont->purge();
     delete MenuFont;
-    D_00295E90.ModulePurgeTextures();
+    gGraphicsMan.ModulePurgeTextures();
     tRGB black(0.0f, 0.0f, 0.0f);
-    setClearColour(&D_002913B0, black);
+    setClearColour(&gPS2GraphicsMan, black);
     shutdownWorld(AIWorld);
     delete reinterpret_cast<cUnknownWorldBase*>(AIWorld);
     delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
     reinterpret_cast<cUnknownAIBase*>(AI)->purge();
     delete reinterpret_cast<cUnknownWorldBase*>(AI);
     deleteViews();
-    func_0021B420__14cSurfPropCache(SnowCache);
+    purge__14cSurfPropCache(SnowCache);
     delete SnowCache;
     CourseConf = 0;
     func_0021C648(reinterpret_cast<cCourseConf*>(WorldConf));
@@ -474,14 +474,14 @@ cGame::~cGame()
     delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
     ParticleMan = 0;
     gBucketMan.purge();
-    purge__9cBlockMan(&D_00298590);
+    purge__9cBlockMan(&gMemPool);
     delete OverlapMan;
     delete EffectsLoader;
     EffectsLoader = 0;
     freeCourse(&gCourseData);
     delete Unknown34;
     purge__9cBlockMan(&gBlockMan);
-    D_002913B0.MinFlipWait = 1;
+    gPS2GraphicsMan.MinFlipWait = 1;
     reinterpret_cast<cUnknown146910*>(gAnimBankMan)->unloadBanks(1);
 }
 #endif
@@ -542,9 +542,9 @@ INCLUDE_ASM("main/game", setBrightness__5cGamef);
 // Sets the screen's brightness and remembers it.
 void cGame::setBrightness(float brightness)
 {
-    tRGB colour = D_002913B0.GetRGBScale();
-    D_002913B0.SetFilterBrightness(brightness + 0.5f);
-    D_002913B0.SetRGBScale(colour);
+    tRGB colour = gPS2GraphicsMan.GetRGBScale();
+    gPS2GraphicsMan.SetFilterBrightness(brightness + 0.5f);
+    gPS2GraphicsMan.SetRGBScale(colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
         gGameData.HasUnsavedChanges = 1;
@@ -578,10 +578,10 @@ INCLUDE_ASM("main/game", isFocusRider__5cGamei);
 // Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
 bool cGame::isFocusRider(int id)
 {
-    if (D_002852F8.getGame()->Replay && D_002852F8.getGame()->Replay->isPlayback()) {
-        for (int i = 0; i < D_002852F8.getGame()->AI->NumberOfRidersAllocated; i++) {
-            if (D_002852F8.getGame()->Replay->isCameraTarget(D_002852F8.getGame()->getRider(i)) &&
-                reinterpret_cast<tUnknownRider*>(D_002852F8.getGame()->getRider(i))->Unknown390 == id) {
+    if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback()) {
+        for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
+            if (gApplication.getGame()->Replay->isCameraTarget(gApplication.getGame()->getRider(i)) &&
+                reinterpret_cast<tUnknownRider*>(gApplication.getGame()->getRider(i))->Unknown390 == id) {
                 return true;
             }
         }
@@ -590,7 +590,7 @@ bool cGame::isFocusRider(int id)
     int best = 0;
     int bestValue = 30000;
     for (int i = 0; i < NumViews; i++) {
-        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder);
+        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder);
         if (rider->Unknown9C < bestValue) {
             best = rider->Unknown390;
             bestValue = rider->Unknown9C;
@@ -712,7 +712,7 @@ INCLUDE_ASM("main/game", deleteViews__5cGame);
 void cGame::deleteViews()
 {
     for (int i = 0; i < NumViews; i++) {
-        delete reinterpret_cast<cUnknownCameraBase*>(func_00181D40(i)->Camera);
+        delete reinterpret_cast<cUnknownCameraBase*>(getView(i)->Camera);
     }
     delete reinterpret_cast<cUnknownCamControlBase*>(CamControl);
 }
@@ -723,19 +723,19 @@ INCLUDE_ASM("main/game", divideScreen__FP5cGame);
 // Divides the screen between the views.
 void divideScreen(cGame* game)
 {
-    int width = D_002913B0.FrameWidth;
-    int height = D_002913B0.FrameHeight;
+    int width = gPS2GraphicsMan.FrameWidth;
+    int height = gPS2GraphicsMan.FrameHeight;
     switch (game->NumViews) {
     case 1:
-        game->func_00181D40(0)->Window = tRect(0, 0, width, height);
+        game->getView(0)->Window = tRect(0, 0, width, height);
         break;
     case 2:
         if (game->SideBySide) {
-            game->func_00181D40(0)->Window = tRect(0, 0, width / 2 - 2, height);
-            game->func_00181D40(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
+            game->getView(0)->Window = tRect(0, 0, width / 2 - 2, height);
+            game->getView(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
         } else {
-            game->func_00181D40(0)->Window = tRect(0, 0, width, height / 2 - 2);
-            game->func_00181D40(1)->Window = tRect(0, height / 2 + 2, width, height / 2 - 2);
+            game->getView(0)->Window = tRect(0, 0, width, height / 2 - 2);
+            game->getView(1)->Window = tRect(0, height / 2 + 2, width, height / 2 - 2);
         }
         break;
     }
@@ -767,10 +767,10 @@ INCLUDE_ASM("main/game", getLeader__5cGame);
 int cGame::getLeader()
 {
     int leader = -1;
-    if (D_0027B810.Mode == 5 || D_0027B810.Mode == 3) {
+    if (gRoster.Mode == 5 || gRoster.Mode == 3) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->getScore().Unknown0D0;
+            float score = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->getScore().Unknown0D0;
             if (best < score || leader == -1) {
                 best = score;
                 leader = i;
@@ -779,7 +779,7 @@ int cGame::getLeader()
     } else {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float value = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->Unknown0348;
+            float value = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->Unknown0348;
             if (value < best || leader == -1) {
                 best = value;
                 leader = i;
@@ -813,12 +813,12 @@ INCLUDE_ASM("main/game", restart__5cGame);
 // Restarts the race.
 void cGame::restart()
 {
-    D_002852F8.func_001839D0(0);
+    gApplication.func_001839D0(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->reset();
+        getView(i)->Camera->reset();
     }
-    stopScript(func_00181D40(0)->Camera);
+    stopScript(getView(0)->Camera);
     holdPicture();
     if (Replay) {
         Replay->reset();
@@ -829,7 +829,7 @@ void cGame::restart()
     AI->restart();
     restartWorld(AIWorld);
     gpBXAudio->RestartEvent();
-    D_002852F8.func_001839D0(1);
+    gApplication.func_001839D0(1);
 }
 #endif
 
@@ -837,12 +837,12 @@ INCLUDE_ASM("main/game", restartRiders__5cGame);
 #ifdef SKIP_ASM
 void cGame::restartRiders()
 {
-    D_002852F8.func_001839D0(0);
+    gApplication.func_001839D0(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->reset();
+        getView(i)->Camera->reset();
     }
-    stopScript(func_00181D40(0)->Camera);
+    stopScript(getView(0)->Camera);
     holdPicture();
     if (Replay) {
         Replay->reset();
@@ -853,7 +853,7 @@ void cGame::restartRiders()
     AI->restartRiders();
     restartWorld(AIWorld);
     gpBXAudio->RestartEvent();
-    D_002852F8.func_001839D0(1);
+    gApplication.func_001839D0(1);
 }
 #endif
 
@@ -869,7 +869,7 @@ void cGame::finishInit()
         if (Replay->Loaded) {
             gpBXAudio->StartEvent();
             gpBXAudio->PauseAudio();
-            OverlayMan->setActivePad(gGameData.Unknown1668);
+            OverlayMan->setActivePad(gGameData.ReplayPad);
             OverlayMan->showOverlay(9, -1);
             OverlayMan->getReplayOverlay()->setState(1);
             reinterpret_cast<cUnknown146910*>(gAnimBankMan)->loadRaceBanks();
@@ -886,12 +886,12 @@ void cGame::run()
     DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
     finishInit();
     gpBXAudio->InGameInit();
-    D_002852F8.endLoadModule();
-    D_00295E90.ModuleUploadTextures();
-    setClearColour(&D_002913B0, ClearColour);
+    gApplication.endLoadModule();
+    gGraphicsMan.ModuleUploadTextures();
+    setClearColour(&gPS2GraphicsMan, ClearColour);
     divideScreen(this);
-    LastDrawTick = D_002852F8.Unknown6DC;
-    D_002852F8.func_001839D0(1);
+    LastDrawTick = gApplication.Unknown6DC;
+    gApplication.func_001839D0(1);
 
     while (!IsLeaving) {
         int frames = 0;
@@ -900,18 +900,18 @@ void cGame::run()
                 updateGame();
                 frames++;
             }
-        } while (!IsLeaving && (!frames || !D_002913B0.IsFrameReady()));
+        } while (!IsLeaving && (!frames || !gPS2GraphicsMan.IsFrameReady()));
         if (!IsLeaving) {
             renderGame(this);
             SYNCTASK_run(0);
             reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
         }
     }
-    for (int idle = 0; !idle; idle = D_002913B0.isRenderThreadIdle()) {
+    for (int idle = 0; !idle; idle = gPS2GraphicsMan.isRenderThreadIdle()) {
     }
-    clearFlareCounts(&D_002913B0);
+    clearFlareCounts(&gPS2GraphicsMan);
     gpBXAudio->InGamePurge();
-    D_002852F8.func_001839D0(0);
+    gApplication.func_001839D0(0);
     delete DebugMenu;
     DebugMenu = 0;
 }
@@ -921,9 +921,9 @@ INCLUDE_ASM("main/game", getCamera__Fi);
 #ifdef SKIP_ASM
 cBxCamera* getCamera(int index)
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     if (index < game->NumViews) {
-        return game->func_00181D40(index)->Camera;
+        return game->getView(index)->Camera;
     }
     return 0;
 }
@@ -982,8 +982,8 @@ void cGame::updateGame()
         }
         int pad = 0;
         if (found || (gPadCache.findKey(&pad) == 0xD && AI->isPadInUse(pad))) {
-            if (D_002852F8.getGame()->OverlayMan->getReplayOverlay()->Flags) {
-                D_002852F8.getGame()->OverlayMan->getReplayOverlay()->onConfirmPad(pad);
+            if (gApplication.getGame()->OverlayMan->getReplayOverlay()->Flags) {
+                gApplication.getGame()->OverlayMan->getReplayOverlay()->onConfirmPad(pad);
             } else {
                 gMenuSystem.setActivePad(pad);
                 OverlayMan->setActivePad(pad);
@@ -1006,8 +1006,8 @@ INCLUDE_ASM("main/game", resetGameView__Fv);
 // SSX Tricky's func_001818C0.
 void resetGameView()
 {
-    D_00295E90.CurrentView->identity();
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    gGraphicsMan.CurrentView->identity();
+    gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
     D_0028AD40[0] = 0.002f;
 }
 #endif
@@ -1021,27 +1021,27 @@ cEffectsLoader::~cEffectsLoader()
 }
 #endif
 
-INCLUDE_ASM("main/game", gamePurgeTextures__14cUnknown295E90);
+INCLUDE_ASM("main/game", gamePurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::gamePurgeTextures()
+void cGraphicsMan::gamePurgeTextures()
 {
-    D_002913B0.PurgeTextures();
+    gPS2GraphicsMan.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("main/game", gameUploadTextures__14cUnknown295E90);
+INCLUDE_ASM("main/game", gameUploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::gameUploadTextures()
+void cGraphicsMan::gameUploadTextures()
 {
-    D_002913B0.UploadTextures();
+    gPS2GraphicsMan.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("main/game", gameInitTextures__14cUnknown295E90i);
+INCLUDE_ASM("main/game", gameInitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::gameInitTextures(int value)
+void cGraphicsMan::gameInitTextures(int value)
 {
-    D_002913B0.InitTextures(value);
+    gPS2GraphicsMan.InitTextures(value);
 }
 #endif
 
@@ -1135,8 +1135,8 @@ INCLUDE_ASM("main/game", gameFreeBlock__FPv);
 // The file's copy of the memory header's delete (see bx/bxobjnode.cpp).
 void gameFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -181,8 +181,8 @@ INCLUDE_ASM("sound/asyncsys", asyncSysFreeBlock__FPv);
 // either copy: the destructors call __builtin_delete and __builtin_vec_delete.
 void asyncSysFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -195,8 +195,8 @@ INCLUDE_ASM("sound/asyncsys", asyncSysFreeArray__FPv);
 #ifdef SKIP_ASM
 void asyncSysFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

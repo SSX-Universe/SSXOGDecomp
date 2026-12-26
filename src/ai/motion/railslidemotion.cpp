@@ -63,7 +63,7 @@ void cRailSlideMotion::resolve()
 {
     tIntersectInfo info;
     float time = TimeWarp * (1.0f / 60.0f);
-    t4Vector direction = Velocity / Unknown160;
+    t4Vector direction = Velocity / Speed;
     bool onRail = false;
     if (findRailCrossing(&gCourseData, Position, direction, &info)) {
         SurfaceType = info.Stype;
@@ -71,7 +71,7 @@ void cRailSlideMotion::resolve()
             info.Inorm *= -1.0f;
         }
         SurfacePos = info.Ipos;
-        float grip = Unknown160 < 555.55554f ? 0.5f : Unknown160 * (0.5f / 555.55554f);
+        float grip = Speed < 555.55554f ? 0.5f : Speed * (0.5f / 555.55554f);
         bool isShort = RailslideMode != 3 && RailslideMode != 4;
         float reach = 103.0f;
         float grip2 = grip * grip;
@@ -150,14 +150,14 @@ void cRailSlideMotion::resolve()
         } else {
             Velocity -= Side * (side * 1.81535232f);
         }
-        Unknown160 = ~Velocity;
+        Speed = ~Velocity;
     }
     if (!onRail) {
         bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         endRailslide();
         AirCycle.set(1.0f - Crouch.X);
-        Unknown6CF4->playRailDismount();
+        RiderAnim->playRailDismount();
         setMotionState(MS_Air);
         setControlState(0x13);
     } else {

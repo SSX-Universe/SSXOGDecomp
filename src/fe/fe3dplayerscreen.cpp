@@ -6,14 +6,15 @@
 #include "fe/fe3dmodule.h"
 #include "input/padcache.h"
 #include "main/gametable.h"
+#include "main/textids.h"
 extern cGameData gGameData;
 #include "sound/bxaudio.h"
 extern cBXAudio* gpBXAudio;
-extern int D_002C4CF8;
+extern int gPlayerScreenIcons;
 extern cPadCache gPadCache;
-extern int D_00285090[];
-extern int D_002850C0[];
-extern int D_002850E0[];
+extern int gPlayerScreenEntries[];
+extern int gPlayerScreenHelpBeside[];
+extern int gPlayerScreenHelpUnder[];
 #endif
 
 INCLUDE_ASM("fe/fe3dplayerscreen", __17cFE3DPlayerScreenP11tFE3DModule);
@@ -21,8 +22,8 @@ INCLUDE_ASM("fe/fe3dplayerscreen", __17cFE3DPlayerScreenP11tFE3DModule);
 cFE3DPlayerScreen::cFE3DPlayerScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
-    UnknownB50 = module;
-    UnknownB38 = 9;
+    OwnModule = module;
+    ScreenId = kFEScreen_Player;
     gGameData.clearSlot(1);
 }
 #endif
@@ -38,10 +39,10 @@ INCLUDE_ASM("fe/fe3dplayerscreen", addScreenEntries__17cFE3DPlayerScreen);
 #ifdef SKIP_ASM
 void cFE3DPlayerScreen::addScreenEntries()
 {
-    addScreenObjects(1, D_002C4CF8);
+    addScreenObjects(1, gPlayerScreenIcons);
     addObject(0x12B, 8);
-    setEntries(D_00285090, 0, -1);
-    setHelpLists(D_002850C0, D_002850E0);
+    setEntries(gPlayerScreenEntries, 0, -1);
+    setHelpLists(gPlayerScreenHelpBeside, gPlayerScreenHelpUnder);
 }
 #endif
 
@@ -51,40 +52,40 @@ int cFE3DPlayerScreen::process()
 {
     int buttons = cFE3DScreen::process();
     int input = inputMenu(-1);
-    int character = getIconObject(getEntryIndex(0x12E, UnknownB50->Unknown46C) + 1, D_002C4CF8);
+    int character = getIconObject(getEntryIndex(kMenuObject_TwoPlayers, OwnModule->Player) + 1, gPlayerScreenIcons);
     if (!gPadCache.GetPad(1)->Connected) {
-        dimObject(0x12E);
-        disableObject(0x12E);
+        dimObject(kMenuObject_TwoPlayers);
+        disableObject(kMenuObject_TwoPlayers);
         hideObject(character);
-        hideObject(0x12E);
+        hideObject(kMenuObject_TwoPlayers);
     } else {
-        undimObject(0x12E);
-        enableObject(0x12E);
+        undimObject(kMenuObject_TwoPlayers);
+        enableObject(kMenuObject_TwoPlayers);
         showObject(character);
-        showObject(0x12E);
+        showObject(kMenuObject_TwoPlayers);
     }
-    if (input & 0x880) {
+    if (input & (PAD_X | PAD_START)) {
         gpBXAudio->PlayFrontEndSelect();
-        sayEntry(UnknownB50->Unknown46C);
-        if (getCursorId(0) == 0x12E) {
-            UnknownB50->Unknown470 = 1;
+        sayEntry(OwnModule->Player);
+        if (getCursorId(0) == kMenuObject_TwoPlayers) {
+            OwnModule->HasSecondPlayer = 1;
             gGameData.setupSlot(1, 3);
         }
         int screen;
         int value;
-        UnknownB50->getNextScreen(&screen, &value);
+        OwnModule->getNextScreen(&screen, &value);
         changeScreen(screen, -1);
-        return 4;
-    } else if (input & 0x120) {
+        return kFEAnswer_Forward;
+    } else if (input & (PAD_TRIANGLE | PAD_SELECT)) {
         gpBXAudio->PlayFrontEndSelect();
-        return 3;
-    } else if (input & 0x10) {
+        return kFEAnswer_Back;
+    } else if (input & PAD_SQUARE) {
         gpBXAudio->PlayFrontEndSelect();
-        changeScreen(7, -1);
-        UnknownB50->Unknown4F4 = 1;
-        return 4;
+        changeScreen(kFEScreen_Options, -1);
+        OwnModule->FadesToWhite = 1;
+        return kFEAnswer_Forward;
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -95,13 +96,25 @@ INCLUDE_ASM("fe/fe3dplayerscreen", deactivate__17cFE3DPlayerScreen);
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00285090[11] = { 303, 803, 771, 770, -1, 302, 802, 769, 768, -1, -1 };
+int gPlayerScreenEntries[11] = {
+    kMenuObject_OnePlayer, 803, 771, 770, kMenuObject_None,
+    kMenuObject_TwoPlayers, 802, 769, 768, kMenuObject_None,
+    kMenuObject_None,
+};
 
-int D_002850C0[7] = { -3, 303, -999, -3, 302, -999, -999 };
+int gPlayerScreenHelpBeside[7] = {
+    kHelp_IfEntry, kMenuObject_OnePlayer, kHelp_End,
+    kHelp_IfEntry, kMenuObject_TwoPlayers, kHelp_End,
+    kHelp_End,
+};
 
-int D_002850E0[9] = { -3, 303, 486, -999, -3, 302, 487, -999, -999 };
+int gPlayerScreenHelpUnder[9] = {
+    kHelp_IfEntry, kMenuObject_OnePlayer, kFEHelp_OnePlayer, kHelp_End,
+    kHelp_IfEntry, kMenuObject_TwoPlayers, kFEHelp_TwoPlayers, kHelp_End,
+    kHelp_End,
+};
 #endif
 
 #ifdef SKIP_ASM
-int D_002C4CF8 = 3;
+int gPlayerScreenIcons = 3;
 #endif

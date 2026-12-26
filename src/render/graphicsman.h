@@ -1,11 +1,11 @@
-// This game's graphics objects (unnamed). SSX Tricky reaches its graphics manager through the application
-// (D_00337C58->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
+// This game's graphics manager: descriptive names; its functions are those of SSX Tricky's cGraphicsMan. SSX Tricky reaches its graphics manager through the application
+// (gpApplication->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
 // member functions, most of which pass the call on to a second object, the draw state.
 // The one declaration of the class for util/menu, object/railmannode, the animated-object nodes
 // (object/animobject), the 2D renderer and render/font. Each of those files holds its own out-of-line copies
 // of the inline functions it uses; they are declared here under their own addresses.
-#ifndef RENDER_UNKNOWN295E90_H
-#define RENDER_UNKNOWN295E90_H
+#ifndef RENDER_GRAPHICSMAN_H
+#define RENDER_GRAPHICSMAN_H
 
 #include "math/vector.h"
 #include "math/matrix.h"
@@ -25,7 +25,7 @@ struct tStackMatrix : tDrawMatrix {
     tStackMatrix() {}
 };
 
-class cUnknown295E90 {
+class cGraphicsMan {
 public:
     // bx/appman's copies of inline forwarders and of the view rectangle's setter.
     void PurgeTextures();
@@ -61,7 +61,7 @@ public:
     // Adds a shape whose colours are in a second shape.
     int AddTexture(SHAPE* shape, SHAPE* clut, const char* name, int type);
     void SetNewTextureData(SHAPE* shape, int textureId); // gives a texture new pixels
-    // render/unknown295e90's copies of SetTexture, SetBlendMode and the line strip.
+    // render/graphicsman's copies of SetTexture, SetBlendMode and the line strip.
     void graphicsSetTexture(int textureId, int context);
     void graphicsSetBlendMode(int value);
     void graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
@@ -108,7 +108,7 @@ public:
     void loadModulesSetDrawLayer(int layer);
     void loadModulesDrawFrame();
     void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
-    void func_00131958(float fov, float zNear, float zFar) asm("func_00131958");
+    void lessonManSetViewportPerspective(float fov, float zNear, float zFar) asm("lessonManSetViewportPerspective");
     void PopViewport(); // goes back to the view before
     void loadModulesSetViewportWindow(float x, float y, float w, float h); // main/loadmodules's copy of it
     // object/spline3d's copies of SetTexture, SetBlendMode and the line strip.
@@ -157,12 +157,12 @@ public:
         view.Bottom = bottom;
         view.ZNear = zNear;
         view.ZFar = zFar;
-        D_002913B0.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
+        gPS2GraphicsMan.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
     }
-    int getDrawLayer() { return D_002913B0.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
-    int getAlphaSort() { return D_002913B0.State.AlphaSort; } // descriptive name
-    float getWidth() { return D_002913B0.FrameWidth; } // descriptive name
-    float getHeight() { return D_002913B0.FrameHeight; } // descriptive name
+    int getDrawLayer() { return gPS2GraphicsMan.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
+    int getAlphaSort() { return gPS2GraphicsMan.State.AlphaSort; } // descriptive name
+    float getWidth() { return gPS2GraphicsMan.FrameWidth; } // descriptive name
+    float getHeight() { return gPS2GraphicsMan.FrameHeight; } // descriptive name
     // Descriptive names (inlines of the original, inferred from the asserted depths): the view and matrix stacks.
     void pushView()
     {
@@ -182,7 +182,7 @@ public:
         ASSERT(mViewStackIdx > 0);
         mViewStackIdx--;
         CurrentView--;
-        D_002913B0.setView(*CurrentView);
+        gPS2GraphicsMan.setView(*CurrentView);
     }
 
     // The viewport and matrix stacks, under the names of SSX Tricky's cPS2GraphicsMan members.
@@ -208,6 +208,6 @@ public:
     /* 0x3D4 */ tDrawMatrix* CurrentView; // the matrix being built
     /* 0x3D8 */ int Unknown3D8[2]; // zeros nothing reads, up to the next object
 };
-extern cUnknown295E90 D_00295E90;
+extern cGraphicsMan gGraphicsMan; // descriptive name
 
-#endif /* RENDER_UNKNOWN295E90_H */
+#endif /* RENDER_GRAPHICSMAN_H */

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "render/ps2bezierman.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 #include "math/eamath.h"
 #include "bxassert.h"
@@ -206,7 +206,7 @@ static inline t4Vector transformBack(const t4Matrix& m, const t4Vector& v)
 // ones, or the mixed one where its four edges differ.
 void drawPatchesInView(cCourseData* course)
 {
-    cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&D_002852F8) + 0x6D8);
+    cPS2BezierMan* man = *reinterpret_cast<cPS2BezierMan**>(reinterpret_cast<char*>(&gApplication) + 0x6D8);
     int lightMaps = man->mLmapStart;
 
     float nearest = 1.0f;
@@ -216,8 +216,8 @@ void drawPatchesInView(cCourseData* course)
 
     // The eye's position: the view matrix's translation, turned back.
     t4Vector eye;
-    eye = -getMatrixPosition(D_00295E90.CurrentView->matrix());
-    eye = transformBack(D_00295E90.CurrentView->matrix(), eye);
+    eye = -getMatrixPosition(gGraphicsMan.CurrentView->matrix());
+    eye = transformBack(gGraphicsMan.CurrentView->matrix(), eye);
     eye.Vector.W = 1.0f;
 
     man->func_001D6508();
@@ -244,12 +244,12 @@ void drawPatchesInView(cCourseData* course)
             long count = node->NumPatches;
             for (long p = 0; p < count; p++) {
                 tPatchRecord* patch = &group->Patches[refs[static_cast<int>(p)].Index];
-                int clip = D_002913B0.ClipBoxToView(patch->m_fvMin, patch->m_fvMax);
+                int clip = gPS2GraphicsMan.ClipBoxToView(patch->m_fvMin, patch->m_fvMax);
                 if (clip == 1) {
                     continue;
                 }
                 if (clip == 2) {
-                    clip = D_002913B0.ClipBoxToGuardBand(patch->m_fvMin, patch->m_fvMax);
+                    clip = gPS2GraphicsMan.ClipBoxToGuardBand(patch->m_fvMin, patch->m_fvMax);
                 }
                 ASSERT(static_cast<unsigned int>(man->mNumPatches) < 0x800);
                 tPatchEntry* entry = &man->mPatchPool[man->mNumPatches++];
@@ -552,8 +552,8 @@ void cPS2BezierMan::DrawPatches()
     int i;
     unsigned short texture;
     unsigned short lightMap;
-    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
+    unsigned long*& vifPtr = gPS2GraphicsMan.VifPtr;
     mLists[PATCHLIST_4X4].NumPatches = mNum4x4Patches;
     mLists[PATCHLIST_4X4].Patches = m4x4Patches;
     mLists[PATCHLIST_4X4].Command = 3;
@@ -574,24 +574,24 @@ void cPS2BezierMan::DrawPatches()
     unsigned long* packet;
     texture = 0xFFFF;
     lightMap = 0xFFFF;
-    D_00295E90.SetPixelTest(1, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(1, 0, 0.08f);
     drawQueued();
-    D_002913B0.SetBlendMode(3, 1);
-    D_002913B0.SetBlendMode(6, 2);
-    D_002913B0.SetTextureClamp(0, 1);
-    D_002913B0.SetTextureClamp(1, 2);
+    gPS2GraphicsMan.SetBlendMode(3, 1);
+    gPS2GraphicsMan.SetBlendMode(6, 2);
+    gPS2GraphicsMan.SetTextureClamp(0, 1);
+    gPS2GraphicsMan.SetTextureClamp(1, 2);
     for (i = 0; i < PATCHLIST_MIXED; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
-            D_002913B0.SetVu1Program(list->Command, 0);
+            gPS2GraphicsMan.SetVu1Program(list->Command, 0);
             for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
                 program = entry->Flag + 1;
                 if (entry->Cache != texture) {
-                    D_002913B0.SetTexture(entry->Cache, 1);
+                    gPS2GraphicsMan.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
                 if (entry->Cache2 != lightMap) {
-                    D_002913B0.SetTexture(entry->Cache2, 2);
+                    gPS2GraphicsMan.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -607,15 +607,15 @@ void cPS2BezierMan::DrawPatches()
     }
     tPatchList* list = &mLists[PATCHLIST_MIXED];
     if (list->NumPatches) {
-        D_002913B0.SetVu1Program(list->Command, 0);
+        gPS2GraphicsMan.SetVu1Program(list->Command, 0);
         for (tPatchEntry* entry = list->Patches; entry; entry = entry->Next) {
             program = entry->Flag + 1;
             if (entry->Cache != texture) {
-                D_002913B0.SetTexture(entry->Cache, 1);
+                gPS2GraphicsMan.SetTexture(entry->Cache, 1);
                 texture = entry->Cache;
             }
             if (entry->Cache2 != lightMap) {
-                D_002913B0.SetTexture(entry->Cache2, 2);
+                gPS2GraphicsMan.SetTexture(entry->Cache2, 2);
                 lightMap = entry->Cache2;
             }
             packet = vifPtr;
@@ -630,9 +630,9 @@ void cPS2BezierMan::DrawPatches()
             world->AddDMA(packet, packet + 18, 0);
         }
     }
-    D_00295E90.SetPixelTest(0, 2, 0.08f);
-    D_002913B0.SetTextureClamp(0, 2);
-    D_002913B0.SetVu1Program(0, 0);
+    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gPS2GraphicsMan.SetTextureClamp(0, 2);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
@@ -653,26 +653,26 @@ void cPS2BezierMan::drawQueued()
     unsigned long* p = 0;
     unsigned short texture = 0;
     unsigned short lightMap = 0;
-    cPS2DrawStateMan* world = D_002913B0.mDrawStateMan;
-    unsigned long*& vifPtr = D_002913B0.VifPtr;
+    cPS2DrawStateMan* world = gPS2GraphicsMan.mDrawStateMan;
+    unsigned long*& vifPtr = gPS2GraphicsMan.VifPtr;
     ASSERT(this); // with the values the locals start with, this gives two of them retail's places on the stack
     if (mNumQueued == 0) {
         return;
     }
     texture = 0xFFFF;
-    D_002913B0.SetBlendMode(3, 1);
+    gPS2GraphicsMan.SetBlendMode(3, 1);
     lightMap = 0xFFFF;
-    D_002913B0.SetTextureClamp(0, 1);
-    D_002913B0.SetTextureClamp(1, 2);
+    gPS2GraphicsMan.SetTextureClamp(0, 1);
+    gPS2GraphicsMan.SetTextureClamp(1, 2);
     for (i = 0; i < 3; i++) {
         tPatchList* list = &mLists[i];
         if (list->NumPatches) {
-            D_002913B0.SetVu1Program(list->Command, 0);
+            gPS2GraphicsMan.SetVu1Program(list->Command, 0);
             previous = 0;
             for (entry = list->Patches; entry; entry = entry->Next) {
                 numHits = 0;
                 for (j = 0; j < mNumQueued; j++) {
-                    if (D_002913B0.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
+                    if (gPS2GraphicsMan.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
                                                  mQueued[j].First) != 1) {
                         hits[numHits++] = j;
                     }
@@ -680,11 +680,11 @@ void cPS2BezierMan::drawQueued()
                 if (numHits > 0) {
                     int program = entry->Flag + 1;
                     if (entry->Cache != texture) {
-                        D_002913B0.SetTexture(entry->Cache, 1);
+                        gPS2GraphicsMan.SetTexture(entry->Cache, 1);
                         texture = entry->Cache;
                     }
                     if (entry->Cache2 != lightMap) {
-                        D_002913B0.SetTexture(entry->Cache2, 2);
+                        gPS2GraphicsMan.SetTexture(entry->Cache2, 2);
                         lightMap = entry->Cache2;
                     }
                     packet = vifPtr;
@@ -696,9 +696,9 @@ void cPS2BezierMan::drawQueued()
                     appendPatch(p, entry, list, program);
                     end = p;
                     vifPtr = p + 2;
-                    D_002913B0.SetBlendMode(6, 2);
+                    gPS2GraphicsMan.SetBlendMode(6, 2);
                     world->AddDMA(packet, end, 0);
-                    D_002913B0.SetBlendMode(7, 2);
+                    gPS2GraphicsMan.SetBlendMode(7, 2);
                     int second = entry->Flag + 2;
                     for (j = 0; j < numHits; j++) {
                         packet = vifPtr;
@@ -720,7 +720,7 @@ void cPS2BezierMan::drawQueued()
                         end = p;
                         vifPtr = p + 2;
                         if (mQueued[hits[j]].Index != lightMap) {
-                            D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
+                            gPS2GraphicsMan.SetTexture(mQueued[hits[j]].Index, 2);
                             lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                         }
                         world->AddDMA(packet, end, 1);
@@ -739,12 +739,12 @@ void cPS2BezierMan::drawQueued()
     }
     tPatchList* list = &mLists[3];
     if (list->NumPatches) {
-        D_002913B0.SetVu1Program(list->Command, 0);
+        gPS2GraphicsMan.SetVu1Program(list->Command, 0);
         previous = 0;
         for (entry = list->Patches; entry; entry = entry->Next) {
             numHits = 0;
             for (j = 0; j < mNumQueued; j++) {
-                if (D_002913B0.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
+                if (gPS2GraphicsMan.ClipBoundBox(entry->Patch->m_fvMin, entry->Patch->m_fvMax,
                                              mQueued[j].First) != 1) {
                     hits[numHits++] = j;
                 }
@@ -752,11 +752,11 @@ void cPS2BezierMan::drawQueued()
             if (numHits > 0) {
                 int program = entry->Flag + 1;
                 if (entry->Cache != texture) {
-                    D_002913B0.SetTexture(entry->Cache, 1);
+                    gPS2GraphicsMan.SetTexture(entry->Cache, 1);
                     texture = entry->Cache;
                 }
                 if (entry->Cache2 != lightMap) {
-                    D_002913B0.SetTexture(entry->Cache2, 2);
+                    gPS2GraphicsMan.SetTexture(entry->Cache2, 2);
                     lightMap = entry->Cache2;
                 }
                 packet = vifPtr;
@@ -770,9 +770,9 @@ void cPS2BezierMan::drawQueued()
                 appendPatch(p, entry, list, program);
                 end = p;
                 vifPtr = p + 2;
-                D_002913B0.SetBlendMode(6, 2);
+                gPS2GraphicsMan.SetBlendMode(6, 2);
                 world->AddDMA(packet, end, 0);
-                D_002913B0.SetBlendMode(7, 2);
+                gPS2GraphicsMan.SetBlendMode(7, 2);
                 int second = entry->Flag + 2;
                 for (j = 0; j < numHits; j++) {
                     packet = vifPtr;
@@ -796,7 +796,7 @@ void cPS2BezierMan::drawQueued()
                     unsigned long* passEnd = p;
                     vifPtr = p + 2;
                     if (mQueued[hits[j]].Index != lightMap) {
-                        D_002913B0.SetTexture(mQueued[hits[j]].Index, 2);
+                        gPS2GraphicsMan.SetTexture(mQueued[hits[j]].Index, 2);
                         lightMap = static_cast<unsigned short>(mQueued[hits[j]].Index);
                     }
                     world->AddDMA(packet, passEnd, 1);
@@ -812,19 +812,19 @@ void cPS2BezierMan::drawQueued()
             }
         }
     }
-    D_002913B0.SetTextureClamp(0, 2);
-    D_002913B0.SetVu1Program(0, 0);
+    gPS2GraphicsMan.SetTextureClamp(0, 2);
+    gPS2GraphicsMan.SetVu1Program(0, 0);
 }
 #endif
 
 INCLUDE_ASM("render/ps2bezierman", _GLOBAL_$I$drawPatchesInView__FP11cCourseData);
 
-INCLUDE_ASM("render/ps2bezierman", bezierManSetPixelTest__14cUnknown295E90iif);
+INCLUDE_ASM("render/ps2bezierman", bezierManSetPixelTest__12cGraphicsManiif);
 #ifdef SKIP_ASM
 // This file's copy of the inline function that passes SetPixelTest on to the draw state.
-void cUnknown295E90::bezierManSetPixelTest(int value, int value2, float f)
+void cGraphicsMan::bezierManSetPixelTest(int value, int value2, float f)
 {
-    D_002913B0.SetPixelTest(value, value2, f, 1);
+    gPS2GraphicsMan.SetPixelTest(value, value2, f, 1);
 }
 #endif
 
@@ -842,8 +842,8 @@ INCLUDE_ASM("render/ps2bezierman", bezierManFreeBlock__FPv);
 // The same code as operator delete, once more: the block goes back to the pool it lies in.
 void bezierManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -856,8 +856,8 @@ INCLUDE_ASM("render/ps2bezierman", bezierManFreeArray__FPv);
 #ifdef SKIP_ASM
 void bezierManFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

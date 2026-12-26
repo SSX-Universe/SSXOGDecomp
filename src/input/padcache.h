@@ -23,6 +23,44 @@ enum tPadSetup {
 
 struct tPadDeviceState;
 
+// The bits of a pad's buttons. The names are those of the game's own table, kPadButtonNames (input/input.cpp), which the
+// button map files use; SHIFT and SHIFT2 are L1/R1 and L2/R2. UP to LEFT, a direction by either the d-pad or the left stick,
+// and SHOULDERS are descriptive names.
+enum ePadButton {
+    PAD_DPAD_UP = 0x1,
+    PAD_DPAD_DOWN = 0x2,
+    PAD_DPAD_RIGHT = 0x4,
+    PAD_DPAD_LEFT = 0x8,
+    PAD_SQUARE = 0x10,
+    PAD_TRIANGLE = 0x20,
+    PAD_CIRCLE = 0x40,
+    PAD_START = 0x80,
+    PAD_SELECT = 0x100,
+    PAD_LSHIFT = 0x200,
+    PAD_RSHIFT = 0x400,
+    PAD_X = 0x800,
+    PAD_LSHIFT2 = 0x1000,
+    PAD_RSHIFT2 = 0x2000,
+    PAD_LJOY = 0x4000,
+    PAD_RJOY = 0x8000,
+    PAD_LJOY_UP = 0x20000,
+    PAD_LJOY_DOWN = 0x40000,
+    PAD_LJOY_RIGHT = 0x80000,
+    PAD_LJOY_LEFT = 0x100000,
+    PAD_RJOY_UP = 0x200000,
+    PAD_RJOY_DOWN = 0x400000,
+    PAD_RJOY_RIGHT = 0x800000,
+    PAD_RJOY_LEFT = 0x1000000,
+    PAD_UP = PAD_DPAD_UP | PAD_LJOY_UP,
+    PAD_DOWN = PAD_DPAD_DOWN | PAD_LJOY_DOWN,
+    PAD_RIGHT = PAD_DPAD_RIGHT | PAD_LJOY_RIGHT,
+    PAD_LEFT = PAD_DPAD_LEFT | PAD_LJOY_LEFT,
+    PAD_SHOULDERS = PAD_LSHIFT | PAD_RSHIFT | PAD_LSHIFT2 | PAD_RSHIFT2,
+};
+
+// PAD_NONE is no button at all: a control that has none (descriptive names, both).
+enum { PAD_NONE = -1 };
+
 // A pad as the menu system reads it. The vtable pointer sits at 0x38 (GCC 2.x layout). Virtuals are in the order
 // of the retail vtable; slots 8-10 are pure here and filled in by cPS2Device (cPS2Device::GetInputBufferSize,
 // ::Read, ::ConvertToBxFormat in the upstream names). Only the members used by decompiled code are declared.
@@ -40,39 +78,22 @@ public:
     virtual void Read(void* buffer) = 0;
     virtual void ConvertToBxFormat(void* buffer) = 0;
 
-    void func_0017A958();
-    void updateKey(); // this game
-    void func_0017AA98(int value);
-    void func_0017AAA0();
-    void clearPressed(); // this game
-    void func_0017AAB8(int mask);
-    void clearPressedButtons(int mask); // this game
-    void func_0017AAD0();
-    void clearKey(); // this game
-    int func_0017AAD8();
-    int getKey(); // this game
-    float func_0017AAE0();
-    float getRightStickY(); // this game
-    float func_0017AAE8();
-    float getRightStickX(); // this game
-    float func_0017AAF0();
-    float getLeftStickY(); // this game
-    float func_0017AAF8();
-    float getLeftStickX(); // this game
-    float func_0017AB00();
-    float getDirectionY(); // this game
-    float func_0017AB08();
-    float getDirectionX(); // this game
-    int func_0017AB10();
-    int getReleased(); // this game
-    int func_0017AB28();
-    int getPressed(); // this game
-    int func_0017AB40();
-    int getHeld(); // this game
-    int func_0017AB48();
-    int isConnected(); // this game
-    int func_0017AB50();
-    int func_00182948(); // this game
+    void updateKey();
+    void clearPressed();
+    void clearPressedButtons(int mask);
+    void clearKey();
+    int getKey();
+    float getRightStickY();
+    float getRightStickX();
+    float getLeftStickY();
+    float getLeftStickX();
+    float getDirectionY();
+    float getDirectionX();
+    int getReleased();
+    int getPressed();
+    int getHeld();
+    int isConnected();
+    int func_00182948();
 
     // This game (checked by cMenuSys::isKey and getButtons only): the button mask is at 0x0C and the
     // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
@@ -160,16 +181,13 @@ class cPadCache {
 public:
     void init(); // SSX 3 name
     void purge();
-    void func_0017A658();
     void ReadPads();
-    void ReadPads(int read); // this game
+    void ReadPads(int read);
     int GetInputs();
     cPadDevice* GetPad(int pad);
     int findKey(int* pad);
-    int func_0017A898(int pad);
-    int getKey(int pad); // this game
-    void func_0017A8B0();
-    void clearAllVibrations(); // this game
+    int getKey(int pad);
+    void clearAllVibrations();
 
     /* 0x00 */ char* Buffer;
     /* 0x04 */ int InputSize; // bytes of one frame, summed over the pads

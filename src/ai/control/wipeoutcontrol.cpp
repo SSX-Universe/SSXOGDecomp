@@ -18,13 +18,13 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", update__15cWipeOutControlRC11tControlCm
 #ifdef SKIP_ASM
 void cWipeOutControl::update(const tControlCmd& cmd)
 {
-    float second = cmd.WipeOutCmd.getUnknown1();
-    float first = cmd.WipeOutCmd.getUnknown7();
+    float second = cmd.WipeoutCmd.getAirTurn();
+    float first = cmd.WipeoutCmd.getAirTilt();
     cWipeOutMotion& motion = *Handler;
     motion.cWipeoutMotionState::InputFlip = first;
     motion.cWipeoutMotionState::InputRoll = second;
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
-        IsResetFree = !cmd.CruiseCmd.Reset;
+    if (cmd.WipeoutCmd.Reset || SurfaceType == eST_Reset) {
+        IsResetFree = !cmd.WipeoutCmd.Reset;
         resetToPath(101.46069f);
     }
 }
@@ -41,16 +41,16 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", update__22cWipeOutRecoverControlRC11tCo
 #ifdef SKIP_ASM
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
-    int anim = Unknown6CF4->CurrentAnimID;
-    if (anim == 0x34 || anim == 0x50) {
-        setControlState(3);
+    int anim = RiderAnim->CurrentAnimID;
+    if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
+        setControlState(CS_Cruise);
         setMotionState(MS_Ground);
-    } else if (anim == 0x37) {
-        setControlState(5);
+    } else if (anim == kAID_R_FAKIECRUISE) {
+        setControlState(CS_FakieCruise);
         setMotionState(MS_Ground);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
-        IsResetFree = !cmd.CruiseCmd.Reset;
+    if (cmd.WipeoutCmd.Reset || SurfaceType == eST_Reset) {
+        IsResetFree = !cmd.WipeoutCmd.Reset;
         resetToPath(101.46069f);
     }
 }

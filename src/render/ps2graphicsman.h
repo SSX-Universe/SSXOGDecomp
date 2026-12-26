@@ -442,8 +442,8 @@ enum eVifBufState {
 
 // The PS2 graphics manager (SSX Tricky's and SSX 3's cPS2GraphicsMan). This game's has no virtual table and no base
 // class: the viewport and matrix stacks and the forwarding that are in Tricky's class are in a second object here
-// (cUnknown295E90, render/unknown295e90.h), which calls this one. There is one, D_002913B0, defined in
-// render/unknown295e90. Names are Tricky's for the members and methods that do the same job there.
+// (cGraphicsMan, render/graphicsman.h), which calls this one. There is one, gPS2GraphicsMan, defined in
+// render/graphicsman. Names are Tricky's for the members and methods that do the same job there.
 class cPS2GraphicsMan {
 public:
     // Project vertices into the Vertices array; positions of four or three floats, with or without colours (white
@@ -489,7 +489,7 @@ public:
     void QueueFlare(struct tLightRecord* light, float depth);
     void SetUpFlares(); // draws what QueueFlare queued
     void Purge(); // shuts the drawing down
-    // What render/unknown295e90's texture functions call; the names of the arguments are SSX 3's where known.
+    // What render/graphicsman's texture functions call; the names of the arguments are SSX 3's where known.
     int AddTexture(void* pixels, int width, int height, int mipmaps, int bits, const char* name, void* palette,
                       int one, int type);
     int AddLockedFrameTexture(int width, int height, int one);
@@ -730,7 +730,7 @@ public:
     /* 0x3CD0 */ tFlareSun FlareSuns[2][2];
     /* 0x4AD0 */ char* FlareReadBuffer;
 };
-extern cPS2GraphicsMan D_002913B0;
+extern cPS2GraphicsMan gPS2GraphicsMan; // descriptive name
 
 // Writes GS line primitives into a packet (SSX 3's class and names; size 0x10 here). RenderLineStrip calls its members
 // and retail emits them at the end of the file, so they are inlines defined after it.

@@ -31,10 +31,10 @@ struct tUnitEntry {
 };
 t4Vector getDownHill(const t4Vector& v, const t4Vector& fallback);
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
-// Descriptive name: whether a rail or a wall isn't what the rider touched.
+// Descriptive name: whether a rider can land on the surface.
 static inline bool isLandable(int surface)
 {
-    return surface != 6 && surface != 9 && surface != 10;
+    return surface != 6 && surface != eST_Rock_Surface && surface != eST_Rock_WipeOut;
 }
 float fSin(float angle); // the sine
 float fCos(float angle); // the cosine
@@ -99,13 +99,13 @@ INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
 void cBoarder::leaveGround()
 {
     setMotionState(MS_Air);
-    if (ControlState == 0xA) {
+    if (ControlState == CS_Jump) {
         applyJumpPop(0.0f);
         releaseJump();
     } else {
         LaunchAmount = Crouch.X;
         applyJumpPop(0.0f);
-        setControlState(0xD);
+        setControlState(CS_NaturalAir);
     }
 }
 #endif
@@ -121,8 +121,8 @@ void cBoarder::applyJumpPop(float minimum)
     float held = LaunchAmount - Crouch.X;
     float pop = held < 0.0f ? 0.0f : held;
     pop *= pop * strength;
-    if (Unknown160 < 993.4801f) {
-        pop *= Unknown160 * 0.88093346f + 24.678448f;
+    if (Speed < 993.4801f) {
+        pop *= Speed * 0.88093346f + 24.678448f;
     } else {
         pop *= 899.86835f;
     }
@@ -149,10 +149,10 @@ void cBoarder::applyJumpPop(float minimum)
             isPipe = 1;
             float rest = 1.0f - blend;
             t4Vector normal = !(rest * GroundNormal + blend * slip);
-            Velocity = (rest * Velocity + (blend * Unknown160) * slip) * 0.5f + normal * pop;
+            Velocity = (rest * Velocity + (blend * Speed) * slip) * 0.5f + normal * pop;
         }
     }
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
     ASSERT(isPipe >= 0);
     flagEventBoostPowerUp(getScoring()->evTakeoff(IsRidingFakie != reinterpret_cast<const tUnitEntry*>(Entry)->Unknown28,
                                               RailslideMode, isPipe, 0));
@@ -263,11 +263,11 @@ INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
-    if (Unknown6CF4->CurrentAnimID == 0x50 || MotionState == 3 || ControlState == 0xB ||
-        ControlState == 2 || ControlState == 0x14 || ControlState == 0x15 || ControlState == 4 || ControlState == 5) {
+    if (RiderAnim->CurrentAnimID == kAID_J_2GO || MotionState == 3 || ControlState == CS_LandHard ||
+        ControlState == CS_Bump || ControlState == CS_Wipeout || ControlState == CS_WipeoutRecover || ControlState == CS_ChangeFakie || ControlState == CS_FakieCruise) {
         LeanOffset.RateSlide(0.0f, 66.666664f);
     } else {
-        float speed = Unknown160 * 0.6944444f;
+        float speed = Speed * 0.6944444f;
         float target = Lean.X * -60.0f;
         if (speed < 1.0f) {
             target *= speed;
@@ -320,10 +320,10 @@ void cBoarder::updateSkeleton()
         setOffset(RiderMatrix, getMatrixPosition(RiderMatrix) + where - turned);
     }
 
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     if (player) {
-        if (!(ControlState == 1 && player->CurrentAnimID) && player->CurrentAnimID != 0xD1 && player->CurrentAnimID != 0xEB &&
-            ControlState != 6) {
+        if (!(ControlState == CS_Void && player->CurrentAnimID) && player->CurrentAnimID != kAID_T_EXPERIMENT && player->CurrentAnimID != kAID_TW_EXPERIMENT &&
+            ControlState != CS_FinishLine) {
             if (MotionState == 2 || MotionState == 4) {
                 place += DampGroundNormal * KneeOffset * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
             }
@@ -460,8 +460,8 @@ INCLUDE_ASM("ai/boarderground", checkLanding__8cBoarderRC8t4VectorRfT2);
 // Whether the rider lands on his feet; gives how far the board is off the snow's direction and off its way up.
 bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
 {
-    cRiderAnim* player = Unknown6CF4;
-    if (isClipType(player->CurrentAnimID, 0x10) || isClipType(player->CurrentAnimID, 0xF)) {
+    cRiderAnim* player = RiderAnim;
+    if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak) || isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         if (!player->isCurrentAnimEventSet(1)) {
             return false;
         }
@@ -469,12 +469,12 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     if (!isLandable(SurfaceType)) {
         return false;
     }
-    if (SurfaceType == 0) {
+    if (SurfaceType == eST_Reset) {
         return false;
     }
     int control = ControlState;
-    setControlState(1);
-    t4Vector direction = Velocity * (1.0f / Unknown160);
+    setControlState(CS_Void);
+    t4Vector direction = Velocity * (1.0f / Speed);
     direction = !(direction - (direction * Up) * Up);
     angle = EA::Math::fACos(bracket(-0.9999999f, Forward * direction, 0.9999999f));
     turn = -EA::Math::fATan2(Forward * normal, Up * normal);
@@ -511,9 +511,9 @@ static inline void turnAround(cBoarder* rider, float angle)
 void cBoarder::endRailslide()
 {
     if (RailslideMode) {
-        Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        if (static_cast<unsigned int>(Unknown6CF4->CurrentAnimID - 0xAA) < 2) {
-            Unknown6CF4->changeHeadingOffset(-3.1415927f);
+        RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+        if (static_cast<unsigned int>(RiderAnim->CurrentAnimID - kAID_RSJ_BS_TOFLIPFWD) < 2) {
+            RiderAnim->changeHeadingOffset(-3.1415927f);
             turnAround(this, 3.1415927f);
         }
     }

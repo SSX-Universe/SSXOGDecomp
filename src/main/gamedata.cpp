@@ -43,8 +43,8 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 #include "bxassert.h"
 #include "ui/overlaycolours.h"
 
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
 extern tRiderDef gRiderRecords[];
 extern tBoardDef kBoardDefs[];
@@ -56,12 +56,12 @@ cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id);
+    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return LOCALE_getstr(static_cast<cUnknownTextTable*>(app->TextTable), id);
+    return LOCALE_getstr(static_cast<cTextTable*>(app->TextTable), id);
 }
 
 #endif
@@ -101,9 +101,9 @@ void cGameData::init()
 {
     resetOptions();
     initStatPoints();
-    Unknown1670 = 1;
-    Unknown166C = 2;
-    Unknown1668 = 0;
+    NextModule = 1;
+    EventKind = 2;
+    ReplayPad = 0;
 }
 #endif
 
@@ -111,214 +111,214 @@ INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::shuffleTips()
 {
-    gTips[0].Text = getTextOf(&D_002852F8, 0x1EB);
+    gTips[0].Text = getTextOf(&gApplication, 0x1EB);
     gTips[0].Mask = 0x71;
     gTips[0].Order = BXrand();
-    gTips[1].Text = getTextOf(&D_002852F8, 0x1FB);
+    gTips[1].Text = getTextOf(&gApplication, 0x1FB);
     gTips[1].Mask = 0x71;
     gTips[1].Order = BXrand();
-    gTips[2].Text = getTextOf(&D_002852F8, 0x202);
+    gTips[2].Text = getTextOf(&gApplication, 0x202);
     gTips[2].Mask = 0x71;
     gTips[2].Order = BXrand();
-    gTips[3].Text = getTextOf(&D_002852F8, 0x1F6);
+    gTips[3].Text = getTextOf(&gApplication, 0x1F6);
     gTips[3].Mask = 0x71;
     gTips[3].Order = BXrand();
-    gTips[4].Text = getTextOf(&D_002852F8, 0x1FF);
+    gTips[4].Text = getTextOf(&gApplication, 0x1FF);
     gTips[4].Mask = 0x71;
     gTips[4].Order = BXrand();
-    gTips[5].Text = getTextOf(&D_002852F8, 0x206);
+    gTips[5].Text = getTextOf(&gApplication, 0x206);
     gTips[5].Mask = 0x71;
     gTips[5].Order = BXrand();
-    gTips[6].Text = getTextOf(&D_002852F8, 0x207);
+    gTips[6].Text = getTextOf(&gApplication, 0x207);
     gTips[6].Mask = 0x71;
     gTips[6].Order = BXrand();
-    gTips[7].Text = getTextOf(&D_002852F8, 0x208);
+    gTips[7].Text = getTextOf(&gApplication, 0x208);
     gTips[7].Mask = 0x71;
     gTips[7].Order = BXrand();
-    gTips[8].Text = getTextOf(&D_002852F8, 0x209);
+    gTips[8].Text = getTextOf(&gApplication, 0x209);
     gTips[8].Mask = 0x71;
     gTips[8].Order = BXrand();
-    gTips[9].Text = getTextOf(&D_002852F8, 0x20A);
+    gTips[9].Text = getTextOf(&gApplication, 0x20A);
     gTips[9].Mask = 0x71;
     gTips[9].Order = BXrand();
-    gTips[10].Text = getTextOf(&D_002852F8, 0x20B);
+    gTips[10].Text = getTextOf(&gApplication, 0x20B);
     gTips[10].Mask = 0x71;
     gTips[10].Order = BXrand();
-    gTips[11].Text = getTextOf(&D_002852F8, 0x20C);
+    gTips[11].Text = getTextOf(&gApplication, 0x20C);
     gTips[11].Mask = 0x71;
     gTips[11].Order = BXrand();
-    gTips[12].Text = getTextOf(&D_002852F8, 0x20D);
+    gTips[12].Text = getTextOf(&gApplication, 0x20D);
     gTips[12].Mask = 0x71;
     gTips[12].Order = BXrand();
-    gTips[13].Text = getTextOf(&D_002852F8, 0x20E);
+    gTips[13].Text = getTextOf(&gApplication, 0x20E);
     gTips[13].Mask = 0x71;
     gTips[13].Order = BXrand();
-    gTips[14].Text = getTextOf(&D_002852F8, 0x20F);
+    gTips[14].Text = getTextOf(&gApplication, 0x20F);
     gTips[14].Mask = 0x71;
     gTips[14].Order = BXrand();
-    gTips[15].Text = getTextOf(&D_002852F8, 0x210);
+    gTips[15].Text = getTextOf(&gApplication, 0x210);
     gTips[15].Mask = 0x71;
     gTips[15].Order = BXrand();
-    gTips[16].Text = getTextOf(&D_002852F8, 0x211);
+    gTips[16].Text = getTextOf(&gApplication, 0x211);
     gTips[16].Mask = 0x71;
     gTips[16].Order = BXrand();
-    gTips[17].Text = getTextOf(&D_002852F8, 0x212);
+    gTips[17].Text = getTextOf(&gApplication, 0x212);
     gTips[17].Mask = 0x71;
     gTips[17].Order = BXrand();
-    gTips[18].Text = getTextOf(&D_002852F8, 0x213);
+    gTips[18].Text = getTextOf(&gApplication, 0x213);
     gTips[18].Mask = 0x71;
     gTips[18].Order = BXrand();
-    gTips[19].Text = getTextOf(&D_002852F8, 0x214);
+    gTips[19].Text = getTextOf(&gApplication, 0x214);
     gTips[19].Mask = 0x71;
     gTips[19].Order = BXrand();
-    gTips[20].Text = getTextOf(&D_002852F8, 0x215);
+    gTips[20].Text = getTextOf(&gApplication, 0x215);
     gTips[20].Mask = 0x71;
     gTips[20].Order = BXrand();
-    gTips[21].Text = getTextOf(&D_002852F8, 0x216);
+    gTips[21].Text = getTextOf(&gApplication, 0x216);
     gTips[21].Mask = 0x71;
     gTips[21].Order = BXrand();
-    gTips[22].Text = getTextOf(&D_002852F8, 0x205);
+    gTips[22].Text = getTextOf(&gApplication, 0x205);
     gTips[22].Mask = 0x71;
     gTips[22].Order = BXrand();
-    gTips[23].Text = getTextOf(&D_002852F8, 0x1FD);
+    gTips[23].Text = getTextOf(&gApplication, 0x1FD);
     gTips[23].Mask = 0x71;
     gTips[23].Order = BXrand();
-    gTips[24].Text = getTextOf(&D_002852F8, 0x1FC);
+    gTips[24].Text = getTextOf(&gApplication, 0x1FC);
     gTips[24].Mask = 0x71;
     gTips[24].Order = BXrand();
-    gTips[25].Text = getTextOf(&D_002852F8, 0x1FA);
+    gTips[25].Text = getTextOf(&gApplication, 0x1FA);
     gTips[25].Mask = 0x71;
     gTips[25].Order = BXrand();
-    gTips[26].Text = getTextOf(&D_002852F8, 0x1F8);
+    gTips[26].Text = getTextOf(&gApplication, 0x1F8);
     gTips[26].Mask = 0x71;
     gTips[26].Order = BXrand();
-    gTips[27].Text = getTextOf(&D_002852F8, 0x217);
+    gTips[27].Text = getTextOf(&gApplication, 0x217);
     gTips[27].Mask = 0x21;
     gTips[27].Order = BXrand();
-    gTips[28].Text = getTextOf(&D_002852F8, 0x1E8);
+    gTips[28].Text = getTextOf(&gApplication, 0x1E8);
     gTips[28].Mask = 0x21;
     gTips[28].Order = BXrand();
-    gTips[29].Text = getTextOf(&D_002852F8, 0x21F);
+    gTips[29].Text = getTextOf(&gApplication, 0x21F);
     gTips[29].Mask = 0x72;
     gTips[29].Order = BXrand();
-    gTips[30].Text = getTextOf(&D_002852F8, 0x1F5);
+    gTips[30].Text = getTextOf(&gApplication, 0x1F5);
     gTips[30].Mask = 0x72;
     gTips[30].Order = BXrand();
-    gTips[31].Text = getTextOf(&D_002852F8, 0x1F7);
+    gTips[31].Text = getTextOf(&gApplication, 0x1F7);
     gTips[31].Mask = 0x72;
     gTips[31].Order = BXrand();
-    gTips[32].Text = getTextOf(&D_002852F8, 0x218);
+    gTips[32].Text = getTextOf(&gApplication, 0x218);
     gTips[32].Mask = 0x72;
     gTips[32].Order = BXrand();
-    gTips[33].Text = getTextOf(&D_002852F8, 0x21A);
+    gTips[33].Text = getTextOf(&gApplication, 0x21A);
     gTips[33].Mask = 0x72;
     gTips[33].Order = BXrand();
-    gTips[34].Text = getTextOf(&D_002852F8, 0x21B);
+    gTips[34].Text = getTextOf(&gApplication, 0x21B);
     gTips[34].Mask = 0x72;
     gTips[34].Order = BXrand();
-    gTips[35].Text = getTextOf(&D_002852F8, 0x21C);
+    gTips[35].Text = getTextOf(&gApplication, 0x21C);
     gTips[35].Mask = 0x72;
     gTips[35].Order = BXrand();
-    gTips[36].Text = getTextOf(&D_002852F8, 0x21D);
+    gTips[36].Text = getTextOf(&gApplication, 0x21D);
     gTips[36].Mask = 0x72;
     gTips[36].Order = BXrand();
-    gTips[37].Text = getTextOf(&D_002852F8, 0x21E);
+    gTips[37].Text = getTextOf(&gApplication, 0x21E);
     gTips[37].Mask = 0x72;
     gTips[37].Order = BXrand();
-    gTips[38].Text = getTextOf(&D_002852F8, 0x220);
+    gTips[38].Text = getTextOf(&gApplication, 0x220);
     gTips[38].Mask = 0x22;
     gTips[38].Order = BXrand();
-    gTips[39].Text = getTextOf(&D_002852F8, 0x200);
+    gTips[39].Text = getTextOf(&gApplication, 0x200);
     gTips[39].Mask = 0x22;
     gTips[39].Order = BXrand();
-    gTips[40].Text = getTextOf(&D_002852F8, 0x203);
+    gTips[40].Text = getTextOf(&gApplication, 0x203);
     gTips[40].Mask = 0x22;
     gTips[40].Order = BXrand();
-    gTips[41].Text = getTextOf(&D_002852F8, 0x1F9);
+    gTips[41].Text = getTextOf(&gApplication, 0x1F9);
     gTips[41].Mask = 0x74;
     gTips[41].Order = BXrand();
-    gTips[42].Text = getTextOf(&D_002852F8, 0x1FE);
+    gTips[42].Text = getTextOf(&gApplication, 0x1FE);
     gTips[42].Mask = 0x74;
     gTips[42].Order = BXrand();
-    gTips[43].Text = getTextOf(&D_002852F8, 0x201);
+    gTips[43].Text = getTextOf(&gApplication, 0x201);
     gTips[43].Mask = 0x74;
     gTips[43].Order = BXrand();
-    gTips[44].Text = getTextOf(&D_002852F8, 0x204);
+    gTips[44].Text = getTextOf(&gApplication, 0x204);
     gTips[44].Mask = 0x74;
     gTips[44].Order = BXrand();
-    gTips[45].Text = getTextOf(&D_002852F8, 0x221);
+    gTips[45].Text = getTextOf(&gApplication, 0x221);
     gTips[45].Mask = 0x74;
     gTips[45].Order = BXrand();
-    gTips[46].Text = getTextOf(&D_002852F8, 0x222);
+    gTips[46].Text = getTextOf(&gApplication, 0x222);
     gTips[46].Mask = 0x74;
     gTips[46].Order = BXrand();
-    gTips[47].Text = getTextOf(&D_002852F8, 0x223);
+    gTips[47].Text = getTextOf(&gApplication, 0x223);
     gTips[47].Mask = 0x74;
     gTips[47].Order = BXrand();
-    gTips[48].Text = getTextOf(&D_002852F8, 0x224);
+    gTips[48].Text = getTextOf(&gApplication, 0x224);
     gTips[48].Mask = 0x74;
     gTips[48].Order = BXrand();
-    gTips[49].Text = getTextOf(&D_002852F8, 0x225);
+    gTips[49].Text = getTextOf(&gApplication, 0x225);
     gTips[49].Mask = 0x74;
     gTips[49].Order = BXrand();
-    gTips[50].Text = getTextOf(&D_002852F8, 0x226);
+    gTips[50].Text = getTextOf(&gApplication, 0x226);
     gTips[50].Mask = 0x74;
     gTips[50].Order = BXrand();
-    gTips[51].Text = getTextOf(&D_002852F8, 0x227);
+    gTips[51].Text = getTextOf(&gApplication, 0x227);
     gTips[51].Mask = 0x74;
     gTips[51].Order = BXrand();
-    gTips[52].Text = getTextOf(&D_002852F8, 0x228);
+    gTips[52].Text = getTextOf(&gApplication, 0x228);
     gTips[52].Mask = 0x74;
     gTips[52].Order = BXrand();
-    gTips[53].Text = getTextOf(&D_002852F8, 0x229);
+    gTips[53].Text = getTextOf(&gApplication, 0x229);
     gTips[53].Mask = 0x74;
     gTips[53].Order = BXrand();
-    gTips[54].Text = getTextOf(&D_002852F8, 0x22A);
+    gTips[54].Text = getTextOf(&gApplication, 0x22A);
     gTips[54].Mask = 0x74;
     gTips[54].Order = BXrand();
-    gTips[55].Text = getTextOf(&D_002852F8, 0x22B);
+    gTips[55].Text = getTextOf(&gApplication, 0x22B);
     gTips[55].Mask = 0x74;
     gTips[55].Order = BXrand();
-    gTips[56].Text = getTextOf(&D_002852F8, 0x22C);
+    gTips[56].Text = getTextOf(&gApplication, 0x22C);
     gTips[56].Mask = 0x74;
     gTips[56].Order = BXrand();
-    gTips[57].Text = getTextOf(&D_002852F8, 0x22D);
+    gTips[57].Text = getTextOf(&gApplication, 0x22D);
     gTips[57].Mask = 0x74;
     gTips[57].Order = BXrand();
-    gTips[58].Text = getTextOf(&D_002852F8, 0x22E);
+    gTips[58].Text = getTextOf(&gApplication, 0x22E);
     gTips[58].Mask = 0x74;
     gTips[58].Order = BXrand();
-    gTips[59].Text = getTextOf(&D_002852F8, 0x22F);
+    gTips[59].Text = getTextOf(&gApplication, 0x22F);
     gTips[59].Mask = 0x74;
     gTips[59].Order = BXrand();
-    gTips[60].Text = getTextOf(&D_002852F8, 0x1EC);
+    gTips[60].Text = getTextOf(&gApplication, 0x1EC);
     gTips[60].Mask = 0x74;
     gTips[60].Order = BXrand();
-    gTips[61].Text = getTextOf(&D_002852F8, 0x1ED);
+    gTips[61].Text = getTextOf(&gApplication, 0x1ED);
     gTips[61].Mask = 0x74;
     gTips[61].Order = BXrand();
-    gTips[62].Text = getTextOf(&D_002852F8, 0x1EE);
+    gTips[62].Text = getTextOf(&gApplication, 0x1EE);
     gTips[62].Mask = 0x74;
     gTips[62].Order = BXrand();
-    gTips[63].Text = getTextOf(&D_002852F8, 0x1EF);
+    gTips[63].Text = getTextOf(&gApplication, 0x1EF);
     gTips[63].Mask = 0x74;
     gTips[63].Order = BXrand();
-    gTips[64].Text = getTextOf(&D_002852F8, 0x1F0);
+    gTips[64].Text = getTextOf(&gApplication, 0x1F0);
     gTips[64].Mask = 0x74;
     gTips[64].Order = BXrand();
-    gTips[65].Text = getTextOf(&D_002852F8, 0x1F1);
+    gTips[65].Text = getTextOf(&gApplication, 0x1F1);
     gTips[65].Mask = 0x74;
     gTips[65].Order = BXrand();
-    gTips[66].Text = getTextOf(&D_002852F8, 0x1F2);
+    gTips[66].Text = getTextOf(&gApplication, 0x1F2);
     gTips[66].Mask = 0x74;
     gTips[66].Order = BXrand();
-    gTips[67].Text = getTextOf(&D_002852F8, 0x219);
+    gTips[67].Text = getTextOf(&gApplication, 0x219);
     gTips[67].Mask = 0x74;
     gTips[67].Order = BXrand();
-    gTips[68].Text = getTextOf(&D_002852F8, 0x1F3);
+    gTips[68].Text = getTextOf(&gApplication, 0x1F3);
     gTips[68].Mask = 0x14;
     gTips[68].Order = BXrand();
-    gTips[69].Text = getTextOf(&D_002852F8, 0x1F4);
+    gTips[69].Text = getTextOf(&gApplication, 0x1F4);
     gTips[69].Mask = 0x44;
     gTips[69].Order = BXrand();
     int* order = &gTips[69].Order;
@@ -380,14 +380,14 @@ INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
-    Unknown1670 = 2;
+    NextModule = 2;
     if (Roster.Mode == 4 || Roster.Mode == 5) {
         int i = 0;
         do {
             if (Slots[i].Index >= 0) {
                 ASSERT(Slots[i].Career);
                 if (Slots[i].Career->Unknown00 > 0) {
-                    Unknown1670 = 8;
+                    NextModule = 8;
                     initStatPoints();
                     break;
                 }
@@ -429,20 +429,20 @@ INCLUDE_ASM("main/gamedata", takeSoundOptions__9cGameData);
 int cGameData::takeSoundOptions()
 {
     tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
-    if (audio->Volume[0] != Unknown0714) {
-        Unknown0714 = audio->Volume[0];
+    if (audio->Volume[0] != MasterVolume) {
+        MasterVolume = audio->Volume[0];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[1] != Unknown0718) {
-        Unknown0718 = audio->Volume[1];
+    if (audio->Volume[1] != MusicVolume) {
+        MusicVolume = audio->Volume[1];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[2] != Unknown071C) {
-        Unknown071C = audio->Volume[2];
+    if (audio->Volume[2] != SpeechVolume) {
+        SpeechVolume = audio->Volume[2];
         HasUnsavedChanges = 1;
     }
-    if (audio->Volume[3] != Unknown0724) {
-        Unknown0724 = audio->Volume[3];
+    if (audio->Volume[3] != SFXVolume) {
+        SFXVolume = audio->Volume[3];
         HasUnsavedChanges = 1;
     }
     return HasUnsavedChanges;
@@ -453,10 +453,10 @@ INCLUDE_ASM("main/gamedata", applyOptions__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::applyOptions()
 {
-    gpBXAudio->SetMasterVolume(Unknown0714);
-    gpBXAudio->SetMusicVolume(Unknown0718);
-    gpBXAudio->SetSpeechVolume(Unknown071C);
-    gpBXAudio->SetSpeechAmount(Unknown0724);
+    gpBXAudio->SetMasterVolume(MasterVolume);
+    gpBXAudio->SetMusicVolume(MusicVolume);
+    gpBXAudio->SetSpeechVolume(SpeechVolume);
+    gpBXAudio->SetSFXVolume(SFXVolume);
     HasUnsavedChanges = 0;
     initStatPoints();
 }
@@ -467,21 +467,21 @@ INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 void cGameData::resetOptions()
 {
     MEM_fill(&Unknown0004, 0, 0x1274);
-    Unknown072C = 0;
-    Unknown0730 = 1;
-    Unknown0734 = 1;
-    Unknown0738 = 1;
-    Unknown073C = 0;
-    Unknown0740 = 0;
+    IsMono = 0;
+    Vibration1 = 1;
+    Vibration2 = 1;
+    IsMetric = 1;
+    Widescreen = 0;
+    SplitHorizontal = 0;
     Unknown0754 = 0;
     Unknown0758 = 0;
-    Unknown075C = 1;
+    AutoLoad = 1;
     Unknown0760 = 0;
-    Unknown0764 = 0.5f;
-    Unknown0768 = 6;
-    Unknown076C = 0;
+    Brightness = 0.5f;
+    MaxBoarders = 6;
+    AdvancedReplay = 0;
     for (int i = 0; i < 4; i++) {
-        Unknown0744[i] = 0;
+        PadConfigs[i] = 0;
         sprintf(Names[i], "PLAYER%d", i + 1);
     }
     for (int j = 0; j < 4; j++) {
@@ -700,9 +700,9 @@ void cGameData::resetOptions()
     strcpy(Courses[9].A.Entries[4].Name, "NEOPOLITN");
     strcpy(Courses[9].B.Entries[4].Name, "NEOPOLITN");
     Unknown0004 = 0x421;
-    Unknown0008 = 0x9A;
-    Unknown195C = 0;
-    Unknown1670 = 2;
+    OpenRiders = 0x9A;
+    ReplayBuffer = 0;
+    NextModule = 2;
     takeSoundOptions();
     applyOptions();
     Roster.Unknown28C = 0;
@@ -763,10 +763,10 @@ const unsigned short* cGameData::getPlaceText(int place)
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00154078);
+INCLUDE_ASM("main/gamedata", getCircuitRound);
 #ifdef SKIP_ASM
 // 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
-extern "C" int func_00154078(cGameData* table)
+extern "C" int getCircuitRound(cGameData* table)
 {
     int heat = static_cast<unsigned short>(table->Roster.Unknown284);
     if (heat < 4) return 1;
@@ -790,7 +790,7 @@ void cGameData::setupSlot(int player, int rider)
     Slots[index].Career = &Careers[rider];
     Slots[index].Index = player;
     Slots[index].Name = Names[index];
-    Slots[index].Unknown04 = Unknown0744[player];
+    Slots[index].Unknown04 = PadConfigs[player];
     Slots[index].Unknown10[0] = 0;
     Slots[index].Unknown10[1] = 0;
     Circuit.init(&Slots[index]);
@@ -847,7 +847,7 @@ INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 void cGameData::setupRoster()
 {
     if (Roster.Track == 10) {
-        Roster.Mode = kGameMode6;
+        Roster.Mode = kGameModeLesson;
     }
     setupEvent();
     int i;
@@ -872,12 +872,12 @@ INCLUDE_ASM("main/gamedata", chooseNextScreen__9cGameData);
 void cGameData::chooseNextScreen()
 {
     if (Roster.Mode == 4 || Roster.Mode == 5) {
-        Unknown1670 = Circuit.nextRace();
+        NextModule = Circuit.nextRace();
     } else {
         if (Roster.Mode == 6) {
-            Roster.Mode = kGameMode4;
+            Roster.Mode = kGameModeCircuitRace;
         }
-        Unknown1670 = 2;
+        NextModule = 2;
     }
     initStatPoints();
 }
@@ -890,7 +890,7 @@ int cGameData::isRiderOpen(int bit)
     if (gCheatUnlockAll) {
         return 1;
     }
-    return (Unknown0008 >> bit) & 1;
+    return (OpenRiders >> bit) & 1;
 }
 #endif
 
@@ -1086,12 +1086,12 @@ struct tRiderDoneSet {
     /* 0x0C */ int Unknown0C[2];
 };
 
-extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of D_00284128 is theirs
+extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 struct tUnknown284128 {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Unknown4;
 };
-extern tUnknown284128 D_00284128[];
+extern tUnknown284128 gTrickBookNames[];
 
 static inline bool isClear(const int* set, int bit)
 {
@@ -1108,7 +1108,7 @@ extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
     ASSERT(set);
     int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < (group + 1) * 50; i++) {
-        if (D_00284128[i].Unknown4 == id) {
+        if (gTrickBookNames[i].Unknown4 == id) {
             int bit = i % 50;
             if (isClear(set->Unknown0C, bit) && isClear(set->Unknown04, bit)) {
                 return 0;
@@ -1641,7 +1641,7 @@ extern tNewRecord gNewRecords[5];
         int slot = findSlot(rider);                                 \
         libc__strcpy_newlib_((entry).Name, getPlayerName(rider));   \
         (entry).Unknown0C = (stat);                                 \
-        (entry).Unknown10 = Slots[slot].Record->Rider;              \
+        (entry).Rider = Slots[slot].Record->Rider;              \
         tCourseEntry* added = addEntry(table, value, &(entry));     \
         if (added) {                                                \
             gNewRecords[count].Index = (rider);                     \
@@ -1659,7 +1659,7 @@ void cGameData::endRace()
     if (getMode() == 3 || getMode() == 5) {
         for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
-                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
+                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x348) <= 0) {
                     clearNew(Roster.Players[i].Rider);
                 }
             }
@@ -1803,7 +1803,7 @@ void cGameData::func_00156388()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             Roster.NumPlayers = 1;
             break;
@@ -1818,12 +1818,12 @@ void cGameData::setupLesson()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             break;
         }
     }
-    switch (D_002852F8.Language) {
+    switch (gApplication.Language) {
     case 1:
     default:
         setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
@@ -1869,8 +1869,8 @@ void cGameData::setupComputers()
     int order[24];
     int keys[24];
 
-    Roster.NumPlayers = Unknown0768;
-    ASSERT(Unknown0768 >= 1 && Unknown0768 <= 6);
+    Roster.NumPlayers = MaxBoarders;
+    ASSERT(MaxBoarders >= 1 && MaxBoarders <= 6);
     int i;
     for (i = 0; i < 24; i++) {
         order[i] = i;
@@ -1916,7 +1916,7 @@ void cGameData::setupRace()
             }
             used |= 1 << Slots[i].Record->Rider;
             career = Slots[i].Career;
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Outfit = saved;
@@ -1960,7 +1960,7 @@ void cGameData::setupVersus()
                     }
                 }
             }
-            Slots[i].Unknown04 = Unknown0744[Slots[i].Index];
+            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             Slots[i].Record->Outfit = saved;
             count++;
@@ -2042,8 +2042,8 @@ INCLUDE_ASM("main/gamedata", allocReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::allocReplayFile()
 {
-    ASSERT(Unknown195C == 0);
-    Unknown195C = static_cast<char*>(REAL__MEM_alloc("Replay load", 0x177000, 0x10));
+    ASSERT(ReplayBuffer == 0);
+    ReplayBuffer = static_cast<char*>(REAL__MEM_alloc("Replay load", 0x177000, 0x10));
 }
 #endif
 
@@ -2051,8 +2051,8 @@ INCLUDE_ASM("main/gamedata", freeReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::freeReplayFile()
 {
-    REAL__MEM_free(Unknown195C);
-    Unknown195C = 0;
+    REAL__MEM_free(ReplayBuffer);
+    ReplayBuffer = 0;
 }
 #endif
 
@@ -2061,7 +2061,7 @@ INCLUDE_ASM("main/gamedata", loadReplayRoster__9cGameData);
 void cGameData::loadReplayRoster()
 {
     int size;
-    MEM_copy(&Roster, Unknown195C, 0x290);
+    MEM_copy(&Roster, ReplayBuffer, 0x290);
     // Retail keeps a frame here (no tail call): an assignment to a dead local after the call gives it.
     size = 0x290;
 }
@@ -2071,9 +2071,9 @@ INCLUDE_ASM("main/gamedata", loadReplayFile__9cGameData);
 #ifdef SKIP_ASM
 void cGameData::loadReplayFile()
 {
-    if (Unknown195C != 0) {
-        char* data = Unknown195C + 0x290;
-        D_002852F8.getGame()->Replay->load(&data);
+    if (ReplayBuffer != 0) {
+        char* data = ReplayBuffer + 0x290;
+        gApplication.getGame()->Replay->load(&data);
         freeReplayFile();
     }
 }
@@ -2084,12 +2084,12 @@ INCLUDE_ASM("main/gamedata", resetPart__11tCoursePartii);
 void tCoursePart::resetPart(int lowest, int unknown)
 {
     Unknown78 = lowest;
-    Unknown7C = unknown;
+    IsTime = unknown;
     for (int i = 0; i < 5; i++) {
         Entries[i].Name[0] = 0;
         Entries[i].Value = 0;
         Entries[i].Unknown0C = 8;
-        Entries[i].Unknown10 = BXrand() & 7;
+        Entries[i].Rider = BXrand() & 7;
     }
 }
 #endif

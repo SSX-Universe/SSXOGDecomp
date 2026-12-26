@@ -467,8 +467,8 @@ INCLUDE_ASM("intersect/overlapman", overlapManFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void overlapManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -483,8 +483,8 @@ INCLUDE_ASM("intersect/overlapman", overlapManFreeArray__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void overlapManFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -112,7 +112,7 @@ enum tLanguage {
     kLanguageJapanese = 4
 };
 
-// The application (the object D_00337C58 points to): cAppMan plus the game's systems in SSX Tricky; in this
+// The application (the object gpApplication points to): cAppMan plus the game's systems in SSX Tricky; in this
 // game it has none of cAppMan (below). Only the members used by decompiled code are declared.
 class cApplication {
 public:
@@ -173,12 +173,12 @@ public:
     void InitLocale();
     void closeCourseArchive(); // closes the big file (main/game)
 
-    // This game's layout (the object is global, D_002852F8, 0x788 bytes). It has none of cAppMan's members and no
+    // This game's layout (the object is global, gApplication, 0x788 bytes). It has none of cAppMan's members and no
     // vtable pointer: the language is at 0x10 (util/menu reads it as D_00285308), the model name list at 0x14, the
     // big file's record at 0x64C and the running game at 0x6EC. The members keep SSX Tricky's names where they
     // have a counterpart there.
     /* 0x000 */ int Unknown000; // the vertical blank's interrupt handler
-    /* 0x004 */ void* TextTable; // the text table (a cUnknownTextTable)
+    /* 0x004 */ void* TextTable; // the text table (a cTextTable)
     /* 0x008 */ int TextTableSize;
     /* 0x00C */ const char* Unknown00C; // what Init is given
     /* 0x010 */ tLanguage Language; // the language
@@ -203,10 +203,10 @@ public:
 };
 
 // The application object: the one running (cAppMan's constructor stores its this).
-extern cApplication* D_00337C58;
+extern cApplication* gpApplication; // descriptive name
 // This game's application is a global object, and code reads its members directly (610 references to it, 487 more
 // to its game pointer, D_002859E4), where SSX Tricky's goes through the pointer above.
-extern cApplication D_002852F8;
+extern cApplication gApplication; // descriptive name
 
 // Record `index` (0x1C bytes each, from base + 8) of the application's member at 0x728 (unnamed); a
 // negative index gives a fixed default record.

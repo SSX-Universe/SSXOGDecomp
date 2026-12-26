@@ -11,7 +11,7 @@
 #include "render/bxps2tex.h"
 #include "render/lightman.h"
 #include "render/ps2intc.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
 
 extern "C" {
@@ -1041,7 +1041,7 @@ INCLUDE_ASM("render/ps2graphicsman", ShadowClearLockTexture__15cPS2GraphicsManiR
 void cPS2GraphicsMan::ShadowClearLockTexture(int textureId, const tARGB& colour)
 {
     unsigned long* start = VifPtr;
-    D_00295E90.BoarderRenderSetTexture(textureId, 1);
+    gGraphicsMan.BoarderRenderSetTexture(textureId, 1);
     mTexMan->AddClearPacket(textureId, colour, VifPtr);
     unsigned long* end = VifPtr;
     VifPtr = end + 2;
@@ -1466,7 +1466,7 @@ INCLUDE_ASM("render/ps2graphicsman", ApplyView__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::ApplyView()
 {
-    ViewState.ViewMatrix = *D_00295E90.CurrentView;
+    ViewState.ViewMatrix = *gGraphicsMan.CurrentView;
     func_002456B8(&ViewState.GuardBandMatrix, &ViewState.GuardBandProjMatrix, &ViewState.ViewMatrix);
     func_002456B8(&ViewState.CurrentNetMatrix, &ViewState.ProjMatrix, &ViewState.ViewMatrix);
     mDrawStateMan->SelectViewState(ViewState);
@@ -1732,10 +1732,10 @@ INCLUDE_ASM("render/ps2graphicsman", RenderPointStrip__15cPS2GraphicsManiPC9tBxV
 void cPS2GraphicsMan::RenderPointStrip(int count, const tBxVertex* vertices)
 {
     unsigned int program = reinterpret_cast<unsigned int>(Vu1DrawPointStrip) >> 3;
-    D_002913B0.SetVu1Program(5, 0);
+    gPS2GraphicsMan.SetVu1Program(5, 0);
     if (!TextureSet) {
-        ASSERT(D_002852F8.getGame());
-        D_00295E90.BoarderRenderSetTexture(D_002852F8.getGame()->EffectsLoader->Textures[29], 1);
+        ASSERT(gApplication.getGame());
+        gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[29], 1);
     }
     int continued = 0;
     int offset = 0;
@@ -2633,7 +2633,7 @@ INCLUDE_ASM("render/ps2graphicsman", HasQueuedFlares__15cPS2GraphicsMan);
 bool cPS2GraphicsMan::HasQueuedFlares()
 {
     bool result = false;
-    if (D_002852F8.Game) {
+    if (gApplication.Game) {
         for (int i = 0; i < 2; i++) {
             if (NumFlares[CurrentVifBuf][i] > 0 || FlareSuns[CurrentVifBuf][i].Visible) {
                 result = true;
@@ -2693,8 +2693,8 @@ INCLUDE_ASM("render/ps2graphicsman", QueueFlare__15cPS2GraphicsManP12tLightRecor
 // Queues an entry at a depth for the current view: when its ten are full, over the deepest.
 void cPS2GraphicsMan::QueueFlare(tLightRecord* light, float depth)
 {
-    ASSERT(D_002852F8.getGame()->CourseConf);
-    ASSERT(depth > 0.0f && depth < D_002852F8.Game->CourseConf->HaloDistance);
+    ASSERT(gApplication.getGame()->CourseConf);
+    ASSERT(depth > 0.0f && depth < gApplication.Game->CourseConf->HaloDistance);
     int view = FlareView;
     ASSERT(static_cast<unsigned int>(view) < 2);
     tFlareLight* entries = FlareLights[CurrentVifBuf][view];
@@ -2786,7 +2786,7 @@ static inline int clampTo(int x, int lowest, int highest)
 // its colour and its fade.
 void cPS2GraphicsMan::SetUpFlares()
 {
-    cGame* game = D_002852F8.Game;
+    cGame* game = gApplication.Game;
     ASSERT(game);
     const cCourseConf* settings = game->CourseConf;
     if (settings->SunEnabled) {
@@ -2796,7 +2796,7 @@ void cPS2GraphicsMan::SetUpFlares()
         return;
     }
 
-    t4Matrix view = *reinterpret_cast<const t4Matrix*>(D_00295E90.CurrentView);
+    t4Matrix view = *reinterpret_cast<const t4Matrix*>(gGraphicsMan.CurrentView);
     t3Vector facing;
     {
         t4Vector turned;
@@ -2973,13 +2973,13 @@ static inline void copyPair(float* out, const float* v)
 // z buffer to read, the glare's square and the ends of the rays on the view's edges.
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
 {
-    cGame* game = D_002852F8.Game;
+    cGame* game = gApplication.Game;
     ASSERT(game);
     const cCourseConf* settings = game->CourseConf;
     t4Vector position;
     t4Vector onScreen;
     t4Matrix view;
-    reinterpret_cast<tDrawMatrix&>(view) = *D_00295E90.CurrentView;
+    reinterpret_cast<tDrawMatrix&>(view) = *gGraphicsMan.CurrentView;
     tFlareSun* sun = &graphics->FlareSuns[graphics->CurrentVifBuf][graphics->FlareView];
 
     float heading = settings->SunHeading * 0.0174532925f;
@@ -3010,7 +3010,7 @@ extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics)
         position.Vector.W = 1.0f;
     }
     // The screen's matrices and bounds are read from the one graphics object by name, not through the argument.
-    if (D_002913B0.pointOutCode(position)) {
+    if (gPS2GraphicsMan.pointOutCode(position)) {
         sun->Visible = 0;
         return;
     }
@@ -3256,7 +3256,7 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 {
     unsigned long* packet = graphics->LensVifBuff;
     const cCourseConf* settings;
-    if (!D_002852F8.Game || !(settings = D_002852F8.Game->CourseConf)) {
+    if (!gApplication.Game || !(settings = gApplication.Game->CourseConf)) {
         *packet++ = 0x70000000;
         *packet++ = 0;
         return;
@@ -3439,7 +3439,7 @@ INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 // the glare, as bright as the part of the block that is not hidden.
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view)
 {
-    cGame* game = D_002852F8.Game;
+    cGame* game = gApplication.Game;
     const tDisplayMode* mode = &graphics->DisplayModes[graphics->CurrentDisplayMode];
     ASSERT(game);
     tFlareSun* sun = &graphics->FlareSuns[graphics->ActiveVifBuf][view];
@@ -3627,19 +3627,19 @@ cLineBuilder::~cLineBuilder()
         header[2] = 0;
         header[0] = (qwc - 1) | 0x10000000;
         header[3] = static_cast<unsigned long>(static_cast<unsigned int>(qwc - 2) | 0x50000000) << 32;
-        D_002913B0.mDrawStateMan->AddDMA(DMATag, end, 0);
+        gPS2GraphicsMan.mDrawStateMan->AddDMA(DMATag, end, 0);
     }
 }
 #endif
 
-INCLUDE_ASM("render/ps2graphicsman", SetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("render/ps2graphicsman", SetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::SetTexture(int textureId, int context)
+void cGraphicsMan::SetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
@@ -3681,8 +3681,8 @@ INCLUDE_ASM("render/ps2graphicsman", graphicsManFreeBlock__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void graphicsManFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -3696,8 +3696,8 @@ INCLUDE_ASM("render/ps2graphicsman", graphicsManFreeArray__FPv);
 // This file's copy of the memory header's inline that frees a block.
 void graphicsManFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -40,12 +40,11 @@ public:
     virtual void onHide(int arg) {}
     virtual bool isPerView() { return false; }
 
-    void SetUnknown04(bool a, bool b) // descriptive name (inline in the manager's constructor)
+    void setBlocking(bool a, bool b) // descriptive name (inline in the manager's constructor)
     {
         BlocksInput = a;
         PausesGame = b;
     }
-    void func_001C0068(int index, float a, float b, int arg, float c, float d); // not found in this game yet
     void show(int arg);
     void hide(int arg);
     int getPressed(int pad);
@@ -64,7 +63,27 @@ public:
     /* 0x18 */ // vtable pointer
 };
 
-// Keeps 15 overlays. The game holds it at 0x30 of cGame. Size 0x48.
+// The overlays, by their place in cOverlayMan::Items (names from SSX Tricky's class names, its constructor makes them).
+enum tOverlayId {
+    kOverlayHUD = 0,
+    kOverlayRaceResults = 1,
+    kOverlayHiScoreRecord = 2,
+    kOverlayNextRace = 3,
+    kOverlayCountdown = 4,
+    kOverlayReplayControl = 5,
+    kOverlayPauseMenu = 6,
+    kOverlayPopFinish = 7,
+    kOverlayPopAsyncLoad = 8,
+    kOverlayReplay = 9,
+    kOverlayLesson = 10,
+    kOverlayViewHiScores = 11,
+    kOverlayBlackFade = 12,
+    kOverlayUnlocked = 13,
+    kOverlayLessonController = 14,
+    kNumOverlays = 15
+};
+
+// Keeps the overlays. The game holds it at 0x30 of cGame. Size 0x48.
 class cOverlayMan : public cBxObjNode {
 public:
     cOverlayMan(int bucket);
@@ -89,7 +108,7 @@ public:
     cRaceResultsOverlay* getRaceResultsOverlay();
 
     /* 0x08 */ // vtable pointer
-    /* 0x0C */ cScreenOverlay* Items[15];
+    /* 0x0C */ cScreenOverlay* Items[kNumOverlays];
 };
 
 #endif /* UI_OVERLAYMAN_H */

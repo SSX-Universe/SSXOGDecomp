@@ -185,20 +185,20 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd)
 // 99.7%: two registers are swapped where the three values are cleared.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
-    int anim = Unknown6CF4->CurrentAnimID;
-    if (FinishTime >= 0 && anim != 0x50) {
-        setControlState(6);
+    int anim = RiderAnim->CurrentAnimID;
+    if (FinishTime >= 0 && anim != kAID_J_2GO) {
+        setControlState(CS_FinishLine);
         return;
     }
-    setupBoostWarp(cmd.CruiseCmd.getUnknown4(), cmd.CruiseCmd.getUnknown5Flag());
-    setupLean(cmd.CruiseCmd.getUnknown5());
-    setupCrouchBrake(cmd.CruiseCmd.getUnknown11(), cmd.CruiseCmd.getUnknown17());
-    playPunchAnim(cmd.CruiseCmd.getUnknown6(), cmd.CruiseCmd.getUnknown7());
+    setupBoostWarp(cmd.CruiseCmd.getBoostHeld(), cmd.CruiseCmd.getBoostPressed());
+    setupLean(cmd.CruiseCmd.getCruiseTurn());
+    setupCrouchBrake(cmd.CruiseCmd.getCruiseCrouch(), cmd.CruiseCmd.getCruiseBrake());
+    playPunchAnim(cmd.CruiseCmd.getShoveLeft(), cmd.CruiseCmd.getShoveRight());
     lookBehind();
     playLeanAnim();
     if (IsJumpHeld) {
-        IsJumpHeld = cmd.CruiseCmd.Unknown1 || cmd.CruiseCmd.Unknown2;
-    } else if (cmd.CruiseCmd.Unknown1) {
+        IsJumpHeld = cmd.CruiseCmd.JumpPressed || cmd.CruiseCmd.JumpHeld;
+    } else if (cmd.CruiseCmd.JumpPressed) {
         IsJumpHeld = 1;
     }
     cPrewindControl& prewind = *Handler;
@@ -206,25 +206,25 @@ void cCruiseControl::update(const tControlCmd& cmd)
     if (unknown && !IsJumpHeld) {
         prewind.setUnknown0C(0);
     }
-    if (anim == 0x50) {
-        if (Unknown6CF4->isClipFinished()) {
-            Unknown6CF4->play(0x34, 0, 5);
+    if (anim == kAID_J_2GO) {
+        if (RiderAnim->isClipFinished()) {
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
             Lean.clear();
             Crouch.clear();
             Brake.clear();
         }
-    } else if (!unknown && (cmd.CruiseCmd.Unknown3 || IsJumpHeld)) {
+    } else if (!unknown && (cmd.CruiseCmd.AutoPop || IsJumpHeld)) {
         moveBrake(0.0f);
         if (Brake.X == 0.0f) {
-            Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
-            setControlState(0xE);
+            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            setControlState(CS_Prewind);
             beginHighlight();
         }
-    } else if (Unknown160 < 833.3333f && Crouch.X > 0.0f && EA::Math::fAbs(Lean.X) < 0.2f &&
+    } else if (Speed < 833.3333f && Crouch.X > 0.0f && EA::Math::fAbs(Lean.X) < 0.2f &&
                Brake.X == 0.0f) {
-        Unknown6CF4->play(0x50, 0, 5);
+        RiderAnim->play(kAID_J_2GO, 0, 5);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -244,7 +244,7 @@ INCLUDE_ASM("ai/control/cruisecontrol", lookBehind__14cCruiseControl);
 // Once a second, looks for a rider close behind to turn the head to.
 void cCruiseControl::lookBehind()
 {
-    if (Unknown1E0 != kRiderUnknown170_0) {
+    if (ExtraAnim != kExtraAnim_None) {
         cCruiseControlState::LookBehindSec = 0.0f;
         return;
     }
@@ -252,18 +252,18 @@ void cCruiseControl::lookBehind()
     if (cCruiseControlState::LookBehindSec < 1.0f) {
         return;
     }
-    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(D_002852F8.getGame()->AI)->Unknown8C; i++) {
+    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(gApplication.getGame()->AI)->Unknown8C; i++) {
         if (i != AIIndex) {
             float angle = minradian(Slots[i].Theta - Heading);
             if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
-                Unknown1E0 = kRiderUnknown170_5;
-                Unknown6CF4->GraftingMask = 0x238;
+                ExtraAnim = kExtraAnim_HeadCheck;
+                RiderAnim->GraftingMask = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
-                    Unknown6CF4->play(0x43, 0, 5);
+                    RiderAnim->play(kAID_R_HEADCHECKHS, 0, 5);
                 } else {
-                    Unknown6CF4->play(0x42, 0, 5);
+                    RiderAnim->play(kAID_R_HEADCHECKTS, 0, 5);
                 }
-                Unknown6CF4->GraftingMask = 0xFFFFFFFF;
+                RiderAnim->GraftingMask = 0xFFFFFFFF;
                 return;
             }
         }
@@ -308,17 +308,17 @@ void cChangeFakieControl::gainFocus(int previous)
 {
     IsRidingFakie ^= 1;
     rotateOrientation(Up, 3.1415927f);
-    Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-    cRiderAnim* player = Unknown6CF4;
+    RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
+    cRiderAnim* player = RiderAnim;
     if (BoardKind == 2) {
         if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-            Unknown6CF4->play(0x35, 0, 5);
+            RiderAnim->play(kAID_R_SWITCH, 0, 5);
         } else {
-            Unknown6CF4->play(0x34, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
         }
     } else {
         player->IsFlipped = IsRidingFakie ? kTrue : kFalse;
-        Unknown6CF4->play(0x35, 0, 5);
+        RiderAnim->play(kAID_R_SWITCH, 0, 5);
     }
 }
 #endif
@@ -327,20 +327,20 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__19cChangeFakieControlRC11tContro
 #ifdef SKIP_ASM
 void cChangeFakieControl::update(const tControlCmd& cmd)
 {
-    int anim = Unknown6CF4->CurrentAnimID;
-    if (anim == 0x37) {
-        setControlState(5);
-    } else if (anim == 0x34 || anim == 0x50) {
-        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
-            Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
-            setControlState(0xE);
+    int anim = RiderAnim->CurrentAnimID;
+    if (anim == kAID_R_FAKIECRUISE) {
+        setControlState(CS_FakieCruise);
+    } else if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
+        if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
+            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            setControlState(CS_Prewind);
         } else {
-            setControlState(3);
+            setControlState(CS_Cruise);
         }
     }
-    setupLean(cmd.CruiseCmd.getUnknown5());
-    moveCrouch(cmd.CruiseCmd.getUnknown11());
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    setupLean(cmd.CruiseCmd.getCruiseTurn());
+    moveCrouch(cmd.CruiseCmd.getCruiseCrouch());
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -370,20 +370,20 @@ static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[cl
 
 void cBumpControl::update(const tControlCmd& cmd)
 {
-    setupLean(cmd.CruiseCmd.getUnknown5());
-    setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
-    cRiderAnim* player = Unknown6CF4;
-    if (isClipType(player->CurrentAnimID, 1)) {
+    setupLean(cmd.CruiseCmd.getCruiseTurn());
+    setupCrouchBrake(0.0f, cmd.CruiseCmd.getCruiseBrake());
+    cRiderAnim* player = RiderAnim;
+    if (isClipType(player->CurrentAnimID, kAnimCategory_Bump)) {
         float angle = cBumpControlState::BumpAngle * player->getClipProgress();
         rotateOrientation(Up, BumpAngleDone - angle);
         BumpAngleDone = angle;
-    } else if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
-        Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
-        setControlState(0xE);
+    } else if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
+        Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+        setControlState(CS_Prewind);
     } else {
-        setControlState(3);
+        setControlState(CS_Cruise);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -437,13 +437,13 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__19cFakieCruiseControlRC11tContro
 #ifdef SKIP_ASM
 void cFakieCruiseControl::update(const tControlCmd& cmd)
 {
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     int anim = player->CurrentAnimID;
-    if (anim == 0x38 || anim == 0x39) {
+    if (anim == kAID_R_SWITCH180HS || anim == kAID_R_SWITCH180TS) {
         Velocity *= 0.98f;
-        Unknown160 *= 0.98f;
-    } else if (anim == 0x37) {
-        float turn = cmd.CruiseCmd.getUnknown5();
+        Speed *= 0.98f;
+    } else if (anim == kAID_R_FAKIECRUISE) {
+        float turn = cmd.CruiseCmd.getCruiseTurn();
         if (FinishTime >= 0) {
             turn = 1.0f;
         }
@@ -461,18 +461,18 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
                 turn = -turn;
             }
             if (turn > 0.5f) {
-                Unknown6CF4->play(0x38, 0, 5);
+                RiderAnim->play(kAID_R_SWITCH180HS, 0, 5);
             } else if (turn < -0.5f) {
-                Unknown6CF4->play(0x39, 0, 5);
+                RiderAnim->play(kAID_R_SWITCH180TS, 0, 5);
             } else {
                 rotateOrientation(Up, 3.1415927f);
-                Unknown6CF4->play(0x36, 0, 5);
+                RiderAnim->play(kAID_R_UNSWITCH, 0, 5);
             }
         }
-    } else if (anim == 0x34 || anim == 0x50) {
-        setControlState(3);
+    } else if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
+        setControlState(CS_Cruise);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -500,7 +500,7 @@ void cJumpControl::update(const tControlCmd& cmd)
     } else {
         setupLean(0.0f);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -536,31 +536,31 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__16cLandHardControlRC11tControlCm
 #ifdef SKIP_ASM
 void cLandHardControl::update(const tControlCmd& cmd)
 {
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     int anim = player->CurrentAnimID;
-    if (anim == 0x34) {
-        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
-            Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
-            setControlState(0xE);
+    if (anim == kAID_RL_BASECYCLEFAST) {
+        if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
+            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            setControlState(CS_Prewind);
         } else {
-            setControlState(3);
+            setControlState(CS_Cruise);
         }
-    } else if (anim == 0x37) {
-        setControlState(5);
+    } else if (anim == kAID_R_FAKIECRUISE) {
+        setControlState(CS_FakieCruise);
     } else if (player->isClipFinished()) {
-        if (anim == 0x6F) {
-            Unknown6CF4->play(0x37, 0, 5);
+        if (anim == kAID_L_FAKIE) {
+            RiderAnim->play(kAID_R_FAKIECRUISE, 0, 5);
         } else {
-            Unknown6CF4->play(0x34, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
         }
     }
     if (Velocity * Forward < 0.0f) {
-        setupLean(-cmd.CruiseCmd.getUnknown5());
+        setupLean(-cmd.CruiseCmd.getCruiseTurn());
     } else {
-        setupLean(cmd.CruiseCmd.getUnknown5());
+        setupLean(cmd.CruiseCmd.getCruiseTurn());
     }
-    setupCrouchBrake(0.0f, cmd.CruiseCmd.getUnknown17());
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    setupCrouchBrake(0.0f, cmd.CruiseCmd.getCruiseBrake());
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -582,29 +582,29 @@ INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__18cLandNormalControli);
 void cLandNormalControl::gainFocus(int previous)
 {
     if (cLandNormalControlState::LandCrouch > 0.25f) {
-        if (Unknown1E0 != 0) {
-            cRiderAnim* player = Unknown6CF4;
+        if (ExtraAnim != kExtraAnim_None) {
+            cRiderAnim* player = RiderAnim;
             player->CurrentAnimID = removeCategory6Clips(&player->List);
         }
         unsigned int mask = 0x1FFE;
-        Unknown1E0 = kRiderUnknown170_7;
-        Unknown6CF4->GraftingMask = mask;
-        t4Vector direction = Velocity * (1.0f / Unknown160);
+        ExtraAnim = kExtraAnim_Land;
+        RiderAnim->GraftingMask = mask;
+        t4Vector direction = Velocity * (1.0f / Speed);
         direction = !(direction - Up * (direction * Up));
         if (EA::Math::fAbs(Forward * direction) > 0.866f) {
-            Unknown6CF4->play(0x3F, 0, 5);
+            RiderAnim->play(kAID_L_ARMS, 0, 5);
         } else {
             float side = Side * direction;
             if (IsRidingFakie) {
                 side = -side;
             }
             if (side > 0.0f) {
-                Unknown6CF4->play(0x40, 0, 5);
+                RiderAnim->play(kAID_L_TS, 0, 5);
             } else {
-                Unknown6CF4->play(0x41, 0, 5);
+                RiderAnim->play(kAID_L_HS, 0, 5);
             }
         }
-        Unknown6CF4->GraftingMask = 0xFFFFFFFF;
+        RiderAnim->GraftingMask = 0xFFFFFFFF;
     }
 }
 #endif
@@ -622,25 +622,25 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__18cLandNormalControlRC11tControl
 void cLandNormalControl::update(const tControlCmd& cmd)
 {
     if (cLandNormalControlState::LandCrouch <= Crouch.X) {
-        if (cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3) {
-            Handler->setUnknown08(cmd.CruiseCmd.getUnknown3());
-            setControlState(0xE);
+        if (cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop) {
+            Handler->setUnknown08(cmd.CruiseCmd.getAutoPop());
+            setControlState(CS_Prewind);
         } else {
-            setControlState(3);
+            setControlState(CS_Cruise);
         }
     }
-    if (!(cmd.CruiseCmd.Unknown2 || cmd.CruiseCmd.Unknown3)) {
+    if (!(cmd.CruiseCmd.JumpHeld || cmd.CruiseCmd.AutoPop)) {
         if (Velocity * Forward < 0.0f) {
-            setupLean(-cmd.CruiseCmd.getUnknown5());
+            setupLean(-cmd.CruiseCmd.getCruiseTurn());
         } else {
-            setupLean(cmd.CruiseCmd.getUnknown5());
+            setupLean(cmd.CruiseCmd.getCruiseTurn());
         }
     }
     if (Brake.X == 0.0f) {
-        float crouch = cmd.CruiseCmd.getUnknown11();
+        float crouch = cmd.CruiseCmd.getCruiseCrouch();
         Crouch.RateSlide(crouch < cLandNormalControlState::LandCrouch ? cLandNormalControlState::LandCrouch : crouch, 8.333333f);
     }
-    if (cmd.CruiseCmd.Reset || !SurfaceType) {
+    if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
         resetToPath(101.46069f);
     }
@@ -684,10 +684,10 @@ void cPrewindControl::gainFocus(int previous)
 {
     Lean.RateSlide(0.0f, 6.6666665f);
     Brake.clear();
-    cRiderAnim* player = Unknown6CF4;
+    cRiderAnim* player = RiderAnim;
     player->CurrentAnimID = removeCategory6Clips(&player->List);
-    Unknown1E0 = kRiderUnknown170_0;
-    Unknown6CF4->play(0x46, 0, 5);
+    ExtraAnim = kExtraAnim_None;
+    RiderAnim->play(kAID_J_PWDFWD, 0, 5);
     cPrewindControlState::Unknown0C = 0;
 }
 #endif
@@ -696,16 +696,16 @@ INCLUDE_ASM("ai/control/cruisecontrol", update__15cPrewindControlRC11tControlCmd
 #ifdef SKIP_ASM
 void cPrewindControl::update(const tControlCmd& cmd)
 {
-    if (cmd.PrewindCmd.Unknown2 || cPrewindControlState::Unknown0C || FinishTime >= 0) {
+    if (cmd.PrewindCmd.JumpAbort || cPrewindControlState::Unknown0C || FinishTime >= 0) {
         PrewindSpin.RateSlide(0.0f, 2.000505f);
         PrewindFlip.RateSlide(0.0f, 2.000505f);
         cPrewindControlState::Unknown0C = 1;
         if (PrewindSpin.X == 0.0f && PrewindFlip.X == 0.0f) {
-            Unknown6CF4->play(0x34, 0, 5);
-            setControlState(3);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            setControlState(CS_Cruise);
             return;
         }
-    } else if (cPrewindControlState::IsAborted ? Crouch.X == 1.0f : !cmd.PrewindCmd.Unknown1) {
+    } else if (cPrewindControlState::IsAborted ? Crouch.X == 1.0f : !cmd.PrewindCmd.JumpHeld) {
         Crouch.RateSlide(0.0f, 13.333333f);
         float spin = EA::Math::fAbs(PrewindSpin.X);
         LaunchAmount = Crouch.X;
@@ -728,22 +728,22 @@ void cPrewindControl::update(const tControlCmd& cmd)
                 PrewindFlip.clear();
             }
         }
-        Unknown6CF4->playPrewind();
-        setControlState(0xA);
+        RiderAnim->playPrewind();
+        setControlState(CS_Jump);
         return;
     } else {
-        setupBoostWarp(cmd.PrewindCmd.getUnknown3(), false);
+        setupBoostWarp(cmd.PrewindCmd.getBoostHeld(), false);
         moveCrouch(1.0f);
-        float turn = bracket(-0.5f, cmd.PrewindCmd.getUnknown16(), 0.5f);
+        float turn = bracket(-0.5f, cmd.PrewindCmd.getPrewindTurn(), 0.5f);
         if (Velocity * Forward > 0.0f) {
             setupLean(turn);
         } else if (turn != 0.0f) {
             cPrewindControlState::Unknown0C = 1;
         }
-        slidePrewind(cmd.PrewindCmd.getUnknown4(), 0, &PrewindSpin, 2.000505f);
-        slidePrewind(cmd.PrewindCmd.getUnknown10(), IsRidingFakie ^ 1, &PrewindFlip, 2.000505f);
+        slidePrewind(cmd.PrewindCmd.getPrewindSpin(), 0, &PrewindSpin, 2.000505f);
+        slidePrewind(cmd.PrewindCmd.getPrewindFlip(), IsRidingFakie ^ 1, &PrewindFlip, 2.000505f);
     }
-    if (cmd.PrewindCmd.Reset || !SurfaceType) {
+    if (cmd.PrewindCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.PrewindCmd.Reset;
         resetToPath(101.46069f);
     }

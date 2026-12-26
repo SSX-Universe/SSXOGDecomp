@@ -8,11 +8,11 @@
 #include "fe/fe3dmodule.h"
 #include "object/counternode.h"
 #include "render/font.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "bxassert.h"
-#include "render/unknown337fe8.h"
-extern int D_00280EC8[];
-extern float D_00280F28[];
+#include "render/2drender.h"
+extern int gEntryIcons[];
+extern float gPulseColour[];
 float getTweenValue();
 #include "main/memcard.h"
 #include "bx/appman.h"
@@ -23,18 +23,18 @@ static inline const t4Matrix& checkAligned(const t4Matrix* m)
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
     return *m;
 }
-extern int D_002C5B88;
-extern int D_002C5B8C;
-extern int D_002C5B90;
-extern int D_002C5B94;
+extern int gWasCircleShown;
+extern int gWasXShown;
+extern int gWasSquareShown;
+extern int gWasTriangleShown;
 int getPairedObject(int id);
 void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
-extern cApplication D_002852F8;
-class cUnknownTextTable;
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id);
+extern cApplication gApplication;
+class cTextTable;
+const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int textLength(const unsigned short* text);
 void blankForMovie();
 void playMovie(const char* name);
@@ -49,9 +49,9 @@ float fSin(float angle);
 #include "object/objunknown346488.h"
 extern cPadCache gPadCache;
 extern cCourseData gCourseData;
-extern int D_00280EF8[];
-extern int D_00280F08[];
-extern int D_00280F18[];
+extern int gSelectPrompt[];
+extern int gPreviousPrompt[];
+extern int gOptionsPrompt[];
 struct tInstanceRecord;
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
@@ -111,7 +111,7 @@ INCLUDE_ASM("fe/fe3dscreen", findIconObject__Fii);
 int findIconObject(int number, int bits)
 {
     if (bits) {
-        int* entry = D_00280EC8;
+        int* entry = gEntryIcons;
         do {
             if (bits & 1) {
                 if (--number < 0) {
@@ -133,33 +133,34 @@ static inline void focusView(cFE3DModelView* view)
 {
     ASSERT(!view->Focused);
     view->Focused = 1;
-    view->UnknownCallback0.call(view);
+    view->GainFocusCallback.call(view);
     view->onGainFocus();
 }
 cFE3DScreen::cFE3DScreen(tFE3DModule* module)
-    : cFE3DListBase(D_002852F8.Unknown6DC / 60.0f), Unknown8(0.0f), UnknownC(1.0f), Unknown10(0), Unknown14(0), Unknown518(0), UnknownB48(D_002852F8.Unknown6DC / 60.0f)
+    : cFE3DListBase(gApplication.Unknown6DC / 60.0f), PulseStart(0.0f), PulseScale(1.0f), IsMessageBoxOpen(0),
+        IsHelpHidden(0), IsNoticeShown(0), TweenStart(gApplication.Unknown6DC / 60.0f)
 {
-    UnknownB3C = module;
-    Unknown544 = 1;
-    UnknownB28 = 0;
-    UnknownB2C = 0;
-    UnknownB30 = kFalse;
-    UnknownB14[0] = 0;
-    UnknownB14[1] = 0;
+    Module = module;
+    RepeatsKeys = 1;
+    HelpBeside = 0;
+    HelpUnder = 0;
+    IsPulseHeld = kFalse;
+    EntryLists[0] = 0;
+    EntryLists[1] = 0;
     int i;
     for (i = 0; i < 2; i++) {
-        focusView(&Unknown550[i]);
-        Unknown550[i].Unknown44 = 1;
+        focusView(&ModelViews[i]);
+        ModelViews[i].DrawEnabled = 1;
     }
     // Read ahead of the loop and tested after it: retail has this dead load here.
-    int focused = UnknownB10;
+    int focused = Focused;
     for (i = 0; i < 3; i++) {
-        Unknown520[0][i] = 0;
-        Unknown520[1][i] = 0;
-        Unknown520[2][i] = 0;
+        KeyStates[0][i] = 0;
+        KeyStates[1][i] = 0;
+        KeyStates[2][i] = 0;
     }
     ASSERT(!focused);
-    UnknownB10 = 1;
+    Focused = 1;
     startScreen(this);
 }
 #endif
@@ -168,12 +169,12 @@ INCLUDE_ASM("fe/fe3dscreen", setKeyRepeat__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::setKeyRepeat(int value)
 {
-    int previous = Unknown544;
-    Unknown544 = value;
+    int previous = RepeatsKeys;
+    RepeatsKeys = value;
     for (int i = 0; i < 3; i++) {
-        Unknown520[0][i] = 0;
-        Unknown520[1][i] = 0;
-        Unknown520[2][i] = 0;
+        KeyStates[0][i] = 0;
+        KeyStates[1][i] = 0;
+        KeyStates[2][i] = 0;
     }
     ASSERT(this);
     return previous;
@@ -193,11 +194,11 @@ INCLUDE_ASM("fe/fe3dscreen", focusScreenCallback);
 // Marks the screen, lets it react and tells its two model views.
 extern "C" void focusScreenCallback(cFE3DObject* object, cFE3DScreen** screen)
 {
-    ASSERT(!(*screen)->UnknownB10);
-    (*screen)->UnknownB10 = 1;
+    ASSERT(!(*screen)->Focused);
+    (*screen)->Focused = 1;
     (*screen)->onGainFocus();
     for (int i = 0; i < 2; i++) {
-        (*screen)->Unknown550[i].remEntry(object);
+        (*screen)->ModelViews[i].remEntry(object);
     }
 }
 #endif
@@ -208,34 +209,34 @@ INCLUDE_ASM("fe/fe3dscreen", openMessageBox__11cFE3DScreenP5cFontPCUsT2T2i);
 void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, const unsigned short* choice0,
                                 const unsigned short* choice1, int first)
 {
-    if (!Unknown10) {
-        D_002C5B94 = isObjectShown(0x358);
-        D_002C5B8C = isObjectShown(0x359);
-        D_002C5B90 = isObjectShown(0x35B);
-        D_002C5B88 = isObjectShown(0x35A);
+    if (!IsMessageBoxOpen) {
+        gWasTriangleShown = isObjectShown(0x358);
+        gWasXShown = isObjectShown(0x359);
+        gWasSquareShown = isObjectShown(0x35B);
+        gWasCircleShown = isObjectShown(0x35A);
     }
     hideObject(0x35A);
     hideObject(0x359);
     hideObject(0x35B);
     hideObject(0x358);
     hideObject(0x161);
-    copyText(Unknown18, message);
+    copyText(MessageText, message);
     if (choice0) {
-        copyText(Unknown18 + 0x200, choice0);
+        copyText(MessageText + 0x200, choice0);
     } else {
-        Unknown18[0x200] = 0;
+        MessageText[0x200] = 0;
     }
     if (choice1) {
-        copyText(Unknown18 + 0x240, choice1);
+        copyText(MessageText + 0x240, choice1);
     } else {
-        Unknown18[0x240] = 0;
+        MessageText[0x240] = 0;
     }
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
-    box.setFont(&UnknownB3C->Unknown400);
+    box.setFont(&Module->LocaleFont);
     box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
     box.setScale(1.0f, 0.8f);
-    box.addText(Unknown18);
+    box.addText(MessageText);
     box.wrapText();
     if (box.getNumLines() < 4 && box.getWidth() < 0xF0) {
         showObject(0x348);
@@ -306,7 +307,7 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
             }
         }
     }
-    Unknown10 = 1;
+    IsMessageBoxOpen = 1;
 }
 #endif
 
@@ -314,25 +315,25 @@ INCLUDE_ASM("fe/fe3dscreen", closeMessageBox__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::closeMessageBox()
 {
-    if (Unknown10) {
+    if (IsMessageBoxOpen) {
         hideObject(0x348);
         hideObject(0x324);
         hideObject(0x168);
         hideObject(0x169);
         hideObject(0x161);
-        if (D_002C5B88) {
+        if (gWasCircleShown) {
             showObject(0x35A);
         }
-        if (D_002C5B8C) {
+        if (gWasXShown) {
             showObject(0x359);
         }
-        if (D_002C5B90) {
+        if (gWasSquareShown) {
             showObject(0x35B);
         }
-        if (D_002C5B94) {
+        if (gWasTriangleShown) {
             showObject(0x358);
         }
-        Unknown10 = 0;
+        IsMessageBoxOpen = 0;
     }
 }
 #endif
@@ -341,11 +342,11 @@ INCLUDE_ASM("fe/fe3dscreen", showNotice__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::showNotice(int a, int value)
 {
-    if (!Unknown518) {
+    if (!IsNoticeShown) {
         showObject(0x2000348);
-        Unknown51C = reinterpret_cast<const unsigned short*>(value);
+        NoticeText = reinterpret_cast<const unsigned short*>(value);
     }
-    Unknown518 = 1;
+    IsNoticeShown = 1;
 }
 #endif
 
@@ -353,10 +354,10 @@ INCLUDE_ASM("fe/fe3dscreen", hideNotice__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideNotice()
 {
-    if (Unknown518) {
+    if (IsNoticeShown) {
         hideObject(0x2000348);
     }
-    Unknown518 = 0;
+    IsNoticeShown = 0;
 }
 #endif
 
@@ -365,7 +366,7 @@ INCLUDE_ASM("fe/fe3dscreen", showIcons__11cFE3DScreen);
 void cFE3DScreen::showIcons()
 {
     for (int i = 0; i < 11; i++) {
-        int id = D_00280EC8[i];
+        int id = gEntryIcons[i];
         if (findObject(id)) {
             showObject(-1);
         }
@@ -378,7 +379,7 @@ INCLUDE_ASM("fe/fe3dscreen", hideIcons__11cFE3DScreen);
 void cFE3DScreen::hideIcons()
 {
     for (int i = 0; i < 11; i++) {
-        int id = D_00280EC8[i];
+        int id = gEntryIcons[i];
         if (findObject(id)) {
             hideObject(-1);
         }
@@ -390,7 +391,7 @@ INCLUDE_ASM("fe/fe3dscreen", hideEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::hideEntries(int list)
 {
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     if (entry) {
         while (*entry != -1) {
             hideObject(*entry);
@@ -408,7 +409,7 @@ INCLUDE_ASM("fe/fe3dscreen", showEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::showEntries(int list)
 {
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     if (entry) {
         while (*entry != -1) {
             showObject(*entry);
@@ -427,7 +428,7 @@ INCLUDE_ASM("fe/fe3dscreen", addViewObject__11cFE3DScreeniP11cFE3DObject);
 void cFE3DScreen::addViewObject(int index, cFE3DObject* object)
 {
     ASSERT(index < 2);
-    Unknown550[index].addEntry(object);
+    ModelViews[index].addEntry(object);
 }
 #endif
 
@@ -436,7 +437,7 @@ INCLUDE_ASM("fe/fe3dscreen", update__11cFE3DScreen);
 void cFE3DScreen::update()
 {
     for (int i = 0; i < 2; i++) {
-        Unknown550[i].draw();
+        ModelViews[i].draw();
     }
 }
 #endif
@@ -446,90 +447,90 @@ INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 // Draws the screen's own things over its models: the message box and the notice.
 void cFE3DScreen::draw(cFont* font)
 {
-    float width = D_002913B0.FrameWidth;
-    float height = D_002913B0.FrameHeight;
-    D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
-    D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
-    tDrawMatrix* matrix = D_00295E90.CurrentView;
+    float width = gPS2GraphicsMan.FrameWidth;
+    float height = gPS2GraphicsMan.FrameHeight;
+    gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
+    gGraphicsMan.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 1.0f, 7500.0f);
+    tDrawMatrix* matrix = gGraphicsMan.CurrentView;
     matrix->identity();
-    D_002913B0.setView(*matrix);
+    gPS2GraphicsMan.setView(*matrix);
     {
         tRGB white(1.0f, 1.0f, 1.0f);
         gShapeRenderer.setColour(white);
     }
-    if (Unknown10) {
-        D_00295E90.SetDrawLayer(0x12);
-        cUnknown19AA08 box;
+    if (IsMessageBoxOpen) {
+        gGraphicsMan.SetDrawLayer(0x12);
+        cTextBlock box;
         box.init();
-        box.setFont(&UnknownB3C->Unknown400);
+        box.setFont(&Module->LocaleFont);
         box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
         box.setScale(1.0f, 0.8f);
         box.Centred = 0;
         box.RightAligned = 0;
         box.setCentred(1);
-        box.addText(Unknown18);
+        box.addText(MessageText);
         box.wrapText();
         if (box.getNumLines() >= 4 || box.getWidth() >= 0xF0) {
             box.setRect(-150.0f, -48.0f, 330.0f, 53.0f);
             box.wrapText();
         }
         box.drawCentred();
-        if (Unknown18[0x240]) {
+        if (MessageText[0x240]) {
             box.init();
-            box.setFont(&UnknownB3C->Unknown400);
+            box.setFont(&Module->LocaleFont);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(Unknown18 + 0x200);
+            box.addText(MessageText + 0x200);
             box.RightAligned = 0;
             box.setLineFlags(0, 1);
             box.drawCentred();
             box.init();
-            box.setFont(&UnknownB3C->Unknown400);
+            box.setFont(&Module->LocaleFont);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 49.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 34.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(Unknown18 + 0x240);
+            box.addText(MessageText + 0x240);
             box.RightAligned = 0;
             box.setLineFlags(0, 1);
             box.drawCentred();
         } else {
             box.init();
-            box.setFont(&UnknownB3C->Unknown400);
+            box.setFont(&Module->LocaleFont);
             if (isObjectShown(0x324)) {
                 box.setRect(60.0f, 32.0f, 63.0f, 1.0f);
             } else {
                 box.setRect(0.0f, 17.0f, 63.0f, 1.0f);
             }
             box.setScale(1.0f, 1.0f);
-            box.addText(Unknown18 + 0x200);
+            box.addText(MessageText + 0x200);
             box.RightAligned = 0;
             box.setLineFlags(0, 1);
             box.drawCentred();
         }
-        D_00295E90.SetDrawLayer(0x10);
-        D_00295E90.SetBlendMode(3);
-        D_00295E90.BoarderRenderSetTexture(-1, 1);
+        gGraphicsMan.SetDrawLayer(0x10);
+        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.BoarderRenderSetTexture(-1, 1);
         gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
     hideNotice();
-    if (Unknown518) {
-        D_00295E90.SetDrawLayer(0x13);
-        cUnknown19AA08 notice;
+    if (IsNoticeShown) {
+        gGraphicsMan.SetDrawLayer(0x13);
+        cTextBlock notice;
         notice.init();
-        notice.setFont(&UnknownB3C->Unknown400);
+        notice.setFont(&Module->LocaleFont);
         notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
         notice.setScale(1.0f, 1.0f);
         notice.setCentred(1);
         notice.setRightAligned(0);
-        notice.addText(Unknown51C);
+        notice.addText(NoticeText);
         notice.wrapText();
         notice.drawCentred();
     }
@@ -553,12 +554,12 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     if (!list) {
         return;
     }
-    cUnknown19AA08 box;
+    cTextBlock box;
     int i = 0;
     int raised = 0;
     int skip;
     box.init();
-    box.setFont(&UnknownB3C->Unknown400);
+    box.setFont(&Module->LocaleFont);
     box.setRect(x, y, width, height);
     box.setScale(scale, lineHeight);
     if (dim) {
@@ -584,7 +585,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             }
             break;
         case -3: {
-            int chosen = getCursorId(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(Module->Player);
             i++;
             skip = chosen != list[i];
             break;
@@ -593,7 +594,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             box.ShiftX = 20.0f;
             raised = 1;
         case -4: {
-            int chosen = getCursorId(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(Module->Player);
             i++;
             if (chosen != list[i] || !isChoiceLocked()) {
                 skip = 1;
@@ -604,7 +605,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
             box.ShiftX = 20.0f;
             raised = 1;
         case -6: {
-            int chosen = getCursorId(UnknownB3C->Unknown46C);
+            int chosen = getCursorId(Module->Player);
             i++;
             if (chosen != list[i] || isChoiceLocked()) {
                 skip = 1;
@@ -653,29 +654,29 @@ INCLUDE_ASM("fe/fe3dscreen", drawHelp__11cFE3DScreen);
 // Draws the screen's help: its two lists, and under the menus the button legend.
 void cFE3DScreen::drawHelp()
 {
-    D_00295E90.SetDrawLayer(0xC);
-    drawHelpColumn(UnknownB28, -139, -61, 191, 97, 1.0f, 0.75f, 0);
+    gGraphicsMan.SetDrawLayer(0xC);
+    drawHelpColumn(HelpBeside, -139, -61, 191, 97, 1.0f, 0.75f, 0);
     if (isObjectShown(0x362)) {
-        D_00295E90.SetDrawLayer(0xF);
-        drawHelpColumn(UnknownB2C, -211, 170, 344, 40, 0.8f, 0.65f, 0);
+        gGraphicsMan.SetDrawLayer(0xF);
+        drawHelpColumn(HelpUnder, -211, 170, 344, 40, 0.8f, 0.65f, 0);
     }
-    if (UnknownB38 && UnknownB38 != 8) {
-        D_00295E90.SetDrawLayer(0xF);
-        if (!Unknown10) if (!Unknown14) {
+    if (ScreenId && ScreenId != 8) {
+        gGraphicsMan.SetDrawLayer(0xF);
+        if (!IsMessageBoxOpen) if (!IsHelpHidden) {
             if (isChoiceLocked() || isSelectDisabled()) {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
+                drawHelpColumn(gSelectPrompt, 0, 164, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gSelectPrompt, 0, 164, 227, 20, 1.0f, 1.0f, 0);
             }
             if (isSecondPromptEnabled()) {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gPreviousPrompt, 0, 181, 227, 20, 1.0f, 1.0f, 0);
             } else {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 1);
+                drawHelpColumn(gPreviousPrompt, 0, 181, 227, 20, 1.0f, 1.0f, 1);
             }
-            if (static_cast<unsigned int>(UnknownB38 - 6) < 2 || (UnknownB30 == 1 && UnknownB34 == 1)) {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 1);
+            if (static_cast<unsigned int>(ScreenId - 6) < 2 || (IsPulseHeld == 1 && IsPulseHeldHigh == 1)) {
+                drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 0);
             }
         }
     }
@@ -693,17 +694,17 @@ INCLUDE_ASM("fe/fe3dscreen", process__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::process()
 {
-    UnknownB3C->updateObjects();
-    UnknownB3C->updateCamera();
+    Module->updateObjects();
+    Module->updateCamera();
     for (int i = 0; i < 2; i++) {
-        Unknown550[i].update();
+        ModelViews[i].update();
     }
-    int buttons = getInput(UnknownB3C->Unknown46C);
-    if (UnknownB10) {
+    int buttons = getInput(Module->Player);
+    if (Focused) {
         return input(buttons);
     }
     for (int j = 0; j < 2; j++) {
-        Unknown550[j].input(buttons);
+        ModelViews[j].input(buttons);
     }
     return 0;
 }
@@ -713,7 +714,7 @@ INCLUDE_ASM("fe/fe3dscreen", remAllObjects__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::remAllObjects()
 {
-    UnknownB3C->Unknown4C8.remAll();
+    Module->Objects.remAll();
 }
 #endif
 
@@ -721,7 +722,7 @@ INCLUDE_ASM("fe/fe3dscreen", hasObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::hasObject(int id)
 {
-    return UnknownB3C->Unknown4C8.find(id) != 0;
+    return Module->Objects.find(id) != 0;
 }
 #endif
 
@@ -732,7 +733,7 @@ cFE3DObject* cFE3DScreen::findObject(int id)
     if (id == -1) {
         return getCurrentObject();
     }
-    cFE3DLink* node = UnknownB3C->Unknown4C8.find(id);
+    cFE3DLink* node = Module->Objects.find(id);
     if (node) {
         return node->Object;
     }
@@ -744,7 +745,7 @@ INCLUDE_ASM("fe/fe3dscreen", findObjectNode__11cFE3DScreeni);
 #ifdef SKIP_ASM
 cFE3DLink* cFE3DScreen::findObjectNode(int id)
 {
-    return UnknownB3C->Unknown4C8.find(id);
+    return Module->Objects.find(id);
 }
 #endif
 
@@ -752,7 +753,7 @@ INCLUDE_ASM("fe/fe3dscreen", getCurrentObject__11cFE3DScreen);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DScreen::getCurrentObject()
 {
-    return UnknownB3C->Unknown4C8.Current->Object;
+    return Module->Objects.Current->Object;
 }
 #endif
 
@@ -760,7 +761,7 @@ INCLUDE_ASM("fe/fe3dscreen", getCursorObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
 cFE3DObject* cFE3DScreen::getCursorObject(int index)
 {
-    return UnknownB3C->Unknown4C8.Selected[index]->Object;
+    return Module->Objects.Selected[index]->Object;
 }
 #endif
 
@@ -768,13 +769,13 @@ INCLUDE_ASM("fe/fe3dscreen", activate__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::activate()
 {
-    cFE3DScreen* screen = UnknownB3C->UnknownScreen488;
-    UnknownB3C->Unknown4EC = 0;
-    screen->UnknownB48 = getTweenValue();
-    UnknownB3C->Unknown4C8.remAll();
+    cFE3DScreen* screen = Module->CurrentScreen;
+    Module->FadeState = 0;
+    screen->TweenStart = getTweenValue();
+    Module->Objects.remAll();
     addScreenEntries();
     navigate(0, 0, 1);
-    UnknownB24 = 0;
+    IdleFrames = 0;
     animate();
 }
 #endif
@@ -783,13 +784,13 @@ INCLUDE_ASM("fe/fe3dscreen", checkIdleTimeout__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::checkIdleTimeout(int frames)
 {
-    if (UnknownB24 >= frames) {
+    if (IdleFrames >= frames) {
         gpBXAudio->FrontEndPurge();
         blankForMovie();
         playMovie("data/video/ssx_5_7.mpc");
         restoreAfterMovie();
         gpBXAudio->FrontEndLoad();
-        UnknownB24 = 0;
+        IdleFrames = 0;
     }
 }
 #endif
@@ -799,8 +800,8 @@ INCLUDE_ASM("fe/fe3dscreen", getObjectPosition2D__11cFE3DScreeniPiT2);
 void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 {
     cFE3DObject* object = findObject(id);
-    *x = static_cast<int>(object->Unknown50.M[3][2]);
-    *y = static_cast<int>(object->Unknown50.M[3][1]);
+    *x = static_cast<int>(object->Matrix.M[3][2]);
+    *y = static_cast<int>(object->Matrix.M[3][1]);
 }
 #endif
 
@@ -809,9 +810,9 @@ INCLUDE_ASM("fe/fe3dscreen", getObjectPosition__11cFE3DScreeniPiT2T2);
 void cFE3DScreen::getObjectPosition(int id, int* x, int* y, int* z)
 {
     cFE3DObject* object = findObject(id);
-    *x = static_cast<int>(object->Unknown50.M[3][2]);
-    *y = static_cast<int>(object->Unknown50.M[3][1]);
-    *z = static_cast<int>(object->Unknown50.M[3][0]);
+    *x = static_cast<int>(object->Matrix.M[3][2]);
+    *y = static_cast<int>(object->Matrix.M[3][1]);
+    *z = static_cast<int>(object->Matrix.M[3][0]);
 }
 #endif
 
@@ -819,7 +820,7 @@ INCLUDE_ASM("fe/fe3dscreen", getObjectTranslation__11cFE3DScreeniR6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::getObjectTranslation(int id, t4vect& out)
 {
-    tDrawMatrix& m = findObject(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Matrix;
     out = t4Vector(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
 }
 #endif
@@ -829,8 +830,8 @@ INCLUDE_ASM("fe/fe3dscreen", setObjectPosition2D__11cFE3DScreeniii);
 void cFE3DScreen::setObjectPosition2D(int id, int x, int y)
 {
     cFE3DObject* object = findObject(id);
-    object->Unknown50.M[3][2] = static_cast<float>(x);
-    object->Unknown50.M[3][1] = static_cast<float>(y);
+    object->Matrix.M[3][2] = static_cast<float>(x);
+    object->Matrix.M[3][1] = static_cast<float>(y);
 }
 #endif
 
@@ -839,9 +840,9 @@ INCLUDE_ASM("fe/fe3dscreen", setObjectPosition__11cFE3DScreeniiii);
 void cFE3DScreen::setObjectPosition(int id, int x, int y, int z)
 {
     cFE3DObject* object = findObject(id);
-    object->Unknown50.M[3][2] = static_cast<float>(x);
-    object->Unknown50.M[3][1] = static_cast<float>(y);
-    object->Unknown50.M[3][0] = static_cast<float>(z);
+    object->Matrix.M[3][2] = static_cast<float>(x);
+    object->Matrix.M[3][1] = static_cast<float>(y);
+    object->Matrix.M[3][0] = static_cast<float>(z);
 }
 #endif
 
@@ -849,7 +850,7 @@ INCLUDE_ASM("fe/fe3dscreen", func_0016E0B8__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 {
-    tDrawMatrix& m = findObject(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Matrix;
     m.M[3][0] = v.x();
     m.M[3][1] = v.y();
     m.M[3][2] = v.z();
@@ -862,7 +863,7 @@ INCLUDE_ASM("fe/fe3dscreen", resetObjectMatrix__11cFE3DScreeni);
 void cFE3DScreen::resetObjectMatrix(int id)
 {
     cFE3DObject* object = findObject(id);
-    object->Unknown50 = *reinterpret_cast<const tDrawMatrix*>(&checkAligned(&object->Instance->m_fmTransform));
+    object->Matrix = *reinterpret_cast<const tDrawMatrix*>(&checkAligned(&object->Instance->m_fmTransform));
 }
 #endif
 
@@ -870,7 +871,7 @@ INCLUDE_ASM("fe/fe3dscreen", setObjectIdentity__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectIdentity(int id)
 {
-    findObject(id)->Unknown50.identity();
+    findObject(id)->Matrix.identity();
 }
 #endif
 
@@ -885,7 +886,7 @@ void cFE3DScreen::translateObject(int id, float a, float b, float c)
     m.Rows[3].Vector.Y = position.y();
     m.Rows[3].Vector.Z = position.z();
     m.Rows[3].Vector.W = position.w();
-    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+    reinterpret_cast<t4Matrix&>(object->Matrix) *= m;
 }
 #endif
 
@@ -893,7 +894,7 @@ INCLUDE_ASM("fe/fe3dscreen", setObjectTranslation__11cFE3DScreeniRC6t4vect);
 #ifdef SKIP_ASM
 void cFE3DScreen::setObjectTranslation(int id, const t4vect& v)
 {
-    tDrawMatrix& m = findObject(id)->Unknown50;
+    tDrawMatrix& m = findObject(id)->Matrix;
     m.M[3][0] = v.x();
     m.M[3][1] = v.y();
     m.M[3][2] = v.z();
@@ -910,7 +911,7 @@ void cFE3DScreen::scaleObject(int id, float scale)
     m.Rows[0].Vector.X = scale;
     m.Rows[1].Vector.Y = scale;
     m.Rows[2].Vector.Z = scale;
-    reinterpret_cast<t4Matrix&>(object->Unknown50) *= m;
+    reinterpret_cast<t4Matrix&>(object->Matrix) *= m;
 }
 #endif
 
@@ -919,7 +920,7 @@ INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreeniRC6t4vectf);
 void cFE3DScreen::rotateObject(int id, const t4vect& axis, float angle)
 {
     cFE3DObject* object = findObject(id);
-    t4Matrix& matrix = reinterpret_cast<t4Matrix&>(object->Unknown50);
+    t4Matrix& matrix = reinterpret_cast<t4Matrix&>(object->Matrix);
     ASSERT(axis.w() == 0.0f);
     float s;
     float c;
@@ -997,7 +998,7 @@ INCLUDE_ASM("fe/fe3dscreen", addObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addObject(int id, int value)
 {
-    UnknownB3C->Unknown4C8.add(id);
+    Module->Objects.add(id);
     findObjectNode(id)->Layer = value;
 }
 #endif
@@ -1037,17 +1038,17 @@ void cFE3DScreen::addLinkedObject(int id, int a, int b, int c, int d, int e, int
 {
     addObject(id, 0xB);
     cFE3DObject* node = getCurrentObject();
-    node->UnknownC4 = a;
-    node->UnknownC8 = b;
-    node->UnknownCC = c;
-    node->UnknownD0 = d;
+    node->Left = a;
+    node->Right = b;
+    node->Up = c;
+    node->Down = d;
     node->UnknownDC = e;
     node->UnknownE0 = f;
     node->UnknownE4 = g;
     node->UnknownE8 = h;
     node->UnknownD4 = i;
     node->UnknownD8 = j;
-    node->UnknownBC = 1;
+    node->HasNeighbours = 1;
 }
 #endif
 
@@ -1134,7 +1135,7 @@ INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {
-    UnknownB14[side] = list;
+    EntryLists[side] = list;
     int i = 0;
     while (count < 0 || count >= i) {
         int id = getEntry(i, side);
@@ -1174,9 +1175,9 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         }
         list++;
     }
-    UnknownB1C = kTrue;
-    selectEntry(*UnknownB14[side], side);
-    highlightEntry(*UnknownB14[side], side);
+    SaysScreenName = kTrue;
+    selectEntry(*EntryLists[side], side);
+    highlightEntry(*EntryLists[side], side);
 }
 #endif
 
@@ -1184,7 +1185,7 @@ INCLUDE_ASM("fe/fe3dscreen", highlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::highlightEntry(int value, int list)
 {
-    if (UnknownB14[list]) {
+    if (EntryLists[list]) {
         int flag = findObject(value)->Flags & 8;
         for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
             showObject(*entry);
@@ -1254,11 +1255,11 @@ void cFE3DScreen::unhighlightEntry(int value, int list)
     if (other >= 0) {
         resetObjectMatrix(other);
     }
-    int icon = findIconObject(getEntryIndex(value, list), UnknownB20);
+    int icon = findIconObject(getEntryIndex(value, list), EntryIcons);
     if (icon >= 0) {
         resetObjectMatrix(icon);
     }
-    if (UnknownB14[list]) {
+    if (EntryLists[list]) {
         for (int* entry = getEntryObjects(value, list); *entry != -1; entry++) {
             hideObject(*entry);
         }
@@ -1271,7 +1272,7 @@ INCLUDE_ASM("fe/fe3dscreen", getLastEntry__11cFE3DScreeni);
 int cFE3DScreen::getLastEntry(int list)
 {
     int last = -1;
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     while (*entry != -1) {
         last = *entry;
         while (*entry != -1) {
@@ -1287,7 +1288,7 @@ INCLUDE_ASM("fe/fe3dscreen", getSpeechList__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::getSpeechList()
 {
-    switch (UnknownB38) {
+    switch (ScreenId) {
     case 0:
         return 1;
     case 2:
@@ -1311,7 +1312,7 @@ INCLUDE_ASM("fe/fe3dscreen", getEntryGroup__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int* cFE3DScreen::getEntryGroup(int index, int list)
 {
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     for (int i = 0; i < index && *entry != -1; i++) {
         while (*entry != -1) {
             entry++;
@@ -1326,7 +1327,7 @@ INCLUDE_ASM("fe/fe3dscreen", getEntryObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int* cFE3DScreen::getEntryObjects(int id, int list)
 {
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     while (*entry != -1) {
         if (*entry == id) {
             return entry + 1;
@@ -1355,9 +1356,9 @@ INCLUDE_ASM("fe/fe3dscreen", getEntryIndex__11cFE3DScreenii);
 #ifdef SKIP_ASM
 int cFE3DScreen::getEntryIndex(int value, int list)
 {
-    int* entry = UnknownB14[list];
+    int* entry = EntryLists[list];
     if (!entry) {
-        entry = UnknownB14[0];
+        entry = EntryLists[0];
     }
     int i;
     for (i = 0; *entry != value && *entry != -1; i++) {
@@ -1382,7 +1383,7 @@ INCLUDE_ASM("fe/fe3dscreen", rotateObjectAboutX__11cFE3DScreenif);
 #ifdef SKIP_ASM
 void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
-    tDrawMatrix* m = &findObject(id)->Unknown50;
+    tDrawMatrix* m = &findObject(id)->Matrix;
     t3Vector position(m->M[3][0], m->M[3][1], m->M[3][2]);
     rotateObject(-1, t4Vector(1.0f, 0.0f, 0.0f, 0.0f), angle);
     float c = fCos(angle);
@@ -1398,7 +1399,7 @@ void cFE3DScreen::swingObject(int id, float from, float to)
 {
     if (findObject(id)) {
         resetObjectMatrix(-1);
-        tDrawMatrix& m = findObject(-1)->Unknown50;
+        tDrawMatrix& m = findObject(-1)->Matrix;
         t4Vector v(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
         v.Vector.Z -= 100.0f;
         v.Vector.Y -= 400.0f;
@@ -1417,7 +1418,7 @@ void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 {
     if (findObject(id)) {
         resetObjectMatrix(-1);
-        tDrawMatrix& m = findObject(-1)->Unknown50;
+        tDrawMatrix& m = findObject(-1)->Matrix;
         t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
         setObjectTranslation(-1, position + delta);
     }
@@ -1429,7 +1430,7 @@ INCLUDE_ASM("fe/fe3dscreen", offsetObject__11cFE3DScreeniRC8t4Vector);
 void cFE3DScreen::offsetObject(int id, const t4Vector& delta)
 {
     if (findObject(id)) {
-        tDrawMatrix& m = findObject(-1)->Unknown50;
+        tDrawMatrix& m = findObject(-1)->Matrix;
         t4Vector position(m.M[3][0], m.M[3][1], m.M[3][2], m.M[3][3]);
         setObjectTranslation(-1, position + delta);
     }
@@ -1473,9 +1474,9 @@ void cFE3DScreen::setObjectColour(int id, const tFE3DColour& colour)
 {
     cFE3DObject* object = findObject(id);
     if (object) {
-        object->UnknownA0 = colour;
-        object->UnknownB0 = 1;
-        object->UnknownA0.scale(128.0f);
+        object->Colour = colour;
+        object->HasColour = 1;
+        object->Colour.scale(128.0f);
     }
 }
 #endif
@@ -1486,7 +1487,7 @@ void cFE3DScreen::clearObjectColour(int id)
 {
     cFE3DObject* object = findObject(id);
     if (object) {
-        object->UnknownB0 = 0;
+        object->HasColour = 0;
     }
 }
 #endif
@@ -1513,7 +1514,7 @@ INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 // The screens' animation: the two arrows that slide out and fade, and the pulse of the item under the cursor.
 void cFE3DScreen::animate()
 {
-    setTweenClock(D_002852F8.Unknown6DC / 60.0f);
+    setTweenClock(gApplication.Unknown6DC / 60.0f);
     float wave;
     for (int i = 0; i < 2; i++) {
         if (isInTweenWindow(0.0f, 4.0f, 0.0f)) {
@@ -1542,12 +1543,12 @@ void cFE3DScreen::animate()
             restoreTweenTime(value, period);
         }
     }
-    if (isInTweenWindow(Unknown8, 5.0f, 0.0f)) {
+    if (isInTweenWindow(PulseStart, 5.0f, 0.0f)) {
         float value;
         float period;
         getTweenTime(&value, &period);
-        shiftTweenTime(Unknown8, 5.0f);
-        tFE3DColour& cursorColour = *reinterpret_cast<tFE3DColour*>(D_00280F28);
+        shiftTweenTime(PulseStart, 5.0f);
+        tFE3DColour& cursorColour = *reinterpret_cast<tFE3DColour*>(gPulseColour);
         wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         tFE3DColour colour;
         tFE3DColour from;
@@ -1556,9 +1557,9 @@ void cFE3DScreen::animate()
         to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
         colour.blend(from, to, wave);
         cursorColour = colour;
-        int id = getCursorId(UnknownB3C->Unknown46C);
-        if (UnknownB30) {
-            if (UnknownB34) {
+        int id = getCursorId(Module->Player);
+        if (IsPulseHeld) {
+            if (IsPulseHeldHigh) {
                 wave = 1.0f;
             } else {
                 wave = -1.0f;
@@ -1576,15 +1577,15 @@ void cFE3DScreen::animate()
                 scaleObject(-1, wave);
             }
         }
-        int number = findIconObject(getEntryIndex(id, UnknownB3C->Unknown46C), UnknownB20);
+        int number = findIconObject(getEntryIndex(id, Module->Player), EntryIcons);
         resetObjectMatrix(number);
         scaleObject(-1, wave);
-        int* linked = getEntryObjects(id, UnknownB3C->Unknown46C);
+        int* linked = getEntryObjects(id, Module->Player);
         if (*linked >= 0) {
             resetObjectMatrix(*linked);
             scaleObject(-1, wave);
         }
-        UnknownC = wave;
+        PulseScale = wave;
         restoreTweenTime(value, period);
     }
 }
@@ -1613,8 +1614,8 @@ void cFE3DScreen::selectEntry(int id, int list)
 {
     setCursorObject(id, list);
     highlightEntry(getCursorId(list), list);
-    if (UnknownB1C && UnknownB38 != 3) {
-        UnknownB1C = kFalse;
+    if (SaysScreenName && ScreenId != 3) {
+        SaysScreenName = kFalse;
         gpBXAudio->SayFrontEndLine(getSpeechList(), 0);
     }
 }
@@ -1624,9 +1625,9 @@ INCLUDE_ASM("fe/fe3dscreen", setCursorObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::setCursorObject(int id, int list)
 {
-    UnknownB3C->Unknown4C8.setCursor(id, list);
-    Unknown8 = D_002852F8.Unknown6DC / 60.0f - Unknown0;
-    UnknownC = 1.0f;
+    Module->Objects.setCursor(id, list);
+    PulseStart = gApplication.Unknown6DC / 60.0f - StartTime;
+    PulseScale = 1.0f;
 }
 #endif
 
@@ -1640,7 +1641,7 @@ int cFE3DScreen::getIconObject(int number, int bits)
         number -= bits & 1;
         bits >>= 1;
     }
-    return D_00280EC8[index];
+    return gEntryIcons[index];
 }
 #endif
 
@@ -1666,7 +1667,7 @@ INCLUDE_ASM("fe/fe3dscreen", addScreenObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
 void cFE3DScreen::addScreenObjects(int a, int b)
 {
-    UnknownB20 = b;
+    EntryIcons = b;
     addCommonObjects(a);
     addObject(0x362, 0xE);
     addObject(0x363, 0xE);
@@ -1674,7 +1675,7 @@ void cFE3DScreen::addScreenObjects(int a, int b)
         addObject(0x319, 8);
         addObject(0x318, 8);
         if (b) {
-            int* entry = D_00280EC8;
+            int* entry = gEntryIcons;
             do {
                 if (b & 1) {
                     addObject(*entry, 0xA);
@@ -1727,7 +1728,7 @@ void cFE3DScreen::readInput(int player)
     int pressed = 0;
     int held = 0;
     cPadDevice* pad;
-    if (gPadCache.GetPad(0)->Connected && (!UnknownB3C->Unknown470 || gPadCache.GetPad(1)->Connected)) {
+    if (gPadCache.GetPad(0)->Connected && (!Module->HasSecondPlayer || gPadCache.GetPad(1)->Connected)) {
         if (player == -1) {
             for (int i = 0; i < gPadCache.NumPads; i++) {
                 pad = gPadCache.GetPad(i);
@@ -1739,24 +1740,24 @@ void cFE3DScreen::readInput(int player)
             pressed = pad->Buttons & ~pad->LastButtons;
             held = pad->Buttons;
         }
-        if (Unknown544) {
+        if (RepeatsKeys) {
             int slot = player + 1;
-            if (held == Unknown520[0][slot]) {
-                if (D_002852F8.Unknown6DC - Unknown520[1][slot] >= 8) {
-                    Unknown520[1][slot] = D_002852F8.Unknown6DC;
+            if (held == KeyStates[0][slot]) {
+                if (gApplication.Unknown6DC - KeyStates[1][slot] >= 8) {
+                    KeyStates[1][slot] = gApplication.Unknown6DC;
                     pressed |= held;
                 }
             } else {
-                Unknown520[0][slot] = held & 0x1E000F;
-                Unknown520[1][slot] = D_002852F8.Unknown6DC + 0x17;
+                KeyStates[0][slot] = held & 0x1E000F;
+                KeyStates[1][slot] = gApplication.Unknown6DC + 0x17;
             }
         }
         pressed = filterButtons(pressed, held);
     }
-    Unknown520[2][player + 1] = pressed;
-    int any = Unknown520[2][0] & 0x130;
-    Unknown520[2][1] |= any;
-    Unknown520[2][2] |= any;
+    KeyStates[2][player + 1] = pressed;
+    int any = KeyStates[2][0] & 0x130;
+    KeyStates[2][1] |= any;
+    KeyStates[2][2] |= any;
 }
 #endif
 
@@ -1764,7 +1765,7 @@ INCLUDE_ASM("fe/fe3dscreen", getInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::getInput(int index)
 {
-    return Unknown520[2][index + 1];
+    return KeyStates[2][index + 1];
 }
 #endif
 
@@ -1774,13 +1775,13 @@ int cFE3DScreen::inputMenu(int player)
 {
     int buttons = getInput(player);
     if (buttons) {
-        UnknownB24 = 0;
+        IdleFrames = 0;
     }
-    UnknownB24++;
-    if (!UnknownB38) {
+    IdleFrames++;
+    if (!ScreenId) {
         checkIdleTimeout(0x708);
     }
-    if (!UnknownB3C->Unknown4C8.Unknown8) {
+    if (!Module->Objects.IsEmpty) {
         if (player == -1) {
             navigate(buttons, 0, 0);
         } else {
@@ -1798,7 +1799,7 @@ void cFE3DScreen::sayEntry(int index)
 {
     reinterpret_cast<cSpeechSys*>(gpBXAudio)->ClearAndPurge(0);
     if (index == -1) {
-        int value = getEntryIndex(getCursorId(UnknownB3C->Unknown46C), 0) + 1;
+        int value = getEntryIndex(getCursorId(Module->Player), 0) + 1;
         gpBXAudio->SayFrontEndLine(getSpeechList(), value);
     } else {
         int list = getSpeechList();
@@ -1818,13 +1819,13 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
     int next = 0;
     for (;;) {
         if (buttons == 8 || buttons == 0x100000) {
-            next = getCursorObject(player)->UnknownC4;
+            next = getCursorObject(player)->Left;
         } else if (buttons == 4 || buttons == 0x80000) {
-            next = getCursorObject(player)->UnknownC8;
+            next = getCursorObject(player)->Right;
         } else if (buttons == 1 || buttons == 0x20000) {
-            next = getCursorObject(player)->UnknownCC;
+            next = getCursorObject(player)->Up;
         } else if (buttons == 2 || buttons == 0x40000) {
-            next = getCursorObject(player)->UnknownD0;
+            next = getCursorObject(player)->Down;
         }
         if (next) {
             if (next == current) {
@@ -1867,9 +1868,9 @@ void cFE3DScreen::changeScreen(int screen, int value)
         value = 0;
     }
     if (value < 0) {
-        value = UnknownB3C->Unknown46C;
+        value = Module->Player;
     }
-    UnknownB3C->setNextScreen(screen, value);
+    Module->setNextScreen(screen, value);
 }
 #endif
 
@@ -1878,7 +1879,7 @@ INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cUnknownTextTable*>(D_002852F8.TextTable), id));
+        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
     if (*text == '"') {
         text++;
     }
@@ -1894,10 +1895,10 @@ INCLUDE_ASM("fe/fe3dscreen", resetPulseColour__Fv);
 #ifdef SKIP_ASM
 void resetPulseColour()
 {
-    D_00280F28[0] = 1.0f;
-    D_00280F28[1] = 1.0f;
-    D_00280F28[2] = 0.8f;
-    D_00280F28[3] = 0.0f;
+    gPulseColour[0] = 1.0f;
+    gPulseColour[1] = 1.0f;
+    gPulseColour[2] = 0.8f;
+    gPulseColour[3] = 0.0f;
 }
 #endif
 
@@ -1909,43 +1910,43 @@ void c2DRender::ScreenSetColour(const tRGB& colour)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetTexture__FP14cUnknown295E90ii);
+INCLUDE_ASM("fe/fe3dscreen", screenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
-void screenSetTexture(cUnknown295E90* graphics, int textureId, int context)
+void screenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetDrawLayer__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", screenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void screenSetDrawLayer(cUnknown295E90* graphics, int layer)
+void screenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", screenSetBlendMode__FP14cUnknown295E90i);
+INCLUDE_ASM("fe/fe3dscreen", screenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
-void screenSetBlendMode(cUnknown295E90* graphics, int value)
+void screenSetBlendMode(cGraphicsMan* graphics, int value)
 {
-    D_002913B0.SetBlendMode(value, 1);
+    gPS2GraphicsMan.SetBlendMode(value, 1);
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", ScreenSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("fe/fe3dscreen", ScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::ScreenSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::ScreenSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
@@ -1988,7 +1989,7 @@ INCLUDE_ASM("fe/fe3dscreen", input__11cFE3DScreeni);
 #ifdef SKIP_ASM
 int cFE3DScreen::input(int arg)
 {
-    if (UnknownB10) {
+    if (Focused) {
         return onInput(arg);
     }
     return 0;
@@ -2021,8 +2022,8 @@ INCLUDE_ASM("fe/fe3dscreen", loseFocus__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::loseFocus()
 {
-    ASSERT(UnknownB10);
-    UnknownB10 = 0;
+    ASSERT(Focused);
+    Focused = 0;
     onLoseFocus();
 }
 #endif
@@ -2031,8 +2032,8 @@ INCLUDE_ASM("fe/fe3dscreen", gainFocus__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::gainFocus()
 {
-    ASSERT(!UnknownB10);
-    UnknownB10 = 1;
+    ASSERT(!Focused);
+    Focused = 1;
     onGainFocus();
 }
 #endif
@@ -2041,7 +2042,7 @@ INCLUDE_ASM("fe/fe3dscreen", hasFocus__11cFE3DScreen);
 #ifdef SKIP_ASM
 int cFE3DScreen::hasFocus()
 {
-    return UnknownB10;
+    return Focused;
 }
 #endif
 
@@ -2049,7 +2050,7 @@ INCLUDE_ASM("fe/fe3dscreen", clearFocus__11cFE3DScreen);
 #ifdef SKIP_ASM
 void cFE3DScreen::clearFocus()
 {
-    UnknownB10 = 0;
+    Focused = 0;
 }
 #endif
 
@@ -2068,11 +2069,11 @@ void cFE3DScreen::deactivate()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_00170AA8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", getPulseScale__11cFE3DScreen);
 #ifdef SKIP_ASM
-float cFE3DScreen::func_00170AA8()
+float cFE3DScreen::getPulseScale()
 {
-    return UnknownC;
+    return PulseScale;
 }
 #endif
 
@@ -2096,7 +2097,7 @@ INCLUDE_ASM("fe/fe3dscreen", setHelpHidden__11cFE3DScreeni);
 #ifdef SKIP_ASM
 void cFE3DScreen::setHelpHidden(int value)
 {
-    Unknown14 = value;
+    IsHelpHidden = value;
 }
 #endif
 
@@ -2128,8 +2129,8 @@ INCLUDE_ASM("fe/fe3dscreen", screenFreeBlock);
 // Frees a block to the pool it came from.
 extern "C" void screenFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -2140,21 +2141,21 @@ extern "C" void screenFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00280EC8[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
+int gEntryIcons[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
 
-int D_00280EF8[4] = { -8, 285, -999, -999 };
+int gSelectPrompt[4] = { -8, 285, -999, -999 };
 
-int D_00280F08[4] = { -8, 286, -999, -999 };
+int gPreviousPrompt[4] = { -8, 286, -999, -999 };
 
-int D_00280F18[4] = { -8, 287, -999, -999 };
+int gOptionsPrompt[4] = { -8, 287, -999, -999 };
 
-float D_00280F28[4] = { 0 };
+float gPulseColour[4] = { 0 };
 #endif
 
 #ifdef SKIP_ASM
 // The unit's uninitialised data.
-int D_002C5B88;
-int D_002C5B8C;
-int D_002C5B90;
-int D_002C5B94;
+int gWasCircleShown;
+int gWasXShown;
+int gWasSquareShown;
+int gWasTriangleShown;
 #endif

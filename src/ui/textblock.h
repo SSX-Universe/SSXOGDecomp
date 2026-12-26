@@ -1,5 +1,5 @@
-// This game's box of wrapped text, written from the assembly (0x19AA08-0x19B5E0). SSX Tricky's version is
-// cTextBlock (_Unknown/tu_00196128), with its members in another order and a different draw function.
+// This game's box of wrapped text, written from the assembly (0x19AA08-0x19B5E0). SSX Tricky's version (its
+// ui/textblock, with its members in another order and a different draw function.
 #ifndef UI_TEXTBLOCK_H
 #define UI_TEXTBLOCK_H
 
@@ -8,11 +8,11 @@
 class cFont;
 
 // A box of wrapped text: a font, the box it is drawn in and a 16-bit string split into lines. Size 0x144C. The
-// class is named after its first function; no name for it is known.
-class cUnknown19AA08 {
+// class name is SSX Tricky's, for the same class a year on.
+class cTextBlock {
 public:
-    cUnknown19AA08();
-    ~cUnknown19AA08();
+    cTextBlock();
+    ~cTextBlock();
     void draw(); // draws the lines from FirstLine on
     void drawCentred(); // draws the text in the middle of its box
     void drawVCentred(); // draws the text ShiftX to the right, in the middle of its box from top to bottom

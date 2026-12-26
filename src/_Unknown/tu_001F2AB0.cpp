@@ -36,7 +36,7 @@ struct tSpeechRiderInfo {
 // Descriptive name: the game's replay (as in sound/bxspeech).
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -165,14 +165,14 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayEventIntro__8cBXAudio);
 void cBXAudio::SayEventIntro()
 {
     switch (gGameData.getMode()) {
-    case 0:
-    case 2:
-    case 4: {
+    case kGameModePracticeKnockdown:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace: {
         int tracks = 0;
         int places = 0;
         int events = 0;
         tracks |= getTrackSpeechBit(gGameData.getTrack());
-        switch (func_00154078(&gGameData)) {
+        switch (getCircuitRound(&gGameData)) {
         case 0:
         case 1:
             places |= 1;
@@ -242,7 +242,7 @@ void cBXAudio::SayRoundIntro()
         int places = 0;
         int position = 0;
         tracks |= getTrackSpeechBit(getCourse(gGameData).getTrack());
-        int place = func_00154078(&gGameData);
+        int place = getCircuitRound(&gGameData);
         switch (place) {
         case 0:
         case 1:
@@ -277,9 +277,9 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayTrackIntro__8cBXAudio);
 void cBXAudio::SayTrackIntro()
 {
     switch (gGameData.getMode()) {
-    case 0:
-    case 2:
-    case 4: {
+    case kGameModePracticeKnockdown:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace: {
         int tracks = 0;
         tracks |= getTrackSpeechBit(gGameData.getTrack());
         addTrackIntroEvent(&tracks);
@@ -294,7 +294,7 @@ INCLUDE_ASM("_Unknown/tu_001F2AB0", SayPathRemark__8cBXAudioi);
 void cBXAudio::SayPathRemark(int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
-        if (D_002852F8.getGame()->AI->getNumRiders() != 1) {
+        if (gApplication.getGame()->AI->getNumRiders() != 1) {
             int tracks = 0;
             int kinds = 0;
             int events = 0;

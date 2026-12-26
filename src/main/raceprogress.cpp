@@ -42,7 +42,7 @@ struct tOutfitStep {
 };
 extern tOutfitStep* gBoardsByThreshold[8];
 extern tRiderDef gRiderRecords[];
-extern tRaceRoster D_0027B810;
+extern tRaceRoster gRoster;
 
 
 // A piece of news for the results screens (gNews; descriptive names).
@@ -288,7 +288,7 @@ void cWorldCircuit::endRace()
 {
     gNumNews = 0;
     gUntrackedOpened = kFalse;
-    if ((Race->Mode != 4 && Race->Mode != 5) || (Race->Mode == 4 && func_00154078(&gGameData) != 3)) {
+    if ((Race->Mode != 4 && Race->Mode != 5) || (Race->Mode == 4 && getCircuitRound(&gGameData) != 3)) {
         giveRewards(this, 0, 0, 3);
     } else {
         int best;

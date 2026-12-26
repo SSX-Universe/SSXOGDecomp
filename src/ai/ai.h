@@ -19,7 +19,7 @@ class cDebugMenu;
 class cPlayerShadow;
 struct tARGB;
 class cPS2GraphicsMan;
-union tComputerInput;
+union tControlCmd;
 struct tAIUnknownWipeOut;
 struct tCharModel;
 
@@ -51,8 +51,7 @@ class cAIWorld;
 class cComputer;
 class cPlayer;
 class cInput;
-union tComputerInput; // defined in ai/boarderstate.h or ai/computer.cpp
-class cUnknownTextTable;
+class cTextTable;
 class tSequenceAnim;
 
 // The AI's states: Tricky's names without its lesson-selection state (the handlers in cAI are in this order).

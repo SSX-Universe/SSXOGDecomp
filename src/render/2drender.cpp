@@ -1,6 +1,6 @@
 #include "common.h"
-#include "render/unknown337fe8.h"
-#include "render/unknown295e90.h"
+#include "render/2drender.h"
+#include "render/graphicsman.h"
 
 // The 2D renderer (unnamed class; SSX Tricky's _Unknown/tu_0019B0D0). This game has eight of Tricky's twelve drawing
 // functions: none takes an angle or tVec4F colours.
@@ -38,7 +38,7 @@ void c2DRender::drawRect(float x, float y, float w, float h)
     SET_VERTEX(verts[1], 1.0f, 0.0f, Colour, x + w, y);
     SET_VERTEX(verts[2], 0.0f, 1.0f, Colour, x, y + h);
     SET_VERTEX(verts[3], 1.0f, 1.0f, Colour, x + w, y + h);
-    D_00295E90.DrawMenuStrip(4, verts, 0);
+    gGraphicsMan.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -52,7 +52,7 @@ void c2DRender::drawRect(float x, float y, float w, float h, tARGB topLeft, tARG
     SET_VERTEX(verts[1], 1.0f, 0.0f, topRight, x + w, y);
     SET_VERTEX(verts[2], 0.0f, 1.0f, bottomLeft, x, y + h);
     SET_VERTEX(verts[3], 1.0f, 1.0f, bottomRight, x + w, y + h);
-    D_00295E90.DrawMenuStrip(4, verts, 0);
+    gGraphicsMan.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -65,7 +65,7 @@ void c2DRender::drawTexturedRect(float x, float y, float w, float h, float top, 
     SET_VERTEX(verts[1], right, top, Colour, x + w, y);
     SET_VERTEX(verts[2], left, bottom, Colour, x, y + h);
     SET_VERTEX(verts[3], right, bottom, Colour, x + w, y + h);
-    D_00295E90.DrawMenuStrip(4, verts, 0);
+    gGraphicsMan.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -79,7 +79,7 @@ void c2DRender::drawRotatedTexturedRect(float x, float y, float w, float h, floa
     SET_VERTEX(verts[1], left, bottom, Colour, x + h, y);
     SET_VERTEX(verts[2], right, top, Colour, x, y + w);
     SET_VERTEX(verts[3], right, bottom, Colour, x + h, y + w);
-    D_00295E90.DrawMenuStrip(4, verts, 0);
+    gGraphicsMan.DrawMenuStrip(4, verts, 0);
 }
 #endif
 
@@ -90,7 +90,7 @@ void c2DRender::drawLine(float x1, float y1, float x2, float y2)
     tBxVertex verts[2];
     SET_VERTEX(verts[0], 0.0f, 0.0f, Colour, x1, y1);
     SET_VERTEX(verts[1], 1.0f, 1.0f, Colour, x2, y2);
-    D_00295E90.RenderLineStrip(2, verts, 0);
+    gGraphicsMan.RenderLineStrip(2, verts, 0);
 }
 #endif
 
@@ -101,7 +101,7 @@ void c2DRender::drawLine(float x1, float y1, float x2, float y2, const tARGB& st
     tBxVertex verts[2];
     SET_VERTEX(verts[0], 0.0f, 0.0f, start, x1, y1);
     SET_VERTEX(verts[1], 1.0f, 1.0f, end, x2, y2);
-    D_00295E90.RenderLineStrip(2, verts, 0);
+    gGraphicsMan.RenderLineStrip(2, verts, 0);
 }
 #endif
 
@@ -115,7 +115,7 @@ void c2DRender::drawRectOutline(float x, float y, float w, float h)
     SET_VERTEX(verts[2], 1.0f, 1.0f, Colour, x + w, y + h);
     SET_VERTEX(verts[3], 0.0f, 1.0f, Colour, x, y + h);
     SET_VERTEX(verts[4], 0.0f, 0.0f, Colour, x, y);
-    D_00295E90.RenderLineStrip(5, verts, 0);
+    gGraphicsMan.RenderLineStrip(5, verts, 0);
 }
 #endif
 
@@ -127,7 +127,7 @@ void c2DRender::drawTriangle(float x1, float y1, float x2, float y2, float x3, f
     SET_VERTEX(verts[0], 0.0f, 0.0f, Colour, x1, y1);
     SET_VERTEX(verts[1], 1.0f, 0.0f, Colour, x2, y2);
     SET_VERTEX(verts[2], 1.0f, 1.0f, Colour, x3, y3);
-    D_00295E90.DrawMenuStrip(3, verts, 0);
+    gGraphicsMan.DrawMenuStrip(3, verts, 0);
 }
 #endif
 
@@ -137,19 +137,19 @@ c2DRender gShapeRenderer;
 #endif
 
 // This file's copies of two of the graphics manager's inline functions.
-INCLUDE_ASM("render/2drender", RenderLineStrip__14cUnknown295E90iPC9tBxVertexi);
+INCLUDE_ASM("render/2drender", RenderLineStrip__12cGraphicsManiPC9tBxVertexi);
 #ifdef SKIP_ASM
-void cUnknown295E90::RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
+void cGraphicsMan::RenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown)
 {
-    D_002913B0.RenderLineStrip(numVertices, vertices, unknown);
+    gPS2GraphicsMan.RenderLineStrip(numVertices, vertices, unknown);
 }
 #endif
 
 // Nothing in this file calls it, and its arguments are not known.
-INCLUDE_ASM("render/2drender", render2dDrawMenuStrip__14cUnknown295E90iPC9tBxVertex);
+INCLUDE_ASM("render/2drender", render2dDrawMenuStrip__12cGraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
-void cUnknown295E90::render2dDrawMenuStrip(int count, const tBxVertex* vertices)
+void cGraphicsMan::render2dDrawMenuStrip(int count, const tBxVertex* vertices)
 {
-    D_002913B0.DrawMenuStrip(count, vertices);
+    gPS2GraphicsMan.DrawMenuStrip(count, vertices);
 }
 #endif

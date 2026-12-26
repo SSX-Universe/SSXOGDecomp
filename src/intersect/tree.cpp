@@ -531,8 +531,8 @@ INCLUDE_ASM("intersect/tree", treeFreeBlock__FPv);
 // (other units end with the same code).
 void treeFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

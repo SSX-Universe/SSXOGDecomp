@@ -1,7 +1,7 @@
 #include "common.h"
 #include "math/eamath.h"
 #include "render/bxps2tex.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "string.h"
 #include "realmem.h"
 #include "bx/appman.h"
@@ -18,7 +18,7 @@ extern "C" void SORT_radix(int count, int* keys, int* temp);
 extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
 void debug_printf(const char* format, ...);
-extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+extern "C" char* libc__strncpy(char* dest, const char* src, int count); // strncpy
 extern "C" float func_00252420(float x); // the natural logarithm
 extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
 
@@ -69,7 +69,7 @@ INCLUDE_ASM("render/bxps2tex", UpdateLodSettings__10cPS2TexMan);
 // TEX1's K is -log2 of the number, shifted by L, with four fraction bits.
 void cPS2TexMan::UpdateLodSettings()
 {
-    cGame* game = D_002852F8.Game;
+    cGame* game = gApplication.Game;
     cCourseConf* course;
     float bias;
     if (game && (course = game->CourseConf) != 0 &&
@@ -185,7 +185,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     case 2:
         break;
     case 1: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -210,7 +210,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         break;
     }
     case 3: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -236,7 +236,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     }
     case 4:
         if (clutFormat == 1) {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -285,7 +285,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
     switch (texelFormat) {
     case 1:
         {
-            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            libc__strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
             LoadTextures[NumLoadTextures].Width = width;
             LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
             LoadTextures[NumLoadTextures].Height = height;
@@ -310,7 +310,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         }
     case 3:
         {
-            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            libc__strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
             LoadTextures[NumLoadTextures].Width = width;
             LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
             LoadTextures[NumLoadTextures].Height = height;
@@ -506,7 +506,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
     if (NumTextures == 0) {
         return;
     }
-    if (D_002852F8.Game == 0) {
+    if (gApplication.Game == 0) {
         MipTextureHigh8 = -1;
         MipTexture8Bit = -1;
         MipTexture32Bit = -1;
@@ -795,7 +795,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
         }
     }
 
-    while (!D_002913B0.isRenderThreadIdle()) {
+    while (!gPS2GraphicsMan.isRenderThreadIdle()) {
     }
 
     // Uploads the locked textures, and as many of the others as fit into the high 8 bits.
@@ -900,7 +900,7 @@ void cPS2TexMan::layOutMemory(int a, int b, int c, int d)
             break;
         }
     }
-    if (D_002852F8.Game) {
+    if (gApplication.Game) {
         if (MipTextureHigh8 >= 0) {
             ASSERT(Textures[MipTextureHigh8].Block >= 0);
             ASSERT(Blocks[Textures[MipTextureHigh8].Block].Texture == MipTextureHigh8);
@@ -1452,8 +1452,8 @@ INCLUDE_ASM("render/bxps2tex", SelectTexState__16cPS2DrawStateMan);
 #ifdef SKIP_ASM
 void cPS2DrawStateMan::SelectTexState()
 {
-    ASSERT(CurrentTextureA >= -1 && CurrentTextureA < D_002913B0.mTexMan->NumTextures);
-    ASSERT(CurrentTextureB >= -1 && CurrentTextureB < D_002913B0.mTexMan->NumTextures);
+    ASSERT(CurrentTextureA >= -1 && CurrentTextureA < gPS2GraphicsMan.mTexMan->NumTextures);
+    ASSERT(CurrentTextureB >= -1 && CurrentTextureB < gPS2GraphicsMan.mTexMan->NumTextures);
     int key = CurrentTextureA > -1 ? CurrentTextureA : 0;
     int bucket = key % 128;
     tTexStateNode* first = Buckets[bucket];
@@ -1579,8 +1579,8 @@ INCLUDE_ASM("render/bxps2tex", SetTextures__16cPS2DrawStateManii);
 void cPS2DrawStateMan::SetTextures(int textureA, int textureB)
 {
     if (CurrentTextureA != textureA || CurrentTextureB != textureB) {
-        ASSERT(textureA >= -1 && textureA < D_002913B0.mTexMan->NumTextures);
-        ASSERT(textureB >= -1 && textureB < D_002913B0.mTexMan->NumTextures);
+        ASSERT(textureA >= -1 && textureA < gPS2GraphicsMan.mTexMan->NumTextures);
+        ASSERT(textureB >= -1 && textureB < gPS2GraphicsMan.mTexMan->NumTextures);
         CurrentTextureA = textureA;
         CurrentTextureB = textureB;
         CurrentTexStateValid = false;
@@ -1693,7 +1693,7 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
 {
     tTexStateNode* texState = 0;
     unsigned long* start = chain;
-    cPS2TexMan* texMan = D_002913B0.mTexMan;
+    cPS2TexMan* texMan = gPS2GraphicsMan.mTexMan;
     CurrentUnknown1C = -1;
     CurrentUnknown20 = -1;
     SetDefaultState(&Current);
@@ -1704,11 +1704,11 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
             if (texState != node->TexState) {
                 texState = node->TexState;
                 ASSERT(texState);
-                ASSERT(texState->TextureA >= -1 && texState->TextureA < D_002913B0.mTexMan->NumTextures);
+                ASSERT(texState->TextureA >= -1 && texState->TextureA < gPS2GraphicsMan.mTexMan->NumTextures);
                 if (texState->TextureA >= 0) {
                     texMan->EnsureResident(texState->TextureA, 1, chain);
                 }
-                ASSERT(texState->TextureB >= -1 && texState->TextureB < D_002913B0.mTexMan->NumTextures);
+                ASSERT(texState->TextureB >= -1 && texState->TextureB < gPS2GraphicsMan.mTexMan->NumTextures);
                 if (texState->TextureB >= 0) {
                     texMan->EnsureResident(texState->TextureB, 2, chain);
                 }
@@ -1727,9 +1727,9 @@ unsigned long* cPS2DrawStateMan::BuildChain(unsigned long*& chain)
             *chain++ = 0;
         }
     }
-    if (D_002913B0.HasQueuedFlares()) {
-        ASSERT(D_002852F8.Game);
-        texMan->EnsureResident(D_002852F8.Game->EffectsLoader->Textures[28], 1, chain);
+    if (gPS2GraphicsMan.HasQueuedFlares()) {
+        ASSERT(gApplication.Game);
+        texMan->EnsureResident(gApplication.Game->EffectsLoader->Textures[28], 1, chain);
     }
     *chain++ = 0x70000000;
     *chain++ = 0;
@@ -2246,7 +2246,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[0]) << 32) | 0x30000022;
             q[0] = 0;
@@ -2314,7 +2314,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[1]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2382,7 +2382,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[2]) << 32) | 0x30000052;
             q[0] = 0;
@@ -2450,7 +2450,7 @@ void cPS2DrawStateMan::WriteVu1ProgramSetup(int shader, int stage, int microprog
             p[25] = 0x312EC00000008000;
             p[26] = 0x412;
             packet = p + 27;
-            cPS2BezierMan* bezier = D_002852F8.Unknown6D8;
+            cPS2BezierMan* bezier = gApplication.Unknown6D8;
             unsigned long* q = packet;
             *q++ = (static_cast<unsigned long>(bezier->Tables[3]) << 32) | 0x30000036;
             q[0] = 0;
@@ -2869,8 +2869,8 @@ INCLUDE_ASM("render/bxps2tex", ps2TexFreeBlock__FPv);
 // The same code as operator delete, once more.
 void ps2TexFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

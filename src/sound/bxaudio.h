@@ -93,16 +93,16 @@ public:
     void SetMasterVolume(float value);
     void SetMusicVolume(float value);
     void SetSpeechVolume(float value);
-    void SetSpeechAmount(float value);
+    void SetSFXVolume(float value);
     // Each setting a step of 1/11 up, then a step down.
     void IncMasterVolume();
     void IncMusicVolume();
     void IncSpeechVolume();
-    void IncSpeechAmount();
+    void IncSFXVolume();
     void DecMasterVolume();
     void DecMusicVolume();
     void DecSpeechVolume();
-    void DecSpeechAmount();
+    void DecSFXVolume();
     // Each plays one sound of bank 0 through slot 7.
     void PlayFrontEndSelect();
     void PlayFrontEndForward();
@@ -164,11 +164,11 @@ public:
     // The copies of inline accessors at the file's end.
     int GetAudioUpdateState();
     int* GetPresetPtr();
-    float* GetSpeechAmountPtr();
+    float* GetSFXVolumePtr();
     float* GetSpeechVolumePtr();
     float* GetMusicVolumePtr();
     float* GetMasterVolumePtr();
-    float GetSpeechAmount();
+    float GetSFXVolume();
     float GetSpeechVolume();
     float GetMusicVolume();
     float GetMasterVolume();
@@ -233,10 +233,10 @@ public:
     // (cSpeechSys ends at 0x8B6C8; the class is aligned to 16 bytes.)
     /* 0x8B6D0 */ bool mAudioPaused; // set while the audio is paused
     /* 0x8B6D4 */ int mPreset; // one of six presets, 0 to 5, applied by SetPreset (SSX 3's mPreset)
-    /* 0x8B6D8 */ float Unknown8B6D8; // the four volume settings: all sound,
-    /* 0x8B6DC */ float Unknown8B6DC; // the music,
-    /* 0x8B6E0 */ float Unknown8B6E0; // the speech
-    /* 0x8B6E4 */ float Unknown8B6E4; // and the sound effects
+    /* 0x8B6D8 */ float MasterVolume; // the four volume settings: all sound,
+    /* 0x8B6DC */ float MusicVolume; // the music,
+    /* 0x8B6E0 */ float SpeechVolume; // the speech
+    /* 0x8B6E4 */ float SFXVolume; // and the sound effects
     /* 0x8B6E8 */ float BeatVolume; // the volume control of the music's beats
     /* 0x8B6EC */ float mWindVolume; // SSX 3's name
     /* 0x8B6F0 */ void* AmbienceMem; // freed by StopAmbience; descriptive name

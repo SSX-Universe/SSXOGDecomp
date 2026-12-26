@@ -38,7 +38,7 @@ float fCos(float angle);
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < 0x12);
-    return &table->Unknown000[surface];
+    return &table->SurfData[surface];
 }
 #endif
 
@@ -102,7 +102,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
                      (SlipDir.Vector.Z < 0.0f ? 2300.334f : SlipDir.Vector.Z * 1053.4484f + 2300.334f);
         }
     }
-    float room = surface->Unknown28 * 27.777777f - Unknown160;
+    float room = surface->AutoBoostSpeed * 27.777777f - Speed;
     room = least(room, 1111.1111f);
     if (room > 0.0f) {
         float push = 0.0f;
@@ -111,7 +111,7 @@ float cGroundMotion::getBoostForce(const tSurfData* surface)
         if (0.0f <= aim) {
             board = aim * carve * room + push;
         }
-        if (Unknown6CF4->CurrentAnimID == 0x50) {
+        if (RiderAnim->CurrentAnimID == 0x50) {
             push += carve * 0.2f * room;
         }
         boost += push < board ? board : push;
@@ -138,10 +138,10 @@ float cGroundMotion::getSlipForce(const tSurfData* surface, float slipSpeed, flo
         brake *= scale;
     }
     float braking = (BoostWarp + 1.0f) * 1.7513076f * Brake.X * Brake.X * brake;
-    float a = grip * surface->Unknown04 * slow;
-    float c = grip * surface->Unknown0C * fast;
+    float a = grip * surface->SlipFriction * slow;
+    float c = grip * surface->SlipFrictionSpeed2 * fast;
     float crouch = (1.0f - Crouch.X) * 0.10572864f;
-    float b = grip * surface->Unknown08;
+    float b = grip * surface->SlipFrictionSpeed;
     float powder = 1.0f;
     if (SurfaceType == 3 || SurfaceType == 4) {
         powder = 0.5f - SnowOffset / PowderDepth3G;
@@ -191,7 +191,7 @@ INCLUDE_ASM("ai/motion/groundmotion", resolve__13cGroundMotion);
 void cGroundMotion::resolve()
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
+    const tSurfData* surface = getSurface(gApplication.getGame()->SnowCache, SurfaceType);
     float lean = Lean.X;
     float slipSpeed = Velocity * SlipDir;
     float digSpeed = Velocity * DigDir;
@@ -237,7 +237,7 @@ void cGroundMotion::resolve()
     float height = Position * DampGroundNormal;
     Position += Velocity * time;
     Velocity += accel * time;
-    Unknown160 = ~Velocity;
+    Speed = ~Velocity;
 
     // The knees soak up the change in height.
     KneeOffset = (KneeOffset + (height - Position * DampGroundNormal)) * (1.0f - time * 4.6840196f);
@@ -254,7 +254,7 @@ void cGroundMotion::resolve()
 
     // Turning: the lean kicks the board round, more slowly the further it faces downhill.
     if (ControlState != 0xE || Lean.X != 0.0f) {
-        t4Vector up = Velocity % SlipDir / Unknown160;
+        t4Vector up = Velocity % SlipDir / Speed;
         float side = bracket(-0.99999f, up * GroundNormal, 0.99999f);
         float angle = -EA::Math::fASin(side);
         float flare;
@@ -273,10 +273,10 @@ void cGroundMotion::resolve()
         if (Velocity * SlipDir < 0.0f) {
             angle = -angle;
         }
-        float turn = Unknown160 * 2.0029847e-05f * Unknown160 * time;
+        float turn = Speed * 2.0029847e-05f * Speed * time;
         float rate = 1.0f < turn ? 1.0f : turn;
-        float across = EA::Math::fAbs(Velocity * DownHill) / Unknown160;
-        float headSpeed = Unknown160 / 555.55554f;
+        float across = EA::Math::fAbs(Velocity * DownHill) / Speed;
+        float headSpeed = Speed / 555.55554f;
         headSpeed = 1.0f < headSpeed ? 1.0f : headSpeed;
         float head = headSpeed * (0.5f - across) * 40.0f;
         head = head < 0.0f ? 0.0f : head;
@@ -300,11 +300,11 @@ void cGroundMotion::resolve()
 
     // Hard surfaces take some of the speed into the ground away, keeping the speed.
     if (SurfaceType != 3 && SurfaceType != 4) {
-        Unknown160 = ~Velocity;
+        Speed = ~Velocity;
         Velocity -= GroundNormal * (Velocity * GroundNormal * 0.4f);
         float newSpeed = ~Velocity;
         if (newSpeed != 0.0f) {
-            Velocity *= Unknown160 / newSpeed;
+            Velocity *= Speed / newSpeed;
         }
     }
     if (!hit && (!onGround || surface->AirHeight < SnowOffset)) {
@@ -339,7 +339,7 @@ void cGroundMotion::resolve()
 
     // The board chatters with speed, lean and braking.
     float shake = EA::Math::fAbs(lean) + EA::Math::fAbs(Brake.X) + 0.1f;
-    float chatter = Unknown160 * 0.00036000003f;
+    float chatter = Speed * 0.00036000003f;
     if (chatter > 1.0f) {
         chatter = 1.0f;
     }

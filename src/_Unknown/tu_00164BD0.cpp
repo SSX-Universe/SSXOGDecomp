@@ -158,7 +158,7 @@ static inline int hasKind(const cUnknown164Target* target, int kind)
 // Starts the target's sound if the first rider is fast enough.
 int cUnknown164BD0::startTargetSound(cUnknown164Target* target)
 {
-    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
+    const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(gApplication.getGame()->getRider(0));
     if (rider->Speed * 0.036f >= target->Unknown5C * 0.0036f) {
         if (target->Unknown36 == 0) {
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {

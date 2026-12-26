@@ -28,7 +28,7 @@ struct LOCALE_INDEX {
     /* 0x0C */ int flags;
 };
 
-class cUnknownTextTable;
+class cTextTable;
 
 extern "C" {
 void* func_002599D8(const void* key, const void* base, int count, int size,
@@ -96,10 +96,10 @@ extern "C" int LOCALE_findindex(unsigned short key, const LOCALE_INDEX* index)
 }
 #endif
 
-INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_getstr__FP17cUnknownTextTablei);
+INCLUDE_ASM("realcore/std/cmn/locale", LOCALE_getstr__FP10cTextTablei);
 #ifdef SKIP_ASM
 // The string of an id in the current language, or 0 when it is out of range.
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id)
+const unsigned short* LOCALE_getstr(cTextTable* table, int id)
 {
     const char* data = reinterpret_cast<const char*>(table);
     const LOCALE_HEADER* header = reinterpret_cast<const LOCALE_HEADER*>(table);

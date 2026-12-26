@@ -112,15 +112,15 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
                 }
                 float height = 200.0f;
                 switch (targets[Values->Target].Boarder->SurfaceType) {
-                case 3:
+                case eST_Snow_Powder:
                     height = 166.0f;
                     break;
-                case 4:
+                case eST_Snow_DeepPowder:
                     height = 125.0f;
                     break;
-                case 12:
-                case 13:
-                case 14:
+                case eST_Wood_Surface:
+                case eST_Metal_Surface:
+                case eST_Glass_Surface:
                     height = 250.0f;
                     break;
                 }

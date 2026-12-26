@@ -12,6 +12,8 @@
 // (0x1F in Tricky), and the types cAIPath::getResetPos looks at are 14 and 15 (0x19, 0x1C and 0x1E in Tricky).
 enum tPathEventType {
     tPathEventType_0,
+    tPathEventType_Checkpoint = 12, // descriptive names: the display marks these two on its bar (findTrackMarkers)
+    tPathEventType_Lap = 13,        // where a lap ends
     tPathEventType_14 = 14, // a stretch a fallen rider is put back past
     tPathEventType_15 = 15, // a reset zone; its argument says which end (0: the end, otherwise the start)
     tPathEventType_19 = 19  // a fork

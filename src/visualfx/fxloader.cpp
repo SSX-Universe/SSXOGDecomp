@@ -1,6 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "string.h"
 #include "visualfx/effectsloader.h"
 
@@ -23,7 +23,7 @@ cEffectsLoader::cEffectsLoader()
 {
     void* file = FILESYNC_loadfileadr("data/textures/particle.ssh", 0x10);
     for (int i = 0; i < 34; i++) {
-        Textures[i] = D_00295E90.AddTexture(SHAPE_findentry(file, kParticleTextures[i].Name), kParticleTextures[i].Name,
+        Textures[i] = gGraphicsMan.AddTexture(SHAPE_findentry(file, kParticleTextures[i].Name), kParticleTextures[i].Name,
                                                kParticleTextures[i].Flags);
     }
     REAL__MEM_free(file);

@@ -5,17 +5,17 @@
 #include "filesys.h"
 #include "realmem.h"
 #include "render/font.h"
-#include "render/unknown295e90.h"
-#include "render/unknown337fe8.h"
+#include "render/graphicsman.h"
+#include "render/2drender.h"
 #include "sound/bxaudio.h"
 
 // The application object as far as this file reads it (bx/appman.h has Tricky's layout).
 struct tLoadApplication {
     /* 0x0 */ char Unknown0[4];
-    /* 0x4 */ cUnknownTextTable* TextTable;
+    /* 0x4 */ cTextTable* TextTable;
 };
 
-const unsigned short* LOCALE_getstr(cUnknownTextTable* table, int id); // the text of a string id
+const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 float fCos(float x); // the cosine
 extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 #ifdef SKIP_ASM
@@ -31,14 +31,14 @@ static inline float clampColour(float value, float max)
 }
 static inline void setClearColour(tRGB colour)
 {
-    D_002913B0.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
+    gPS2GraphicsMan.ScreenClearColour = static_cast<unsigned int>(colour.R * 255.0f) |
                                    (static_cast<unsigned int>(colour.G * 255.0f) << 8) |
                                    (static_cast<unsigned int>(colour.B * 255.0f) << 16);
 }
 // Descriptive name; one of the graphics object's inline functions, which works on the other one.
-static inline void setTintAlpha(cUnknown295E90*, float alpha)
+static inline void setTintAlpha(cGraphicsMan*, float alpha)
 {
-    D_002913B0.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
+    gPS2GraphicsMan.RGBAScale[3] = static_cast<unsigned int>(clampColour(alpha, 1.0f) * 128.0f);
 }
 #endif
 // (unnamed) Asked whether the game was finished: the rider screen then shows data/textures/congrats.ssh.
@@ -70,8 +70,8 @@ INCLUDE_ASM("main/loadmodules", show__11cLoadModule);
 #ifdef SKIP_ASM
 void cLoadModule::show()
 {
-    D_00295E90.ModuleUploadTextures();
-    while (!D_002913B0.IsFrameReady()) {
+    gGraphicsMan.ModuleUploadTextures();
+    while (!gPS2GraphicsMan.IsFrameReady()) {
     }
     ASSERT(gpLoadModule == 0);
     gpLoadModule = this;
@@ -85,9 +85,9 @@ void cLoadModule::hide()
     onHide();
     ASSERT(gpLoadModule == this);
     gpLoadModule = 0;
-    while (!D_002913B0.isRenderThreadIdle()) {
+    while (!gPS2GraphicsMan.isRenderThreadIdle()) {
     }
-    D_00295E90.ModulePurgeTextures();
+    gGraphicsMan.ModulePurgeTextures();
 }
 #endif
 
@@ -119,13 +119,13 @@ cUnknown216900::cUnknown216900()
     Unknown3C = 0.0f;
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
-    setTintAlpha(&D_00295E90, 1.0f);
+    setTintAlpha(&gGraphicsMan, 1.0f);
     tRGB clear(0.0f, 0.0f, 0.0f);
     setClearColour(clear);
-    D_00295E90.ModuleInitTextures(0x10);
+    gGraphicsMan.ModuleInitTextures(0x10);
     void* file = REAL__loadfileadr_("data/textures/hud.ssh", 0);
     SHAPE* shape = SHAPE_findentry(file, "blay");
-    Texture = D_00295E90.AddTexture(shape, "blay", 0);
+    Texture = gGraphicsMan.AddTexture(shape, "blay", 0);
     REAL__MEM_free(file);
     cFont* font = &Font;
     font->loadFont("data/fonts/locale.sfn", 0x10);
@@ -160,14 +160,14 @@ void cUnknown216900::draw()
             Fade = 0.0f;
         }
     }
-    if (D_002913B0.IsFrameReady()) {
-        D_00295E90.SetViewportWindow(0.0f, 0.0f, D_002913B0.FrameWidth, D_002913B0.FrameHeight);
-        D_00295E90.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
-        D_00295E90.CurrentView->identity();
-        D_002913B0.setView(*D_00295E90.CurrentView);
-        D_00295E90.SetDrawLayer(4);
+    if (gPS2GraphicsMan.IsFrameReady()) {
+        gGraphicsMan.SetViewportWindow(0.0f, 0.0f, gPS2GraphicsMan.FrameWidth, gPS2GraphicsMan.FrameHeight);
+        gGraphicsMan.setOrtho(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1000.0f);
+        gGraphicsMan.CurrentView->identity();
+        gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
+        gGraphicsMan.SetDrawLayer(4);
         drawBackground();
-        D_00295E90.SetDrawLayer(6);
+        gGraphicsMan.SetDrawLayer(6);
         tARGB* drawColour = &gShapeRenderer.Colour;
         drawColour->A = 1.0f;
         drawColour->R = 1.0f;
@@ -176,8 +176,8 @@ void cUnknown216900::draw()
         Font.textShadowed(560.0f, 440.0f, "Loading...");
         drawTurningPicture(Unknown3C * (EA::Math::kPi / 2.0f));
         if (Fade > 0.0f) {
-            D_00295E90.SetDrawLayer(0x13);
-            D_00295E90.BoarderRenderSetTexture(-1, 1);
+            gGraphicsMan.SetDrawLayer(0x13);
+            gGraphicsMan.BoarderRenderSetTexture(-1, 1);
             const tARGB* colour = &Unknown48;
             if (Unknown44 != 0) {
                 colour = &Unknown58;
@@ -193,7 +193,7 @@ void cUnknown216900::draw()
             drawColour->B = b;
             gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
         }
-        D_00295E90.ModuleDrawFrame();
+        gGraphicsMan.ModuleDrawFrame();
     }
 }
 #endif
@@ -217,14 +217,14 @@ void cUnknown216900::drawTurningPicture(float angle)
     float bottom = 204.0f / 255.0f;
     float left = 94.0f / 255.0f;
     float right = 174.0f / 255.0f;
-    D_00295E90.BoarderRenderSetTexture(Texture, 1);
+    gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
     float w = fCos(angle) * 40.5f;
     float x = 540.0f - w * 0.5f;
     float h = 45.0f;
-    D_00295E90.SetDrawLayer(6);
+    gGraphicsMan.SetDrawLayer(6);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
     gShapeRenderer.drawTexturedRect(x + 2.0f, 429.5f, w, h, top, left, right, bottom);
-    D_00295E90.SetDrawLayer(7);
+    gGraphicsMan.SetDrawLayer(7);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawTexturedRect(x, 427.5f, w, h, top, left, right, bottom);
 }
@@ -235,7 +235,7 @@ INCLUDE_ASM("main/loadmodules", __14cUnknown216FF8);
 cUnknown216FF8::cUnknown216FF8()
 {
     void* file = REAL__loadfileadr_("data/textures/load.ssh", 0);
-    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -254,11 +254,11 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown216FF8);
 #ifdef SKIP_ASM
 void cUnknown216FF8::drawBackground()
 {
-    D_00295E90.BoarderRenderSetTexture(Background, 1);
+    gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(0);
 }
 #endif
 
@@ -300,7 +300,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
     }
     ASSERT(static_cast<unsigned int>(Picture) < 9);
     void* file = REAL__loadfileadr_(D_002BDB10[Picture], 0);
-    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Text.setFont(&Font);
     Text.setRect(200.0f, 192.0f, 340.0f, 248.0f);
@@ -312,7 +312,7 @@ cUnknown2171B0::cUnknown2171B0(int track)
         Unknown14C0 = 0.0f;
         Unknown14C4 = 0;
         Text.addText(
-            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+            LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, D_002BDB38[Unknown14C4]));
     }
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
@@ -341,7 +341,7 @@ void cUnknown2171B0::draw()
             if (Unknown14C4 < 70) {
                 Text.clearText();
                 Text.addText(
-                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&D_002852F8)->TextTable, D_002BDB38[Unknown14C4]));
+                    LOCALE_getstr(reinterpret_cast<tLoadApplication*>(&gApplication)->TextTable, D_002BDB38[Unknown14C4]));
             }
         }
     }
@@ -364,11 +364,11 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown2171B0);
 #ifdef SKIP_ASM
 void cUnknown2171B0::drawBackground()
 {
-    D_00295E90.BoarderRenderSetTexture(Background, 1);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.BoarderRenderSetTexture(Background, 1);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(0);
     Text.draw();
 }
 #endif
@@ -384,7 +384,7 @@ cUnknown217618::cUnknown217618(int rider)
     } else {
         file = REAL__loadfileadr_(D_002BD938[rider], 0);
     }
-    Background = D_00295E90.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
+    Background = gGraphicsMan.AddTexture(static_cast<SHAPE*>(SHAPE_pointer(file, 0)), "back", 0);
     REAL__MEM_free(file);
     Unknown48 = tARGB(1.0f, 0.0f, 0.0f, 0.0f);
     Unknown58 = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
@@ -403,85 +403,85 @@ INCLUDE_ASM("main/loadmodules", drawBackground__14cUnknown217618);
 #ifdef SKIP_ASM
 void cUnknown217618::drawBackground()
 {
-    D_00295E90.BoarderRenderSetTexture(Background, 1);
+    gGraphicsMan.BoarderRenderSetTexture(Background, 1);
     gShapeRenderer.setColour(1.0f, 0.5f, 0.5f, 0.5f);
-    D_00295E90.SetTextureClamp(1);
+    gGraphicsMan.SetTextureClamp(1);
     gShapeRenderer.drawRect(0.0f, 0.0f, 640.0f, 480.0f);
-    D_00295E90.SetTextureClamp(0);
+    gGraphicsMan.SetTextureClamp(0);
 }
 #endif
 
 // This file's copies of the graphics manager's inline functions.
-INCLUDE_ASM("main/loadmodules", loadModulesPurgeTextures__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesPurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesPurgeTextures()
+void cGraphicsMan::loadModulesPurgeTextures()
 {
-    D_002913B0.PurgeTextures();
+    gPS2GraphicsMan.PurgeTextures();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesUploadTextures__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesUploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesUploadTextures()
+void cGraphicsMan::loadModulesUploadTextures()
 {
-    D_002913B0.UploadTextures();
+    gPS2GraphicsMan.UploadTextures();
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesInitTextures__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesInitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesInitTextures(int value)
+void cGraphicsMan::loadModulesInitTextures(int value)
 {
-    D_002913B0.InitTextures(value);
+    gPS2GraphicsMan.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesSetTexture__14cUnknown295E90ii);
+INCLUDE_ASM("main/loadmodules", loadModulesSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesSetTexture(int textureId, int context)
+void cGraphicsMan::loadModulesSetTexture(int textureId, int context)
 {
     if (textureId < 0) {
-        D_002913B0.SetTexture(-1, context);
+        gPS2GraphicsMan.SetTexture(-1, context);
     } else {
-        D_002913B0.SetTexture(textureId, context);
+        gPS2GraphicsMan.SetTexture(textureId, context);
     }
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesSetTextureClamp__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesSetTextureClamp__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesSetTextureClamp(int value)
+void cGraphicsMan::loadModulesSetTextureClamp(int value)
 {
-    D_002913B0.SetTextureClamp(value, 1);
+    gPS2GraphicsMan.SetTextureClamp(value, 1);
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesSetDrawLayer__14cUnknown295E90i);
+INCLUDE_ASM("main/loadmodules", loadModulesSetDrawLayer__12cGraphicsMani);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesSetDrawLayer(int layer)
+void cGraphicsMan::loadModulesSetDrawLayer(int layer)
 {
-    D_002913B0.SetDrawLayer(layer);
+    gPS2GraphicsMan.SetDrawLayer(layer);
 }
 #endif
 
 // The copy of the function that sets the view's rectangle (0x1319B0 is the one called).
-INCLUDE_ASM("main/loadmodules", loadModulesSetViewportWindow__14cUnknown295E90ffff);
+INCLUDE_ASM("main/loadmodules", loadModulesSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesSetViewportWindow(float x, float y, float w, float h)
+void cGraphicsMan::loadModulesSetViewportWindow(float x, float y, float w, float h)
 {
     ViewportStack[mViewportStackIdx].X = x;
     ViewportStack[mViewportStackIdx].Y = y;
     ViewportStack[mViewportStackIdx].W = w;
     ViewportStack[mViewportStackIdx].H = h;
-    D_002913B0.SetViewportWindow(x, y, w, h);
+    gPS2GraphicsMan.SetViewportWindow(x, y, w, h);
 }
 #endif
 
-INCLUDE_ASM("main/loadmodules", loadModulesDrawFrame__14cUnknown295E90);
+INCLUDE_ASM("main/loadmodules", loadModulesDrawFrame__12cGraphicsMan);
 #ifdef SKIP_ASM
-void cUnknown295E90::loadModulesDrawFrame()
+void cGraphicsMan::loadModulesDrawFrame()
 {
-    D_002913B0.DrawFrame();
+    gPS2GraphicsMan.DrawFrame();
 }
 #endif
 
@@ -490,8 +490,8 @@ INCLUDE_ASM("main/loadmodules", loadModulesFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void loadModulesFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

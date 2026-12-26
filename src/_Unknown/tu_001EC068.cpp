@@ -4,7 +4,7 @@
 #include "bxassert.h"
 #include "math/matrix.h"
 #include "math/vector.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 #include "string.h"
 #include "_Unknown/tu_001EC068.h"
@@ -478,12 +478,12 @@ INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__14tUnknown1EF6C0P19tUnknown1
 void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 {
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
-    ASSERT(D_002913B0.State.Shader == 9);
+    ASSERT(gPS2GraphicsMan.State.Shader == 9);
     unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigidShadow) >> 3;
     unsigned int second = reinterpret_cast<unsigned int>(Vu1DrawSkinnedShadow) >> 3;
-    unsigned long*& packet = D_002913B0.VifPtr;
-    cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
-    D_002913B0.SetTexture(-1, 1);
+    unsigned long*& packet = gPS2GraphicsMan.VifPtr;
+    cPS2DrawStateMan* list = gPS2GraphicsMan.mDrawStateMan;
+    gPS2GraphicsMan.SetTexture(-1, 1);
     for (int i = 0; i < self->Header->NumEntries; i++) {
         tUnknown1EDBA8Entry* entry = reinterpret_cast<tUnknown1EDBA8Entry*>(i * sizeof(tUnknown1EDBA8Entry) + reinterpret_cast<int>(self->Entries));
         ASSERT(entry);
@@ -856,11 +856,11 @@ void tUnknown1EE3E8::drawPartUntextured(int slot)
 INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__14tUnknown1EE3E8Pc);
 #ifdef SKIP_ASM
 // Sends the lights and the bones' matrices to VU1 (what the program does with them: src/render/vu/character.vu).
-#define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&D_002913B0) + 0x13D0))
+#define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x13D0))
 void tUnknown1EE3E8::sendMatrices(char* data)
 {
     int done;
-    unsigned long* start = D_002913B0.VifPtr;
+    unsigned long* start = gPS2GraphicsMan.VifPtr;
     start[0] = 0x6000006D;
     start[2] = 0x1100000000000000;
     start[3] = 0x6C6B000700000000;
@@ -879,8 +879,8 @@ void tUnknown1EE3E8::sendMatrices(char* data)
     start[15] = NET[13];
     start[16] = NET[14];
     start[17] = NET[15];
-    D_002913B0.VifPtr = start + 18;
-    unsigned long*& vif = D_002913B0.VifPtr;
+    gPS2GraphicsMan.VifPtr = start + 18;
+    unsigned long*& vif = gPS2GraphicsMan.VifPtr;
     for (int i = 0; i < 25; i++) {
         const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
         unsigned long* out = vif;
@@ -898,7 +898,7 @@ void tUnknown1EE3E8::sendMatrices(char* data)
     *end++ = 0;
     vif = end + 1;
     *end = programCall(Vu1SetupBones);
-    D_002913B0.SetVu1Program(8, reinterpret_cast<int>(start));
+    gPS2GraphicsMan.SetVu1Program(8, reinterpret_cast<int>(start));
     done = 1;
 }
 #undef NET
@@ -908,15 +908,15 @@ INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
 #ifdef SKIP_ASM
 void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 {
-    unsigned long* first = D_002913B0.VifPtr;
-    static_cast<cPlayerShadow*>(object)->writeProjectionPacket(D_002913B0.VifPtr);
-    unsigned long* start = D_002913B0.VifPtr;
+    unsigned long* first = gPS2GraphicsMan.VifPtr;
+    static_cast<cPlayerShadow*>(object)->writeProjectionPacket(gPS2GraphicsMan.VifPtr);
+    unsigned long* start = gPS2GraphicsMan.VifPtr;
     *start++ = 0x60000066;
-    D_002913B0.VifPtr = start + 3;
+    gPS2GraphicsMan.VifPtr = start + 3;
     start[1] = 0x1100000000000000;
     start[2] = 0x6C64000E00000000;
     start[0] = 0;
-    unsigned long*& vif = D_002913B0.VifPtr;
+    unsigned long*& vif = gPS2GraphicsMan.VifPtr;
     for (int i = 0; i < 25; i++) {
         const unsigned long* in = reinterpret_cast<const unsigned long*>(data) + i * 8;
         unsigned long* out = vif;
@@ -934,7 +934,7 @@ void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
     *end++ = 0;
     vif = end + 1;
     *end = programCall(Vu1SetupShadowBones);
-    D_002913B0.SetVu1Program(9, reinterpret_cast<int>(first));
+    gPS2GraphicsMan.SetVu1Program(9, reinterpret_cast<int>(first));
 }
 #endif
 
@@ -974,8 +974,8 @@ static inline unsigned int floatBits(float value)
         unsigned long rgbaq = red | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 |  \
                               static_cast<unsigned long>(alpha) << 24 |                                                \
                               static_cast<unsigned long>(floatBits(1.0f)) << 32;                                       \
-        unsigned long* packet = D_002913B0.VifPtr;                                                                     \
-        D_002913B0.VifPtr = packet + 10;                                                                               \
+        unsigned long* packet = gPS2GraphicsMan.VifPtr;                                                                     \
+        gPS2GraphicsMan.VifPtr = packet + 10;                                                                               \
         packet[0] = 0x10000003;                                                                                        \
         packet[1] = 0;                                                                                                 \
         packet[2] = second;                                                                                            \
@@ -992,7 +992,7 @@ void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB
 {
     model->sendShadowMatrices(model->MatrixData, shadow);
     ASSERT(model->NumOwners >= 2);
-    void* list = D_002913B0.mDrawStateMan;
+    void* list = gPS2GraphicsMan.mDrawStateMan;
     SEND_COLOUR(colour, 0);
     model->drawPartUntextured(1);
     SEND_COLOUR(colour2, 0x1000000000000000);
@@ -1440,8 +1440,8 @@ INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeBlock__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void riderModelFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -1455,8 +1455,8 @@ INCLUDE_ASM("_Unknown/tu_001EC068", riderModelFreeArray__FPv);
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete[]).
 void riderModelFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

@@ -127,6 +127,35 @@ struct tBoarderValue {
     /* 0x8 */ float Z;
 };
 
+// Which control the rider is in: the case of cBoarderHandler::updateControl that updates its class. The type's name, the prefix
+// and most names are SSX 3's; the others are those of the classes. SSX Tricky has no CS_Air.
+enum eControlState {
+    CS_None = 0, // descriptive name: no class
+    CS_Void = 1,
+    CS_Bump = 2,
+    CS_Cruise = 3,
+    CS_ChangeFakie = 4,
+    CS_FakieCruise = 5,
+    CS_FinishLine = 6,
+    CS_Gate2Base = 7,
+    CS_GateAnticipate = 8,
+    CS_GateLaunch = 9,
+    CS_Jump = 10,
+    CS_LandHard = 11,
+    CS_LandNormal = 12,
+    CS_NaturalAir = 13,
+    CS_Prewind = 14,
+    CS_Railslide = 15,
+    CS_Spin = 16,
+    CS_SitAndWait = 17,
+    CS_GetupFromSit = 18,
+    CS_Air = 19, // descriptive name: in the air, not spinning (cAirControl)
+    CS_Wipeout = 20,
+    CS_WipeoutRecover = 21,
+    CS_LessonWait = 22,
+    CS_ResetWait = 23,
+};
+
 // The rider's second base (RTTI name "13cBoarderState", type-info function 0x123278), the object at 0x10 of the
 // rider (the state constructor 0x122F10 and the rider's own code reach its members as this+0x10+offset). Its
 // RTTI base is cReplayRecordHeader (size 0x450 and marker 0xDEADBEF8 when written). 0x460 bytes: the rider's own
@@ -144,17 +173,17 @@ enum eMotionState {
     MS_WipeoutRecover = 6, // descriptive name, from cWipeOutRecoverMotion
 };
 
-// What the rider keeps at 0x170 (unnamed): the direction func_00127918 was given. An enum: retail moves the stores
-// past it.
-enum eRiderUnknown170 {
-    kRiderUnknown170_0 = 0,
-    kRiderUnknown170_1 = 1,
-    kRiderUnknown170_2 = 2,
-    kRiderUnknown170_3 = 3,
-    kRiderUnknown170_4 = 4,
-    kRiderUnknown170_5 = 5,
-    kRiderUnknown170_6 = 6,
-    kRiderUnknown170_7 = 7
+// What the rider does on top of the sequence that plays, with a mask of joints: the state updateExtraAnim keeps. An
+// enum: retail moves the stores past it (descriptive names; SSX Tricky has a second sequence player instead).
+enum eExtraAnim {
+    kExtraAnim_None = 0,
+    kExtraAnim_Bobble = 1, // wobbles in a hard turn
+    kExtraAnim_PunchLeft = 2,
+    kExtraAnim_PunchRight = 3,
+    kExtraAnim_Cheer = 4, // sequence 68, after a landing with much boost
+    kExtraAnim_HeadCheck = 5, // looks at a rider close behind
+    kExtraAnim_LandBobble = 6, // in the air
+    kExtraAnim_Land = 7 // arms and body take the landing
 };
 
 // THIS GAME's layout: 0x390 bytes, at 0x10 of the rider (the rider's own members start at 0x3A0); 0x380 of them are
@@ -187,7 +216,7 @@ public:
     /* 0x0B8 */ char UnknownPad0B8[8]; // alignment
     /* 0x0C0 */ t4Vector Position; // checked. the position; descriptive name
     /* 0x0D0 */ t4Vector Velocity; // checked. the velocity
-    /* 0x0E0 */ float Unknown160; // checked. the speed
+    /* 0x0E0 */ float Speed; // checked; descriptive name
     /* 0x0E4 */ float DigForce; // checked (GetDigForce, the audio)
     /* 0x0E8 */ float ForwardDistance; // checked; descriptive name
     /* 0x0EC */ float WalkTurn; // checked; descriptive name
@@ -209,7 +238,7 @@ public:
     /* 0x164 */ float FlipAngle; // unchecked. the flip's; descriptive name
     /* 0x168 */ float LeanAngle; // checked. how far the rider leans, in radians; descriptive name
     /* 0x16C */ eRailslideMode RailslideMode; // checked
-    /* 0x170 */ eRiderUnknown170 Unknown1E0; // checked. the direction func_00127918 was given
+    /* 0x170 */ eExtraAnim ExtraAnim; // checked
     /* 0x174 */ int CurGrab; // checked; descriptive name
     /* 0x178 */ int TweakState; // checked; descriptive name
     /* 0x17C */ int GrabHoldTicks; // checked

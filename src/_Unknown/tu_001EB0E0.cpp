@@ -2,7 +2,7 @@
 #ifdef SKIP_ASM
 #include "bxassert.h"
 #include "realmem.h"
-#include "render/unknown295e90.h"
+#include "render/graphicsman.h"
 #include "render/bxps2tex.h"
 struct tUnknown1EB258 {
     void loadShapeFile(const char* name);
@@ -138,7 +138,7 @@ void tUnknown1EB0E0::addFixedTextures()
     addTag("bord");
     char* pixels = new ("dummy", 0x10) char[0x4000];
     for (int i = 0; i < Count; i++) {
-        Textures[i] = D_00295E90.AddTexture(pixels, 0x80, 0x80, 3, 4, "plr", pixels, 1, 0);
+        Textures[i] = gGraphicsMan.AddTexture(pixels, 0x80, 0x80, 3, 4, "plr", pixels, 1, 0);
     }
     if (pixels) {
         delete[] pixels;
@@ -167,7 +167,7 @@ void tUnknown1EB258::loadShapes(void* data)
         if (shape) {
             char name[0x10];
             *reinterpret_cast<tUnknown1EB2A0Name*>(name) = D_002C54D0[0];
-            self->Textures[i] = D_00295E90.AddTexture(static_cast<SHAPE*>(shape), name, 0);
+            self->Textures[i] = gGraphicsMan.AddTexture(static_cast<SHAPE*>(shape), name, 0);
         }
     }
 }
@@ -193,7 +193,7 @@ void tUnknown1EB258::func_001EB3B8(void* data)
         int texture = reinterpret_cast<tUnknown1EB530*>(this)->getTextureIndex(i);
         void* shape = SHAPE_findentryz(data, self->Tags[i]);
         if (shape && texture >= 0) {
-            D_00295E90.SetNewTextureData(static_cast<SHAPE*>(shape), texture);
+            gGraphicsMan.SetNewTextureData(static_cast<SHAPE*>(shape), texture);
         }
     }
 }
@@ -499,14 +499,14 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
 #ifdef SKIP_ASM
 void tUnknown1EBC68::buildPackets(int arg)
 {
-    ASSERT(D_002913B0.State.Shader == 8);
+    ASSERT(gPS2GraphicsMan.State.Shader == 8);
     unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigid) >> 3;
     unsigned int second = reinterpret_cast<unsigned int>(Vu1DrawSkinned) >> 3;
-    unsigned long*& packet = D_002913B0.VifPtr;
-    cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
+    unsigned long*& packet = gPS2GraphicsMan.VifPtr;
+    cPS2DrawStateMan* list = gPS2GraphicsMan.mDrawStateMan;
     unsigned long* start;
     for (int i = 0; i < Header->NumEntries; i++) {
-        D_002913B0.SetTexture(Entries[i].Unknown04, 1);
+        gPS2GraphicsMan.SetTexture(Entries[i].Unknown04, 1);
         tUnknown1EBB68* entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
         ASSERT(!(entry->Flags & 0x10));
         if (entry->Flags & 1) {

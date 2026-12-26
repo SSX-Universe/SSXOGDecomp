@@ -60,7 +60,7 @@ INCLUDE_ASM("object/scriptnode", update__11cScriptNode);
 #ifdef SKIP_ASM
 void cScriptNode::update()
 {
-    if (!D_002852F8.getGame()->isPaused()) {
+    if (!gApplication.getGame()->isPaused()) {
         runCommands();
     }
 }
@@ -414,7 +414,7 @@ cScriptNode::cScriptNode(const int bucket, cBxReplayFrame* data) : cBxSortObjNod
         Rider = 0;
     } else {
         Rider = reinterpret_cast<tScriptRider*>(
-            D_002852F8.getGame()->AI->Boarders[rider]);
+            gApplication.getGame()->AI->Boarders[rider]);
     }
     Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
 }

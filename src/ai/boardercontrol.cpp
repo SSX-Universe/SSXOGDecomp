@@ -2,6 +2,7 @@
 #ifdef SKIP_ASM
 #include "ai/ai.h"
 #include "ai/riderplayer.h"
+#include "input/input.h"
 #include "ai/boarderhandler.h"
 #include "bx/appman.h"
 #include "main/game.h"
@@ -61,13 +62,13 @@ void cBoarder::setupLean(float turn)
             full = 1134.9739f;
         }
     }
-    float scale = Unknown160;
+    float scale = Speed;
     scale /= full;
     if (scale < 1.0f) {
         turn *= scale;
     }
     float rate = bracket(0.1f, EA::Math::fAbs(turn - Lean.X) * 7.0173593f, 8.018349f);
-    if (static_cast<unsigned int>(SurfaceType - 3) < 2) {
+    if (static_cast<unsigned int>(SurfaceType - eST_Snow_Powder) < 2) {
         rate *= 0.5999726f;
     }
     Lean.RateSlide(turn, rate);
@@ -115,7 +116,7 @@ INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
 void cBoarder::moveBrake(float value)
 {
-    if (BoostWarp == 0.0f && ControlState != 6) {
+    if (BoostWarp == 0.0f && ControlState != CS_FinishLine) {
         value = Clamp(value, -1.0f, 1.0f);
     }
     float target = value;
@@ -145,13 +146,13 @@ INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 void cBoarder::releaseJump()
 {
     endRailslide();
-    switch (Unknown6CF4->CurrentAnimID) {
+    switch (RiderAnim->CurrentAnimID) {
     case 0x47:
     case 0xA0:
     case 0xA1:
         AirCycle.set(1.0f - Crouch.X);
-        Unknown6CF4->playRailDismount();
-        setControlState(0x13);
+        RiderAnim->playRailDismount();
+        setControlState(CS_Air);
         return;
     case 0xAA:
     case 0xAB:
@@ -172,8 +173,8 @@ void cBoarder::releaseJump()
     Handler->cSpinControl::IsLateSpin = 0;
     PrewindSpin.clear();
     PrewindFlip.clear();
-    Unknown6CF4->playPrewindRelease();
-    setControlState(0x10);
+    RiderAnim->playPrewindRelease();
+    setControlState(CS_Spin);
 }
 #endif
 
@@ -190,15 +191,15 @@ bool cBoarder::updateTweak(int hold, int trick)
         TweakState = 0;
     }
     cRiderAnim* player;
-    if (CurGrab != 0x1A) {
-        if (Unknown6CF4->isCurrentAnimTweak()) {
+    if (CurGrab != kIS_NoGrab) {
+        if (RiderAnim->isCurrentAnimTweak()) {
             if (GrabHoldTicks == 0) {
-                getScoring()->evGrabHold(Unknown6CF4->CurrentAnimID);
+                getScoring()->evGrabHold(RiderAnim->CurrentAnimID);
             }
             GrabHoldTicks++;
             gpBXAudio->Tweak(this);
         }
-        if (hold && TweakState == 0 && !Unknown6CF4->isCurrentAnimTweak()) {
+        if (hold && TweakState == 0 && !RiderAnim->isCurrentAnimTweak()) {
             TweakState = 2;
             return 1;
         }
@@ -209,117 +210,117 @@ bool cBoarder::updateTweak(int hold, int trick)
         }
         if (CurGrab != trick || TweakState != 0) {
             gpBXAudio->FadeRiderSound(this);
-            player = Unknown6CF4;
-            if (isClipType(player->CurrentAnimID, 0x10)) {
-                player->clearHoldFrame(0x10);
+            player = RiderAnim;
+            if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak)) {
+                player->clearHoldFrame(kAnimCategory_Tweak);
             } else {
                 if (!player->isCurrentAnimTweak()) {
-                    if (Unknown6CF4->play(0x52, 0, 5) == 0x1A6) {
-                        getScoring()->evGrabHold(Unknown6CF4->CurrentAnimID);
+                    if (RiderAnim->play(kAID_J_AIRT2S, 0, 5) == kAID_None) {
+                        getScoring()->evGrabHold(RiderAnim->CurrentAnimID);
                     }
                 }
-                Unknown6CF4->clearHoldFrame(0xF);
+                RiderAnim->clearHoldFrame(kAnimCategory_Grab);
             }
             TweakState = 0;
-            CurGrab = 0x1A;
+            CurGrab = kIS_NoGrab;
             GrabHoldTicks = 0;
         } else {
-            player = Unknown6CF4;
-            if (isClipType(player->CurrentAnimID, 0xF) && player->isCurrentAnimTweak()) {
-                Unknown6CF4->playTweak();
-                getScoring()->setGrabPower(Unknown6CF4->CurrentAnimID);
+            player = RiderAnim;
+            if (isClipType(player->CurrentAnimID, kAnimCategory_Grab) && player->isCurrentAnimTweak()) {
+                RiderAnim->playTweak();
+                getScoring()->setGrabPower(RiderAnim->CurrentAnimID);
                 TweakState = 1;
             }
         }
-    } else if (trick != 0x1A) {
-        player = Unknown6CF4;
-        if (!isClipType(player->CurrentAnimID, 0x10)) {
+    } else if (trick != kIS_NoGrab) {
+        player = RiderAnim;
+        if (!isClipType(player->CurrentAnimID, kAnimCategory_Tweak)) {
             player->FrameRateFactor = reinterpret_cast<const tRiderTrickView*>(Entry)->Unknown14 * 0.80578339f *
                                         0.003921569f +
                                     0.78212035f;
-            int anim = 0x1A6;
+            int anim = kAID_None;
             switch (trick) {
-            case 0:
-                anim = Unknown6CF4->play(0xB8, 0, 5);
+            case kIS_CanadianBacon:
+                anim = RiderAnim->play(kAID_T_CANADIAN, 0, 5);
                 break;
-            case 1:
-                anim = Unknown6CF4->play(0xB9, 0, 5);
+            case kIS_ChickenSalad:
+                anim = RiderAnim->play(kAID_T_CHICKENSALAD, 0, 5);
                 break;
-            case 2:
-                anim = Unknown6CF4->play(0xBA, 0, 5);
+            case kIS_Crail:
+                anim = RiderAnim->play(kAID_T_CRAIL, 0, 5);
                 break;
-            case 3:
-                anim = Unknown6CF4->play(0xBB, 0, 5);
+            case kIS_Cross:
+                anim = RiderAnim->play(kAID_T_CROSS, 0, 5);
                 break;
-            case 4:
-                anim = Unknown6CF4->play(0xD1, 0, 5);
+            case kIS_Experimental:
+                anim = RiderAnim->play(kAID_T_EXPERIMENT, 0, 5);
                 break;
-            case 5:
-                anim = Unknown6CF4->play(0xBC, 0, 5);
+            case kIS_FlyingSquirrel:
+                anim = RiderAnim->play(kAID_T_FLYINGSQUIRREL, 0, 5);
                 break;
-            case 6:
-                anim = Unknown6CF4->play(0xBD, 0, 5);
+            case kIS_Iguana:
+                anim = RiderAnim->play(kAID_T_IGUANA, 0, 5);
                 break;
-            case 7:
-                anim = Unknown6CF4->play(0xBE, 0, 5);
+            case kIS_Indy:
+                anim = RiderAnim->play(kAID_T_INDY, 0, 5);
                 break;
-            case 8:
-                anim = Unknown6CF4->play(0xBF, 0, 5);
+            case kIS_Japan:
+                anim = RiderAnim->play(kAID_T_JAPAN, 0, 5);
                 break;
-            case 9:
-                anim = Unknown6CF4->play(0xC0, 0, 5);
+            case kIS_Lein:
+                anim = RiderAnim->play(kAID_T_LEIN, 0, 5);
                 break;
-            case 10:
-                anim = Unknown6CF4->play(0xC1, 0, 5);
+            case kIS_Melancholy:
+                anim = RiderAnim->play(kAID_T_MELANCHOLY, 0, 5);
                 break;
-            case 11:
-                anim = Unknown6CF4->play(0xC2, 0, 5);
+            case kIS_Method:
+                anim = RiderAnim->play(kAID_T_METHOD, 0, 5);
                 break;
-            case 12:
-                anim = Unknown6CF4->play(0xC3, 0, 5);
+            case kIS_Mute:
+                anim = RiderAnim->play(kAID_T_MUTE, 0, 5);
                 break;
-            case 13:
-                anim = Unknown6CF4->play(0xC4, 0, 5);
+            case kIS_Nosegrab:
+                anim = RiderAnim->play(kAID_T_NOSEGRAB, 0, 5);
                 break;
-            case 14:
-                anim = Unknown6CF4->play(0xC5, 0, 5);
+            case kIS_Nuclear:
+                anim = RiderAnim->play(kAID_T_NUCLEAR, 0, 5);
                 break;
-            case 15:
-                anim = Unknown6CF4->play(0xC6, 0, 5);
+            case kIS_RoastBeef:
+                anim = RiderAnim->play(kAID_T_ROASTBEEF, 0, 5);
                 break;
-            case 16:
-                anim = Unknown6CF4->play(0xC7, 0, 5);
+            case kIS_Rocket:
+                anim = RiderAnim->play(kAID_T_ROCKET, 0, 5);
                 break;
-            case 17:
-                anim = Unknown6CF4->play(0xC8, 0, 5);
+            case kIS_Seatbelt:
+                anim = RiderAnim->play(kAID_T_SEATBELTAIR, 0, 5);
                 break;
-            case 18:
-                anim = Unknown6CF4->play(0xC9, 0, 5);
+            case kIS_Skunk:
+                anim = RiderAnim->play(kAID_T_SKUNK, 0, 5);
                 break;
-            case 19:
-                anim = Unknown6CF4->play(0xCA, 0, 5);
+            case kIS_Slob:
+                anim = RiderAnim->play(kAID_T_SLOBAIR, 0, 5);
                 break;
-            case 20:
-                anim = Unknown6CF4->play(0xCB, 0, 5);
+            case kIS_Spaghetti:
+                anim = RiderAnim->play(kAID_T_SPAGHETTI, 0, 5);
                 break;
-            case 21:
-                anim = Unknown6CF4->play(0xCE, 0, 5);
+            case kIS_Stiffy:
+                anim = RiderAnim->play(kAID_T_STIFFY, 0, 5);
                 break;
-            case 22:
-                anim = Unknown6CF4->play(0xCC, 0, 5);
+            case kIS_Stalefish:
+                anim = RiderAnim->play(kAID_T_STALEFISH, 0, 5);
                 break;
-            case 23:
-                anim = Unknown6CF4->play(0xCD, 0, 5);
+            case kIS_Stalemaskey:
+                anim = RiderAnim->play(kAID_T_STALEMASKY, 0, 5);
                 break;
-            case 24:
-                anim = Unknown6CF4->play(0xCF, 0, 5);
+            case kIS_SwissCheese:
+                anim = RiderAnim->play(kAID_T_SWISSCHEESE, 0, 5);
                 break;
-            case 25:
-                anim = Unknown6CF4->play(0xD0, 0, 5);
+            case kIS_Tailgrab:
+                anim = RiderAnim->play(kAID_T_TAILGRAB, 0, 5);
                 break;
             }
-            Unknown6CF4->FrameRateFactor = 1.0f;
-            if (anim != 0x1A6) {
+            RiderAnim->FrameRateFactor = 1.0f;
+            if (anim != kAID_None) {
                 CurGrab = trick;
                 TweakState = 0;
                 GrabHoldTicks = 0;
@@ -327,10 +328,10 @@ bool cBoarder::updateTweak(int hold, int trick)
             }
         }
     }
-    cRiderAnim* current = Unknown6CF4;
-    if (isClipType(current->CurrentAnimID, 0xF) || isClipType(current->CurrentAnimID, 0x10)) {
+    cRiderAnim* current = RiderAnim;
+    if (isClipType(current->CurrentAnimID, kAnimCategory_Grab) || isClipType(current->CurrentAnimID, kAnimCategory_Tweak)) {
         if (current->isCurrentAnimEventJustSet(7)) {
-            getScoring()->evReleaseGrab(Unknown6CF4->CurrentAnimID);
+            getScoring()->evReleaseGrab(RiderAnim->CurrentAnimID);
         }
         return 1;
     }
@@ -340,46 +341,47 @@ bool cBoarder::updateTweak(int hold, int trick)
 
 INCLUDE_ASM("ai/boardercontrol", playPunchAnim__8cBoarderii);
 #ifdef SKIP_ASM
-// Starts one of the two grab animations, mirrored by the rider's stance.
-void cBoarder::playPunchAnim(int first, int second)
+// Shoves to one side or the other; which arm does it depends on whether he rides fakie.
+void cBoarder::playPunchAnim(int left, int right)
 {
-    if (!first && !second) {
+    if (!left && !right) {
         return;
     }
-    int state = Unknown1E0;
-    if (state == 2 || state == 3) {
+    int state = ExtraAnim;
+    if (state == kExtraAnim_PunchLeft || state == kExtraAnim_PunchRight) {
         return;
     }
-    if (state != 0) {
-        cRiderAnim* player = Unknown6CF4;
+    if (state != kExtraAnim_None) {
+        cRiderAnim* player = RiderAnim;
         player->CurrentAnimID = removeCategory6Clips(&player->List);
-        Unknown1E0 = kRiderUnknown170_0;
+        ExtraAnim = kExtraAnim_None;
     }
-    Unknown6CF4->GraftingMask = 0x1FFE;
-    if (first) {
+    RiderAnim->GraftingMask = 0x1FFE;
+    if (left) {
         if (IsRidingFakie) {
-            Unknown6CF4->play(0x3A, 0, 5);
+            RiderAnim->play(kAID_R_PUSHTS, 0, 5);
         } else {
-            Unknown6CF4->play(0x3B, 0, 5);
+            RiderAnim->play(kAID_R_ELBOWHS, 0, 5);
         }
-        Unknown1E0 = kRiderUnknown170_2;
-    } else if (second) {
+        ExtraAnim = kExtraAnim_PunchLeft;
+    } else if (right) {
         if (IsRidingFakie) {
-            Unknown6CF4->play(0x3B, 0, 5);
+            RiderAnim->play(kAID_R_ELBOWHS, 0, 5);
         } else {
-            Unknown6CF4->play(0x3A, 0, 5);
+            RiderAnim->play(kAID_R_PUSHTS, 0, 5);
         }
-        Unknown1E0 = kRiderUnknown170_3;
+        ExtraAnim = kExtraAnim_PunchRight;
     }
-    Unknown6CF4->GraftingMask = 0xFFFFFFFF;
+    RiderAnim->GraftingMask = 0xFFFFFFFF;
 }
 #endif
 
 INCLUDE_ASM("ai/boardercontrol", playLeanAnim__8cBoarder);
 #ifdef SKIP_ASM
+// Now and then makes him wobble in a turn harder than he can hold.
 void cBoarder::playLeanAnim()
 {
-    if (Unknown1E0 != 0) {
+    if (ExtraAnim != kExtraAnim_None) {
         return;
     }
     float turn = Lean.X;
@@ -387,28 +389,29 @@ void cBoarder::playLeanAnim()
     if (size > 0.5502836f && turn * Lean.Y > 0.0f) {
         if (_AIrand() % 96 == 0) {
             float crouch = Crouch.X;
-            Unknown1E0 = kRiderUnknown170_1;
-            Unknown6CF4->GraftingMask = 0x1FE0;
+            ExtraAnim = kExtraAnim_Bobble;
+            RiderAnim->GraftingMask = 0x1FE0;
             if (crouch < 0.2f) {
-                Unknown6CF4->play(size > 0.8000276f ? 0x3E : 0x3D, 0, 5);
+                RiderAnim->play(size > 0.8000276f ? kAID_R_BOBBLEL : kAID_R_BOBBLEM, 0, 5);
             } else if (crouch > 0.9f) {
-                Unknown6CF4->play(0x3C, 0, 5);
+                RiderAnim->play(kAID_R_BOBBLESM, 0, 5);
             }
-            Unknown6CF4->GraftingMask = 0xFFFFFFFF;
+            RiderAnim->GraftingMask = 0xFFFFFFFF;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111D30__8cBoarder);
+INCLUDE_ASM("ai/boardercontrol", playCheer__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_00111D30()
+// Cheers when the boost bar is over half and one of the tricks shown was of kind 2.
+void cBoarder::playCheer()
 {
-    if (Unknown1E0 != 0) {
+    if (ExtraAnim != kExtraAnim_None) {
         return;
     }
     if (BoostPowerBar > 0.5f) {
-        if (Unknown6CF4->CurrentAnimID == 0x34) {
+        if (RiderAnim->CurrentAnimID == kAID_RL_BASECYCLEFAST) {
             int found = 0;
             for (int i = 0; i < 10; i++) {
                 if ((reinterpret_cast<tRiderScoringView*>(getScoring())->Tricks + i)->Kind == 2) {
@@ -417,10 +420,10 @@ void cBoarder::func_00111D30()
                 }
             }
             if (found) {
-                Unknown6CF4->GraftingMask = 0x1FFE;
-                Unknown6CF4->play(0x44, 0, 5);
-                Unknown6CF4->GraftingMask = 0xFFFFFFFF;
-                Unknown1E0 = kRiderUnknown170_4;
+                RiderAnim->GraftingMask = 0x1FFE;
+                RiderAnim->play(0x44, 0, 5);
+                RiderAnim->GraftingMask = 0xFFFFFFFF;
+                ExtraAnim = kExtraAnim_Cheer;
                 gpBXAudio->SayCelebration(this);
             }
         }
@@ -429,60 +432,60 @@ void cBoarder::func_00111D30()
 
 #endif
 
-INCLUDE_ASM("ai/boardercontrol", func_00111E20__8cBoarder);
+INCLUDE_ASM("ai/boardercontrol", playLandBobble__8cBoarder);
 #ifdef SKIP_ASM
-void cBoarder::func_00111E20()
+void cBoarder::playLandBobble()
 {
-    cRiderAnim* player = Unknown6CF4;
-    if (player->CurrentAnimID != 0x45 && Unknown1E0 == 0) {
+    cRiderAnim* player = RiderAnim;
+    if (player->CurrentAnimID != kAID_A_LANDBOBBLE && ExtraAnim == kExtraAnim_None) {
         player->GraftingMask = 0x1DC0;
-        player->play(0x45, 0, 5);
-        Unknown6CF4->GraftingMask = 0xFFFFFFFF;
-        Unknown1E0 = kRiderUnknown170_6;
+        player->play(kAID_A_LANDBOBBLE, 0, 5);
+        RiderAnim->GraftingMask = 0xFFFFFFFF;
+        ExtraAnim = kExtraAnim_LandBobble;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boardercontrol", updateExtraAnim__8cBoarder);
 #ifdef SKIP_ASM
-// Forgets the extra animation once the player has moved on from it.
+// Forgets the extra sequence once the player has moved on from it.
 void cBoarder::updateExtraAnim()
 {
-    int id = Unknown6CF4->CurrentAnimID;
-    switch (Unknown1E0) {
-    case 1:
-        if (static_cast<unsigned int>(id - 0x3C) >= 3) {
-            Unknown1E0 = kRiderUnknown170_0;
+    int id = RiderAnim->CurrentAnimID;
+    switch (ExtraAnim) {
+    case kExtraAnim_Bobble:
+        if (static_cast<unsigned int>(id - kAID_R_BOBBLESM) >= 3) {
+            ExtraAnim = kExtraAnim_None;
         }
         break;
-    case 2:
-    case 3:
-        if (static_cast<unsigned int>(id - 0x3A) >= 2) {
-            Unknown1E0 = kRiderUnknown170_0;
+    case kExtraAnim_PunchLeft:
+    case kExtraAnim_PunchRight:
+        if (static_cast<unsigned int>(id - kAID_R_PUSHTS) >= 2) {
+            ExtraAnim = kExtraAnim_None;
         }
         break;
-    case 4:
+    case kExtraAnim_Cheer:
         if (id != 0x44) {
-            Unknown1E0 = kRiderUnknown170_0;
+            ExtraAnim = kExtraAnim_None;
         }
         break;
-    case 5:
-        if (static_cast<unsigned int>(id - 0x42) >= 2) {
-            Unknown1E0 = kRiderUnknown170_0;
+    case kExtraAnim_HeadCheck:
+        if (static_cast<unsigned int>(id - kAID_R_HEADCHECKTS) >= 2) {
+            ExtraAnim = kExtraAnim_None;
         }
         break;
-    case 6:
-        if (id != 0x45) {
-            Unknown1E0 = kRiderUnknown170_0;
+    case kExtraAnim_LandBobble:
+        if (id != kAID_A_LANDBOBBLE) {
+            ExtraAnim = kExtraAnim_None;
         }
         break;
-    case 7:
-        if (static_cast<unsigned int>(id - 0x3F) >= 3) {
-            Unknown1E0 = kRiderUnknown170_0;
-            func_00111D30();
+    case kExtraAnim_Land:
+        if (static_cast<unsigned int>(id - kAID_L_ARMS) >= 3) {
+            ExtraAnim = kExtraAnim_None;
+            playCheer();
         }
         break;
-    case 0:
+    case kExtraAnim_None:
         break;
     }
 }

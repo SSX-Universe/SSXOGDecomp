@@ -24,12 +24,12 @@ struct tGameUnknown {
     /* 0x00 */ char Unknown00[0x14];
     /* 0x14 */ tGameUnknown14* Unknown14;
 };
-struct tApplicationUnknown {
+struct tApplicationView {
     /* 0x000 */ char Unknown000[0x6EC];
     /* 0x6EC */ tGameUnknown* Unknown6EC; // the running game
     /* 0x6F0 */ char Unknown6F0[0x98];
 };
-extern tApplicationUnknown D_002852F8;
+extern tApplicationView gApplication;
 
 // An animating course object, as far as asAnimObject needs it (Tricky's classes: the state precedes the
 // controller node, and is 0x30 bytes here too).
@@ -98,7 +98,7 @@ cBxSortObjNode::cBxSortObjNode(const int bucket, const int type) : cBxTypeObjNod
     } else {
         SortIndex = nextSortIndex();
     }
-    tGameUnknown* game = D_002852F8.Unknown6EC;
+    tGameUnknown* game = gApplication.Unknown6EC;
     ASSERT(game);
     SectionId = game->Unknown14->Unknown18;
 }
@@ -124,7 +124,7 @@ INCLUDE_ASM("bx/bxobjnode", nextSortIndex__14cBxSortObjNode);
 #ifdef SKIP_ASM
 unsigned int cBxSortObjNode::nextSortIndex()
 {
-    tGameUnknown* game = D_002852F8.Unknown6EC;
+    tGameUnknown* game = gApplication.Unknown6EC;
     ASSERT(game);
     return game->Unknown14->ObjNodeSortIndex++;
 }
@@ -134,7 +134,7 @@ INCLUDE_ASM("bx/bxobjnode", nextNoSortIndex__14cBxSortObjNode);
 #ifdef SKIP_ASM
 unsigned int cBxSortObjNode::nextNoSortIndex()
 {
-    tGameUnknown* game = D_002852F8.Unknown6EC;
+    tGameUnknown* game = gApplication.Unknown6EC;
     ASSERT(game);
     return game->Unknown14->ObjNodeNoSortIndex++;
 }
@@ -618,8 +618,8 @@ INCLUDE_ASM("bx/bxobjnode", bxObjNodeFreeBlock__FPv);
 // copies of (the unit before object/counternode ends with one copy too, 0x1220C0).
 void bxObjNodeFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
@@ -633,8 +633,8 @@ INCLUDE_ASM("bx/bxobjnode", bxObjNodeFreeArray__FPv);
 // The same code again.
 void bxObjNodeFreeArray(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

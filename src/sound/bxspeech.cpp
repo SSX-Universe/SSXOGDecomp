@@ -110,7 +110,7 @@ void bxLogPrint(const char* format, ...); // a print (unnamed)
 static inline int getSpeechLanguage()
 {
     int id;
-    switch (D_002852F8.Language) {
+    switch (gApplication.Language) {
     case 0:
     case 2:
     case 3:
@@ -130,7 +130,7 @@ static inline int getSpeechLanguage()
 // result is.
 static inline cReplay* getReplay()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cReplay* replay = game->Replay;
     ASSERT(game != 0);
     return replay;
@@ -156,7 +156,7 @@ INCLUDE_ASM("sound/bxspeech", getSpeechLanguageId__Fv);
 // The speech library's number for the game's language (4 for the fourth, else 1).
 short getSpeechLanguageId()
 {
-    switch (D_002852F8.Language) {
+    switch (gApplication.Language) {
     case 0:
         return 1;
     case 2:
@@ -1246,7 +1246,7 @@ void cBXAudio::SayTrick(tSpeechTrick* trick, int points)
     if (Unknown8BB3C == 0) {
         return;
     }
-    if (reinterpret_cast<tSpeechAIManager*>(D_002852F8.getGame()->AI)->Unknown24 == 5) {
+    if (reinterpret_cast<tSpeechAIManager*>(gApplication.getGame()->AI)->Unknown24 == 5) {
         return;
     }
     int a = 4;
@@ -1660,7 +1660,7 @@ void cBXAudio::SayEventStart()
             trackFlags = 0;
             break;
         }
-        int place = func_00154078(&gGameData);
+        int place = getCircuitRound(&gGameData);
         SetRoundBits(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
         if (flags & 2) {
             addFirstRoundEvent(&modeFlags, &trackFlags, &extra);
@@ -1719,13 +1719,13 @@ INCLUDE_ASM("sound/bxspeech", SayRankingChange__8cBXAudioP8cBoarderii);
 // rider a view follows.
 static inline int getNumViews()
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     ASSERT(game);
     return game->NumViews;
 }
 static inline cBoarder* getViewedRider(int view)
 {
-    cGame* game = D_002852F8.getGame();
+    cGame* game = gApplication.getGame();
     cBoarder* rider = game->Views[view].Boarder;
     ASSERT(game);
     return rider;
@@ -1733,7 +1733,7 @@ static inline cBoarder* getViewedRider(int view)
 void cBXAudio::SayRankingChange(cBoarder* rider, int surface, int kind)
 {
     if (getReplay() == 0 || getReplay()->AutoReplay == 0) {
-        cGame* game = D_002852F8.getGame();
+        cGame* game = gApplication.getGame();
         if (game->AI->getNumRiders() >= 2 && rider->Driver == 1) {
             // The two terms matter: the join of their branches makes the compiler look the game up again.
             ASSERT(rider && rider->Driver);
@@ -1771,7 +1771,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F1AF8__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F1AF8()
 {
-    return D_002852F8.Game->Replay;
+    return gApplication.Game->Replay;
 }
 #endif
 
@@ -1821,7 +1821,7 @@ void cBXAudio::SaySpeedBoost(cBoarder* rider)
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == 1) {
             SFX_Begin(1, 0x73);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
             int value = 2;
             addSpeedBoostEvent(&value);
@@ -1838,7 +1838,7 @@ void cBXAudio::SayTrickBoost(cBoarder* rider)
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == 1) {
             SFX_Begin(1, 0x72);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
             int value = 1;
             addTrickBoostEvent(&value);
@@ -1887,7 +1887,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2108__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2108()
 {
-    return D_002852F8.Game->Replay;
+    return gApplication.Game->Replay;
 }
 #endif
 
@@ -1895,7 +1895,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2118__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2118()
 {
-    return D_002852F8.Game->Replay;
+    return gApplication.Game->Replay;
 }
 #endif
 
@@ -1903,7 +1903,7 @@ INCLUDE_ASM("sound/bxspeech", func_001F2128__Fv);
 #ifdef SKIP_ASM
 cReplay* func_001F2128()
 {
-    return D_002852F8.Game->Replay;
+    return gApplication.Game->Replay;
 }
 #endif
 
@@ -1912,7 +1912,7 @@ INCLUDE_ASM("sound/bxspeech", getAnnouncerLanguageId__Fv);
 // The speech library's number for the game's language in the announcer's events (2 for the fourth, else 1).
 int getAnnouncerLanguageId()
 {
-    switch (D_002852F8.Language) {
+    switch (gApplication.Language) {
     case 0:
         return 1;
     case 2:
@@ -1966,8 +1966,10 @@ void cBXAudio::SayResultsScreen()
             int flags;
             int otherFlags;
             SetRankingBits(&surfaceFlags, surface, surface);
-            SetRoundBits(&flags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
-            SetRoundResultBits(&otherFlags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundBits(&flags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+                         getCourse(gGameData).getMode());
+            SetRoundResultBits(&otherFlags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+                               getCourse(gGameData).getMode());
             if (flags & 0x78) {
                 addRankingResultEvent(&surfaceFlags, &language);
                 SPEECH_Play(0);

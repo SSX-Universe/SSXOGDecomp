@@ -123,8 +123,8 @@ INCLUDE_ASM("util/modelnamelist", modelListFreeBlock__FPv);
 // The file's copy of the memory header's delete (see bx/bxobjnode.cpp).
 void modelListFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {

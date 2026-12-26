@@ -621,8 +621,8 @@ INCLUDE_ASM("sound/bankmonitor", bankMonitorFreeBlock__FPv);
 // The same code as operator delete (the block goes back to the pool it lies in). Nothing in this file calls it.
 void bankMonitorFreeBlock(void* block)
 {
-    if (isInPool(&D_00298590, block)) {
-        MemPool_Free(&D_00298590, block);
+    if (isInPool(&gMemPool, block)) {
+        MemPool_Free(&gMemPool, block);
     } else if (isInPool(&gBlockMan, block)) {
         MemPool_Free(&gBlockMan, block);
     } else {
