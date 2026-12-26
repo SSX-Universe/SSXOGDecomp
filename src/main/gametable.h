@@ -188,23 +188,22 @@ struct tRacePlayer {
     /* 0x60 */ char Unknown60[8];
 };
 
-// Descriptive names: the venues, named after the records of D_00332F28 they index. An enum, as retail's stores of one
-// move past stores of ints (func_001C0050__23cSelectNextVenueOverlayi).
+// Descriptive names: the courses, by their place in gVenueRecords (Tricky's enum, with this game's order: the texts of
+// the course screen tell the same). An enum, as retail's stores of one move past stores of ints
+// (func_001C0050__23cSelectNextVenueOverlayi).
 enum tVenue {
     kVenueNone = -1,
-    kVenueGaribaldi = 0,
-    kVenueSnowdream = 1,
-    kVenueElysiumAlps = 2,
-    kVenueMesablanca = 3,
-    kVenueMerquryCity = 4,
-    kVenueAlohaIceJam = 5,
-    kVenuePipedream = 6,
-    kVenueUntracked = 7,
-    kVenueTokyoMegaplex = 8,
-    kVenueBigAirDome = 9,
-    kVenueTrickTutorial = 10,
-    kVenueAlaska = 11,
-    kVenueFe = 12
+    kVenueSnowdream = 0,
+    kVenueMesablanca = 1,
+    kVenueRamstein = 2, // cut: it has a record, but no files on the disc
+    kVenuePipedream = 3,
+    kVenueTokyoMegaplex = 4,
+    kVenueElysiumAlps = 5,
+    kVenueAlohaIceJam = 6,
+    kVenueBigAirDome = 7, // cut too: no menu has it
+    kVenueMerquryCity = 8,
+    kVenueUntracked = 9,
+    kVenueWarmUp = 10 // the lessons' course
 };
 
 // The game's modes. The names are SSX Tricky's, from its own table of them; this game has no table, but the results'

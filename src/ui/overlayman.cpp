@@ -137,13 +137,6 @@ static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned s
     item.Wraps = kFalse;
 }
 
-// Descriptive names: drawWrappedText's flags.
-enum tWrappedTextFlags {
-    WRAPPED_CENTRE_SHORT = 0x1, // centre a text that fits in one line too
-    WRAPPED_UP_TO_Y = 0x2,      // y is the bottom of the text
-    WRAPPED_MENU_FONT = 0x4     // the menu font instead of the title font
-};
-
 enum { kLongestShownTime = 359999 }; // an hour, less a hundredth of a second; descriptive name
 
 // Descriptive names (header inlines of the original, inferred).
@@ -3773,32 +3766,32 @@ void cNextRaceOverlay::setupNextShowoff()
     int track = gGameData.getRoster()->Track;
     const unsigned short* format = text(kOVMedalPoints);
     const char* goals[3];
-    if (track == kVenueGaribaldi) {
+    if (track == kVenueSnowdream) {
         goals[0] = "100000";
         goals[1] = "50000";
         goals[2] = "10000";
     }
-    if (track == kVenueAlohaIceJam) {
+    if (track == kVenueElysiumAlps) {
         goals[0] = "150000";
         goals[1] = "100000";
         goals[2] = "50000";
     }
-    if (track == kVenueTokyoMegaplex) {
+    if (track == kVenueMerquryCity) {
         goals[0] = "90000";
         goals[1] = "60000";
         goals[2] = "40000";
     }
-    if (track == kVenueSnowdream) {
+    if (track == kVenueMesablanca) {
         goals[0] = "90000";
         goals[1] = "60000";
         goals[2] = "30000";
     }
-    if (track == kVenueMerquryCity) {
+    if (track == kVenueTokyoMegaplex) {
         goals[0] = "120000";
         goals[1] = "80000";
         goals[2] = "50000";
     }
-    if (track == kVenueMesablanca) {
+    if (track == kVenuePipedream) {
         goals[0] = "150000";
         goals[1] = "100000";
         goals[2] = "75000";
@@ -5187,11 +5180,9 @@ const unsigned short* gNameEntryButtonTexts[2] = { 0 };
 const unsigned short* gHiScoreTitles[2] = { 0 };
 
 int gCoursePictures[12] = {
-    PICTURE_GARIBALDI, PICTURE_SNOWDREAM,
-    PICTURE_ELYSIUM_ALPS, PICTURE_MESABLANCA,
-    PICTURE_MERQURY_CITY, PICTURE_ALOHA_ICE_JAM,
-    PICTURE_PIPEDREAM, PICTURE_ELYSIUM_ALPS,
-    PICTURE_TOKYO_MEGAPLEX, PICTURE_ELYSIUM_ALPS, PICTURE_ELYSIUM_ALPS,
+    PICTURE_SNOWDREAM,      PICTURE_MESABLANCA,   PICTURE_NO_COURSE,     PICTURE_PIPEDREAM,
+    PICTURE_TOKYO_MEGAPLEX, PICTURE_ELYSIUM_ALPS, PICTURE_ALOHA_ICE_JAM, PICTURE_NO_COURSE,
+    PICTURE_MERQURY_CITY,   PICTURE_NO_COURSE,    PICTURE_NO_COURSE,
 };
 
 // Nothing in the program refers to these grades.

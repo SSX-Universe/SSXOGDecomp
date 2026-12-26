@@ -346,6 +346,13 @@ enum tPauseItem {
 // Descriptive names: cPauseMenuOverlay's menus.
 enum tPausePage { kPausePage_Main = 0, kPausePage_Options = 1 };
 
+// Descriptive names: drawWrappedText's flags.
+enum tWrappedTextFlags {
+    WRAPPED_CENTRE_SHORT = 0x1, // centre a text that fits in one line too
+    WRAPPED_UP_TO_Y = 0x2,      // y is the bottom of the text
+    WRAPPED_MENU_FONT = 0x4     // the menu font instead of the title font
+};
+
 // Descriptive names: cGame's getHUDDetail.
 enum tHUDDetail { HUD_DETAIL_HIGH = 0, HUD_DETAIL_MEDIUM = 1, HUD_DETAIL_LOW = 2 };
 

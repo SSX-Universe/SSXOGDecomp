@@ -116,6 +116,7 @@ struct tScoreMessage {
         Duration = duration;
         Time = 0.0f;
     }
+    int getType() const { return Type; } // descriptive name; the display's code only matches with it in some places
     int Type;
     int Value;
     float Duration;

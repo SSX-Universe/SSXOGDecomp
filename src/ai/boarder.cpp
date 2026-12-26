@@ -484,7 +484,7 @@ void cBoarder::initAlways()
     if (settings.Track == 4) {
         for (int i = 0; i < gPaths.NumTrackPaths; i++) {
             cEventPath* path = &gPaths.TrackPaths[i];
-            tPathEventNode* event = path->findEvent(13);
+            tPathEventNode* event = path->findEvent(tPathEventType_Lap);
             if (event) {
                 LapDistanceLeft = path->BaseDistanceLeft - event->ParamStart;
                 break;

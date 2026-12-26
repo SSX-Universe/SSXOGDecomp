@@ -67,14 +67,14 @@ enum tOverlayPictureId {
     PICTURE_METER_LOW = 65,
     // 66
     PICTURE_FAKIE = 67,
-    PICTURE_GARIBALDI = 68,
-    PICTURE_SNOWDREAM = 69,
-    PICTURE_ALOHA_ICE_JAM = 70,
-    PICTURE_TOKYO_MEGAPLEX = 71,
-    PICTURE_ELYSIUM_ALPS = 72,
-    PICTURE_MESABLANCA = 73,
-    PICTURE_PIPEDREAM = 74,
-    PICTURE_MERQURY_CITY = 75,
+    PICTURE_SNOWDREAM = 68,
+    PICTURE_MESABLANCA = 69,
+    PICTURE_ELYSIUM_ALPS = 70,
+    PICTURE_MERQURY_CITY = 71,
+    PICTURE_NO_COURSE = 72, // in the places of the courses that no results screen is for
+    PICTURE_PIPEDREAM = 73,
+    PICTURE_ALOHA_ICE_JAM = 74,
+    PICTURE_TOKYO_MEGAPLEX = 75,
     PICTURE_PANEL_CORNER = 76,
     PICTURE_LINE_END = 77, // a line that fades out
     PICTURE_PLAIN = 78, // one point of a texture: its scales are its size

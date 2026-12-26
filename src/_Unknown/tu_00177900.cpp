@@ -663,7 +663,7 @@ int cFE3DTrackSelectScreen::process()
             PreviousMode = gTrackSelectMode;
             tRaceRoster* roster = gGameData.getRoster();
             if (roster->Mode == 6) {
-                gGameData.Roster.Track = kVenueTrickTutorial;
+                gGameData.Roster.Track = kVenueWarmUp;
                 gGameData.getRoster()->NumPlayers = 1;
                 gGameData.setupRoster();
                 gpBXAudio->fadeOutMusic();
