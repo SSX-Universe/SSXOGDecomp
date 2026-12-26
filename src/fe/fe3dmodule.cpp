@@ -489,10 +489,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     ASSERT(D_00295E90.mViewportStackIdx < 3);
     D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx + 1] = D_00295E90.ViewportStack[D_00295E90.mViewportStackIdx];
     D_00295E90.mViewportStackIdx++;
-    ASSERT(D_00295E90.mViewStackIdx < 12);
-    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
-    D_00295E90.CurrentView++;
-    D_00295E90.mViewStackIdx++;
+    D_00295E90.pushMatrix();
     float flatWidth = D_002913B0.FrameWidth;
     float flatHeight = D_002913B0.FrameHeight;
     D_00295E90.SetViewportWindow(0.0f, 0.0f, flatWidth, flatHeight);
@@ -569,9 +566,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             fptoui((1.0f - shown) * 128.0f);
     }
     PopViewport(&D_00295E90);
-    D_00295E90.mViewStackIdx--;
-    D_00295E90.CurrentView--;
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    D_00295E90.popMatrix();
     D_00295E90.SetAlphaSort(saved, 0);
     D_00295E90.ModuleDrawFrame();
 }

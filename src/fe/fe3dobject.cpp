@@ -112,10 +112,7 @@ void pushScreenView()
 {
     float width = D_002913B0.FrameWidth;
     float height = D_002913B0.FrameHeight;
-    ASSERT(D_00295E90.mViewStackIdx < 12);
-    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
-    D_00295E90.CurrentView++;
-    D_00295E90.mViewStackIdx++;
+    D_00295E90.pushMatrix();
     D_00295E90.SetViewportWindow(0.0f, 0.0f, width, height);
     D_00295E90.setOrtho(-width * 0.5f, -height * 0.5f, width, height, 0.0f, 100000.0f);
     D_00295E90.CurrentView->identity();
@@ -128,10 +125,7 @@ INCLUDE_ASM("fe/fe3dobject", popScreenView__Fv);
 #ifdef SKIP_ASM
 void popScreenView()
 {
-    ASSERT(D_00295E90.mViewStackIdx > 0);
-    D_00295E90.mViewStackIdx--;
-    D_00295E90.CurrentView--;
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    D_00295E90.popMatrix();
 }
 #endif
 

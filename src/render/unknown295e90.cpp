@@ -82,10 +82,7 @@ vertices[count].Position = viewCenter + circle[0] * radius;
     D_00295E90.RenderLineStrip(count, vertices, 0);
     D_00295E90.SetBlendMode(0);
 
-    ASSERT(D_00295E90.mViewStackIdx > 0);
-    D_00295E90.mViewStackIdx--;
-    D_00295E90.CurrentView--;
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    D_00295E90.popMatrix();
 }
 #endif
 

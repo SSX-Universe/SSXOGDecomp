@@ -1497,10 +1497,7 @@ void cFE3DBoardObject::draw()
     if (!rider->Model.InUse) {
         return;
     }
-    ASSERT(D_00295E90.mViewStackIdx < 12);
-    D_00295E90.CurrentView[1] = D_00295E90.CurrentView[0];
-    D_00295E90.CurrentView++;
-    D_00295E90.mViewStackIdx++;
+    D_00295E90.pushMatrix();
     func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
     const tBoardCamera* cameras = screen->UnknownB38 == 5
                                       ? D_00283D60
@@ -1570,9 +1567,7 @@ void cFE3DBoardObject::draw()
     func_00131838(&D_00295E90);
     screen->drawRider(rider, Unknown2C0, 0);
     screen->drawPreview(rider, Unknown2C0);
-    D_00295E90.mViewStackIdx--;
-    D_00295E90.CurrentView--;
-    D_002913B0.setView(*D_00295E90.CurrentView);
+    D_00295E90.popMatrix();
     D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
