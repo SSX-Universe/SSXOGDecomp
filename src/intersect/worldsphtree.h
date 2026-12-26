@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_WORLDSPHTREE_H
 #define INTERSECT_WORLDSPHTREE_H
 
@@ -16,7 +15,7 @@ public:
     virtual void UnTransform();
     virtual float GetIdealParam() const;
     // Not virtual here: this file's copy of cWorldIntersectType's slot 4, which returns false (0x2245C8).
-    bool func_002245C8(const t4Vector& normal, float t);
+    bool copyOfIsIgnored(const t4Vector& normal, float t);
     virtual bool IsTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
                           t4Vector& point, t4Vector& hitNormal, float& param) const;
     virtual bool Is2SidedTriInt(const t4Vector& p0, const t4Vector& p1, const t4Vector& p2, const t4Vector& normal,
@@ -25,7 +24,7 @@ public:
     virtual bool IsBoxInt(const t3Vector& bMin, const t3Vector& bMax, t4Vector* point, t4Vector* hitNormal,
                           float* param) const;
     // Not virtual here: this file's copy of slot 9 (the base's IntersectSubPatch), an empty function (0x2245C0).
-    void func_002245C0();
+    void copyOfIntersectSubPatch();
     // The last slot: cWorldIntersectType has no virtual destructor.
     virtual ~cWorldSphTree();
 

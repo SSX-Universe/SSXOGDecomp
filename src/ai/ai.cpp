@@ -10,6 +10,7 @@
 #pragma implementation "aimanager.h"
 #endif
 #include "ai/ai.h"
+#include "animation/animbank.h"
 #include "bx/appman.h"
 #include "bx/bxobjnode.h"
 #include "camera/camera.h"
@@ -40,17 +41,6 @@ extern cCourseData gCourseData;
 void restartScript(cCourseData* table, int script);
 void seedAIRandom(unsigned int seed);
 
-// The anim banks and the two pools (the object gAnimBankMan, animation/animbank).
-class cAnimBankMan {
-public:
-    char Unknown0000[0x100]; // placeholder: the object is not small data
-    int unloadBanks(int arg);
-    int updateStreaming();
-    void streamRaceBanks();
-    void loadLessonBanks();
-};
-extern cAnimBankMan gAnimBankMan;
-void loadStartGateBanks(void* self, int arg);
 void streamStartGateBanks(void* self);
 extern "C" void streamFinishBanks(void* self);
 extern "C" int SYNCTASK_run(int arg);
@@ -94,10 +84,11 @@ extern "C" int MEM_totalunused();
 int MEM_largestunused();
 extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider);
 
-// The sound banks' first instance, +0x8C (2 while it loads).
+enum { kCharacterBankSize = 0x41000 }; // of cAI::SoundBuffer (descriptive name)
+// Whether the bank with the riders' voices is loaded (descriptive name).
 static inline int soundBankState()
 {
-    return reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(gpBXAudio) + 0x351C4))[0x8C / 4];
+    return gpBXAudio->BANK_Status(SOUND_BANK_CHARACTER);
 }
 
 // Whether the rider's models are loaded (cBoarderModel's flag, at 0x6580 of it in this game).
@@ -136,7 +127,7 @@ void cAI::init()
     IsLoading = 0;
     LoadingRider = -1;
     LoadingSlot = -1;
-    SoundBuffer = new ("AISoundBuf", 0) char[0x41000];
+    SoundBuffer = new ("AISoundBuf", 0) char[kCharacterBankSize];
     for (int i = 3; i >= 0; i--) {
         Inputs[i] = 0;
     }
@@ -207,7 +198,7 @@ void cAI::shutdown()
         delete Boarders[i];
         Players[i] = 0;
         Computers[i] = 0;
-        UnknownB4[i] = 0;
+        Unknown0B8[i] = 0;
         Boarders[i] = 0;
     }
     for (int i = 0; i < 4; i++) {
@@ -217,7 +208,7 @@ void cAI::shutdown()
         Inputs[i] = 0;
     }
     if (SoundBuffer) {
-        gpBXAudio->BANK_UnLoad(5);
+        gpBXAudio->BANK_UnLoad(SOUND_BANK_CHARACTER);
         delete[] SoundBuffer;
         SoundBuffer = 0;
     }
@@ -303,12 +294,13 @@ void cAI::resetRace(int load, int restart)
         }
         setAIState(AIS_PreRace);
         if (load && !restart && PreRaceHandler.usesStartSpeech()) {
-            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, SoundBuffer, 0x41000);
-            if (soundBankState() == 2) {
+            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", SOUND_BANK_CHARACTER, SoundBuffer,
+                                          kCharacterBankSize);
+            if (soundBankState() == LOADING) {
                 do {
                     SYNCTASK_run(0);
                     gpBXAudio->Update(1.0f / 60.0f);
-                } while (soundBankState() == 2);
+                } while (soundBankState() == LOADING);
             }
         }
     }
@@ -572,6 +564,7 @@ void cAI::update()
 
 INCLUDE_ASM("ai/ai", writeToReplayFrame__3cAIP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAI::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAIState* state = this;
@@ -617,6 +610,7 @@ int cAI::hasCountdown()
 
 INCLUDE_ASM("ai/ai", resetAllEffects__3cAI);
 #ifdef SKIP_ASM
+// Clears every rider's snow, spray and trails.
 void cAI::resetAllEffects()
 {
     for (int i = 0; i < NumberOfRidersAllocated; i++) {
@@ -669,7 +663,7 @@ void cAI::updateModelLoad(int arg)
         }
     }
     int result = gAnimBankMan.updateStreaming();
-    int showing = soundBankState() != 2;
+    int showing = soundBankState() != LOADING;
     if (result && done && showing) {
         gApplication.getGame()->OverlayMan->hideOverlay(kOverlayPopAsyncLoad, -1);
         if (started) {
@@ -798,7 +792,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
         }
     }
     switch (State) {
-    case 0:
+    case kPreRace_RaceLoaded:
         if (ai.IsLoading) {
             if (done) {
                 startPreLoad(ai);
@@ -807,25 +801,25 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
             if (pressed || done) {
                 if (pressed) {
                     holdPicture();
-                    gpBXAudio->STREAM_Purge(2);
-                    gpBXAudio->ClearAndPurge(0);
+                    gpBXAudio->STREAM_Purge(SOUND_STREAM_AMBIENCE);
+                    gpBXAudio->ClearAndPurge(SPEECH_NARRATOR);
                 }
                 startPreRace(ai);
             }
         }
         break;
-    case 1:
+    case kPreRace_PreLoad:
         if (!ai.IsLoading) {
             startPreRace(ai);
         }
         break;
-    case 2:
+    case kPreRace_PreRace:
         ASSERT(!ai.IsLoading);
         if (pressed || done) {
             startLoadBlocks(ai);
         }
         break;
-    case 3:
+    case kPreRace_LoadBlocks:
         if (!ai.IsLoading) {
             if (!ScriptSet || pressed) {
                 gApplication.getGame()->OverlayMan->hideOverlay(kOverlayNextRace, -1);
@@ -833,20 +827,20 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
             }
         }
         break;
-    case 4:
+    case kPreRace_PreBlocks:
         ASSERT(!ai.IsLoading);
-        gpBXAudio->SetAudioUpdateState(5);
+        gpBXAudio->SetAudioUpdateState(PRECOUNT_UPDATE);
         if (pressed) {
-            gpBXAudio->STREAM_Purge(2);
-            gpBXAudio->ClearAndPurge(0);
+            gpBXAudio->STREAM_Purge(SOUND_STREAM_AMBIENCE);
+            gpBXAudio->ClearAndPurge(SPEECH_NARRATOR);
             startInBlocks(ai);
         } else if (done) {
-            if (gpBXAudio->STREAM_Requests(2) < 2) {
+            if (gpBXAudio->STREAM_Requests(SOUND_STREAM_AMBIENCE) < 2) {
                 startInBlocks(ai);
             }
         }
         break;
-    case 5:
+    case kPreRace_InBlocks:
         ai.startRace();
         break;
     }
@@ -855,6 +849,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnLoseState__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Gives the views back to the players after the scenes before the race.
 void cPreRaceHandler::OnLoseState(cAI& ai)
 {
     ASSERT(ai.IsLoading);
@@ -872,7 +867,7 @@ void cPreRaceHandler::startRaceLoaded(cAI& ai)
     State = 0;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[0]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_RaceLoaded]);
     }
 }
 #endif
@@ -886,7 +881,8 @@ void cPreRaceHandler::startPreLoad(cAI& ai)
         ai.IsLoading = 1;
         streamStartGateBanks(&gAnimBankMan);
         if (usesStartSpeech()) {
-            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", 5, ai.SoundBuffer, 0x41000);
+            gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\startcharsp.bnk", SOUND_BANK_CHARACTER, ai.SoundBuffer,
+                                          kCharacterBankSize);
         }
     }
     State = 1;
@@ -903,10 +899,10 @@ INCLUDE_ASM("ai/ai", startPreRace__15cPreRaceHandlerR3cAI);
 // The third scene.
 void cPreRaceHandler::startPreRace(cAI& ai)
 {
-    State = 2;
+    State = kPreRace_PreRace;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[2]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_PreRace]);
     }
     debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
 }
@@ -920,13 +916,13 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
     if (ScriptSet) {
         gApplication.getGame()->OverlayMan->showOverlay(kOverlayNextRace, -1);
     }
-    State = 3;
+    State = kPreRace_LoadBlocks;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[3]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_LoadBlocks]);
     }
     if (usesStartSpeech()) {
-        gpBXAudio->BANK_UnLoad(5);
+        gpBXAudio->BANK_UnLoad(SOUND_BANK_CHARACTER);
     }
     ai.IsLoading = 1;
     gAnimBankMan.streamRaceBanks();
@@ -955,10 +951,10 @@ void cPreRaceHandler::startPreBlocks(cAI& ai)
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->putAtGate(skip);
     }
-    State = 4;
+    State = kPreRace_PreBlocks;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[4]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_PreBlocks]);
     }
 }
 #endif
@@ -968,10 +964,10 @@ INCLUDE_ASM("ai/ai", startInBlocks__15cPreRaceHandlerR3cAI);
 // The last scene before the race.
 void cPreRaceHandler::startInBlocks(cAI& ai)
 {
-    State = 5;
+    State = kPreRace_InBlocks;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[5]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_InBlocks]);
     }
 }
 #endif
@@ -985,16 +981,17 @@ void cPreRaceHandler::skipToInBlocks(cAI& ai)
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         ai.Boarders[i]->putAtGate(skip);
     }
-    State = 5;
+    State = kPreRace_InBlocks;
     {
         cBxCamera* camera = gameCamera();
-        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[5]);
+        camera->startScript((gRaceCameraScripts + ScriptSet)->Names[kPreRace_InBlocks]);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/ai", OnGainState__17cStartRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The replay starts to record.
 void cStartRaceHandler::OnGainState(cAI& ai)
 {
     debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
@@ -1015,6 +1012,7 @@ void cStartRaceHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnLoseState__17cStartRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Without a countdown, runs the course's script for that and the mode's.
 void cStartRaceHandler::OnLoseState(cAI& ai)
 {
     if (!ai.hasCountdown()) {
@@ -1080,6 +1078,7 @@ void cCountdownHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The race starts: sets the clock (which counts down in showoff) and lets the riders out of the gate.
 void cRaceHandler::OnGainState(cAI& ai)
 {
     int i;
@@ -1209,7 +1208,7 @@ INCLUDE_ASM("ai/ai", loadForRestart__15cEndRaceHandlerR3cAI);
 // Loads the race's model of the player's rider again, for another race.
 void cEndRaceHandler::loadForRestart(cAI& ai)
 {
-    gpBXAudio->BANK_UnLoad(5);
+    gpBXAudio->BANK_UnLoad(SOUND_BANK_CHARACTER);
     {
         cBxCamera* camera = gameCamera();
         camera->startScript("EndRaceLoad");
@@ -1235,12 +1234,12 @@ INCLUDE_ASM("ai/ai", restartSameRace__15cEndRaceHandlerR3cAI);
 // The player chose the same race again.
 void cEndRaceHandler::restartSameRace(cAI& ai)
 {
-    if (static_cast<unsigned int>(Step - 2) < 2) {
+    if (static_cast<unsigned int>(Step - kEndRace_Scene) < 2) {
         loadForRestart(ai);
     } else {
         gApplication.getGame()->Replay->stopAutoReplay();
     }
-    Step = kEndRaceStep5;
+    Step = kEndRace_LoadRestart;
 }
 #endif
 
@@ -1261,12 +1260,12 @@ INCLUDE_ASM("ai/ai", watchReplay__15cEndRaceHandlerR3cAI);
 // The player chose the replay.
 void cEndRaceHandler::watchReplay(cAI& ai)
 {
-    if (static_cast<unsigned int>(Step - 2) < 2) {
+    if (static_cast<unsigned int>(Step - kEndRace_Scene) < 2) {
         loadForRestart(ai);
     } else {
         gApplication.getGame()->Replay->stopAutoReplay();
     }
-    Step = kEndRaceStep4;
+    Step = kEndRace_LoadReplay;
 }
 #endif
 
@@ -1275,7 +1274,7 @@ INCLUDE_ASM("ai/ai", goOn__15cEndRaceHandlerR3cAI);
 // The player goes on: to the next race, or out to the front end.
 void cEndRaceHandler::goOn(cAI& ai)
 {
-    Step = kEndRaceStep6;
+    Step = kEndRace_GoOn;
     gApplication.getGame()->Replay->stopAutoReplay();
     stopScript(gameCamera());
     gGameData.chooseNextScreen();
@@ -1297,12 +1296,12 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     gApplication.getGame()->useOneView();
     gpBXAudio->MUSIC_Event(9);
     gGameData.endRace();
-    FirstScene = 0;
+    FirstScene = kEndScene_None;
     tRaceRoster* roster = gGameData.getRoster();
     int mode = roster->Mode;
     if (ai.NumberOfPlayersAllocated == 1) {
         if (static_cast<unsigned int>(mode - kGameModePracticeRace) < 4) {
-            int result = 3;
+            int result = kMedalNone;
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 result = getShowoffMedal(gGameData.getResults()->Records[0].Score, roster->Track);
             } else {
@@ -1315,18 +1314,18 @@ void cEndRaceHandler::OnGainState(cAI& ai)
                     }
                 }
             }
-            if (result == 3) {
-                FirstScene = 2;
+            if (result == kMedalNone) {
+                FirstScene = kEndScene_Negative;
             } else if (gGameData.isLastCourse()) {
-                FirstScene = 3;
+                FirstScene = kEndScene_BigFinish;
             } else {
-                FirstScene = 1;
+                FirstScene = kEndScene_Positive;
             }
-            if (static_cast<unsigned int>(mode - kGameModePracticeRace) < 2 && result != 0) {
-                FirstScene = 0;
+            if (static_cast<unsigned int>(mode - kGameModePracticeRace) < 2 && result != kMedalGold) {
+                FirstScene = kEndScene_None;
             }
-            if (mode == kGameModeCircuitRace && getCircuitRound(&gGameData) != 3 && result != 3) {
-                FirstScene = 0;
+            if (mode == kGameModeCircuitRace && getCircuitRound(&gGameData) != 3 && result != kMedalNone) {
+                FirstScene = kEndScene_None;
             }
         }
     }
@@ -1348,8 +1347,8 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             gApplication.getGame()->OverlayMan->showOverlay(kOverlayRaceResults, -1);
         }
     }
-    if (FirstScene == 0) {
-        Step = kEndRaceStep0;
+    if (FirstScene == kEndScene_None) {
+        Step = kEndRace_Results;
         return;
     }
     gameCamera()->startScript("EndRaceLoad");
@@ -1369,12 +1368,14 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     }
     ai.IsLoading = 1;
     streamFinishBanks(&gAnimBankMan);
-    if (FirstScene == 2) {
-        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", 5, ai.SoundBuffer, 0x41000);
-    } else if (FirstScene == 1) {
-        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\wincharsp.bnk", 5, ai.SoundBuffer, 0x41000);
+    if (FirstScene == kEndScene_Negative) {
+        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\losecharsp.bnk", SOUND_BANK_CHARACTER, ai.SoundBuffer,
+                                      kCharacterBankSize);
+    } else if (FirstScene == kEndScene_Positive) {
+        gpBXAudio->ASYNCSYS_QueueLoad("|data\\audio\\wincharsp.bnk", SOUND_BANK_CHARACTER, ai.SoundBuffer,
+                                      kCharacterBankSize);
     }
-    Step = kEndRaceStep1;
+    Step = kEndRace_LoadScene;
 }
 #endif
 
@@ -1385,15 +1386,15 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
 {
     tEndRaceStep step = Step;
     ai.EventTimer += 1.0f / 60.0f;
-    if (step == kEndRaceStep1) {
+    if (step == kEndRace_LoadScene) {
         ai.updateModelLoad(0);
         if (!ai.IsLoading) {
-            if (FirstScene == 2) {
+            if (FirstScene == kEndScene_Negative) {
                 {
                     cBxCamera* camera = gameCamera();
                     camera->startScript("EndRaceNeg");
                 }
-            } else if (FirstScene == 3) {
+            } else if (FirstScene == kEndScene_BigFinish) {
                 {
                     cBxCamera* camera = gameCamera();
                     camera->startScript("EndRaceBF");
@@ -1405,35 +1406,35 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
                 }
             }
         ASSERT(step);
-            Step = kEndRaceStep2;
+            Step = kEndRace_Scene;
             debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
         }
-    } else if (step == kEndRaceStep2) {
+    } else if (step == kEndRace_Scene) {
         ASSERT(!ai.IsLoading);
         if (!isScriptPlaying(gameCamera())) {
-            Step = kEndRaceStep3;
+            Step = kEndRace_AfterScene;
             {
                 cBxCamera* camera = gameCamera();
                 camera->startScript("PostHiRes");
             }
         }
-    } else if (step == kEndRaceStep4) {
+    } else if (step == kEndRace_LoadReplay) {
         ai.updateModelLoad(0);
         if (!ai.IsLoading) {
             cOverlayMan* overlays = gApplication.getGame()->OverlayMan;
             overlays->hideOverlay(kOverlayRaceResults, -1);
             overlays->showOverlay(kOverlayReplay, -1);
-            reinterpret_cast<int*>(overlays->getReplayOverlay())[0x188 / 4] = 1;
+            overlays->getReplayOverlay()->NextOverlay = 1;
             overlays->getReplayOverlay()->setState(1);
             stopScript(gameCamera());
-            Step = kEndRaceStep0;
+            Step = kEndRace_Results;
         }
-    } else if (step == kEndRaceStep5) {
+    } else if (step == kEndRace_LoadRestart) {
         ai.updateModelLoad(0);
         if (!ai.IsLoading) {
             gApplication.getGame()->restart();
         }
-    } else if (step == kEndRaceStep0) {
+    } else if (step == kEndRace_Results) {
         if (!gApplication.getGame()->Replay->AutoReplay) {
             for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
                 if (ai.Boarders[i]->Entry->Rider >= 0 && ai.Boarders[i]->hasReacted()) {
@@ -1451,7 +1452,7 @@ INCLUDE_ASM("ai/ai", OnLoseState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::OnLoseState(cAI& ai)
 {
-    gpBXAudio->BANK_UnLoad(5);
+    gpBXAudio->BANK_UnLoad(SOUND_BANK_CHARACTER);
 }
 #endif
 
@@ -1640,6 +1641,7 @@ void cGame::useOneView()
 
 INCLUDE_ASM("ai/ai", __builtin_vec_delete);
 #ifdef SKIP_ASM
+// Gives a block back to the pool that it is in, or else to the heap.
 void operator delete[](void* block)
 {
     if (isInPool(&gMemPool, block)) {
@@ -1654,6 +1656,7 @@ void operator delete[](void* block)
 
 INCLUDE_ASM("ai/ai", __builtin_delete);
 #ifdef SKIP_ASM
+// Gives a block back to the pool that it is in, or else to the heap.
 void operator delete(void* block)
 {
     if (isInPool(&gMemPool, block)) {

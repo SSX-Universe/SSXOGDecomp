@@ -38,8 +38,6 @@ static inline float clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 
-extern int D_0027BA9C[]; // not small data
-
 // Descriptive name: whether an angle in degrees is just short of or just past a whole number of periods.
 static inline int turnSize(int x) { return x > -1 ? x : -x; } // descriptive name
 static inline bool isNearTurn(int angle, int period)
@@ -97,6 +95,7 @@ cComputer::cComputer(const int bucket) : cBoarderHandler(bucket)
 
 INCLUDE_ASM("ai/computer", Init__9cComputer);
 #ifdef SKIP_ASM
+// Starts to follow the path.
 void cComputer::Init()
 {
     mIsSpinTrick = 0;
@@ -119,6 +118,7 @@ void cComputer::Init()
 
 INCLUDE_ASM("ai/computer", initAlways__9cComputer);
 #ifdef SKIP_ASM
+// Starts over, as the rider and as the computer.
 void cComputer::initAlways()
 {
     Init();
@@ -128,10 +128,10 @@ void cComputer::initAlways()
 
 INCLUDE_ASM("ai/computer", getSkill__9cComputer);
 #ifdef SKIP_ASM
-// 89.5%: not analysed.
+// 89.5%: not analysed. How well he rides: nothing in semi-pro, else by his accuracy.
 float cComputer::getSkill()
 {
-    if (!D_0027BA9C[0]) {
+    if (gRoster.Difficulty == kDifficulty_SemiPro) {
         return 0.0f;
     }
     if (mAccuracy != 1.0f) {
@@ -143,6 +143,8 @@ float cComputer::getSkill()
 
 INCLUDE_ASM("ai/computer", getControlCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
+// The stick and the buttons for this frame, by the state the rider is in: the computer steers with the same commands
+// as a player.
 void cComputer::getControlCmd(tControlCmd* cmd)
 {
     MEM_fill(cmd, 0, sizeof(tControlCmd));
@@ -203,6 +205,7 @@ void cComputer::getControlCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getGateCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
+// Rocks in the gate, and pulls back and pushes at the right time before the start; a weak rider does it late.
 void cComputer::getGateCmd(tControlCmd* cmd)
 {
     float left = -gApplication.getGame()->AI->EventTimer;
@@ -225,15 +228,15 @@ void cComputer::getGateCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getPrewindCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 73.3%: not analysed.
+// 73.3%: not analysed. Holds the jump until the path says to let go, with the spin and flip he has chosen.
 void cComputer::getPrewindCmd(tControlCmd* cmd)
 {
     tPathEventNode** events;
     int mask = 0;
     int count = AIPath->getEventsInRange(PrevPathParam, PathParam + 50.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 14) {
-            if (mask & 0x4000) {
+        if (events[i]->Type == PE_Jump) {
+            if (mask & 1 << PE_Jump) {
                 if (Speed < mDesiredSpeed - 138.88889f) {
                     cmd->PrewindCmd.BoostHeld = 1;
                 }
@@ -272,6 +275,7 @@ void cComputer::getCruiseCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getNaturalAirCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
+// Turns to the path shortly before he lands.
 void cComputer::getNaturalAirCmd(tControlCmd* cmd)
 {
     mIsNaturalAir = 1;
@@ -286,6 +290,7 @@ void cComputer::getNaturalAirCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getWipeoutCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
+// Only asks to be put back, when it is time.
 void cComputer::getWipeoutCmd(tControlCmd* cmd)
 {
     cmd->WipeoutCmd.AirTurn = 0;
@@ -296,6 +301,8 @@ void cComputer::getWipeoutCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getRailslideCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
+// Balances on the rail and jumps where the path says. When he is steady, a rider with enough trick ability spins on
+// it.
 void cComputer::getRailslideCmd(tControlCmd* cmd)
 {
     int passed;
@@ -417,6 +424,7 @@ void cComputer::getSpinCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", checkForRail__9cComputer);
 #ifdef SKIP_ASM
+// Whether a rail begins on the part of the path he has just passed.
 int cComputer::checkForRail()
 {
     tPathEventNode** events;
@@ -434,6 +442,7 @@ int cComputer::checkForRail()
 
 INCLUDE_ASM("ai/computer", checkForJumpEvent__9cComputerPfPiT2T2);
 #ifdef SKIP_ASM
+// A jump on the path up to 3 metres ahead: the angle, whether he is at it, and which prewinds it wants.
 bool cComputer::checkForJumpEvent(float* angle, int* passed, int* left, int* right)
 {
     tPathEventNode** events;
@@ -455,6 +464,7 @@ bool cComputer::checkForJumpEvent(float* angle, int* passed, int* left, int* rig
 
 INCLUDE_ASM("ai/computer", checkForSpeedZone__9cComputerPfPi);
 #ifdef SKIP_ASM
+// A speed that the path asks for up to 6 metres ahead, and whether he is there.
 bool cComputer::checkForSpeedZone(float* angle, int* passed)
 {
     tPathEventNode** events;
@@ -512,6 +522,7 @@ bool cComputer::checkForPunching(int* side)
 
 INCLUDE_ASM("ai/computer", checkForTargets__9cComputerPi);
 #ifdef SKIP_ASM
+// Picks a rider to go for, near the path and in front, of another team. value gets whether he is to be hit.
 bool cComputer::checkForTargets(int* value)
 {
     if (mTargetID >= 0) {
@@ -551,13 +562,15 @@ bool cComputer::checkForTargets(int* value)
 
 INCLUDE_ASM("ai/computer", checkForAttack__9cComputeri);
 #ifdef SKIP_ASM
+// Whether to go for a rider: always in knockdown, else only if the two have hit each other since the last time. (The
+// count is compared with the ability times 0.)
 bool cComputer::checkForAttack(int index)
 {
     if (gRoster.Mode == kGameModePracticeKnockdown) {
         return true;
     }
-    if (Slots[index].Unknown0C > Entry->Stats[14] * 0.0f) {
-        Slots[index].Unknown0C = 0;
+    if (Slots[index].NumHits > Entry->Stats[14] * 0.0f) {
+        Slots[index].NumHits = 0;
         return true;
     }
     return false;
@@ -566,6 +579,7 @@ bool cComputer::checkForAttack(int index)
 
 INCLUDE_ASM("ai/computer", isFarBehind__9cComputer);
 #ifdef SKIP_ASM
+// Whether he is further behind the rider he is matched with than allowed.
 int cComputer::isFarBehind()
 {
     int index = CheckID;
@@ -581,6 +595,7 @@ int cComputer::isFarBehind()
 
 INCLUDE_ASM("ai/computer", isFarAhead__9cComputer);
 #ifdef SKIP_ASM
+// Whether he is further ahead of the rider he is matched with than allowed.
 int cComputer::isFarAhead()
 {
     int index = CheckID;
@@ -744,6 +759,7 @@ float cComputer::setupWarp()
 
 INCLUDE_ASM("ai/computer", updateSkill__9cComputer);
 #ifdef SKIP_ASM
+// Once a second: rides better or worse by whether he is ahead of the rider he is matched with.
 void cComputer::updateSkill()
 {
     cGame* game = gApplication.getGame();
@@ -833,6 +849,7 @@ void cComputer::initSkill()
 
 INCLUDE_ASM("ai/computer", writeToReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::writeToReplayFrame(data);
@@ -845,6 +862,7 @@ void cComputer::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/computer", readFromReplayFrame__9cComputerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cComputer::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderHandler::readFromReplayFrame(data);
@@ -870,7 +888,7 @@ cComputer::~cComputer()
 
 INCLUDE_ASM("ai/computer", func_00122090__Fv);
 #ifdef SKIP_ASM
-// No reference to this function or to the next one is known.
+// This function and the five after it are the file's copies of cBoarderCache's empty virtual functions.
 int func_00122090()
 {
     return 0;

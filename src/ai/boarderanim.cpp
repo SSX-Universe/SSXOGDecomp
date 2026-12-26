@@ -104,6 +104,8 @@ extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOu
 
 INCLUDE_ASM("ai/boarderanim", initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// Fills a new sequence in: its one clip, the frame it starts at and the frame it stops at (a clip point each), and
+// whether it loops.
 int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                                  const tRiderSequenceInfo* desc)
 {
@@ -114,10 +116,10 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     setStateClip(state, 0, desc->Anim);
     state->Count = 1;
     state->Variant = 0;
-    if (desc->Flags & 1) {
+    if (desc->Flags & kSequence_HasUpdateRule) {
         state->HasUpdateRule = 1;
     }
-    if (desc->Flags & 8) {
+    if (desc->Flags & kSequence_Loops) {
         state->IsLooping = 1;
     }
     cAnimPlayer* player = state->Rider->RiderAnim;
@@ -126,24 +128,24 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     state->GraftingMask = player->GraftingMask;
     int frame = 0;
     switch (start) {
-    case 1:
+    case kClipPoint_Event3:
         frame = state->Anims[0]->Frames->EventFrames[3];
         break;
-    case 2:
+    case kClipPoint_Event4:
         frame = state->Anims[0]->Frames->EventFrames[4];
         break;
-    case 3:
+    case kClipPoint_Event5:
         frame = state->Anims[0]->Frames->EventFrames[5];
         break;
-    case 4:
+    case kClipPoint_Event6:
         frame = state->Anims[0]->Frames->EventFrames[6];
         break;
-    case 5:
+    case kClipPoint_Start:
         break;
-    case 6:
+    case kClipPoint_End:
         frame = static_cast<int>(state->Anims[0]->Frames->Count) - 1;
         break;
-    case 7:
+    case kClipPoint_Event1:
         frame = state->Anims[0]->Frames->EventFrames[1];
         break;
     }
@@ -156,26 +158,26 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
     }
     state->FrameRateFactor = player->FrameRateFactor;
     ASSERT(player);
-    switch (desc->Flags >> 4 & 7) {
-    case 1:
+    switch (desc->Flags >> kSequence_HoldShift & kSequence_HoldMask) {
+    case kClipPoint_Event3:
         state->HoldFrame = state->Anims[0]->Frames->EventFrames[3];
         break;
-    case 2:
+    case kClipPoint_Event4:
         state->HoldFrame = state->Anims[0]->Frames->EventFrames[4];
         break;
-    case 3:
+    case kClipPoint_Event5:
         state->HoldFrame = state->Anims[0]->Frames->EventFrames[5];
         break;
-    case 4:
+    case kClipPoint_Event6:
         state->HoldFrame = state->Anims[0]->Frames->EventFrames[6];
         break;
-    case 5:
+    case kClipPoint_Start:
         state->HoldFrame = 0;
         break;
-    case 6:
+    case kClipPoint_End:
         state->HoldFrame = static_cast<int>(state->Anims[0]->Frames->Count) - 1;
         break;
-    case 7:
+    case kClipPoint_Event1:
         state->HoldFrame = state->Anims[0]->Frames->EventFrames[1];
         break;
     }
@@ -185,31 +187,34 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
 
 INCLUDE_ASM("ai/boarderanim", addSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiPC18tRiderSequenceInfoi);
 #ifdef SKIP_ASM
+// Puts the sequence in the list and fades the others out, as its flags say. One on top of the others
+// (kAnimCategory_Extra) leaves them alone. Every caller passes 1 for insert; with 0 it isn't put in. Returns the id,
+// or kAID_None when it can't be played now.
 int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list, int id,
-                                const tRiderSequenceInfo* desc, int one)
+                                const tRiderSequenceInfo* desc, int insert)
 {
     int frames = 0;
-    if (desc->AnimCategory == 6) {
+    if (desc->AnimCategory == kAnimCategory_Extra) {
         crossFadeClipState(list, state, 0);
         int left = getClipStateFramesLeft(state);
         state->Weight = 0.0f;
         fadeInClipState(state, left);
         return id;
     }
-    switch (desc->Flags >> 7 & 3) {
+    switch (desc->Flags >> kSequence_FadeShift & kSequence_FadeMask) {
     case 0:
         list->ring()->removeAll();
         break;
-    case 2:
+    case kSequence_Fades >> kSequence_FadeShift:
         list->clearAllExpired();
         frames = getClipStateFramesLeft(state);
         ASSERT(frames);
         state->Weight = 0.0f;
         break;
-    case 1:
+    case kSequence_FadesIfFree >> kSequence_FadeShift:
         if (getMinFramesLeft(list) < 0) {
             state->release();
-            return 0x1A6;
+            return kAID_None;
         }
         list->clearAllExpired();
         frames = getClipStateFramesLeft(state);
@@ -221,9 +226,9 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
         state->Weight = 0.0f;
         break;
     }
-    if (one) {
+    if (insert) {
         cBoarderSequence* previous = list->findState(state->Id);
-        if (previous && desc->AnimCategory != 0xF) {
+        if (previous && desc->AnimCategory != kAnimCategory_Grab) {
             list->fadeOutAll(3);
             fadeInClipState(previous, 3);
             state->release();
@@ -235,9 +240,9 @@ int cSequenceStart::addSequence(cBoarderSequence* state, cSkelSequenceList* list
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", start__11cStartAnim0P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
+INCLUDE_ASM("ai/boarderanim", start__15cStartGateStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
-int cStartAnim0::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
+int cStartGateStart::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                        const tRiderSequenceInfo* desc)
 {
     initSequence(state, list, id, offset, start, desc);
@@ -257,6 +262,7 @@ int cStartCruise::start(cBoarderSequence* state, cSkelSequenceList* list, int id
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartFromFrameP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// Goes on with the gate start's clip from the frame that was reached.
 int cStartFromFrame::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -280,6 +286,7 @@ int cStartFromFrame::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// One of three landings.
 int cStartRandomOf3::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -293,6 +300,7 @@ int cStartRandomOf3::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__16cStartRandom2By3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// A small, middle or large bobble: one of two each (the two large ones are the same).
 int cStartRandom2By3::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                             const tRiderSequenceInfo* desc)
 {
@@ -311,6 +319,7 @@ int cStartRandom2By3::start(cBoarderSequence* state, cSkelSequenceList* list, in
 
 INCLUDE_ASM("ai/boarderanim", start__16cStartRandom3By2P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// A push or an elbow: one of three each.
 int cStartRandom3By2::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                             const tRiderSequenceInfo* desc)
 {
@@ -328,6 +337,7 @@ int cStartRandom3By2::start(cBoarderSequence* state, cSkelSequenceList* list, in
 
 INCLUDE_ASM("ai/boarderanim", start__15cStartRandomOf5P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// One of five cheers.
 int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                            const tRiderSequenceInfo* desc)
 {
@@ -341,6 +351,7 @@ int cStartRandomOf5::start(cBoarderSequence* state, cSkelSequenceList* list, int
 
 INCLUDE_ASM("ai/boarderanim", start__13cStartByBoardP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo);
 #ifdef SKIP_ASM
+// The alpine board has a clip of its own for riding a rail in fakie.
 int cStartByBoard::start(cBoarderSequence* state, cSkelSequenceList* list, int id, int offset, int start,
                          const tRiderSequenceInfo* desc)
 {
@@ -376,6 +387,7 @@ int cStartHair::start(cBoarderSequence* state, cSkelSequenceList* list, int id, 
 
 INCLUDE_ASM("ai/boarderanim", update__15cUpdateAirCycleP16cBoarderSequence);
 #ifdef SKIP_ASM
+// The frame goes by the rider's AirCycle, not by the time.
 void cUpdateAirCycle::update(cBoarderSequence* state)
 {
     float amount = state->Rider->AirCycle.X;
@@ -393,6 +405,8 @@ void cUpdateAirCycle::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__16cUpdateAirAdjustP16cBoarderSequence);
 #ifdef SKIP_ASM
+// Mixes a clip of turning in the air with one of tilting, by how much of each the player asks for; how far on each
+// clip is goes by the same.
 void cUpdateAirAdjust::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
@@ -442,6 +456,7 @@ void cUpdateAirAdjust::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__13cUpdateSwitchP16cBoarderSequence);
 #ifdef SKIP_ASM
+// Mixes the upright and the crouched clip by the crouch, and keeps them equally far on.
 void cUpdateSwitch::update(cBoarderSequence* state)
 {
     float amount = state->Rider->Crouch.X;
@@ -465,6 +480,8 @@ void cUpdateSwitch::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__11cUpdateTurnP16cBoarderSequence);
 #ifdef SKIP_ASM
+// Mixes the riding clips by the lean, the crouch and the brake. Whenever the rider goes over to the other side, he
+// picks one of three styles again.
 void cUpdateTurn::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
@@ -537,6 +554,7 @@ void cUpdateTurn::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__17cUpdateTurnBoard2P16cBoarderSequence);
 #ifdef SKIP_ASM
+// The same for board kind 2, which has six clips for each style.
 void cUpdateTurnBoard2::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
@@ -632,6 +650,7 @@ void cUpdateNoneBoard2::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__15cUpdateHoldMarkP16cBoarderSequence);
 #ifdef SKIP_ASM
+// Plays at the usual speed again once the clip is past its event 1.
 void cUpdateHoldMark::update(cBoarderSequence* state)
 {
     advanceClipState(state, 1.0f);
@@ -643,6 +662,7 @@ void cUpdateHoldMark::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__15cUpdateGateRockP16cBoarderSequence);
 #ifdef SKIP_ASM
+// The frame goes by how far he rocks in the start gate.
 void cUpdateGateRock::update(cBoarderSequence* state)
 {
     float frame = (1.0f - state->Rider->GateRock.X) *
@@ -657,6 +677,7 @@ void cUpdateGateRock::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__13cUpdateCrouchP16cBoarderSequence);
 #ifdef SKIP_ASM
+// The frame goes by the crouch.
 void cUpdateCrouch::update(cBoarderSequence* state)
 {
     float frame = state->Rider->Crouch.X *
@@ -748,6 +769,7 @@ void cUpdatePrewind::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__11cUpdateRailP16cBoarderSequence);
 #ifdef SKIP_ASM
+// Mixes the upright and the crouched clip of the rail by the crouch, for the side he leans to.
 void cUpdateRail::update(cBoarderSequence* state)
 {
     cBoarder* rider = state->Rider;
@@ -795,6 +817,7 @@ void cUpdateNone::update(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", update__14cUpdateTakeoffP16cBoarderSequence);
 #ifdef SKIP_ASM
+// The frame goes by how far he has straightened up from the crouch.
 void cUpdateTakeoff::update(cBoarderSequence* state)
 {
     float frame = (1.0f - state->Rider->Crouch.X) *
@@ -807,39 +830,39 @@ void cUpdateTakeoff::update(cBoarderSequence* state)
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto37P16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoFakieCruiseP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto37::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoFakieCruise::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x37, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_R_FAKIECRUISE, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto10P16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoGateBreatheP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto10::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoGateBreathe::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x10, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_StartGateBreatheCycle, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto05P16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoGateReadyP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto05::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoGateReady::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x5, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_StartGateReadyCycle, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto02P16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoGate2BaseP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto02::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoGate2Base::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x2, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_G_GATE2BASE, 0, kClipPoint_Start);
 }
 #endif
 
@@ -852,64 +875,64 @@ int cExpireIntoCruiseReset::expire(cBoarderSequence* state, cSkelSequenceList* l
     rider->Lean.clear();
     rider->Brake.clear();
     rider->Crouch.clear();
-    return rider->RiderAnim->play(0x34, 0, 5);
+    return rider->RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto50P16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__18cExpireIntoJump2GoP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto50::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoJump2Go::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x50, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_J_2GO, 0, kClipPoint_Start);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
 // Descriptive name: plays the animation that follows one. In line: written in place, GCC merges the equal calls.
-static inline int startNext(cBoarderSequence* state, int clip) { return state->Rider->RiderAnim->play(clip, 0, 5); }
+static inline int startNext(cBoarderSequence* state, int clip) { return state->Rider->RiderAnim->play(clip, 0, kClipPoint_Start); }
 
 int cExpireIntoSpinCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
     int id = state->Id;
     list->ring()->removeNode(state->ring());
     if (id == kAID_A_INTOFLIPBWD) {
-        id = startNext(state, 0x5D);
+        id = startNext(state, kAID_A_FLIPCYCLEBWD);
     } else if (id == kAID_A_INTOFLIPFWD) {
-        id = startNext(state, 0x5E);
+        id = startNext(state, kAID_A_FLIPCYCLEFWD);
     } else if (id == kAID_A_INTOMISTYBS) {
-        id = startNext(state, 0x5F);
+        id = startNext(state, kAID_A_MISTYCYCLEBS);
     } else if (id == kAID_A_INTOMISTYFS) {
-        id = startNext(state, 0x60);
+        id = startNext(state, kAID_A_MISTYCYCLEFS);
     } else if (id == kAID_A_INTORODEOBS) {
-        id = startNext(state, 0x61);
+        id = startNext(state, kAID_A_RODEOCYCLEBS);
     } else if (id == kAID_A_INTORODEOFS) {
-        id = startNext(state, 0x62);
+        id = startNext(state, kAID_A_RODEOCYCLEFS);
     } else if (id == kAID_A_INTOSPINBS) {
-        id = startNext(state, 0x63);
+        id = startNext(state, kAID_A_SPINCYCLEBS);
     } else if (id == kAID_A_INTOSPINFS) {
-        id = startNext(state, 0x64);
+        id = startNext(state, kAID_A_SPINCYCLEFS);
     } else if (id == kAID_RSA_FS_INTOBSROT) {
-        id = startNext(state, 0x63);
+        id = startNext(state, kAID_A_SPINCYCLEBS);
     } else if (id == kAID_RSA_FS_INTOFSROT) {
-        id = startNext(state, 0x64);
+        id = startNext(state, kAID_A_SPINCYCLEFS);
     } else if (id == kAID_RSA_FS_INTOFLIPFWD) {
-        id = startNext(state, 0x5E);
+        id = startNext(state, kAID_A_FLIPCYCLEFWD);
     } else if (id == kAID_RSA_FS_INTOFLIPBWD) {
-        id = startNext(state, 0x5D);
+        id = startNext(state, kAID_A_FLIPCYCLEBWD);
     } else if (id == kAID_RSA_BS_INTOBSROT) {
-        id = startNext(state, 0x63);
+        id = startNext(state, kAID_A_SPINCYCLEBS);
     } else if (id == kAID_RSA_BS_INTOFSROT) {
-        id = startNext(state, 0x64);
+        id = startNext(state, kAID_A_SPINCYCLEFS);
     } else if (id == kAID_RSA_BS_INTOFLIPFWD) {
-        id = startNext(state, 0x5E);
+        id = startNext(state, kAID_A_FLIPCYCLEFWD);
     } else if (id == kAID_RSA_BS_INTOFLIPBWD) {
-        id = startNext(state, 0x5D);
+        id = startNext(state, kAID_A_FLIPCYCLEBWD);
     } else if (id == kAID_RSA_INTOFSAIR) {
-        id = startNext(state, 0x52);
+        id = startNext(state, kAID_J_AIRT2S);
     } else if (id == kAID_RSA_INTOBSAIR) {
-        id = startNext(state, 0x52);
+        id = startNext(state, kAID_J_AIRT2S);
     }
     return id;
 }
@@ -920,81 +943,83 @@ INCLUDE_ASM("ai/boarderanim", expire__14cExpireIntoAirP16cBoarderSequenceP17cSke
 int cExpireIntoAir::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    int result = state->Rider->RiderAnim->play(0x52, 0, 5);
-    ASSERT(result != 0x1A6);
+    int result = state->Rider->RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start);
+    ASSERT(result != kAID_None);
     return result;
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", expire__11cExpireUberP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// After a tweak its grab again, from the event 1 of its clip on.
 int cExpireUber::expire(cBoarderSequence* state, cSkelSequenceList* list, int kind)
 {
     cBoarder* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     rider->RiderAnim->FrameRateFactor = state->FrameRateFactor;
     switch (kind) {
-    case 0xD2:
-        return rider->RiderAnim->play(0xB8, 0, 7);
-    case 0xD3:
-        return rider->RiderAnim->play(0xB9, 0, 7);
-    case 0xD4:
-        return rider->RiderAnim->play(0xBA, 0, 7);
-    case 0xD5:
-        return rider->RiderAnim->play(0xBB, 0, 7);
-    case 0xEB:
-        return rider->RiderAnim->play(0xD1, 0, 7);
-    case 0xD6:
-        return rider->RiderAnim->play(0xBC, 0, 7);
-    case 0xD7:
-        return rider->RiderAnim->play(0xBD, 0, 7);
-    case 0xD8:
-        return rider->RiderAnim->play(0xBE, 0, 7);
-    case 0xD9:
-        return rider->RiderAnim->play(0xBF, 0, 7);
-    case 0xDA:
-        return rider->RiderAnim->play(0xC0, 0, 7);
-    case 0xDB:
-        return rider->RiderAnim->play(0xC1, 0, 7);
-    case 0xDC:
-        return rider->RiderAnim->play(0xC2, 0, 7);
-    case 0xDD:
-        return rider->RiderAnim->play(0xC3, 0, 7);
-    case 0xDE:
-        return rider->RiderAnim->play(0xC4, 0, 7);
-    case 0xDF:
-        return rider->RiderAnim->play(0xC5, 0, 7);
-    case 0xE0:
-        return rider->RiderAnim->play(0xC6, 0, 7);
-    case 0xE1:
-        return rider->RiderAnim->play(0xC7, 0, 7);
-    case 0xE2:
-        return rider->RiderAnim->play(0xC8, 0, 7);
-    case 0xE3:
-        return rider->RiderAnim->play(0xC9, 0, 7);
-    case 0xE4:
-        return rider->RiderAnim->play(0xCA, 0, 7);
-    case 0xE5:
-        return rider->RiderAnim->play(0xCB, 0, 7);
-    case 0xE8:
-        return rider->RiderAnim->play(0xCE, 0, 7);
-    case 0xE6:
-        return rider->RiderAnim->play(0xCC, 0, 7);
-    case 0xE7:
-        return rider->RiderAnim->play(0xCD, 0, 7);
-    case 0xE9:
-        return rider->RiderAnim->play(0xCF, 0, 7);
-    case 0xEA:
-        return rider->RiderAnim->play(0xD0, 0, 7);
+    case kAID_TW_CANADIAN:
+        return rider->RiderAnim->play(kAID_T_CANADIAN, 0, kClipPoint_Event1);
+    case kAID_TW_CHICKENSALAD:
+        return rider->RiderAnim->play(kAID_T_CHICKENSALAD, 0, kClipPoint_Event1);
+    case kAID_TW_CRAIL:
+        return rider->RiderAnim->play(kAID_T_CRAIL, 0, kClipPoint_Event1);
+    case kAID_TW_CROSS:
+        return rider->RiderAnim->play(kAID_T_CROSS, 0, kClipPoint_Event1);
+    case kAID_TW_EXPERIMENT:
+        return rider->RiderAnim->play(kAID_T_EXPERIMENT, 0, kClipPoint_Event1);
+    case kAID_TW_FLYINGSQUIRREL:
+        return rider->RiderAnim->play(kAID_T_FLYINGSQUIRREL, 0, kClipPoint_Event1);
+    case kAID_TW_IGUANA:
+        return rider->RiderAnim->play(kAID_T_IGUANA, 0, kClipPoint_Event1);
+    case kAID_TW_INDY:
+        return rider->RiderAnim->play(kAID_T_INDY, 0, kClipPoint_Event1);
+    case kAID_TW_JAPAN:
+        return rider->RiderAnim->play(kAID_T_JAPAN, 0, kClipPoint_Event1);
+    case kAID_TW_LEIN:
+        return rider->RiderAnim->play(kAID_T_LEIN, 0, kClipPoint_Event1);
+    case kAID_TW_MELANCHOLY:
+        return rider->RiderAnim->play(kAID_T_MELANCHOLY, 0, kClipPoint_Event1);
+    case kAID_TW_METHOD:
+        return rider->RiderAnim->play(kAID_T_METHOD, 0, kClipPoint_Event1);
+    case kAID_TW_MUTE:
+        return rider->RiderAnim->play(kAID_T_MUTE, 0, kClipPoint_Event1);
+    case kAID_TW_NOSEGRAB:
+        return rider->RiderAnim->play(kAID_T_NOSEGRAB, 0, kClipPoint_Event1);
+    case kAID_TW_NUCLEAR:
+        return rider->RiderAnim->play(kAID_T_NUCLEAR, 0, kClipPoint_Event1);
+    case kAID_TW_ROASTBEEF:
+        return rider->RiderAnim->play(kAID_T_ROASTBEEF, 0, kClipPoint_Event1);
+    case kAID_TW_ROCKET:
+        return rider->RiderAnim->play(kAID_T_ROCKET, 0, kClipPoint_Event1);
+    case kAID_TW_SEATBELTAIR:
+        return rider->RiderAnim->play(kAID_T_SEATBELTAIR, 0, kClipPoint_Event1);
+    case kAID_TW_SKUNK:
+        return rider->RiderAnim->play(kAID_T_SKUNK, 0, kClipPoint_Event1);
+    case kAID_TW_SLOBAIR:
+        return rider->RiderAnim->play(kAID_T_SLOBAIR, 0, kClipPoint_Event1);
+    case kAID_TW_SPAGHETTI:
+        return rider->RiderAnim->play(kAID_T_SPAGHETTI, 0, kClipPoint_Event1);
+    case kAID_TW_STIFFY:
+        return rider->RiderAnim->play(kAID_T_STIFFY, 0, kClipPoint_Event1);
+    case kAID_TW_STALEFISH:
+        return rider->RiderAnim->play(kAID_T_STALEFISH, 0, kClipPoint_Event1);
+    case kAID_TW_STALEMASKY:
+        return rider->RiderAnim->play(kAID_T_STALEMASKY, 0, kClipPoint_Event1);
+    case kAID_TW_SWISSCHEESE:
+        return rider->RiderAnim->play(kAID_T_SWISSCHEESE, 0, kClipPoint_Event1);
+    case kAID_TW_TAILGRAB:
+        return rider->RiderAnim->play(kAID_T_TAILGRAB, 0, kClipPoint_Event1);
     default:
         rider->RiderAnim->FrameRateFactor = 1.0f;
-        return 0x1A6;
+        return kAID_None;
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", expire__11cExpireFadeP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Fades out over ten frames; when it is gone, returns the id of the first one left in the list.
 int cExpireFade::expire(cBoarderSequence* state, cSkelSequenceList* list, int fallback)
 {
     float amount = state->Weight;
@@ -1016,40 +1041,42 @@ int cExpireFade::expire(cBoarderSequence* state, cSkelSequenceList* list, int fa
 
 INCLUDE_ASM("ai/boarderanim", expire__24cExpireIntoCruiseByBoardP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Rides on, with the alpine board in fakie.
 int cExpireIntoCruiseByBoard::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     cBoarder* rider = state->Rider;
     list->ring()->removeNode(state->ring());
     if (rider->BoardKind == kBoard_Alpine) {
-        return rider->RiderAnim->play(0x37, 0, 5);
+        return rider->RiderAnim->play(kAID_R_FAKIECRUISE, 0, kClipPoint_Start);
     }
-    return rider->RiderAnim->play(0x34, 0, 5);
+    return rider->RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7CP16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__22cExpireIntoCrunchCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto7C::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoCrunchCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x7C, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_CC_CRUNCHCYCLE, 0, kClipPoint_Start);
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", expire__13cExpireInto7BP16cBoarderSequenceP17cSkelSequenceListi);
+INCLUDE_ASM("ai/boarderanim", expire__23cExpireIntoFallingCycleP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
-int cExpireInto7B::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
+int cExpireIntoFallingCycle::expire(cBoarderSequence* state, cSkelSequenceList* list, int id)
 {
     list->ring()->removeNode(state->ring());
-    return state->Rider->RiderAnim->play(0x7B, 0, 5);
+    return state->Rider->RiderAnim->play(kAID_F_FALLINGCYCLE, 0, kClipPoint_Start);
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", expire__10cExpireNopP16cBoarderSequenceP17cSkelSequenceListi);
 #ifdef SKIP_ASM
+// Takes the sequence out; nothing follows it.
 int cExpireNop::expire(cBoarderSequence* state, cSkelSequenceList* list, int sound)
 {
-    int result = 0x1A6;
+    int result = kAID_None;
     if (sound != state->Id) {
         result = sound;
     }
@@ -1060,6 +1087,7 @@ int cExpireNop::expire(cBoarderSequence* state, cSkelSequenceList* list, int sou
 
 INCLUDE_ASM("ai/boarderanim", writeToReplayFrame__11cAnimPlayerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAnimPlayer::writeToReplayFrame(cBxReplayFrame* frame)
 {
     StateMarker = 0xDEADBEF6;
@@ -1071,6 +1099,7 @@ void cAnimPlayer::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/boarderanim", readFromReplayFrame__11cAnimPlayerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cAnimPlayer::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x1C);
@@ -1082,6 +1111,7 @@ void cAnimPlayer::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/boarderanim", newSequence__11cAnimPlayer);
 #ifdef SKIP_ASM
+// A sequence of the pool, for this rider.
 cBoarderSequence* cAnimPlayer::newSequence()
 {
     cAnimBankMan* banks = &gAnimBankMan;
@@ -1093,6 +1123,7 @@ cBoarderSequence* cAnimPlayer::newSequence()
 
 INCLUDE_ASM("ai/boarderanim", updateAnimation__11cAnimPlayerf);
 #ifdef SKIP_ASM
+// A frame: moves every sequence on, by its update object or by the time, and poses the model.
 void cAnimPlayer::updateAnimation(float delta)
 {
     cSkelSequenceList* list = &List;
@@ -1116,11 +1147,11 @@ void cAnimPlayer::updateAnimation(float delta)
 
 INCLUDE_ASM("ai/boarderanim", expireAnimation__11cAnimPlayer);
 #ifdef SKIP_ASM
-// Descriptive name: ends a sequence by its rule; returns the animation that plays then, 0x1A6 for none.
+// Descriptive name: ends a sequence by its rule; returns the animation that plays then, kAID_None for none.
 static inline int expireSequence(cBoarderSequence* state, cSkelSequenceList* list, int current)
 {
     cSequenceExpire* handler = state->Expire;
-    return handler ? handler->expire(state, list, current) : 0x1A6;
+    return handler ? handler->expire(state, list, current) : kAID_None;
 }
 
 void cAnimPlayer::expireAnimation()
@@ -1341,1703 +1372,1711 @@ void cAnimPlayer::setupAnimation()
 INCLUDE_ASM("ai/boarderanim", play__10cRiderAnimiii);
 #ifdef SKIP_ASM
 // Starts a clip on a player: one of the handlers per clip id, with that clip's description, then the voice's event.
-int cRiderAnim::play(int clip, int arg, int priority)
+int cRiderAnim::play(int id, int offset, int start)
 {
-    int result = 0x1A6;
+    int result = kAID_None;
     cBoarderSequence* state = newSequence();
-    state->Id = clip;
+    state->Id = id;
     setHandlers(state);
-    int sound = 0;
-    switch (clip) {
-    case 0x0:
-        result = StartAnim0.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[0]);
-        sound = 14;
-        break;
-    case 0x1:
-        result = StartFromFrame.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[1]);
-        sound = 14;
-        break;
-    case 0x2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[2]);
-        sound = 14;
-        break;
-    case 0x3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[3]);
-        sound = 14;
-        break;
-    case 0x4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[4]);
-        sound = 14;
-        break;
-    case 0x5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[5]);
-        sound = 14;
-        break;
-    case 0x6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[6]);
-        sound = 14;
-        break;
-    case 0x7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[7]);
-        sound = 14;
-        break;
-    case 0x8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[8]);
-        sound = 14;
-        break;
-    case 0x9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[9]);
-        sound = 14;
-        break;
-    case 0xA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[10]);
-        sound = 14;
-        break;
-    case 0xB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[11]);
-        sound = 14;
-        break;
-    case 0xC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[12]);
-        sound = 14;
-        break;
-    case 0xD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[13]);
-        sound = 14;
-        break;
-    case 0xE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[14]);
-        sound = 14;
-        break;
-    case 0xF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[15]);
-        sound = 14;
-        break;
-    case 0x10:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[16]);
-        sound = 14;
-        break;
-    case 0x11:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[17]);
-        sound = 14;
-        break;
-    case 0x12:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[18]);
-        sound = 14;
-        break;
-    case 0x13:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[19]);
-        sound = 14;
-        break;
-    case 0x14:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[20]);
-        sound = 14;
-        break;
-    case 0x15:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[21]);
-        sound = 14;
-        break;
-    case 0x16:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[22]);
-        sound = 14;
-        break;
-    case 0x17:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[23]);
-        sound = 14;
-        break;
-    case 0x18:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[24]);
-        sound = 14;
-        break;
-    case 0x19:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[25]);
-        sound = 14;
-        break;
-    case 0x1A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[26]);
-        sound = 14;
-        break;
-    case 0x1B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[27]);
-        sound = 14;
-        break;
-    case 0x1C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[28]);
-        sound = 14;
-        break;
-    case 0x1D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[29]);
-        sound = 14;
-        break;
-    case 0x1E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[30]);
-        sound = 14;
-        break;
-    case 0x1F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[31]);
-        sound = 14;
-        break;
-    case 0x20:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[32]);
-        sound = 14;
-        break;
-    case 0x21:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[33]);
-        sound = 14;
-        break;
-    case 0x22:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[34]);
-        sound = 14;
-        break;
-    case 0x23:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[35]);
-        sound = 14;
-        break;
-    case 0x24:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[36]);
-        sound = 14;
-        break;
-    case 0x25:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[37]);
-        sound = 14;
-        break;
-    case 0x26:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[38]);
-        sound = 14;
-        break;
-    case 0x27:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[39]);
-        sound = 14;
-        break;
-    case 0x28:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[40]);
-        sound = 14;
-        break;
-    case 0x29:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[41]);
-        sound = 14;
-        break;
-    case 0x2A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[42]);
-        sound = 14;
-        break;
-    case 0x2B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[43]);
-        sound = 14;
-        break;
-    case 0x2C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[44]);
-        sound = 14;
-        break;
-    case 0x2D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[45]);
-        sound = 14;
-        break;
-    case 0x2E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[46]);
-        sound = 14;
-        break;
-    case 0x2F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[47]);
-        sound = 14;
-        break;
-    case 0x30:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[48]);
-        sound = 14;
-        break;
-    case 0x31:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[49]);
-        sound = 14;
-        break;
-    case 0x32:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[50]);
-        sound = 14;
-        break;
-    case 0x33:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[51]);
-        sound = 14;
-        break;
-    case 0x34:
-        result = StartCruise.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[52]);
-        sound = 2;
-        break;
-    case 0x35:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[53]);
-        sound = 2;
-        break;
-    case 0x36:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[54]);
-        sound = 2;
-        break;
-    case 0x37:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[55]);
-        sound = 2;
-        break;
-    case 0x38:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[56]);
-        sound = 2;
-        break;
-    case 0x39:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[57]);
-        sound = 2;
-        break;
-    case 0x3A:
-        result = StartRandom3By2.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[58]);
-        sound = 6;
-        break;
-    case 0x3B:
-        result = StartRandom3By2.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[59]);
-        sound = 6;
-        break;
-    case 0x3C:
-        result = StartRandom2By3.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[60]);
-        sound = 6;
-        break;
-    case 0x3D:
-        result = StartRandom2By3.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[61]);
-        sound = 6;
-        break;
-    case 0x3E:
-        result = StartRandom2By3.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[62]);
-        sound = 6;
-        break;
-    case 0x3F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[63]);
-        sound = 6;
-        break;
-    case 0x40:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[64]);
-        sound = 6;
-        break;
-    case 0x41:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[65]);
-        sound = 6;
-        break;
-    case 0x42:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[66]);
-        sound = 6;
-        break;
-    case 0x43:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[67]);
-        sound = 6;
-        break;
-    case 0x44:
-        result = StartRandomOf5.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[68]);
-        sound = 6;
-        break;
-    case 0x45:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[69]);
-        sound = 6;
-        break;
-    case 0x46:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[70]);
-        sound = 7;
-        break;
-    case 0x47:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[71]);
-        sound = 7;
-        break;
-    case 0x48:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[72]);
-        sound = 7;
-        break;
-    case 0x49:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[73]);
-        sound = 7;
-        break;
-    case 0x4A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[74]);
-        sound = 7;
-        break;
-    case 0x4B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[75]);
-        sound = 7;
-        break;
-    case 0x4C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[76]);
-        sound = 7;
-        break;
-    case 0x4D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[77]);
-        sound = 7;
-        break;
-    case 0x4E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[78]);
-        sound = 7;
-        break;
-    case 0x4F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[79]);
-        sound = 7;
-        break;
-    case 0x50:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[80]);
-        sound = 2;
-        break;
-    case 0x51:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[81]);
-        sound = 0;
-        break;
-    case 0x52:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[82]);
-        sound = 0;
-        break;
-    case 0x53:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[83]);
-        sound = 0;
-        break;
-    case 0x54:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[84]);
-        sound = 0;
-        break;
-    case 0x55:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[85]);
-        sound = 12;
-        break;
-    case 0x56:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[86]);
-        sound = 12;
-        break;
-    case 0x57:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[87]);
-        sound = 12;
-        break;
-    case 0x58:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[88]);
-        sound = 12;
-        break;
-    case 0x59:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[89]);
-        sound = 12;
-        break;
-    case 0x5A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[90]);
-        sound = 12;
-        break;
-    case 0x5B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[91]);
-        sound = 12;
-        break;
-    case 0x5C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[92]);
-        sound = 12;
-        break;
-    case 0x5D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[93]);
-        sound = 13;
-        break;
-    case 0x5E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[94]);
-        sound = 13;
-        break;
-    case 0x5F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[95]);
-        sound = 13;
-        break;
-    case 0x60:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[96]);
-        sound = 13;
-        break;
-    case 0x61:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[97]);
-        sound = 13;
-        break;
-    case 0x62:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[98]);
-        sound = 13;
-        break;
-    case 0x63:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[99]);
-        sound = 13;
-        break;
-    case 0x64:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[100]);
-        sound = 13;
-        break;
-    case 0x65:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[101]);
-        sound = 12;
-        break;
-    case 0x66:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[102]);
-        sound = 12;
-        break;
-    case 0x67:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[103]);
-        sound = 12;
-        break;
-    case 0x68:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[104]);
-        sound = 12;
-        break;
-    case 0x69:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[105]);
-        sound = 12;
-        break;
-    case 0x6A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[106]);
-        sound = 12;
-        break;
-    case 0x6B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[107]);
-        sound = 12;
-        break;
-    case 0x6C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[108]);
-        sound = 12;
-        break;
-    case 0x6D:
-        result = StartRandomOf3.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[109]);
-        sound = 8;
-        break;
-    case 0x6E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[110]);
-        sound = 8;
-        break;
-    case 0x6F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[111]);
-        sound = 8;
-        break;
-    case 0x70:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[112]);
-        sound = 8;
-        break;
-    case 0x71:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[113]);
-        sound = 8;
-        break;
-    case 0x72:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[114]);
-        sound = 8;
-        break;
-    case 0x73:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[115]);
-        sound = 1;
-        break;
-    case 0x74:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[116]);
-        sound = 1;
-        break;
-    case 0x75:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[117]);
-        sound = 1;
-        break;
-    case 0x76:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[118]);
-        sound = 1;
-        break;
-    case 0x77:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[119]);
-        sound = 1;
-        break;
-    case 0x78:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[120]);
-        sound = 1;
-        break;
-    case 0x79:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[121]);
-        sound = 18;
-        break;
-    case 0x7A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[122]);
-        sound = 18;
-        break;
-    case 0x7B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[123]);
-        sound = 18;
-        break;
-    case 0x7C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[124]);
-        sound = 17;
-        break;
-    case 0x7D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[125]);
-        sound = 17;
-        break;
-    case 0x7E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[126]);
-        sound = 17;
-        break;
-    case 0x7F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[127]);
-        sound = 17;
-        break;
-    case 0x80:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[128]);
-        sound = 17;
-        break;
-    case 0x81:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[129]);
-        sound = 17;
-        break;
-    case 0x82:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[130]);
-        sound = 17;
-        break;
-    case 0x83:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[131]);
-        sound = 17;
-        break;
-    case 0x84:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[132]);
-        sound = 18;
-        break;
-    case 0x85:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[133]);
-        sound = 18;
-        break;
-    case 0x86:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[134]);
-        sound = 18;
-        break;
-    case 0x87:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[135]);
-        sound = 18;
-        break;
-    case 0x88:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[136]);
-        sound = 18;
-        break;
-    case 0x89:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[137]);
-        sound = 18;
-        break;
-    case 0x8A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[138]);
-        sound = 5;
-        break;
-    case 0x8B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[139]);
-        sound = 5;
-        break;
-    case 0x8C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[140]);
-        sound = 5;
-        break;
-    case 0x8D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[141]);
-        sound = 5;
-        break;
-    case 0x8E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[142]);
-        sound = 5;
-        break;
-    case 0x8F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[143]);
-        sound = 5;
-        break;
-    case 0x90:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[144]);
-        sound = 5;
-        break;
-    case 0x91:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[145]);
-        sound = 5;
-        break;
-    case 0x92:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[146]);
-        sound = 5;
-        break;
-    case 0x93:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[147]);
-        sound = 5;
-        break;
-    case 0x94:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[148]);
-        sound = 10;
-        break;
-    case 0x95:
-        result = StartByBoard.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[149]);
-        sound = 10;
-        break;
-    case 0x96:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[150]);
-        sound = 10;
-        break;
-    case 0x97:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[151]);
-        sound = 10;
-        break;
-    case 0x98:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[152]);
-        sound = 11;
-        break;
-    case 0x99:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[153]);
-        sound = 11;
-        break;
-    case 0x9A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[154]);
-        sound = 11;
-        break;
-    case 0x9B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[155]);
-        sound = 11;
-        break;
-    case 0x9C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[156]);
-        sound = 11;
-        break;
-    case 0x9D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[157]);
-        sound = 11;
-        break;
-    case 0x9E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[158]);
-        sound = 11;
-        break;
-    case 0x9F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[159]);
-        sound = 11;
-        break;
-    case 0xA0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[160]);
-        sound = 10;
-        break;
-    case 0xA1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[161]);
-        sound = 10;
-        break;
-    case 0xA2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[162]);
-        sound = 10;
-        break;
-    case 0xA3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[163]);
-        sound = 10;
-        break;
-    case 0xA4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[164]);
-        sound = 10;
-        break;
-    case 0xA5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[165]);
-        sound = 10;
-        break;
-    case 0xA6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[166]);
-        sound = 10;
-        break;
-    case 0xA7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[167]);
-        sound = 10;
-        break;
-    case 0xA8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[168]);
-        sound = 10;
-        break;
-    case 0xA9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[169]);
-        sound = 10;
-        break;
-    case 0xAA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[170]);
-        sound = 10;
-        break;
-    case 0xAB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[171]);
-        sound = 10;
-        break;
-    case 0xAC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[172]);
-        sound = 10;
-        break;
-    case 0xAD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[173]);
-        sound = 10;
-        break;
-    case 0xAE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[174]);
-        sound = 12;
-        break;
-    case 0xAF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[175]);
-        sound = 12;
-        break;
-    case 0xB0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[176]);
-        sound = 12;
-        break;
-    case 0xB1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[177]);
-        sound = 12;
-        break;
-    case 0xB2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[178]);
-        sound = 12;
-        break;
-    case 0xB3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[179]);
-        sound = 12;
-        break;
-    case 0xB4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[180]);
-        sound = 12;
-        break;
-    case 0xB5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[181]);
-        sound = 12;
-        break;
-    case 0xB6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[182]);
-        sound = 12;
-        break;
-    case 0xB7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[183]);
-        sound = 12;
-        break;
-    case 0xB8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[184]);
-        sound = 15;
-        break;
-    case 0xB9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[185]);
-        sound = 15;
-        break;
-    case 0xBA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[186]);
-        sound = 15;
-        break;
-    case 0xBB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[187]);
-        sound = 15;
-        break;
-    case 0xBC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[188]);
-        sound = 15;
-        break;
-    case 0xBD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[189]);
-        sound = 15;
-        break;
-    case 0xBE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[190]);
-        sound = 15;
-        break;
-    case 0xBF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[191]);
-        sound = 15;
-        break;
-    case 0xC0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[192]);
-        sound = 15;
-        break;
-    case 0xC1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[193]);
-        sound = 15;
-        break;
-    case 0xC2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[194]);
-        sound = 15;
-        break;
-    case 0xC3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[195]);
-        sound = 15;
-        break;
-    case 0xC4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[196]);
-        sound = 15;
-        break;
-    case 0xC5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[197]);
-        sound = 15;
-        break;
-    case 0xC6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[198]);
-        sound = 15;
-        break;
-    case 0xC7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[199]);
-        sound = 15;
-        break;
-    case 0xC8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[200]);
-        sound = 15;
-        break;
-    case 0xC9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[201]);
-        sound = 15;
-        break;
-    case 0xCA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[202]);
-        sound = 15;
-        break;
-    case 0xCB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[203]);
-        sound = 15;
-        break;
-    case 0xCC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[204]);
-        sound = 15;
-        break;
-    case 0xCD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[205]);
-        sound = 15;
-        break;
-    case 0xCE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[206]);
-        sound = 15;
-        break;
-    case 0xCF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[207]);
-        sound = 15;
-        break;
-    case 0xD0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[208]);
-        sound = 15;
-        break;
-    case 0xD1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[209]);
-        sound = 15;
-        break;
-    case 0xD2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[210]);
-        sound = 16;
-        break;
-    case 0xD3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[211]);
-        sound = 16;
-        break;
-    case 0xD4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[212]);
-        sound = 16;
-        break;
-    case 0xD5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[213]);
-        sound = 16;
-        break;
-    case 0xD6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[214]);
-        sound = 16;
-        break;
-    case 0xD7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[215]);
-        sound = 16;
-        break;
-    case 0xD8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[216]);
-        sound = 16;
-        break;
-    case 0xD9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[217]);
-        sound = 16;
-        break;
-    case 0xDA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[218]);
-        sound = 16;
-        break;
-    case 0xDB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[219]);
-        sound = 16;
-        break;
-    case 0xDC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[220]);
-        sound = 16;
-        break;
-    case 0xDD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[221]);
-        sound = 16;
-        break;
-    case 0xDE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[222]);
-        sound = 16;
-        break;
-    case 0xDF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[223]);
-        sound = 16;
-        break;
-    case 0xE0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[224]);
-        sound = 16;
-        break;
-    case 0xE1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[225]);
-        sound = 16;
-        break;
-    case 0xE2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[226]);
-        sound = 16;
-        break;
-    case 0xE3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[227]);
-        sound = 16;
-        break;
-    case 0xE4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[228]);
-        sound = 16;
-        break;
-    case 0xE5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[229]);
-        sound = 16;
-        break;
-    case 0xE6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[230]);
-        sound = 16;
-        break;
-    case 0xE7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[231]);
-        sound = 16;
-        break;
-    case 0xE8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[232]);
-        sound = 16;
-        break;
-    case 0xE9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[233]);
-        sound = 16;
-        break;
-    case 0xEA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[234]);
-        sound = 16;
-        break;
-    case 0xEB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[235]);
-        sound = 16;
-        break;
-    case 0xEC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[236]);
-        sound = 3;
-        break;
-    case 0xED:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[237]);
-        sound = 3;
-        break;
-    case 0xEE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[238]);
-        sound = 3;
-        break;
-    case 0xEF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[239]);
-        sound = 3;
-        break;
-    case 0xF0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[240]);
-        sound = 3;
-        break;
-    case 0xF1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[241]);
-        sound = 3;
-        break;
-    case 0xF2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[242]);
-        sound = 3;
-        break;
-    case 0xF3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[243]);
-        sound = 3;
-        break;
-    case 0xF4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[244]);
-        sound = 3;
-        break;
-    case 0xF5:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[245]);
-        sound = 3;
-        break;
-    case 0xF6:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[246]);
-        sound = 3;
-        break;
-    case 0xF7:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[247]);
-        sound = 3;
-        break;
-    case 0xF8:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[248]);
-        sound = 3;
-        break;
-    case 0xF9:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[249]);
-        sound = 3;
-        break;
-    case 0xFA:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[250]);
-        sound = 3;
-        break;
-    case 0xFB:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[251]);
-        sound = 3;
-        break;
-    case 0xFC:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[252]);
-        sound = 3;
-        break;
-    case 0xFD:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[253]);
-        sound = 3;
-        break;
-    case 0xFE:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[254]);
-        sound = 3;
-        break;
-    case 0xFF:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[255]);
-        sound = 3;
-        break;
-    case 0x100:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[256]);
-        sound = 3;
-        break;
-    case 0x101:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[257]);
-        sound = 3;
-        break;
-    case 0x102:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[258]);
-        sound = 3;
-        break;
-    case 0x103:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[259]);
-        sound = 3;
-        break;
-    case 0x104:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[260]);
-        sound = 3;
-        break;
-    case 0x105:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[261]);
-        sound = 3;
-        break;
-    case 0x106:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[262]);
-        sound = 3;
-        break;
-    case 0x107:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[263]);
-        sound = 3;
-        break;
-    case 0x108:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[264]);
-        sound = 3;
-        break;
-    case 0x109:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[265]);
-        sound = 3;
-        break;
-    case 0x10A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[266]);
-        sound = 3;
-        break;
-    case 0x10B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[267]);
-        sound = 3;
-        break;
-    case 0x10C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[268]);
-        sound = 3;
-        break;
-    case 0x10D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[269]);
-        sound = 3;
-        break;
-    case 0x10E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[270]);
-        sound = 3;
-        break;
-    case 0x10F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[271]);
-        sound = 3;
-        break;
-    case 0x110:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[272]);
-        sound = 3;
-        break;
-    case 0x111:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[273]);
-        sound = 3;
-        break;
-    case 0x112:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[274]);
-        sound = 3;
-        break;
-    case 0x113:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[275]);
-        sound = 3;
-        break;
-    case 0x114:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[276]);
-        sound = 3;
-        break;
-    case 0x115:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[277]);
-        sound = 14;
-        break;
-    case 0x116:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[278]);
-        sound = 14;
-        break;
-    case 0x117:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[279]);
-        sound = 14;
-        break;
-    case 0x118:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[280]);
-        sound = 14;
-        break;
-    case 0x119:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[281]);
-        sound = 14;
-        break;
-    case 0x11A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[282]);
-        sound = 14;
-        break;
-    case 0x11B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[283]);
-        sound = 14;
-        break;
-    case 0x11C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[284]);
-        sound = 14;
-        break;
-    case 0x11D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[285]);
-        sound = 14;
-        break;
-    case 0x11E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[286]);
-        sound = 14;
-        break;
-    case 0x11F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[287]);
-        sound = 14;
-        break;
-    case 0x120:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[288]);
-        sound = 14;
-        break;
-    case 0x121:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[289]);
-        sound = 14;
-        break;
-    case 0x122:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[290]);
-        sound = 14;
-        break;
-    case 0x123:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[291]);
-        sound = 14;
-        break;
-    case 0x124:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[292]);
-        sound = 14;
-        break;
-    case 0x125:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[293]);
-        sound = 14;
-        break;
-    case 0x126:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[294]);
-        sound = 14;
-        break;
-    case 0x127:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[295]);
-        sound = 14;
-        break;
-    case 0x128:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[296]);
-        sound = 14;
-        break;
-    case 0x129:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[297]);
-        sound = 14;
-        break;
-    case 0x12A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[298]);
-        sound = 14;
-        break;
-    case 0x12B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[299]);
-        sound = 14;
-        break;
-    case 0x12C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[300]);
-        sound = 14;
-        break;
-    case 0x12D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[301]);
-        sound = 14;
-        break;
-    case 0x12E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[302]);
-        sound = 14;
-        break;
-    case 0x12F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[303]);
-        sound = 14;
-        break;
-    case 0x130:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[304]);
-        sound = 14;
-        break;
-    case 0x131:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[305]);
-        sound = 14;
-        break;
-    case 0x132:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[306]);
-        sound = 14;
-        break;
-    case 0x133:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[307]);
-        sound = 14;
-        break;
-    case 0x134:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[308]);
-        sound = 14;
-        break;
-    case 0x135:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[309]);
-        sound = 14;
-        break;
-    case 0x136:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[310]);
-        sound = 14;
-        break;
-    case 0x137:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[311]);
-        sound = 14;
-        break;
-    case 0x138:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[312]);
-        sound = 14;
-        break;
-    case 0x139:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[313]);
-        sound = 14;
-        break;
-    case 0x13A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[314]);
-        sound = 14;
-        break;
-    case 0x13B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[315]);
-        sound = 14;
-        break;
-    case 0x13C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[316]);
-        sound = 14;
-        break;
-    case 0x13D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[317]);
-        sound = 14;
-        break;
-    case 0x13E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[318]);
-        sound = 14;
-        break;
-    case 0x13F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[319]);
-        sound = 14;
-        break;
-    case 0x140:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[320]);
-        sound = 14;
-        break;
-    case 0x141:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[321]);
-        sound = 14;
-        break;
-    case 0x142:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[322]);
-        sound = 14;
-        break;
-    case 0x143:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[323]);
-        sound = 14;
-        break;
-    case 0x144:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[324]);
-        sound = 14;
-        break;
-    case 0x145:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[325]);
-        sound = 14;
-        break;
-    case 0x146:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[326]);
-        sound = 14;
-        break;
-    case 0x147:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[327]);
-        sound = 14;
-        break;
-    case 0x148:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[328]);
-        sound = 14;
-        break;
-    case 0x149:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[329]);
-        sound = 14;
-        break;
-    case 0x14A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[330]);
-        sound = 14;
-        break;
-    case 0x14B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[331]);
-        sound = 14;
-        break;
-    case 0x14C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[332]);
-        sound = 14;
-        break;
-    case 0x14D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[333]);
-        sound = 14;
-        break;
-    case 0x14E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[334]);
-        sound = 14;
-        break;
-    case 0x14F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[335]);
-        sound = 14;
-        break;
-    case 0x150:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[336]);
-        sound = 14;
-        break;
-    case 0x151:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[337]);
-        sound = 14;
-        break;
-    case 0x152:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[338]);
-        sound = 14;
-        break;
-    case 0x153:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[339]);
-        sound = 14;
-        break;
-    case 0x154:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[340]);
-        sound = 14;
-        break;
-    case 0x155:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[341]);
-        sound = 14;
-        break;
-    case 0x156:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[342]);
-        sound = 14;
-        break;
-    case 0x157:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[343]);
-        sound = 14;
-        break;
-    case 0x158:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[344]);
-        sound = 14;
-        break;
-    case 0x159:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[345]);
-        sound = 14;
-        break;
-    case 0x15A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[346]);
-        sound = 14;
-        break;
-    case 0x15B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[347]);
-        sound = 14;
-        break;
-    case 0x15C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[348]);
-        sound = 14;
-        break;
-    case 0x15D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[349]);
-        sound = 14;
-        break;
-    case 0x15E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[350]);
-        sound = 14;
-        break;
-    case 0x15F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[351]);
-        sound = 14;
-        break;
-    case 0x160:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[352]);
-        sound = 14;
-        break;
-    case 0x161:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[353]);
-        sound = 14;
-        break;
-    case 0x162:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[354]);
-        sound = 14;
-        break;
-    case 0x163:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[355]);
-        sound = 14;
-        break;
-    case 0x164:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[356]);
-        sound = 14;
-        break;
-    case 0x165:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[357]);
-        sound = 14;
-        break;
-    case 0x166:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[358]);
-        sound = 14;
-        break;
-    case 0x167:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[359]);
-        sound = 14;
-        break;
-    case 0x168:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[360]);
-        sound = 14;
-        break;
-    case 0x169:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[361]);
-        sound = 14;
-        break;
-    case 0x16A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[362]);
-        sound = 14;
-        break;
-    case 0x16B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[363]);
-        sound = 14;
-        break;
-    case 0x16C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[364]);
-        sound = 14;
-        break;
-    case 0x16D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[365]);
-        sound = 14;
-        break;
-    case 0x16E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[366]);
-        sound = 14;
-        break;
-    case 0x16F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[367]);
-        sound = 14;
-        break;
-    case 0x170:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[368]);
-        sound = 14;
-        break;
-    case 0x171:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[369]);
-        sound = 14;
-        break;
-    case 0x172:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[370]);
-        sound = 14;
-        break;
-    case 0x173:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[371]);
-        sound = 14;
-        break;
-    case 0x174:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[372]);
-        sound = 14;
-        break;
-    case 0x175:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[373]);
-        sound = 14;
-        break;
-    case 0x176:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[374]);
-        sound = 14;
-        break;
-    case 0x177:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[375]);
-        sound = 14;
-        break;
-    case 0x178:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[376]);
-        sound = 14;
-        break;
-    case 0x179:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[377]);
-        sound = 14;
-        break;
-    case 0x17A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[378]);
-        sound = 14;
-        break;
-    case 0x17B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[379]);
-        sound = 14;
-        break;
-    case 0x17C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[380]);
-        sound = 14;
-        break;
-    case 0x17D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[381]);
-        sound = 14;
-        break;
-    case 0x17E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[382]);
-        sound = 14;
-        break;
-    case 0x17F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[383]);
-        sound = 14;
-        break;
-    case 0x180:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[384]);
-        sound = 14;
-        break;
-    case 0x181:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[385]);
-        sound = 14;
-        break;
-    case 0x182:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[386]);
-        sound = 14;
-        break;
-    case 0x183:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[387]);
-        sound = 14;
-        break;
-    case 0x184:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[388]);
-        sound = 14;
-        break;
-    case 0x185:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[389]);
-        sound = 14;
-        break;
-    case 0x186:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[390]);
-        sound = 14;
-        break;
-    case 0x187:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[391]);
-        sound = 14;
-        break;
-    case 0x188:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[392]);
-        sound = 14;
-        break;
-    case 0x189:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[393]);
-        sound = 14;
-        break;
-    case 0x18A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[394]);
-        sound = 14;
-        break;
-    case 0x18B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[395]);
-        sound = 14;
-        break;
-    case 0x18C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[396]);
-        sound = 14;
-        break;
-    case 0x18D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[397]);
-        sound = 14;
-        break;
-    case 0x18E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[398]);
-        sound = 14;
-        break;
-    case 0x18F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[399]);
-        sound = 14;
-        break;
-    case 0x190:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[400]);
-        sound = 14;
-        break;
-    case 0x191:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[401]);
-        sound = 14;
-        break;
-    case 0x192:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[402]);
-        sound = 14;
-        break;
-    case 0x193:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[403]);
-        sound = 14;
-        break;
-    case 0x194:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[404]);
-        sound = 14;
-        break;
-    case 0x195:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[405]);
-        sound = 14;
-        break;
-    case 0x196:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[406]);
-        sound = 14;
-        break;
-    case 0x197:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[407]);
-        sound = 14;
-        break;
-    case 0x198:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[408]);
-        sound = 14;
-        break;
-    case 0x199:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[409]);
-        sound = 14;
-        break;
-    case 0x19A:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[410]);
-        sound = 14;
-        break;
-    case 0x19B:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[411]);
-        sound = 14;
-        break;
-    case 0x19C:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[412]);
-        sound = 14;
-        break;
-    case 0x19D:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[413]);
-        sound = 14;
-        break;
-    case 0x19E:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[414]);
-        sound = 14;
-        break;
-    case 0x19F:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[415]);
-        sound = 14;
-        break;
-    case 0x1A0:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[416]);
-        sound = 14;
-        break;
-    case 0x1A1:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[417]);
-        sound = 14;
-        break;
-    case 0x1A2:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[418]);
-        sound = 14;
-        break;
-    case 0x1A3:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[419]);
-        sound = 14;
-        break;
-    case 0x1A4:
-        result = StartPlain.start(state, &List, clip, arg, priority, &gRiderSequenceInfo[420]);
-        sound = 14;
+    int category = kAnimCategory_AirCycle;
+    switch (id) {
+    case kAID_G_GATESTART:
+        result = StartGateStart.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_G_GATESTART]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_GateLaunch:
+        result = StartFromFrame.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GateLaunch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_G_GATE2BASE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_G_GATE2BASE]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_SG_FREERIDEGU:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_SG_FREERIDEGU]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateIntoReady:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateIntoReady]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateReadyCycle:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateReadyCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateArmsCrossed:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateArmsCrossed]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateCrouching:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateCrouching]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateEasyRock:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateEasyRock]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHandsBehindBack:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateHandsBehindBack]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHandsOnHips:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateHandsOnHips]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateLeanOnKnees:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateLeanOnKnees]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWeightShift:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWeightShift]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateVisualization:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateVisualization]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateFreeRideAmbient:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateFreeRideAmbient]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateArmCycle:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateArmCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBreatheCycle:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateBreatheCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateSwayCycle:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateSwayCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBigWeightShiftCycle:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateBigWeightShiftCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBoardSlideCycle:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateBoardSlideCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateFromBoardsSlideCycle:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateFromBoardsSlideCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHandsOnHeadSwayCycle:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateHandsOnHeadSwayCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateToBoardSlideCycle:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateToBoardSlideCycle]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateAdjustBinding:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateAdjustBinding]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateAdjustGloves:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateAdjustGloves]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateClapOnce:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateClapOnce]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateClick2Binding:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateClick2Binding]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHerculesPose:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateHerculesPose]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateMilitarySalute:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateMilitarySalute]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateSwingArms:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateSwingArms]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWave2Crowd:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWave2Crowd]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWave2Hands:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWave2Hands]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateArmsUpStretch:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateArmsUpStretch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBackStretch:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateBackStretch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateOneLegStretch:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateOneLegStretch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateShoulderStretch:
+        result = StartPlain.start(state, &List, id, offset, start,
+                                  &gRiderSequenceInfo[kAID_StartGateShoulderStretch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateSquatStretch:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateSquatStretch]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateTwist:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateTwist]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateTouchToes:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateTouchToes]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateTouchToes2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateTouchToes2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateChestTapTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateChestTapTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateGunShotTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateGunShotTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGatePointTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGatePointTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateShowMusclesHS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateShowMusclesHS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWannaGoTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWannaGoTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBrushOffHS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateBrushOffHS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateBrushOffTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateBrushOffTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateGetLostTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateGetLostTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHeadShakeHS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateHeadShakeHS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateHeadShakeTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateHeadShakeTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWhatHS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWhatHS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_StartGateWhatTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_StartGateWhatTS]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_RL_BASECYCLEFAST:
+        result = StartCruise.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RL_BASECYCLEFAST]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_SWITCH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_SWITCH]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_UNSWITCH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_UNSWITCH]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_FAKIECRUISE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_FAKIECRUISE]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_SWITCH180HS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_SWITCH180HS]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_SWITCH180TS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_SWITCH180TS]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_R_PUSHTS:
+        result = StartRandom3By2.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_PUSHTS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_ELBOWHS:
+        result = StartRandom3By2.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_ELBOWHS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_BOBBLESM:
+        result = StartRandom2By3.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_BOBBLESM]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_BOBBLEM:
+        result = StartRandom2By3.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_BOBBLEM]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_BOBBLEL:
+        result = StartRandom2By3.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_BOBBLEL]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_L_ARMS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_ARMS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_L_TS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_TS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_L_HS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_HS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_HEADCHECKTS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_HEADCHECKTS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_R_HEADCHECKHS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_HEADCHECKHS]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_Cheer:
+        result = StartRandomOf5.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Cheer]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_A_LANDBOBBLE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_LANDBOBBLE]);
+        category = kAnimCategory_Extra;
+        break;
+    case kAID_J_PWDFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_PWDFWD]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFF:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFF]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFFLIPBWD]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFFLIPFWD]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFMISTYBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFMISTYBS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFMISTYFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFMISTYFS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFRODEOBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFRODEOBS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFRODEOFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFRODEOFS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFSPINBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFSPINBS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_TAKEOFFSPINFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_TAKEOFFSPINFS]);
+        category = kAnimCategory_Jump;
+        break;
+    case kAID_J_2GO:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_2GO]);
+        category = kAnimCategory_Cruise;
+        break;
+    case kAID_AA_BWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_AA_BWD]);
+        category = kAnimCategory_AirCycle;
+        break;
+    case kAID_J_AIRT2S:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_J_AIRT2S]);
+        category = kAnimCategory_AirCycle;
+        break;
+    case kAID_A_FALLRECOVER:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_FALLRECOVER]);
+        category = kAnimCategory_AirCycle;
+        break;
+    case kAID_A_FAKIETOAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_FAKIETOAIR]);
+        category = kAnimCategory_AirCycle;
+        break;
+    case kAID_A_INTOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOFLIPBWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOFLIPFWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTOMISTYBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOMISTYBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTOMISTYFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOMISTYFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTORODEOBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTORODEOBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTORODEOFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTORODEOFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTOSPINBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOSPINBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_INTOSPINFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_INTOSPINFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_FLIPCYCLEBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_FLIPCYCLEBWD]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_FLIPCYCLEFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_FLIPCYCLEFWD]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_MISTYCYCLEBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_MISTYCYCLEBS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_MISTYCYCLEFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_MISTYCYCLEFS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_RODEOCYCLEBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_RODEOCYCLEBS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_RODEOCYCLEFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_RODEOCYCLEFS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_SPINCYCLEBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_SPINCYCLEBS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_SPINCYCLEFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_SPINCYCLEFS]);
+        category = kAnimCategory_SpinCycle;
+        break;
+    case kAID_A_OUTOFFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFFLIPBWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFFLIPFWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFMISTYBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFMISTYBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFMISTYFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFMISTYFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFRODEOBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFRODEOBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFRODEOFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFRODEOFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFSPINBS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFSPINBS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_A_OUTOFSPINFS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_A_OUTOFSPINFS]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_L_ATOMIC:
+        result = StartRandomOf3.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_ATOMIC]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_L_ATOMICBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_ATOMICBWD]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_L_FAKIE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_FAKIE]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_L_NORMAL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_NORMAL]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_L_TAIL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_TAIL]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_L_TAILBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_L_TAILBWD]);
+        category = kAnimCategory_Land;
+        break;
+    case kAID_B_BWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_BWD]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_B_FWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_FWD]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_B_HS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_HS]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_B_TS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_TS]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_B_HS2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_HS2]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_B_TS2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_B_TS2]);
+        category = kAnimCategory_Bump;
+        break;
+    case kAID_CC_BUTTSLIDE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CC_BUTTSLIDE]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_CC_FACESLIDE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CC_FACESLIDE]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_F_FALLINGCYCLE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_F_FALLINGCYCLE]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_CC_CRUNCHCYCLE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CC_CRUNCHCYCLE]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CT_CRUNCH2STRETCH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CT_CRUNCH2STRETCH]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_BUTT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_BUTT]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_FACE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_FACE]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_FEET:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_FEET]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_HEAD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_HEAD]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_LEFT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_LEFT]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_CI_RIGHT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CI_RIGHT]);
+        category = kAnimCategory_WCrunched;
+        break;
+    case kAID_I_BUTT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_BUTT]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_I_FACE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_FACE]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_I_FEET:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_FEET]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_I_HEAD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_HEAD]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_I_LEFT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_LEFT]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_I_RIGHT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_I_RIGHT]);
+        category = kAnimCategory_WStretched;
+        break;
+    case kAID_CT_ROLLBWD2BASE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CT_ROLLBWD2BASE]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMBUTTFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMBUTTFWD]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMBUTTRIGHT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMBUTTRIGHT]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMFACEBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMFACEBWD]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMFACEFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMFACEFWD]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMFACERIGHT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMFACERIGHT]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_CT_CRUNCH2BASE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CT_CRUNCH2BASE]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_CT_STRETCH2BASE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_CT_STRETCH2BASE]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMBUTTRIGHT2FAKIE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMBUTTRIGHT2FAKIE]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_GU_FROMFACERIGHT2FAKIE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_GU_FROMFACERIGHT2FAKIE]);
+        category = kAnimCategory_GetUp;
+        break;
+    case kAID_RS_CYCLEBASE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RS_CYCLEBASE]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RS_FAKIE:
+        result = StartByBoard.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RS_FAKIE]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RS_FSANTIC:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RS_FSANTIC]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RS_BSANTIC:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RS_BSANTIC]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSR_REG2FS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_REG2FS]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_FAKIE2FS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_FAKIE2FS]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_REG2BS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_REG2BS]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_FAKIE2BS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_FAKIE2BS]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_FS2REG:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_FS2REG]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_FS2FAKIE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_FS2FAKIE]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_BS2REG:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_BS2REG]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSR_BS2FAKIE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSR_BS2FAKIE]);
+        category = kAnimCategory_RailSpin;
+        break;
+    case kAID_RSJ_BSTAKEOFF:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_BSTAKEOFF]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_FSTAKEOFF:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_FSTAKEOFF]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_TOFSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_TOFSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_TOBSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_TOBSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_TOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_TOFLIPFWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_TOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_TOFLIPBWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_FS_TOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_FS_TOFLIPFWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_FS_TOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_FS_TOFLIPBWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_FS_TOFSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_FS_TOFSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_FS_TOBSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_FS_TOBSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_BS_TOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_BS_TOFLIPFWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_BS_TOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_BS_TOFLIPBWD]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_BS_TOFSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_BS_TOFSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSJ_BS_TOBSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSJ_BS_TOBSROT]);
+        category = kAnimCategory_Railslide;
+        break;
+    case kAID_RSA_INTOFSAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_INTOFSAIR]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_INTOBSAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_INTOBSAIR]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_FS_INTOFSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_FS_INTOFSROT]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_FS_INTOBSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_FS_INTOBSROT]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_FS_INTOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_FS_INTOFLIPFWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_FS_INTOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_FS_INTOFLIPBWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_BS_INTOFSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_BS_INTOFSROT]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_BS_INTOBSROT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_BS_INTOBSROT]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_BS_INTOFLIPFWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_BS_INTOFLIPFWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_RSA_BS_INTOFLIPBWD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_RSA_BS_INTOFLIPBWD]);
+        category = kAnimCategory_SpinChange;
+        break;
+    case kAID_T_CANADIAN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_CANADIAN]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_CHICKENSALAD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_CHICKENSALAD]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_CRAIL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_CRAIL]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_CROSS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_CROSS]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_FLYINGSQUIRREL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_FLYINGSQUIRREL]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_IGUANA:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_IGUANA]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_INDY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_INDY]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_JAPAN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_JAPAN]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_LEIN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_LEIN]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_MELANCHOLY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_MELANCHOLY]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_METHOD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_METHOD]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_MUTE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_MUTE]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_NOSEGRAB:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_NOSEGRAB]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_NUCLEAR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_NUCLEAR]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_ROASTBEEF:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_ROASTBEEF]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_ROCKET:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_ROCKET]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_SEATBELTAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_SEATBELTAIR]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_SKUNK:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_SKUNK]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_SLOBAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_SLOBAIR]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_SPAGHETTI:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_SPAGHETTI]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_STALEFISH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_STALEFISH]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_STALEMASKY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_STALEMASKY]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_STIFFY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_STIFFY]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_SWISSCHEESE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_SWISSCHEESE]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_TAILGRAB:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_TAILGRAB]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_T_EXPERIMENT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_T_EXPERIMENT]);
+        category = kAnimCategory_Grab;
+        break;
+    case kAID_TW_CANADIAN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_CANADIAN]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_CHICKENSALAD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_CHICKENSALAD]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_CRAIL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_CRAIL]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_CROSS:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_CROSS]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_FLYINGSQUIRREL:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_FLYINGSQUIRREL]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_IGUANA:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_IGUANA]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_INDY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_INDY]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_JAPAN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_JAPAN]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_LEIN:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_LEIN]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_MELANCHOLY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_MELANCHOLY]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_METHOD:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_METHOD]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_MUTE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_MUTE]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_NOSEGRAB:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_NOSEGRAB]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_NUCLEAR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_NUCLEAR]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_ROASTBEEF:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_ROASTBEEF]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_ROCKET:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_ROCKET]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_SEATBELTAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_SEATBELTAIR]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_SKUNK:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_SKUNK]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_SLOBAIR:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_SLOBAIR]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_SPAGHETTI:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_SPAGHETTI]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_STALEFISH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_STALEFISH]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_STALEMASKY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_STALEMASKY]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_STIFFY:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_STIFFY]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_SWISSCHEESE:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_SWISSCHEESE]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_TAILGRAB:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_TAILGRAB]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_TW_EXPERIMENT:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_TW_EXPERIMENT]);
+        category = kAnimCategory_Tweak;
+        break;
+    case kAID_R_CRUISE2FINISH:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_R_CRUISE2FINISH]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish0To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish0To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish0Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish0Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish1To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish1To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish1Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish1Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish2To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish2To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish2Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish2Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish3To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish3To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish3Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish3Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish4To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish4To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish4Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish4Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish5To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish5To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish5Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish5Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish6To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish6To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish6Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish6Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish7To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish7To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish7Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish7Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish8To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish8To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish8Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish8Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish9To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish9To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish9Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish9Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish10To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish10To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish10Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish10Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish11To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish11To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish11Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish11Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish12To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish12To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish12Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish12Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish13To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish13To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish13Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish13Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish14To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish14To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish14Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish14Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish15To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish15To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish15Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish15Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish16To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish16To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish16Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish16Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish17To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish17To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish17Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish17Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish18To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish18To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish18Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish18Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish19To:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish19To]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_Finish19Hold:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_Finish19Hold]);
+        category = kAnimCategory_Finish;
+        break;
+    case kAID_EliseFeBeautiful:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFeBeautiful]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFeLoveMe:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFeLoveMe]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFePerfect:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFePerfect]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFeBeautifulSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFeBeautifulSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFeLoveMeSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFeLoveMeSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFePerfectSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFePerfectSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFlcCandy:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFlcCandy]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFlcHaHaYeah:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFlcHaHaYeah]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFlcImGood:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFlcImGood]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFldNeverBefore:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFldNeverBefore]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFldOooh:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFldOooh]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseFldThrownAway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseFldThrownAway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseSgApplause:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseSgApplause]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseSgLuvThisGame:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseSgLuvThisGame]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_EliseSgPodium:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_EliseSgPodium]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeDomo:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeDomo]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeSaveApplause:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeSaveApplause]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeWinning:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeWinning]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeDomoSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeDomoSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeSaveApplauseSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeSaveApplauseSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFeWinningSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFeWinningSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFlcBestEquip:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFlcBestEquip]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFlcNoFlash:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFlcNoFlash]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFlcTech:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFlcTech]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFldHowCould:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFldHowCould]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFldMisJudged:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFldMisJudged]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroFldStupidEquip:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroFldStupidEquip]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroSgEyesClosed:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroSgEyesClosed]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroSgThankYou:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroSgThankYou]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_HiroSgUKnowBest:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_HiroSgUKnowBest]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeFete:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeFete]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeGagner:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeGagner]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeMeilleur:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeMeilleur]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeFeteSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeFeteSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeGagnerSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeGagnerSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFeMeilleurSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFeMeilleurSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFlcImbatable:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFlcImbatable]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFlcMonpublic:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFlcMonpublic]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFlcUnecoursep:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFlcUnecoursep]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFldIncroyable:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFldIncroyable]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFldPeupas:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFldPeupas]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPFldReve:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPFldReve]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPSgAutograph:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPSgAutograph]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPSgBonneChance:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPSgBonneChance]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPSgGagnant:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPSgGagnant]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFeGlammapus:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFeGlammapus]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFeWunderbar:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFeWunderbar]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFeYaahHaHa:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFeYaahHaHa]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFeSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFeSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFlcVictoryIsMine:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFlcVictoryIsMine]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFlcDriving:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFlcDriving]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFlcIAmTheMaster:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFlcIAmTheMaster]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFldAauugh:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFldAauugh]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFldNoNoNo:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFldNoNoNo]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenFldNotPossible:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenFldNotPossible]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenSgBeGood:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenSgBeGood]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenSgNothing:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenSgNothing]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenSgStayBack:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenSgStayBack]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeRyokairyok:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeRyokairyok]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeWakarimash:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeWakarimash]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeYoshiikkuz:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeYoshiikkuz]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeRyokairyokSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeRyokairyokSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeWakarimashSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeWakarimashSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFeYoshiikkuzSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFeYoshiikkuzSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFlcLaughOutLoud:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFlcLaughOutLoud]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFlcLettingMe:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFlcLettingMe]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFlcThatWasGreat:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFlcThatWasGreat]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFldAnotherRace:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFldAnotherRace]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFldEmbarassing:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFldEmbarassing]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriFldWhatSuppose:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriFldWhatSuppose]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriSgHai:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriSgHai]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriSgThanks:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriSgThanks]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_KaoriSgWhataBeauty:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_KaoriSgWhataBeauty]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFeWhatever:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFeWhatever]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFeWow:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFeWow]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFeYahBlah:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFeYahBlah]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFeSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFeSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFlcThatRocks:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFlcThatRocks]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFlcTimeTested:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFlcTimeTested]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFlcYahBoy:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFlcYahBoy]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFldAauugh:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFldAauugh]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFldAwCmon:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFldAwCmon]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacFldThisSucks:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacFldThisSucks]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacSgGiveItUp:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacSgGiveItUp]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacSgNumberOne:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacSgNumberOne]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacSgShowTime:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacSgShowTime]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeBrilliant:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeBrilliant]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeCrazy:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeCrazy]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeWinner:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeWinner]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeBrilliantSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeBrilliantSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeCrazySway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeCrazySway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFeWinnerSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFeWinnerSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFlcCallMeMr:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFlcCallMeMr]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFlcCheersBoys:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFlcCheersBoys]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFlcOhYeah:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFlcOhYeah]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFldAauugh:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFldAauugh]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFldBullocks:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFldBullocks]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyFldRobbed:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyFldRobbed]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobySgMobyMoby:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobySgMobyMoby]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobySgMrJones:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobySgMrJones]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobySgSuperstar:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobySgSuperstar]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFeGirlsKickButt:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFeGirlsKickButt]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFePickMe:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFePickMe]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFeYouRock:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFeYouRock]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFeGirlsKickButtSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFeGirlsKickButtSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFePickMeSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFePickMeSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFeYouRockSway:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFeYouRockSway]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeBigFinish:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeBigFinish]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFlcLookWho:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFlcLookWho]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFlcOhYeahBaby:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFlcOhYeahBaby]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFlcWooHoo:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFlcWooHoo]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFldOhNo:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFldOhNo]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFldTotallySucks:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFldTotallySucks]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeFldWontHappen:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeFldWontHappen]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeSgOkClass:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeSgOkClass]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeSgCompetition:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeSgCompetition]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_ZoeSgLetsGetIt:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_ZoeSgLetsGetIt]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacLessonFinish2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacLessonFinish2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacLessonFinish1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacLessonFinish1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacLessonIntro1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacLessonIntro1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacLessonFinish3:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacLessonFinish3]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MacLessonIntro2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MacLessonIntro2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPLessonIntro1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPLessonIntro1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPLessonIntro2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPLessonIntro2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPLessonFinish1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPLessonFinish1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPLessonFinish2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPLessonFinish2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JPLessonFinish3:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JPLessonFinish3]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenLessonIntro1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenLessonIntro1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenLessonIntro2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenLessonIntro2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenLessonFinish1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenLessonFinish1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenLessonFinish2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenLessonFinish2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_JurgenLessonFinish3:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_JurgenLessonFinish3]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyLessonIntro1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyLessonIntro1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyLessonIntro2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyLessonIntro2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyLessonFinish1:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyLessonFinish1]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyLessonFinish2:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyLessonFinish2]);
+        category = kAnimCategory_Scene;
+        break;
+    case kAID_MobyLessonFinish3:
+        result = StartPlain.start(state, &List, id, offset, start, &gRiderSequenceInfo[kAID_MobyLessonFinish3]);
+        category = kAnimCategory_Scene;
         break;
     }
-    if (result == 0x1A6) {
-        return 0x1A6;
+    if (result == kAID_None) {
+        return kAID_None;
     }
-    gpBXAudio->OnAnimStarted(sound);
+    gpBXAudio->OnAnimStarted(category);
     CurrentAnimID = result;
     return result;
 }
@@ -3049,907 +3088,907 @@ INCLUDE_ASM("ai/boarderanim", setHandlers__10cRiderAnimP16cBoarderSequence);
 void cRiderAnim::setHandlers(cBoarderSequence* state)
 {
     switch (state->Id) {
-    case 0x0:
+    case kAID_G_GATESTART:
         state->Update = &UpdateGateRock;
         state->Expire = &ExpireNop;
         break;
-    case 0x1:
+    case kAID_GateLaunch:
         state->Update = &UpdateHoldMark;
-        state->Expire = &ExpireInto02;
+        state->Expire = &ExpireIntoGate2Base;
         break;
-    case 0x2:
+    case kAID_G_GATE2BASE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x3:
+    case kAID_SG_FREERIDEGU:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x34:
+    case kAID_RL_BASECYCLEFAST:
         state->Update = getTurnUpdate();
         state->Expire = &ExpireNop;
         break;
-    case 0x35:
+    case kAID_R_SWITCH:
         state->Update = &UpdateSwitch;
         state->Expire = &ExpireIntoCruiseByBoard;
         break;
-    case 0x36:
+    case kAID_R_UNSWITCH:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x37:
+    case kAID_R_FAKIECRUISE:
         state->Update = getTurnUpdate2();
         state->Expire = &ExpireNop;
         break;
-    case 0x38:
+    case kAID_R_SWITCH180HS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x39:
+    case kAID_R_SWITCH180TS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x3A:
+    case kAID_R_PUSHTS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x3B:
+    case kAID_R_ELBOWHS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x3C:
+    case kAID_R_BOBBLESM:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x3D:
+    case kAID_R_BOBBLEM:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x3E:
+    case kAID_R_BOBBLEL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x3F:
+    case kAID_L_ARMS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x40:
+    case kAID_L_TS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x41:
+    case kAID_L_HS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x42:
+    case kAID_R_HEADCHECKTS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x43:
+    case kAID_R_HEADCHECKHS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x44:
+    case kAID_Cheer:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x45:
+    case kAID_A_LANDBOBBLE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireFade;
         break;
-    case 0x46:
+    case kAID_J_PWDFWD:
         state->Update = &UpdatePrewind;
         state->Expire = &ExpireNop;
         break;
-    case 0x47:
+    case kAID_J_TAKEOFF:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x48:
+    case kAID_J_TAKEOFFFLIPBWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x49:
+    case kAID_J_TAKEOFFFLIPFWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4A:
+    case kAID_J_TAKEOFFMISTYBS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4B:
+    case kAID_J_TAKEOFFMISTYFS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4C:
+    case kAID_J_TAKEOFFRODEOBS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4D:
+    case kAID_J_TAKEOFFRODEOFS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4E:
+    case kAID_J_TAKEOFFSPINBS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x4F:
+    case kAID_J_TAKEOFFSPINFS:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0x50:
+    case kAID_J_2GO:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x51:
+    case kAID_AA_BWD:
         state->Update = &UpdateAirAdjust;
         state->Expire = &ExpireNop;
         break;
-    case 0x52:
+    case kAID_J_AIRT2S:
         state->Update = &UpdateAirCycle;
         state->Expire = &ExpireNop;
         break;
-    case 0x53:
+    case kAID_A_FALLRECOVER:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0x54:
+    case kAID_A_FAKIETOAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0x55:
+    case kAID_A_INTOFLIPBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x56:
+    case kAID_A_INTOFLIPFWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x57:
+    case kAID_A_INTOMISTYBS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x58:
+    case kAID_A_INTOMISTYFS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x59:
+    case kAID_A_INTORODEOBS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x5A:
+    case kAID_A_INTORODEOFS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x5B:
+    case kAID_A_INTOSPINBS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x5C:
+    case kAID_A_INTOSPINFS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0x6D:
+    case kAID_L_ATOMIC:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x6E:
+    case kAID_L_ATOMICBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x6F:
+    case kAID_L_FAKIE:
         state->Update = &UpdateNone;
-        state->Expire = &ExpireInto37;
+        state->Expire = &ExpireIntoFakieCruise;
         break;
-    case 0x70:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireIntoCruiseReset;
-        break;
-    case 0x71:
+    case kAID_L_NORMAL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x72:
+    case kAID_L_TAIL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x73:
+    case kAID_L_TAILBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x74:
+    case kAID_B_BWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x75:
+    case kAID_B_FWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x76:
+    case kAID_B_HS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x77:
+    case kAID_B_TS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x78:
+    case kAID_B_HS2:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x7D:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7B;
-        break;
-    case 0x7E:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x7F:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x80:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x81:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x82:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x83:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x84:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x85:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x86:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x87:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x88:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x89:
-        state->Update = &UpdateNone;
-        state->Expire = &ExpireInto7C;
-        break;
-    case 0x8A:
+    case kAID_B_TS2:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x8B:
+    case kAID_CT_CRUNCH2STRETCH:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoFallingCycle;
+        break;
+    case kAID_CI_BUTT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CI_FACE:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CI_FEET:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CI_HEAD:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CI_LEFT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CI_RIGHT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_BUTT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_FACE:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_FEET:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_HEAD:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_LEFT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_I_RIGHT:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoCrunchCycle;
+        break;
+    case kAID_CT_ROLLBWD2BASE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x8C:
+    case kAID_GU_FROMBUTTFWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x8D:
+    case kAID_GU_FROMBUTTRIGHT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x8E:
+    case kAID_GU_FROMFACEBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x8F:
+    case kAID_GU_FROMFACEFWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x90:
+    case kAID_GU_FROMFACERIGHT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x91:
+    case kAID_CT_CRUNCH2BASE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x92:
+    case kAID_CT_STRETCH2BASE:
         state->Update = &UpdateNone;
-        state->Expire = &ExpireInto37;
+        state->Expire = &ExpireIntoCruiseReset;
         break;
-    case 0x93:
+    case kAID_GU_FROMBUTTRIGHT2FAKIE:
         state->Update = &UpdateNone;
-        state->Expire = &ExpireInto37;
+        state->Expire = &ExpireIntoFakieCruise;
         break;
-    case 0x94:
+    case kAID_GU_FROMFACERIGHT2FAKIE:
+        state->Update = &UpdateNone;
+        state->Expire = &ExpireIntoFakieCruise;
+        break;
+    case kAID_RS_CYCLEBASE:
         state->Update = &UpdateRail;
         state->Expire = &ExpireNop;
         break;
-    case 0x95:
+    case kAID_RS_FAKIE:
         state->Update = &UpdateRail;
         state->Expire = &ExpireNop;
         break;
-    case 0x96:
+    case kAID_RS_FSANTIC:
         state->Update = &UpdateRail;
         state->Expire = &ExpireNop;
         break;
-    case 0x97:
+    case kAID_RS_BSANTIC:
         state->Update = &UpdateRail;
         state->Expire = &ExpireNop;
         break;
-    case 0xA0:
+    case kAID_RSJ_BSTAKEOFF:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA1:
+    case kAID_RSJ_FSTAKEOFF:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA2:
+    case kAID_RSJ_TOFSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA3:
+    case kAID_RSJ_TOBSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA4:
+    case kAID_RSJ_TOFLIPFWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA5:
+    case kAID_RSJ_TOFLIPBWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA6:
+    case kAID_RSJ_FS_TOFLIPFWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA7:
+    case kAID_RSJ_FS_TOFLIPBWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA8:
+    case kAID_RSJ_FS_TOFSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xA9:
+    case kAID_RSJ_FS_TOBSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xAA:
+    case kAID_RSJ_BS_TOFLIPFWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xAB:
+    case kAID_RSJ_BS_TOFLIPBWD:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xAC:
+    case kAID_RSJ_BS_TOFSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xAD:
+    case kAID_RSJ_BS_TOBSROT:
         state->Update = &UpdateTakeoff;
         state->Expire = &ExpireNop;
         break;
-    case 0xAE:
+    case kAID_RSA_INTOFSAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xAF:
+    case kAID_RSA_INTOBSAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB0:
+    case kAID_RSA_FS_INTOFSROT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB1:
+    case kAID_RSA_FS_INTOBSROT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB2:
+    case kAID_RSA_FS_INTOFLIPFWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB3:
+    case kAID_RSA_FS_INTOFLIPBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB4:
+    case kAID_RSA_BS_INTOFSROT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB5:
+    case kAID_RSA_BS_INTOBSROT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB6:
+    case kAID_RSA_BS_INTOFLIPFWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB7:
+    case kAID_RSA_BS_INTOFLIPBWD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoSpinCycle;
         break;
-    case 0xB8:
+    case kAID_T_CANADIAN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xB9:
+    case kAID_T_CHICKENSALAD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBA:
+    case kAID_T_CRAIL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBB:
+    case kAID_T_CROSS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBC:
+    case kAID_T_FLYINGSQUIRREL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBD:
+    case kAID_T_IGUANA:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBE:
+    case kAID_T_INDY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xBF:
+    case kAID_T_JAPAN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC0:
+    case kAID_T_LEIN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC1:
+    case kAID_T_MELANCHOLY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC2:
+    case kAID_T_METHOD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC3:
+    case kAID_T_MUTE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC4:
+    case kAID_T_NOSEGRAB:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC5:
+    case kAID_T_NUCLEAR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC6:
+    case kAID_T_ROASTBEEF:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC7:
+    case kAID_T_ROCKET:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC8:
+    case kAID_T_SEATBELTAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xC9:
+    case kAID_T_SKUNK:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCA:
+    case kAID_T_SLOBAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCB:
+    case kAID_T_SPAGHETTI:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCC:
+    case kAID_T_STALEFISH:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCD:
+    case kAID_T_STALEMASKY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCE:
+    case kAID_T_STIFFY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xCF:
+    case kAID_T_SWISSCHEESE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD0:
+    case kAID_T_TAILGRAB:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD1:
+    case kAID_T_EXPERIMENT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD2:
+    case kAID_TW_CANADIAN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD3:
+    case kAID_TW_CHICKENSALAD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD4:
+    case kAID_TW_CRAIL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD5:
+    case kAID_TW_CROSS:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD6:
+    case kAID_TW_FLYINGSQUIRREL:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD7:
+    case kAID_TW_IGUANA:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD8:
+    case kAID_TW_INDY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xD9:
+    case kAID_TW_JAPAN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDA:
+    case kAID_TW_LEIN:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDB:
+    case kAID_TW_MELANCHOLY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDC:
+    case kAID_TW_METHOD:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDD:
+    case kAID_TW_MUTE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDE:
+    case kAID_TW_NOSEGRAB:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xDF:
+    case kAID_TW_NUCLEAR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE0:
+    case kAID_TW_ROASTBEEF:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE1:
+    case kAID_TW_ROCKET:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE2:
+    case kAID_TW_SEATBELTAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE3:
+    case kAID_TW_SKUNK:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE4:
+    case kAID_TW_SLOBAIR:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE5:
+    case kAID_TW_SPAGHETTI:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE6:
+    case kAID_TW_STALEFISH:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE7:
+    case kAID_TW_STALEMASKY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE8:
+    case kAID_TW_STIFFY:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xE9:
+    case kAID_TW_SWISSCHEESE:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xEA:
+    case kAID_TW_TAILGRAB:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0xEB:
+    case kAID_TW_EXPERIMENT:
         state->Update = &UpdateNone;
         state->Expire = &ExpireIntoAir;
         break;
-    case 0x4:
-    case 0x5:
-    case 0x6:
-    case 0x7:
-    case 0x8:
-    case 0x9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-    case 0x14:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x18:
-    case 0x19:
-    case 0x1A:
-    case 0x1B:
-    case 0x1C:
-    case 0x1D:
-    case 0x1E:
-    case 0x1F:
-    case 0x20:
-    case 0x21:
-    case 0x22:
-    case 0x23:
-    case 0x24:
-    case 0x25:
-    case 0x26:
-    case 0x27:
-    case 0x28:
-    case 0x29:
-    case 0x2A:
-    case 0x2B:
-    case 0x2C:
-    case 0x2D:
-    case 0x2E:
-    case 0x2F:
-    case 0x30:
-    case 0x31:
-    case 0x32:
-    case 0x33:
-    case 0x5D:
-    case 0x5E:
-    case 0x5F:
-    case 0x60:
-    case 0x61:
-    case 0x62:
-    case 0x63:
-    case 0x64:
-    case 0x65:
-    case 0x66:
-    case 0x67:
-    case 0x68:
-    case 0x69:
-    case 0x6A:
-    case 0x6B:
-    case 0x6C:
-    case 0x79:
-    case 0x7A:
-    case 0x7B:
-    case 0x7C:
-    case 0x98:
-    case 0x99:
-    case 0x9A:
-    case 0x9B:
-    case 0x9C:
-    case 0x9D:
-    case 0x9E:
-    case 0x9F:
-    case 0xEC:
-    case 0xED:
-    case 0xEE:
-    case 0xEF:
-    case 0xF0:
-    case 0xF1:
-    case 0xF2:
-    case 0xF3:
-    case 0xF4:
-    case 0xF5:
-    case 0xF6:
-    case 0xF7:
-    case 0xF8:
-    case 0xF9:
-    case 0xFA:
-    case 0xFB:
-    case 0xFC:
-    case 0xFD:
-    case 0xFE:
-    case 0xFF:
-    case 0x100:
-    case 0x101:
-    case 0x102:
-    case 0x103:
-    case 0x104:
-    case 0x105:
-    case 0x106:
-    case 0x107:
-    case 0x108:
-    case 0x109:
-    case 0x10A:
-    case 0x10B:
-    case 0x10C:
-    case 0x10D:
-    case 0x10E:
-    case 0x10F:
-    case 0x110:
-    case 0x111:
-    case 0x112:
-    case 0x113:
-    case 0x114:
-    case 0x115:
-    case 0x116:
-    case 0x117:
-    case 0x118:
-    case 0x119:
-    case 0x11A:
-    case 0x11B:
-    case 0x11C:
-    case 0x11D:
-    case 0x11E:
-    case 0x11F:
-    case 0x120:
-    case 0x121:
-    case 0x122:
-    case 0x123:
-    case 0x124:
-    case 0x125:
-    case 0x126:
-    case 0x127:
-    case 0x128:
-    case 0x129:
-    case 0x12A:
-    case 0x12B:
-    case 0x12C:
-    case 0x12D:
-    case 0x12E:
-    case 0x12F:
-    case 0x130:
-    case 0x131:
-    case 0x132:
-    case 0x133:
-    case 0x134:
-    case 0x135:
-    case 0x136:
-    case 0x137:
-    case 0x138:
-    case 0x139:
-    case 0x13A:
-    case 0x13B:
-    case 0x13C:
-    case 0x13D:
-    case 0x13E:
-    case 0x13F:
-    case 0x140:
-    case 0x141:
-    case 0x142:
-    case 0x143:
-    case 0x144:
-    case 0x145:
-    case 0x146:
-    case 0x147:
-    case 0x148:
-    case 0x149:
-    case 0x14A:
-    case 0x14B:
-    case 0x14C:
-    case 0x14D:
-    case 0x14E:
-    case 0x14F:
-    case 0x150:
-    case 0x151:
-    case 0x152:
-    case 0x153:
-    case 0x154:
-    case 0x155:
-    case 0x156:
-    case 0x157:
-    case 0x158:
-    case 0x159:
-    case 0x15A:
-    case 0x15B:
-    case 0x15C:
-    case 0x15D:
-    case 0x15E:
-    case 0x15F:
-    case 0x160:
-    case 0x161:
-    case 0x162:
-    case 0x163:
-    case 0x164:
-    case 0x165:
-    case 0x166:
-    case 0x167:
-    case 0x168:
-    case 0x169:
-    case 0x16A:
-    case 0x16B:
-    case 0x16C:
-    case 0x16D:
-    case 0x16E:
-    case 0x16F:
-    case 0x170:
-    case 0x171:
-    case 0x172:
-    case 0x173:
-    case 0x174:
-    case 0x175:
-    case 0x176:
-    case 0x177:
-    case 0x178:
-    case 0x179:
-    case 0x17A:
-    case 0x17B:
-    case 0x17C:
-    case 0x17D:
-    case 0x17E:
-    case 0x17F:
-    case 0x180:
-    case 0x181:
-    case 0x182:
-    case 0x183:
-    case 0x184:
-    case 0x185:
-    case 0x186:
-    case 0x187:
-    case 0x188:
-    case 0x189:
-    case 0x18A:
-    case 0x18B:
-    case 0x18C:
-    case 0x18D:
-    case 0x18E:
-    case 0x18F:
-    case 0x190:
-    case 0x191:
-    case 0x192:
-    case 0x193:
-    case 0x194:
-    case 0x195:
-    case 0x196:
-    case 0x197:
-    case 0x198:
-    case 0x199:
-    case 0x19A:
-    case 0x19B:
-    case 0x19C:
-    case 0x19D:
-    case 0x19E:
-    case 0x19F:
-    case 0x1A0:
-    case 0x1A1:
-    case 0x1A2:
-    case 0x1A3:
-    case 0x1A4:
+    case kAID_StartGateIntoReady:
+    case kAID_StartGateReadyCycle:
+    case kAID_StartGateArmsCrossed:
+    case kAID_StartGateCrouching:
+    case kAID_StartGateEasyRock:
+    case kAID_StartGateHandsBehindBack:
+    case kAID_StartGateHandsOnHips:
+    case kAID_StartGateLeanOnKnees:
+    case kAID_StartGateWeightShift:
+    case kAID_StartGateVisualization:
+    case kAID_StartGateFreeRideAmbient:
+    case kAID_StartGateArmCycle:
+    case kAID_StartGateBreatheCycle:
+    case kAID_StartGateSwayCycle:
+    case kAID_StartGateBigWeightShiftCycle:
+    case kAID_StartGateBoardSlideCycle:
+    case kAID_StartGateFromBoardsSlideCycle:
+    case kAID_StartGateHandsOnHeadSwayCycle:
+    case kAID_StartGateToBoardSlideCycle:
+    case kAID_StartGateAdjustBinding:
+    case kAID_StartGateAdjustGloves:
+    case kAID_StartGateClapOnce:
+    case kAID_StartGateClick2Binding:
+    case kAID_StartGateHerculesPose:
+    case kAID_StartGateMilitarySalute:
+    case kAID_StartGateSwingArms:
+    case kAID_StartGateWave2Crowd:
+    case kAID_StartGateWave2Hands:
+    case kAID_StartGateArmsUpStretch:
+    case kAID_StartGateBackStretch:
+    case kAID_StartGateOneLegStretch:
+    case kAID_StartGateShoulderStretch:
+    case kAID_StartGateSquatStretch:
+    case kAID_StartGateTwist:
+    case kAID_StartGateTouchToes:
+    case kAID_StartGateTouchToes2:
+    case kAID_StartGateChestTapTS:
+    case kAID_StartGateGunShotTS:
+    case kAID_StartGatePointTS:
+    case kAID_StartGateShowMusclesHS:
+    case kAID_StartGateWannaGoTS:
+    case kAID_StartGateBrushOffHS:
+    case kAID_StartGateBrushOffTS:
+    case kAID_StartGateGetLostTS:
+    case kAID_StartGateHeadShakeHS:
+    case kAID_StartGateHeadShakeTS:
+    case kAID_StartGateWhatHS:
+    case kAID_StartGateWhatTS:
+    case kAID_A_FLIPCYCLEBWD:
+    case kAID_A_FLIPCYCLEFWD:
+    case kAID_A_MISTYCYCLEBS:
+    case kAID_A_MISTYCYCLEFS:
+    case kAID_A_RODEOCYCLEBS:
+    case kAID_A_RODEOCYCLEFS:
+    case kAID_A_SPINCYCLEBS:
+    case kAID_A_SPINCYCLEFS:
+    case kAID_A_OUTOFFLIPBWD:
+    case kAID_A_OUTOFFLIPFWD:
+    case kAID_A_OUTOFMISTYBS:
+    case kAID_A_OUTOFMISTYFS:
+    case kAID_A_OUTOFRODEOBS:
+    case kAID_A_OUTOFRODEOFS:
+    case kAID_A_OUTOFSPINBS:
+    case kAID_A_OUTOFSPINFS:
+    case kAID_CC_BUTTSLIDE:
+    case kAID_CC_FACESLIDE:
+    case kAID_F_FALLINGCYCLE:
+    case kAID_CC_CRUNCHCYCLE:
+    case kAID_RSR_REG2FS:
+    case kAID_RSR_FAKIE2FS:
+    case kAID_RSR_REG2BS:
+    case kAID_RSR_FAKIE2BS:
+    case kAID_RSR_FS2REG:
+    case kAID_RSR_FS2FAKIE:
+    case kAID_RSR_BS2REG:
+    case kAID_RSR_BS2FAKIE:
+    case kAID_R_CRUISE2FINISH:
+    case kAID_Finish0To:
+    case kAID_Finish0Hold:
+    case kAID_Finish1To:
+    case kAID_Finish1Hold:
+    case kAID_Finish2To:
+    case kAID_Finish2Hold:
+    case kAID_Finish3To:
+    case kAID_Finish3Hold:
+    case kAID_Finish4To:
+    case kAID_Finish4Hold:
+    case kAID_Finish5To:
+    case kAID_Finish5Hold:
+    case kAID_Finish6To:
+    case kAID_Finish6Hold:
+    case kAID_Finish7To:
+    case kAID_Finish7Hold:
+    case kAID_Finish8To:
+    case kAID_Finish8Hold:
+    case kAID_Finish9To:
+    case kAID_Finish9Hold:
+    case kAID_Finish10To:
+    case kAID_Finish10Hold:
+    case kAID_Finish11To:
+    case kAID_Finish11Hold:
+    case kAID_Finish12To:
+    case kAID_Finish12Hold:
+    case kAID_Finish13To:
+    case kAID_Finish13Hold:
+    case kAID_Finish14To:
+    case kAID_Finish14Hold:
+    case kAID_Finish15To:
+    case kAID_Finish15Hold:
+    case kAID_Finish16To:
+    case kAID_Finish16Hold:
+    case kAID_Finish17To:
+    case kAID_Finish17Hold:
+    case kAID_Finish18To:
+    case kAID_Finish18Hold:
+    case kAID_Finish19To:
+    case kAID_Finish19Hold:
+    case kAID_EliseFeBeautiful:
+    case kAID_EliseFeLoveMe:
+    case kAID_EliseFePerfect:
+    case kAID_EliseFeBeautifulSway:
+    case kAID_EliseFeLoveMeSway:
+    case kAID_EliseFePerfectSway:
+    case kAID_EliseBigFinish:
+    case kAID_EliseFlcCandy:
+    case kAID_EliseFlcHaHaYeah:
+    case kAID_EliseFlcImGood:
+    case kAID_EliseFldNeverBefore:
+    case kAID_EliseFldOooh:
+    case kAID_EliseFldThrownAway:
+    case kAID_EliseSgApplause:
+    case kAID_EliseSgLuvThisGame:
+    case kAID_EliseSgPodium:
+    case kAID_HiroFeDomo:
+    case kAID_HiroFeSaveApplause:
+    case kAID_HiroFeWinning:
+    case kAID_HiroFeDomoSway:
+    case kAID_HiroFeSaveApplauseSway:
+    case kAID_HiroFeWinningSway:
+    case kAID_HiroBigFinish:
+    case kAID_HiroFlcBestEquip:
+    case kAID_HiroFlcNoFlash:
+    case kAID_HiroFlcTech:
+    case kAID_HiroFldHowCould:
+    case kAID_HiroFldMisJudged:
+    case kAID_HiroFldStupidEquip:
+    case kAID_HiroSgEyesClosed:
+    case kAID_HiroSgThankYou:
+    case kAID_HiroSgUKnowBest:
+    case kAID_JPFeFete:
+    case kAID_JPFeGagner:
+    case kAID_JPFeMeilleur:
+    case kAID_JPFeFeteSway:
+    case kAID_JPFeGagnerSway:
+    case kAID_JPFeMeilleurSway:
+    case kAID_JPBigFinish:
+    case kAID_JPFlcImbatable:
+    case kAID_JPFlcMonpublic:
+    case kAID_JPFlcUnecoursep:
+    case kAID_JPFldIncroyable:
+    case kAID_JPFldPeupas:
+    case kAID_JPFldReve:
+    case kAID_JPSgAutograph:
+    case kAID_JPSgBonneChance:
+    case kAID_JPSgGagnant:
+    case kAID_JurgenFeGlammapus:
+    case kAID_JurgenFeWunderbar:
+    case kAID_JurgenFeYaahHaHa:
+    case kAID_JurgenFeSway:
+    case kAID_JurgenBigFinish:
+    case kAID_JurgenFlcVictoryIsMine:
+    case kAID_JurgenFlcDriving:
+    case kAID_JurgenFlcIAmTheMaster:
+    case kAID_JurgenFldAauugh:
+    case kAID_JurgenFldNoNoNo:
+    case kAID_JurgenFldNotPossible:
+    case kAID_JurgenSgBeGood:
+    case kAID_JurgenSgNothing:
+    case kAID_JurgenSgStayBack:
+    case kAID_KaoriFeRyokairyok:
+    case kAID_KaoriFeWakarimash:
+    case kAID_KaoriFeYoshiikkuz:
+    case kAID_KaoriFeRyokairyokSway:
+    case kAID_KaoriFeWakarimashSway:
+    case kAID_KaoriFeYoshiikkuzSway:
+    case kAID_KaoriBigFinish:
+    case kAID_KaoriFlcLaughOutLoud:
+    case kAID_KaoriFlcLettingMe:
+    case kAID_KaoriFlcThatWasGreat:
+    case kAID_KaoriFldAnotherRace:
+    case kAID_KaoriFldEmbarassing:
+    case kAID_KaoriFldWhatSuppose:
+    case kAID_KaoriSgHai:
+    case kAID_KaoriSgThanks:
+    case kAID_KaoriSgWhataBeauty:
+    case kAID_MacFeWhatever:
+    case kAID_MacFeWow:
+    case kAID_MacFeYahBlah:
+    case kAID_MacFeSway:
+    case kAID_MacBigFinish:
+    case kAID_MacFlcThatRocks:
+    case kAID_MacFlcTimeTested:
+    case kAID_MacFlcYahBoy:
+    case kAID_MacFldAauugh:
+    case kAID_MacFldAwCmon:
+    case kAID_MacFldThisSucks:
+    case kAID_MacSgGiveItUp:
+    case kAID_MacSgNumberOne:
+    case kAID_MacSgShowTime:
+    case kAID_MobyFeBrilliant:
+    case kAID_MobyFeCrazy:
+    case kAID_MobyFeWinner:
+    case kAID_MobyFeBrilliantSway:
+    case kAID_MobyFeCrazySway:
+    case kAID_MobyFeWinnerSway:
+    case kAID_MobyBigFinish:
+    case kAID_MobyFlcCallMeMr:
+    case kAID_MobyFlcCheersBoys:
+    case kAID_MobyFlcOhYeah:
+    case kAID_MobyFldAauugh:
+    case kAID_MobyFldBullocks:
+    case kAID_MobyFldRobbed:
+    case kAID_MobySgMobyMoby:
+    case kAID_MobySgMrJones:
+    case kAID_MobySgSuperstar:
+    case kAID_ZoeFeGirlsKickButt:
+    case kAID_ZoeFePickMe:
+    case kAID_ZoeFeYouRock:
+    case kAID_ZoeFeGirlsKickButtSway:
+    case kAID_ZoeFePickMeSway:
+    case kAID_ZoeFeYouRockSway:
+    case kAID_ZoeBigFinish:
+    case kAID_ZoeFlcLookWho:
+    case kAID_ZoeFlcOhYeahBaby:
+    case kAID_ZoeFlcWooHoo:
+    case kAID_ZoeFldOhNo:
+    case kAID_ZoeFldTotallySucks:
+    case kAID_ZoeFldWontHappen:
+    case kAID_ZoeSgOkClass:
+    case kAID_ZoeSgCompetition:
+    case kAID_ZoeSgLetsGetIt:
+    case kAID_MacLessonFinish2:
+    case kAID_MacLessonFinish1:
+    case kAID_MacLessonIntro1:
+    case kAID_MacLessonFinish3:
+    case kAID_MacLessonIntro2:
+    case kAID_JPLessonIntro1:
+    case kAID_JPLessonIntro2:
+    case kAID_JPLessonFinish1:
+    case kAID_JPLessonFinish2:
+    case kAID_JPLessonFinish3:
+    case kAID_JurgenLessonIntro1:
+    case kAID_JurgenLessonIntro2:
+    case kAID_JurgenLessonFinish1:
+    case kAID_JurgenLessonFinish2:
+    case kAID_JurgenLessonFinish3:
+    case kAID_MobyLessonIntro1:
+    case kAID_MobyLessonIntro2:
+    case kAID_MobyLessonFinish1:
+    case kAID_MobyLessonFinish2:
+    case kAID_MobyLessonFinish3:
         state->Update = &UpdateNone;
         state->Expire = &ExpireNop;
         break;
@@ -3975,35 +4014,38 @@ cBoarderSequence* cAnimPlayer::getClipState(int id)
 
 INCLUDE_ASM("ai/boarderanim", playRailDismount__10cRiderAnim);
 #ifdef SKIP_ASM
+// Off the rail without a trick.
 void cRiderAnim::playRailDismount()
 {
     switch (Rider->RailslideMode) {
-    case 4:
-        play(0xAF, 0, 5);
+    case kRSM_BS:
+        play(kAID_RSA_INTOBSAIR, 0, kClipPoint_Start);
         break;
-    case 3:
-        play(0xAE, 0, 5);
+    case kRSM_FS:
+        play(kAID_RSA_INTOFSAIR, 0, kClipPoint_Start);
         break;
     default:
-        play(0x52, 0, 5);
+        play(kAID_J_AIRT2S, 0, kClipPoint_Start);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", playPrewind__10cRiderAnim);
 #ifdef SKIP_ASM
+// The crouch before a jump, wound up for the spin or flip the stick asks for: a row for none and for each of eight
+// directions, a column for how he rides or slides (RailslideMode).
 void cRiderAnim::playPrewind()
 {
     int clips[9][5] = {
-        { 0x47, 0x47, 0x47, 0xA1, 0xA0 },
-        { 0x4F, 0xA2, 0xA2, 0xA8, 0xAC },
-        { 0x4B, 0x4B, 0x4B, 0xA8, 0xAC },
-        { 0x49, 0xA4, 0xA4, 0xA6, 0xAB },
-        { 0x4A, 0x4A, 0x4A, 0xA9, 0xAD },
-        { 0x4D, 0x4D, 0x4D, 0xA8, 0xAC },
-        { 0x48, 0xA5, 0xA5, 0xA7, 0xAA },
-        { 0x4C, 0x4C, 0x4C, 0xA9, 0xAD },
-        { 0x4E, 0xA3, 0xA3, 0xA9, 0xAD },
+        { kAID_J_TAKEOFF, kAID_J_TAKEOFF, kAID_J_TAKEOFF, kAID_RSJ_FSTAKEOFF, kAID_RSJ_BSTAKEOFF },
+        { kAID_J_TAKEOFFSPINFS, kAID_RSJ_TOFSROT, kAID_RSJ_TOFSROT, kAID_RSJ_FS_TOFSROT, kAID_RSJ_BS_TOFSROT },
+        { kAID_J_TAKEOFFMISTYFS, kAID_J_TAKEOFFMISTYFS, kAID_J_TAKEOFFMISTYFS, kAID_RSJ_FS_TOFSROT, kAID_RSJ_BS_TOFSROT },
+        { kAID_J_TAKEOFFFLIPFWD, kAID_RSJ_TOFLIPFWD, kAID_RSJ_TOFLIPFWD, kAID_RSJ_FS_TOFLIPFWD, kAID_RSJ_BS_TOFLIPBWD },
+        { kAID_J_TAKEOFFMISTYBS, kAID_J_TAKEOFFMISTYBS, kAID_J_TAKEOFFMISTYBS, kAID_RSJ_FS_TOBSROT, kAID_RSJ_BS_TOBSROT },
+        { kAID_J_TAKEOFFRODEOFS, kAID_J_TAKEOFFRODEOFS, kAID_J_TAKEOFFRODEOFS, kAID_RSJ_FS_TOFSROT, kAID_RSJ_BS_TOFSROT },
+        { kAID_J_TAKEOFFFLIPBWD, kAID_RSJ_TOFLIPBWD, kAID_RSJ_TOFLIPBWD, kAID_RSJ_FS_TOFLIPBWD, kAID_RSJ_BS_TOFLIPFWD },
+        { kAID_J_TAKEOFFRODEOBS, kAID_J_TAKEOFFRODEOBS, kAID_J_TAKEOFFRODEOBS, kAID_RSJ_FS_TOBSROT, kAID_RSJ_BS_TOBSROT },
+        { kAID_J_TAKEOFFSPINBS, kAID_RSJ_TOBSROT, kAID_RSJ_TOBSROT, kAID_RSJ_FS_TOBSROT, kAID_RSJ_BS_TOBSROT },
     };
     cBoarder* rider = Rider;
     int surface = rider->RailslideMode;
@@ -4016,91 +4058,92 @@ void cRiderAnim::playPrewind()
         angle = EA::Math::fATan2(along, across);
     }
     if (along == 0.0f && across == 0.0f) {
-        play(clips[0][surface], 0, 5);
+        play(clips[0][surface], 0, kClipPoint_Start);
     } else if (EA::Math::fAbs(angle) > 2.74889350f) {
-        play(clips[1][surface], 0, 5);
+        play(clips[1][surface], 0, kClipPoint_Start);
     } else if (angle > 1.96349537f) {
-        play(clips[2][surface], 0, 5);
+        play(clips[2][surface], 0, kClipPoint_Start);
     } else if (angle > 1.17809725f) {
-        play(clips[3][surface], 0, 5);
+        play(clips[3][surface], 0, kClipPoint_Start);
     } else if (angle > 0.392699093f) {
-        play(clips[4][surface], 0, 5);
+        play(clips[4][surface], 0, kClipPoint_Start);
     } else if (angle < -1.96349537f) {
-        play(clips[5][surface], 0, 5);
+        play(clips[5][surface], 0, kClipPoint_Start);
     } else if (angle < -1.17809725f) {
-        play(clips[6][surface], 0, 5);
+        play(clips[6][surface], 0, kClipPoint_Start);
     } else if (angle < -0.392699093f) {
-        play(clips[7][surface], 0, 5);
+        play(clips[7][surface], 0, kClipPoint_Start);
     } else {
-        play(clips[8][surface], 0, 5);
+        play(clips[8][surface], 0, kClipPoint_Start);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", playPrewindRelease__10cRiderAnim);
 #ifdef SKIP_ASM
+// From a prewind into the spin or flip that it was for.
 void cRiderAnim::playPrewindRelease()
 {
     switch (CurrentAnimID) {
-    case 0x49:
-        play(0x56, 0, 5);
+    case kAID_J_TAKEOFFFLIPFWD:
+        play(kAID_A_INTOFLIPFWD, 0, kClipPoint_Start);
         break;
-    case 0x48:
-        play(0x55, 0, 5);
+    case kAID_J_TAKEOFFFLIPBWD:
+        play(kAID_A_INTOFLIPBWD, 0, kClipPoint_Start);
         break;
-    case 0x4A:
-        play(0x57, 0, 5);
+    case kAID_J_TAKEOFFMISTYBS:
+        play(kAID_A_INTOMISTYBS, 0, kClipPoint_Start);
         break;
-    case 0x4B:
-        play(0x58, 0, 5);
+    case kAID_J_TAKEOFFMISTYFS:
+        play(kAID_A_INTOMISTYFS, 0, kClipPoint_Start);
         break;
-    case 0x4C:
-        play(0x59, 0, 5);
+    case kAID_J_TAKEOFFRODEOBS:
+        play(kAID_A_INTORODEOBS, 0, kClipPoint_Start);
         break;
-    case 0x4D:
-        play(0x5A, 0, 5);
+    case kAID_J_TAKEOFFRODEOFS:
+        play(kAID_A_INTORODEOFS, 0, kClipPoint_Start);
         break;
-    case 0x4E:
-        play(0x5B, 0, 5);
+    case kAID_J_TAKEOFFSPINBS:
+        play(kAID_A_INTOSPINBS, 0, kClipPoint_Start);
         break;
-    case 0x4F:
-        play(0x5C, 0, 5);
+    case kAID_J_TAKEOFFSPINFS:
+        play(kAID_A_INTOSPINFS, 0, kClipPoint_Start);
         break;
-    case 0xA8:
-        play(0xB0, 0, 5);
+    case kAID_RSJ_FS_TOFSROT:
+        play(kAID_RSA_FS_INTOFSROT, 0, kClipPoint_Start);
         break;
-    case 0xA9:
-        play(0xB1, 0, 5);
+    case kAID_RSJ_FS_TOBSROT:
+        play(kAID_RSA_FS_INTOBSROT, 0, kClipPoint_Start);
         break;
-    case 0xA6:
-        play(0xB2, 0, 5);
+    case kAID_RSJ_FS_TOFLIPFWD:
+        play(kAID_RSA_FS_INTOFLIPFWD, 0, kClipPoint_Start);
         break;
-    case 0xA7:
-        play(0xB3, 0, 5);
+    case kAID_RSJ_FS_TOFLIPBWD:
+        play(kAID_RSA_FS_INTOFLIPBWD, 0, kClipPoint_Start);
         break;
-    case 0xAC:
-        play(0xB4, 0, 5);
+    case kAID_RSJ_BS_TOFSROT:
+        play(kAID_RSA_BS_INTOFSROT, 0, kClipPoint_Start);
         break;
-    case 0xAD:
-        play(0xB5, 0, 5);
+    case kAID_RSJ_BS_TOBSROT:
+        play(kAID_RSA_BS_INTOBSROT, 0, kClipPoint_Start);
         break;
-    case 0xAA:
-        play(0xB6, 0, 5);
+    case kAID_RSJ_BS_TOFLIPFWD:
+        play(kAID_RSA_BS_INTOFLIPFWD, 0, kClipPoint_Start);
         break;
-    case 0xAB:
-        play(0xB7, 0, 5);
+    case kAID_RSJ_BS_TOFLIPBWD:
+        play(kAID_RSA_BS_INTOFLIPBWD, 0, kClipPoint_Start);
         break;
-    case 0xA2:
-        play(0x5C, 0, 5);
+    case kAID_RSJ_TOFSROT:
+        play(kAID_A_INTOSPINFS, 0, kClipPoint_Start);
         break;
-    case 0xA3:
-        play(0x5B, 0, 5);
+    case kAID_RSJ_TOBSROT:
+        play(kAID_A_INTOSPINBS, 0, kClipPoint_Start);
         break;
-    case 0xA4:
-        play(0x56, 0, 5);
+    case kAID_RSJ_TOFLIPFWD:
+        play(kAID_A_INTOFLIPFWD, 0, kClipPoint_Start);
         break;
-    case 0xA5:
-        play(0x55, 0, 5);
+    case kAID_RSJ_TOFLIPBWD:
+        play(kAID_A_INTOFLIPBWD, 0, kClipPoint_Start);
         break;
     }
 }
@@ -4108,145 +4151,147 @@ void cRiderAnim::playPrewindRelease()
 
 INCLUDE_ASM("ai/boarderanim", playSpin__10cRiderAnim);
 #ifdef SKIP_ASM
+// Out of the spin or flip that plays.
 void cRiderAnim::playSpin()
 {
     int id = CurrentAnimID;
     if (id == kAID_A_INTOFLIPFWD) {
-        play(0x66, 0, 5);
+        play(kAID_A_OUTOFFLIPFWD, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTOFLIPBWD) {
-        play(0x65, 0, 5);
+        play(kAID_A_OUTOFFLIPBWD, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTOMISTYBS) {
-        play(0x67, 0, 5);
+        play(kAID_A_OUTOFMISTYBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTOMISTYFS) {
-        play(0x68, 0, 5);
+        play(kAID_A_OUTOFMISTYFS, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTORODEOBS) {
-        play(0x69, 0, 5);
+        play(kAID_A_OUTOFRODEOBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTORODEOFS) {
-        play(0x6A, 0, 5);
+        play(kAID_A_OUTOFRODEOFS, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTOSPINBS) {
-        play(0x6B, 0, 5);
+        play(kAID_A_OUTOFSPINBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_INTOSPINFS) {
-        play(0x6C, 0, 5);
+        play(kAID_A_OUTOFSPINFS, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_FS_INTOFSROT) {
-        play(0x6C, 0, 5);
+        play(kAID_A_OUTOFSPINFS, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_FS_INTOBSROT) {
-        play(0x6B, 0, 5);
+        play(kAID_A_OUTOFSPINBS, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_FS_INTOFLIPFWD) {
-        play(0x66, 0, 5);
+        play(kAID_A_OUTOFFLIPFWD, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_FS_INTOFLIPBWD) {
-        play(0x65, 0, 5);
+        play(kAID_A_OUTOFFLIPBWD, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_BS_INTOFSROT) {
-        play(0x6C, 0, 5);
+        play(kAID_A_OUTOFSPINFS, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_BS_INTOBSROT) {
-        play(0x6B, 0, 5);
+        play(kAID_A_OUTOFSPINBS, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_BS_INTOFLIPFWD) {
-        play(0x66, 0, 5);
+        play(kAID_A_OUTOFFLIPFWD, 0, kClipPoint_Start);
     } else if (id == kAID_RSA_BS_INTOFLIPBWD) {
-        play(0x65, 0, 5);
+        play(kAID_A_OUTOFFLIPBWD, 0, kClipPoint_Start);
     } else if (id == kAID_A_FLIPCYCLEFWD) {
-        play(0x66, 0, 5);
+        play(kAID_A_OUTOFFLIPFWD, 0, kClipPoint_Start);
     } else if (id == kAID_A_FLIPCYCLEBWD) {
-        play(0x65, 0, 5);
+        play(kAID_A_OUTOFFLIPBWD, 0, kClipPoint_Start);
     } else if (id == kAID_A_MISTYCYCLEBS) {
-        play(0x67, 0, 5);
+        play(kAID_A_OUTOFMISTYBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_MISTYCYCLEFS) {
-        play(0x68, 0, 5);
+        play(kAID_A_OUTOFMISTYFS, 0, kClipPoint_Start);
     } else if (id == kAID_A_RODEOCYCLEBS) {
-        play(0x69, 0, 5);
+        play(kAID_A_OUTOFRODEOBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_RODEOCYCLEFS) {
-        play(0x6A, 0, 5);
+        play(kAID_A_OUTOFRODEOFS, 0, kClipPoint_Start);
     } else if (id == kAID_A_SPINCYCLEBS) {
-        play(0x6B, 0, 5);
+        play(kAID_A_OUTOFSPINBS, 0, kClipPoint_Start);
     } else if (id == kAID_A_SPINCYCLEFS) {
-        play(0x6C, 0, 5);
+        play(kAID_A_OUTOFSPINFS, 0, kClipPoint_Start);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", playTweak__10cRiderAnim);
 #ifdef SKIP_ASM
+// From a grab to its tweak, at the same speed.
 void cRiderAnim::playTweak()
 {
     int id = CurrentAnimID;
     FrameRateFactor = List.findState(id)->FrameRateFactor;
     switch (id) {
-    case 0xB8:
-        play(0xD2, 0, 5);
+    case kAID_T_CANADIAN:
+        play(kAID_TW_CANADIAN, 0, kClipPoint_Start);
         break;
-    case 0xB9:
-        play(0xD3, 0, 5);
+    case kAID_T_CHICKENSALAD:
+        play(kAID_TW_CHICKENSALAD, 0, kClipPoint_Start);
         break;
-    case 0xBA:
-        play(0xD4, 0, 5);
+    case kAID_T_CRAIL:
+        play(kAID_TW_CRAIL, 0, kClipPoint_Start);
         break;
-    case 0xBB:
-        play(0xD5, 0, 5);
+    case kAID_T_CROSS:
+        play(kAID_TW_CROSS, 0, kClipPoint_Start);
         break;
-    case 0xD1:
-        play(0xEB, 0, 5);
+    case kAID_T_EXPERIMENT:
+        play(kAID_TW_EXPERIMENT, 0, kClipPoint_Start);
         break;
-    case 0xBC:
-        play(0xD6, 0, 5);
+    case kAID_T_FLYINGSQUIRREL:
+        play(kAID_TW_FLYINGSQUIRREL, 0, kClipPoint_Start);
         break;
-    case 0xBD:
-        play(0xD7, 0, 5);
+    case kAID_T_IGUANA:
+        play(kAID_TW_IGUANA, 0, kClipPoint_Start);
         break;
-    case 0xBE:
-        play(0xD8, 0, 5);
+    case kAID_T_INDY:
+        play(kAID_TW_INDY, 0, kClipPoint_Start);
         break;
-    case 0xBF:
-        play(0xD9, 0, 5);
+    case kAID_T_JAPAN:
+        play(kAID_TW_JAPAN, 0, kClipPoint_Start);
         break;
-    case 0xC0:
-        play(0xDA, 0, 5);
+    case kAID_T_LEIN:
+        play(kAID_TW_LEIN, 0, kClipPoint_Start);
         break;
-    case 0xC1:
-        play(0xDB, 0, 5);
+    case kAID_T_MELANCHOLY:
+        play(kAID_TW_MELANCHOLY, 0, kClipPoint_Start);
         break;
-    case 0xC2:
-        play(0xDC, 0, 5);
+    case kAID_T_METHOD:
+        play(kAID_TW_METHOD, 0, kClipPoint_Start);
         break;
-    case 0xC3:
-        play(0xDD, 0, 5);
+    case kAID_T_MUTE:
+        play(kAID_TW_MUTE, 0, kClipPoint_Start);
         break;
-    case 0xC4:
-        play(0xDE, 0, 5);
+    case kAID_T_NOSEGRAB:
+        play(kAID_TW_NOSEGRAB, 0, kClipPoint_Start);
         break;
-    case 0xC5:
-        play(0xDF, 0, 5);
+    case kAID_T_NUCLEAR:
+        play(kAID_TW_NUCLEAR, 0, kClipPoint_Start);
         break;
-    case 0xC6:
-        play(0xE0, 0, 5);
+    case kAID_T_ROASTBEEF:
+        play(kAID_TW_ROASTBEEF, 0, kClipPoint_Start);
         break;
-    case 0xC7:
-        play(0xE1, 0, 5);
+    case kAID_T_ROCKET:
+        play(kAID_TW_ROCKET, 0, kClipPoint_Start);
         break;
-    case 0xC8:
-        play(0xE2, 0, 5);
+    case kAID_T_SEATBELTAIR:
+        play(kAID_TW_SEATBELTAIR, 0, kClipPoint_Start);
         break;
-    case 0xC9:
-        play(0xE3, 0, 5);
+    case kAID_T_SKUNK:
+        play(kAID_TW_SKUNK, 0, kClipPoint_Start);
         break;
-    case 0xCA:
-        play(0xE4, 0, 5);
+    case kAID_T_SLOBAIR:
+        play(kAID_TW_SLOBAIR, 0, kClipPoint_Start);
         break;
-    case 0xCB:
-        play(0xE5, 0, 5);
+    case kAID_T_SPAGHETTI:
+        play(kAID_TW_SPAGHETTI, 0, kClipPoint_Start);
         break;
-    case 0xCE:
-        play(0xE8, 0, 5);
+    case kAID_T_STIFFY:
+        play(kAID_TW_STIFFY, 0, kClipPoint_Start);
         break;
-    case 0xCC:
-        play(0xE6, 0, 5);
+    case kAID_T_STALEFISH:
+        play(kAID_TW_STALEFISH, 0, kClipPoint_Start);
         break;
-    case 0xCD:
-        play(0xE7, 0, 5);
+    case kAID_T_STALEMASKY:
+        play(kAID_TW_STALEMASKY, 0, kClipPoint_Start);
         break;
-    case 0xCF:
-        play(0xE9, 0, 5);
+    case kAID_T_SWISSCHEESE:
+        play(kAID_TW_SWISSCHEESE, 0, kClipPoint_Start);
         break;
-    case 0xD0:
-        play(0xEA, 0, 5);
+    case kAID_T_TAILGRAB:
+        play(kAID_TW_TAILGRAB, 0, kClipPoint_Start);
         break;
     }
     FrameRateFactor = 1.0f;
@@ -4255,12 +4300,13 @@ void cRiderAnim::playTweak()
 
 INCLUDE_ASM("ai/boarderanim", reset__10cRiderAnim);
 #ifdef SKIP_ASM
+// Drops every sequence.
 void cRiderAnim::reset()
 {
     List.ring()->removeAll();
-    CurrentAnimID = 0x1A6;
+    CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
-    GraftingMask = 0xFFFFFFFF;
+    GraftingMask = ALL_JOINTS;
     IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
@@ -4282,9 +4328,10 @@ int cAnimPlayer::isAtClipStart()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimTweak__11cAnimPlayer);
+INCLUDE_ASM("ai/boarderanim", isGrabReached__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimTweak()
+// Whether the grab has its hand on the board: the current clip has passed its event 1.
+int cAnimPlayer::isGrabReached()
 {
     return List.findState(CurrentAnimID)->words()[1] >> 1 & 1;
 }
@@ -4292,6 +4339,7 @@ int cAnimPlayer::isCurrentAnimTweak()
 
 INCLUDE_ASM("ai/boarderanim", isClipFinished__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Whether the clip is at its last frame.
 int cAnimPlayer::isClipFinished()
 {
     cBoarderSequence* state = List.findState(CurrentAnimID);
@@ -4301,34 +4349,35 @@ int cAnimPlayer::isClipFinished()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimEventSet(int kind)
+// Whether the current clip has passed one of its clip points; 1 if none plays. The start and the end never count.
+int cAnimPlayer::isCurrentAnimEventSet(int point)
 {
-    switch (kind) {
-    case 1: {
+    switch (point) {
+    case kClipPoint_Event3: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         if (!state) { // written out, unlike the cases below: the branch goes the other way
             return 1;
         }
         return (state->words()[1] >> 3) & 1;
     }
-    case 2: {
+    case kClipPoint_Event4: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 4) & 1 : 1;
     }
-    case 3: {
+    case kClipPoint_Event5: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 5) & 1 : 1;
     }
-    case 4: {
+    case kClipPoint_Event6: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 6) & 1 : 1;
     }
-    case 7: {
+    case kClipPoint_Event1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 1) & 1 : 1;
     }
-    case 5:
-    case 6:
+    case kClipPoint_Start:
+    case kClipPoint_End:
         return 0;
     }
     return 0;
@@ -4337,34 +4386,35 @@ int cAnimPlayer::isCurrentAnimEventSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventJustSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
+// Whether the current clip passed one of its clip points in the last step.
+int cAnimPlayer::isCurrentAnimEventJustSet(int point)
 {
-    switch (kind) {
-    case 1: {
+    switch (point) {
+    case kClipPoint_Event3: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         if (!state) { // written out, unlike the cases below: the branch goes the other way
             return 1;
         }
         return (state->words()[0] >> 3) & 1;
     }
-    case 2: {
+    case kClipPoint_Event4: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 4) & 1 : 1;
     }
-    case 3: {
+    case kClipPoint_Event5: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 5) & 1 : 1;
     }
-    case 4: {
+    case kClipPoint_Event6: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 6) & 1 : 1;
     }
-    case 7: {
+    case kClipPoint_Event1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 1) & 1 : 1;
     }
-    case 5:
-    case 6:
+    case kClipPoint_Start:
+    case kClipPoint_End:
         return 0;
     }
     return 0;
@@ -4374,19 +4424,19 @@ int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 INCLUDE_ASM("ai/boarderanim", __9cHairAnimi);
 #ifdef SKIP_ASM
 // The hair's player: its style's row of kHairClips.
-cHairAnim::cHairAnim(int character)
+cHairAnim::cHairAnim(int head)
 {
-    switch (character) {
-    case 7:
-    case 15:
+    switch (head) {
+    case kHead_Elise:
+    case kHead_Elise2:
         Style = 0;
         break;
-    case 1:
-    case 9:
+    case kHead_Kaori:
+    case kHead_Kaori2:
         Style = 1;
         break;
-    case 5:
-    case 13:
+    case kHead_Zoe:
+    case kHead_Zoe2:
         Style = 2;
         break;
     default:
@@ -4407,6 +4457,7 @@ void cHairAnim::setHandlers(cBoarderSequence* state)
 
 INCLUDE_ASM("ai/boarderanim", startIdle__9cHairAnim);
 #ifdef SKIP_ASM
+// Each of these starts the hair's clip for how he moves, in this rider's hair style.
 int cHairAnim::startIdle()
 {
     cBoarderSequence* state = newSequence();
@@ -4623,6 +4674,8 @@ cSequenceUpdate* cRiderAnim::getUpdateAirCycle()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEvent14JustSet__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Whether the current clip passed its event 14 in the last step (Set: whether it has passed it at all); 1 if none
+// plays. There is a pair of these for each event.
 int cAnimPlayer::isCurrentAnimEvent14JustSet()
 {
     cBoarderSequence* state = List.findState(CurrentAnimID);
@@ -4983,6 +5036,7 @@ int cAnimPlayer::isCurrentAnimEvent0Set()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory19__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Whether the current sequence is of a category; one of these for each.
 bool cAnimPlayer::isCurrentAnimCategory19()
 {
     return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x13;
@@ -4993,7 +5047,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory18__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory18()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x12;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_WStretched;
 }
 #endif
 
@@ -5001,7 +5055,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory17__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory17()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x11;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_WCrunched;
 }
 #endif
 
@@ -5009,7 +5063,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory16__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory16()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x10;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Tweak;
 }
 #endif
 
@@ -5017,7 +5071,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory15__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory15()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xF;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Grab;
 }
 #endif
 
@@ -5025,7 +5079,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory14__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory14()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xE;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Scene;
 }
 #endif
 
@@ -5033,7 +5087,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory13__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory13()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xD;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_SpinCycle;
 }
 #endif
 
@@ -5041,7 +5095,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory12__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory12()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xC;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_SpinChange;
 }
 #endif
 
@@ -5049,7 +5103,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory11__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory11()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xB;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_RailSpin;
 }
 #endif
 
@@ -5057,7 +5111,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory10__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory10()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0xA;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Railslide;
 }
 #endif
 
@@ -5073,7 +5127,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory8__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory8()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x8;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Land;
 }
 #endif
 
@@ -5081,7 +5135,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory7__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory7()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x7;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Jump;
 }
 #endif
 
@@ -5089,7 +5143,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory6__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory6()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x6;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Extra;
 }
 #endif
 
@@ -5097,7 +5151,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory5__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory5()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x5;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_GetUp;
 }
 #endif
 
@@ -5113,7 +5167,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory3__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory3()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x3;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Finish;
 }
 #endif
 
@@ -5121,7 +5175,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory2__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory2()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x2;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Cruise;
 }
 #endif
 
@@ -5129,7 +5183,7 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory1__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory1()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x1;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_Bump;
 }
 #endif
 
@@ -5137,18 +5191,19 @@ INCLUDE_ASM("ai/boarderanim", isCurrentAnimCategory0__11cAnimPlayer);
 #ifdef SKIP_ASM
 bool cAnimPlayer::isCurrentAnimCategory0()
 {
-    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == 0x0;
+    return gRiderSequenceInfo[CurrentAnimID].AnimCategory == kAnimCategory_AirCycle;
 }
 #endif
 
 INCLUDE_ASM("ai/boarderanim", stopAll__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Ends every sequence at once.
 void cAnimPlayer::stopAll()
 {
     List.ring()->removeAll();
-    CurrentAnimID = 0x1A6;
+    CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
-    GraftingMask = 0xFFFFFFFF;
+    GraftingMask = ALL_JOINTS;
     IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
@@ -5162,7 +5217,8 @@ tHairClips kHairClips[3] = {
 };
 
 // What a hair sequence's description starts as.
-tRiderSequenceInfo gHairSequenceDefault = RIDER_SEQUENCE(0, 19, 136);
+tRiderSequenceInfo gHairSequenceDefault =
+    RIDER_SEQUENCE(none, 0, 19, kSequence_Loops | kSequence_FadesIfFree); // the clip is filled in; nothing asks for 19
 #endif
 
 #ifdef SKIP_ASM
@@ -5208,429 +5264,496 @@ extern const int kRailClips[6][5] = {
 #endif
 
 #ifdef SKIP_ASM
-// One description for each clip: {Anim, AnimCategory, Flags}.
+// How each sequence is played: its id (the row; the macro leaves it out), its clip, its category and its flags.
 const tRiderSequenceInfo gRiderSequenceInfo[421] = {
-    RIDER_SEQUENCE(58, 14, 0x81),
-    RIDER_SEQUENCE(58, 14, 0x81),
-    RIDER_SEQUENCE(57, 14, 0x80),
-    RIDER_SEQUENCE(201, 14, 0x80),
-    RIDER_SEQUENCE(203, 14, 0x60),
-    RIDER_SEQUENCE(204, 14, 0x60),
-    RIDER_SEQUENCE(205, 14, 0x60),
-    RIDER_SEQUENCE(206, 14, 0x60),
-    RIDER_SEQUENCE(207, 14, 0x60),
-    RIDER_SEQUENCE(208, 14, 0x60),
-    RIDER_SEQUENCE(209, 14, 0x60),
-    RIDER_SEQUENCE(210, 14, 0x60),
-    RIDER_SEQUENCE(211, 14, 0x60),
-    RIDER_SEQUENCE(212, 14, 0x60),
-    RIDER_SEQUENCE(202, 14, 0x68),
-    RIDER_SEQUENCE(213, 14, 0x68),
-    RIDER_SEQUENCE(214, 14, 0x60),
-    RIDER_SEQUENCE(215, 14, 0x68),
-    RIDER_SEQUENCE(216, 14, 0x68),
-    RIDER_SEQUENCE(217, 14, 0x68),
-    RIDER_SEQUENCE(218, 14, 0x68),
-    RIDER_SEQUENCE(219, 14, 0x68),
-    RIDER_SEQUENCE(220, 14, 0x68),
-    RIDER_SEQUENCE(228, 14, 0x60),
-    RIDER_SEQUENCE(229, 14, 0x60),
-    RIDER_SEQUENCE(230, 14, 0x60),
-    RIDER_SEQUENCE(231, 14, 0x60),
-    RIDER_SEQUENCE(232, 14, 0x60),
-    RIDER_SEQUENCE(233, 14, 0x60),
-    RIDER_SEQUENCE(234, 14, 0x60),
-    RIDER_SEQUENCE(235, 14, 0x60),
-    RIDER_SEQUENCE(236, 14, 0x60),
-    RIDER_SEQUENCE(237, 14, 0x60),
-    RIDER_SEQUENCE(238, 14, 0x60),
-    RIDER_SEQUENCE(239, 14, 0x60),
-    RIDER_SEQUENCE(240, 14, 0x60),
-    RIDER_SEQUENCE(241, 14, 0x60),
-    RIDER_SEQUENCE(242, 14, 0x60),
-    RIDER_SEQUENCE(243, 14, 0x60),
-    RIDER_SEQUENCE(244, 14, 0x60),
-    RIDER_SEQUENCE(245, 14, 0x60),
-    RIDER_SEQUENCE(246, 14, 0x60),
-    RIDER_SEQUENCE(247, 14, 0x60),
-    RIDER_SEQUENCE(248, 14, 0x60),
-    RIDER_SEQUENCE(249, 14, 0x60),
-    RIDER_SEQUENCE(221, 14, 0x60),
-    RIDER_SEQUENCE(222, 14, 0x60),
-    RIDER_SEQUENCE(223, 14, 0x60),
-    RIDER_SEQUENCE(224, 14, 0x60),
-    RIDER_SEQUENCE(225, 14, 0x60),
-    RIDER_SEQUENCE(226, 14, 0x60),
-    RIDER_SEQUENCE(227, 14, 0x60),
-    RIDER_SEQUENCE(106, 2, 0x101),
-    RIDER_SEQUENCE(101, 2, 0x1),
-    RIDER_SEQUENCE(102, 2, 0x0),
-    RIDER_SEQUENCE(96, 2, 0x101),
-    RIDER_SEQUENCE(103, 2, 0x0),
-    RIDER_SEQUENCE(104, 2, 0x0),
-    RIDER_SEQUENCE(108, 6, 0x100),
-    RIDER_SEQUENCE(111, 6, 0x100),
-    RIDER_SEQUENCE(117, 6, 0x100),
-    RIDER_SEQUENCE(115, 6, 0x100),
-    RIDER_SEQUENCE(114, 6, 0x100),
-    RIDER_SEQUENCE(93, 6, 0x100),
-    RIDER_SEQUENCE(95, 6, 0x100),
-    RIDER_SEQUENCE(94, 6, 0x100),
-    RIDER_SEQUENCE(119, 6, 0x100),
-    RIDER_SEQUENCE(120, 6, 0x100),
-    RIDER_SEQUENCE(121, 6, 0x100),
-    RIDER_SEQUENCE(26, 6, 0x108),
-    RIDER_SEQUENCE(68, 7, 0x81),
-    RIDER_SEQUENCE(75, 7, 0x81),
-    RIDER_SEQUENCE(76, 7, 0x81),
-    RIDER_SEQUENCE(77, 7, 0x81),
-    RIDER_SEQUENCE(78, 7, 0x81),
-    RIDER_SEQUENCE(79, 7, 0x81),
-    RIDER_SEQUENCE(80, 7, 0x81),
-    RIDER_SEQUENCE(81, 7, 0x81),
-    RIDER_SEQUENCE(83, 7, 0x81),
-    RIDER_SEQUENCE(82, 7, 0x81),
-    RIDER_SEQUENCE(84, 2, 0x80),
-    RIDER_SEQUENCE(27, 0, 0x101),
-    RIDER_SEQUENCE(66, 0, 0x101),
-    RIDER_SEQUENCE(0, 0, 0x100),
-    RIDER_SEQUENCE(25, 0, 0x0),
-    RIDER_SEQUENCE(9, 12, 0x80),
-    RIDER_SEQUENCE(10, 12, 0x80),
-    RIDER_SEQUENCE(11, 12, 0x80),
-    RIDER_SEQUENCE(12, 12, 0x80),
-    RIDER_SEQUENCE(13, 12, 0x80),
-    RIDER_SEQUENCE(14, 12, 0x80),
-    RIDER_SEQUENCE(15, 12, 0x80),
-    RIDER_SEQUENCE(16, 12, 0x80),
-    RIDER_SEQUENCE(1, 13, 0x88),
-    RIDER_SEQUENCE(2, 13, 0x88),
-    RIDER_SEQUENCE(3, 13, 0x88),
-    RIDER_SEQUENCE(4, 13, 0x88),
-    RIDER_SEQUENCE(5, 13, 0x88),
-    RIDER_SEQUENCE(6, 13, 0x88),
-    RIDER_SEQUENCE(7, 13, 0x88),
-    RIDER_SEQUENCE(8, 13, 0x88),
-    RIDER_SEQUENCE(17, 12, 0xE0),
-    RIDER_SEQUENCE(18, 12, 0xE0),
-    RIDER_SEQUENCE(19, 12, 0xE0),
-    RIDER_SEQUENCE(20, 12, 0xE0),
-    RIDER_SEQUENCE(21, 12, 0xE0),
-    RIDER_SEQUENCE(22, 12, 0xE0),
-    RIDER_SEQUENCE(23, 12, 0xE0),
-    RIDER_SEQUENCE(24, 12, 0xE0),
-    RIDER_SEQUENCE(85, 8, 0x100),
-    RIDER_SEQUENCE(88, 8, 0x100),
-    RIDER_SEQUENCE(89, 8, 0x100),
-    RIDER_SEQUENCE(90, 8, 0x100),
-    RIDER_SEQUENCE(91, 8, 0x100),
-    RIDER_SEQUENCE(92, 8, 0x100),
-    RIDER_SEQUENCE(36, 1, 0x0),
-    RIDER_SEQUENCE(35, 1, 0x0),
-    RIDER_SEQUENCE(31, 1, 0x0),
-    RIDER_SEQUENCE(32, 1, 0x0),
-    RIDER_SEQUENCE(33, 1, 0x0),
-    RIDER_SEQUENCE(34, 1, 0x0),
-    RIDER_SEQUENCE(37, 18, 0x108),
-    RIDER_SEQUENCE(39, 18, 0x108),
-    RIDER_SEQUENCE(40, 18, 0x108),
-    RIDER_SEQUENCE(38, 17, 0x108),
-    RIDER_SEQUENCE(54, 17, 0x100),
-    RIDER_SEQUENCE(41, 17, 0x100),
-    RIDER_SEQUENCE(42, 17, 0x100),
-    RIDER_SEQUENCE(43, 17, 0x100),
-    RIDER_SEQUENCE(44, 17, 0x100),
-    RIDER_SEQUENCE(45, 17, 0x100),
-    RIDER_SEQUENCE(46, 17, 0x100),
-    RIDER_SEQUENCE(47, 18, 0x100),
-    RIDER_SEQUENCE(48, 18, 0x100),
-    RIDER_SEQUENCE(49, 18, 0x100),
-    RIDER_SEQUENCE(50, 18, 0x100),
-    RIDER_SEQUENCE(51, 18, 0x100),
-    RIDER_SEQUENCE(52, 18, 0x100),
-    RIDER_SEQUENCE(53, 5, 0x0),
-    RIDER_SEQUENCE(59, 5, 0x0),
-    RIDER_SEQUENCE(60, 5, 0x0),
-    RIDER_SEQUENCE(62, 5, 0x0),
-    RIDER_SEQUENCE(63, 5, 0x0),
-    RIDER_SEQUENCE(64, 5, 0x0),
-    RIDER_SEQUENCE(55, 5, 0x100),
-    RIDER_SEQUENCE(56, 5, 0x100),
-    RIDER_SEQUENCE(61, 5, 0x0),
-    RIDER_SEQUENCE(65, 5, 0x0),
-    RIDER_SEQUENCE(146, 10, 0x9),
-    RIDER_SEQUENCE(146, 10, 0x9),
-    RIDER_SEQUENCE(143, 10, 0x1),
-    RIDER_SEQUENCE(140, 10, 0x1),
-    RIDER_SEQUENCE(193, 11, 0x60),
-    RIDER_SEQUENCE(194, 11, 0x60),
-    RIDER_SEQUENCE(195, 11, 0x60),
-    RIDER_SEQUENCE(196, 11, 0x60),
-    RIDER_SEQUENCE(197, 11, 0x60),
-    RIDER_SEQUENCE(198, 11, 0x60),
-    RIDER_SEQUENCE(199, 11, 0x60),
-    RIDER_SEQUENCE(200, 11, 0x60),
-    RIDER_SEQUENCE(178, 10, 0x81),
-    RIDER_SEQUENCE(173, 10, 0x81),
-    RIDER_SEQUENCE(161, 10, 0x81),
-    RIDER_SEQUENCE(162, 10, 0x81),
-    RIDER_SEQUENCE(163, 10, 0x81),
-    RIDER_SEQUENCE(164, 10, 0x81),
-    RIDER_SEQUENCE(174, 10, 0x81),
-    RIDER_SEQUENCE(175, 10, 0x81),
-    RIDER_SEQUENCE(176, 10, 0x81),
-    RIDER_SEQUENCE(177, 10, 0x81),
-    RIDER_SEQUENCE(179, 10, 0x81),
-    RIDER_SEQUENCE(180, 10, 0x81),
-    RIDER_SEQUENCE(181, 10, 0x81),
-    RIDER_SEQUENCE(182, 10, 0x81),
-    RIDER_SEQUENCE(192, 12, 0x80),
-    RIDER_SEQUENCE(191, 12, 0x80),
-    RIDER_SEQUENCE(183, 12, 0x80),
-    RIDER_SEQUENCE(184, 12, 0x80),
-    RIDER_SEQUENCE(185, 12, 0x80),
-    RIDER_SEQUENCE(186, 12, 0x80),
-    RIDER_SEQUENCE(187, 12, 0x80),
-    RIDER_SEQUENCE(188, 12, 0x80),
-    RIDER_SEQUENCE(189, 12, 0x80),
-    RIDER_SEQUENCE(190, 12, 0x80),
-    RIDER_SEQUENCE(290, 15, 0xF0),
-    RIDER_SEQUENCE(291, 15, 0xF0),
-    RIDER_SEQUENCE(292, 15, 0xF0),
-    RIDER_SEQUENCE(293, 15, 0xF0),
-    RIDER_SEQUENCE(294, 15, 0xF0),
-    RIDER_SEQUENCE(295, 15, 0xF0),
-    RIDER_SEQUENCE(296, 15, 0xF0),
-    RIDER_SEQUENCE(297, 15, 0xF0),
-    RIDER_SEQUENCE(298, 15, 0xF0),
-    RIDER_SEQUENCE(299, 15, 0xF0),
-    RIDER_SEQUENCE(300, 15, 0xF0),
-    RIDER_SEQUENCE(302, 15, 0xF0),
-    RIDER_SEQUENCE(303, 15, 0xF0),
-    RIDER_SEQUENCE(301, 15, 0xF0),
-    RIDER_SEQUENCE(304, 15, 0xF0),
-    RIDER_SEQUENCE(305, 15, 0xF0),
-    RIDER_SEQUENCE(306, 15, 0xF0),
-    RIDER_SEQUENCE(307, 15, 0xF0),
-    RIDER_SEQUENCE(308, 15, 0xF0),
-    RIDER_SEQUENCE(309, 15, 0xF0),
-    RIDER_SEQUENCE(310, 15, 0xF0),
-    RIDER_SEQUENCE(311, 15, 0xF0),
-    RIDER_SEQUENCE(312, 15, 0xF0),
-    RIDER_SEQUENCE(313, 15, 0xF0),
-    RIDER_SEQUENCE(314, 15, 0xF0),
-    RIDER_SEQUENCE(315, 15, 0xF0),
-    RIDER_SEQUENCE(316, 16, 0x70),
-    RIDER_SEQUENCE(317, 16, 0x70),
-    RIDER_SEQUENCE(318, 16, 0x70),
-    RIDER_SEQUENCE(319, 16, 0x70),
-    RIDER_SEQUENCE(320, 16, 0x70),
-    RIDER_SEQUENCE(321, 16, 0x70),
-    RIDER_SEQUENCE(322, 16, 0x70),
-    RIDER_SEQUENCE(323, 16, 0x70),
-    RIDER_SEQUENCE(324, 16, 0x70),
-    RIDER_SEQUENCE(325, 16, 0x70),
-    RIDER_SEQUENCE(326, 16, 0x70),
-    RIDER_SEQUENCE(328, 16, 0x70),
-    RIDER_SEQUENCE(329, 16, 0x70),
-    RIDER_SEQUENCE(327, 16, 0x70),
-    RIDER_SEQUENCE(330, 16, 0x70),
-    RIDER_SEQUENCE(331, 16, 0x70),
-    RIDER_SEQUENCE(332, 16, 0x70),
-    RIDER_SEQUENCE(333, 16, 0x70),
-    RIDER_SEQUENCE(334, 16, 0x70),
-    RIDER_SEQUENCE(335, 16, 0x70),
-    RIDER_SEQUENCE(336, 16, 0x70),
-    RIDER_SEQUENCE(337, 16, 0x70),
-    RIDER_SEQUENCE(338, 16, 0x70),
-    RIDER_SEQUENCE(339, 16, 0x70),
-    RIDER_SEQUENCE(340, 16, 0x70),
-    RIDER_SEQUENCE(341, 16, 0x70),
-    RIDER_SEQUENCE(126, 3, 0x100),
-    RIDER_SEQUENCE(268, 3, 0x0),
-    RIDER_SEQUENCE(269, 3, 0x8),
-    RIDER_SEQUENCE(270, 3, 0x0),
-    RIDER_SEQUENCE(271, 3, 0x8),
-    RIDER_SEQUENCE(272, 3, 0x0),
-    RIDER_SEQUENCE(273, 3, 0x8),
-    RIDER_SEQUENCE(274, 3, 0x0),
-    RIDER_SEQUENCE(275, 3, 0x8),
-    RIDER_SEQUENCE(276, 3, 0x0),
-    RIDER_SEQUENCE(277, 3, 0x8),
-    RIDER_SEQUENCE(278, 3, 0x0),
-    RIDER_SEQUENCE(279, 3, 0x8),
-    RIDER_SEQUENCE(280, 3, 0x0),
-    RIDER_SEQUENCE(281, 3, 0x8),
-    RIDER_SEQUENCE(250, 3, 0x0),
-    RIDER_SEQUENCE(251, 3, 0x8),
-    RIDER_SEQUENCE(252, 3, 0x0),
-    RIDER_SEQUENCE(253, 3, 0x8),
-    RIDER_SEQUENCE(254, 3, 0x0),
-    RIDER_SEQUENCE(255, 3, 0x8),
-    RIDER_SEQUENCE(256, 3, 0x0),
-    RIDER_SEQUENCE(257, 3, 0x8),
-    RIDER_SEQUENCE(258, 3, 0x0),
-    RIDER_SEQUENCE(259, 3, 0x8),
-    RIDER_SEQUENCE(260, 3, 0x0),
-    RIDER_SEQUENCE(261, 3, 0x8),
-    RIDER_SEQUENCE(262, 3, 0x0),
-    RIDER_SEQUENCE(263, 3, 0x8),
-    RIDER_SEQUENCE(264, 3, 0x0),
-    RIDER_SEQUENCE(265, 3, 0x8),
-    RIDER_SEQUENCE(266, 3, 0x0),
-    RIDER_SEQUENCE(267, 3, 0x8),
-    RIDER_SEQUENCE(282, 3, 0x0),
-    RIDER_SEQUENCE(283, 3, 0x8),
-    RIDER_SEQUENCE(284, 3, 0x0),
-    RIDER_SEQUENCE(285, 3, 0x8),
-    RIDER_SEQUENCE(286, 3, 0x0),
-    RIDER_SEQUENCE(287, 3, 0x8),
-    RIDER_SEQUENCE(288, 3, 0x0),
-    RIDER_SEQUENCE(289, 3, 0x8),
-    RIDER_SEQUENCE(369, 14, 0x60),
-    RIDER_SEQUENCE(370, 14, 0x60),
-    RIDER_SEQUENCE(371, 14, 0x60),
-    RIDER_SEQUENCE(372, 14, 0x68),
-    RIDER_SEQUENCE(373, 14, 0x68),
-    RIDER_SEQUENCE(374, 14, 0x68),
-    RIDER_SEQUENCE(375, 14, 0x60),
-    RIDER_SEQUENCE(376, 14, 0x60),
-    RIDER_SEQUENCE(377, 14, 0x60),
-    RIDER_SEQUENCE(378, 14, 0x60),
-    RIDER_SEQUENCE(379, 14, 0x60),
-    RIDER_SEQUENCE(380, 14, 0x60),
-    RIDER_SEQUENCE(381, 14, 0x60),
-    RIDER_SEQUENCE(382, 14, 0x60),
-    RIDER_SEQUENCE(383, 14, 0x60),
-    RIDER_SEQUENCE(384, 14, 0x60),
-    RIDER_SEQUENCE(385, 14, 0x60),
-    RIDER_SEQUENCE(387, 14, 0x60),
-    RIDER_SEQUENCE(389, 14, 0x60),
-    RIDER_SEQUENCE(386, 14, 0x68),
-    RIDER_SEQUENCE(388, 14, 0x68),
-    RIDER_SEQUENCE(390, 14, 0x68),
-    RIDER_SEQUENCE(391, 14, 0x60),
-    RIDER_SEQUENCE(392, 14, 0x60),
-    RIDER_SEQUENCE(393, 14, 0x60),
-    RIDER_SEQUENCE(394, 14, 0x60),
-    RIDER_SEQUENCE(395, 14, 0x60),
-    RIDER_SEQUENCE(396, 14, 0x60),
-    RIDER_SEQUENCE(397, 14, 0x60),
-    RIDER_SEQUENCE(398, 14, 0x60),
-    RIDER_SEQUENCE(399, 14, 0x60),
-    RIDER_SEQUENCE(400, 14, 0x60),
-    RIDER_SEQUENCE(401, 14, 0x60),
-    RIDER_SEQUENCE(402, 14, 0x60),
-    RIDER_SEQUENCE(403, 14, 0x60),
-    RIDER_SEQUENCE(404, 14, 0x68),
-    RIDER_SEQUENCE(405, 14, 0x68),
-    RIDER_SEQUENCE(406, 14, 0x68),
-    RIDER_SEQUENCE(407, 14, 0x60),
-    RIDER_SEQUENCE(408, 14, 0x60),
-    RIDER_SEQUENCE(409, 14, 0x60),
-    RIDER_SEQUENCE(410, 14, 0x60),
-    RIDER_SEQUENCE(411, 14, 0x60),
-    RIDER_SEQUENCE(412, 14, 0x60),
-    RIDER_SEQUENCE(413, 14, 0x60),
-    RIDER_SEQUENCE(414, 14, 0x60),
-    RIDER_SEQUENCE(415, 14, 0x60),
-    RIDER_SEQUENCE(416, 14, 0x60),
-    RIDER_SEQUENCE(417, 14, 0x60),
-    RIDER_SEQUENCE(418, 14, 0x60),
-    RIDER_SEQUENCE(419, 14, 0x60),
-    RIDER_SEQUENCE(420, 14, 0x68),
-    RIDER_SEQUENCE(421, 14, 0x60),
-    RIDER_SEQUENCE(422, 14, 0x60),
-    RIDER_SEQUENCE(423, 14, 0x60),
-    RIDER_SEQUENCE(424, 14, 0x60),
-    RIDER_SEQUENCE(425, 14, 0x60),
-    RIDER_SEQUENCE(426, 14, 0x60),
-    RIDER_SEQUENCE(427, 14, 0x60),
-    RIDER_SEQUENCE(428, 14, 0x60),
-    RIDER_SEQUENCE(429, 14, 0x60),
-    RIDER_SEQUENCE(430, 14, 0x60),
-    RIDER_SEQUENCE(431, 14, 0x60),
-    RIDER_SEQUENCE(432, 14, 0x60),
-    RIDER_SEQUENCE(433, 14, 0x60),
-    RIDER_SEQUENCE(434, 14, 0x68),
-    RIDER_SEQUENCE(435, 14, 0x68),
-    RIDER_SEQUENCE(436, 14, 0x68),
-    RIDER_SEQUENCE(437, 14, 0x60),
-    RIDER_SEQUENCE(438, 14, 0x60),
-    RIDER_SEQUENCE(439, 14, 0x60),
-    RIDER_SEQUENCE(440, 14, 0x60),
-    RIDER_SEQUENCE(441, 14, 0x60),
-    RIDER_SEQUENCE(442, 14, 0x60),
-    RIDER_SEQUENCE(443, 14, 0x60),
-    RIDER_SEQUENCE(444, 14, 0x60),
-    RIDER_SEQUENCE(445, 14, 0x60),
-    RIDER_SEQUENCE(446, 14, 0x60),
-    RIDER_SEQUENCE(447, 14, 0x60),
-    RIDER_SEQUENCE(448, 14, 0x60),
-    RIDER_SEQUENCE(449, 14, 0x60),
-    RIDER_SEQUENCE(450, 14, 0x68),
-    RIDER_SEQUENCE(451, 14, 0x60),
-    RIDER_SEQUENCE(452, 14, 0x60),
-    RIDER_SEQUENCE(453, 14, 0x60),
-    RIDER_SEQUENCE(454, 14, 0x60),
-    RIDER_SEQUENCE(455, 14, 0x60),
-    RIDER_SEQUENCE(456, 14, 0x60),
-    RIDER_SEQUENCE(457, 14, 0x60),
-    RIDER_SEQUENCE(458, 14, 0x60),
-    RIDER_SEQUENCE(459, 14, 0x60),
-    RIDER_SEQUENCE(460, 14, 0x60),
-    RIDER_SEQUENCE(461, 14, 0x60),
-    RIDER_SEQUENCE(462, 14, 0x60),
-    RIDER_SEQUENCE(463, 14, 0x60),
-    RIDER_SEQUENCE(464, 14, 0x68),
-    RIDER_SEQUENCE(465, 14, 0x68),
-    RIDER_SEQUENCE(466, 14, 0x68),
-    RIDER_SEQUENCE(467, 14, 0x60),
-    RIDER_SEQUENCE(468, 14, 0x60),
-    RIDER_SEQUENCE(469, 14, 0x60),
-    RIDER_SEQUENCE(470, 14, 0x60),
-    RIDER_SEQUENCE(471, 14, 0x60),
-    RIDER_SEQUENCE(472, 14, 0x60),
-    RIDER_SEQUENCE(473, 14, 0x60),
-    RIDER_SEQUENCE(474, 14, 0x60),
-    RIDER_SEQUENCE(475, 14, 0x60),
-    RIDER_SEQUENCE(476, 14, 0x60),
-    RIDER_SEQUENCE(477, 14, 0x60),
-    RIDER_SEQUENCE(478, 14, 0x60),
-    RIDER_SEQUENCE(479, 14, 0x60),
-    RIDER_SEQUENCE(480, 14, 0x68),
-    RIDER_SEQUENCE(481, 14, 0x68),
-    RIDER_SEQUENCE(482, 14, 0x68),
-    RIDER_SEQUENCE(483, 14, 0x60),
-    RIDER_SEQUENCE(484, 14, 0x60),
-    RIDER_SEQUENCE(485, 14, 0x60),
-    RIDER_SEQUENCE(486, 14, 0x60),
-    RIDER_SEQUENCE(487, 14, 0x60),
-    RIDER_SEQUENCE(488, 14, 0x60),
-    RIDER_SEQUENCE(489, 14, 0x60),
-    RIDER_SEQUENCE(490, 14, 0x60),
-    RIDER_SEQUENCE(491, 14, 0x60),
-    RIDER_SEQUENCE(492, 14, 0x60),
-    RIDER_SEQUENCE(493, 14, 0x0),
-    RIDER_SEQUENCE(494, 14, 0x0),
-    RIDER_SEQUENCE(495, 14, 0x0),
-    RIDER_SEQUENCE(496, 14, 0x0),
-    RIDER_SEQUENCE(497, 14, 0x0),
-    RIDER_SEQUENCE(498, 14, 0x0),
-    RIDER_SEQUENCE(499, 14, 0x0),
-    RIDER_SEQUENCE(500, 14, 0x0),
-    RIDER_SEQUENCE(501, 14, 0x0),
-    RIDER_SEQUENCE(502, 14, 0x0),
-    RIDER_SEQUENCE(503, 14, 0x0),
-    RIDER_SEQUENCE(504, 14, 0x0),
-    RIDER_SEQUENCE(505, 14, 0x0),
-    RIDER_SEQUENCE(506, 14, 0x0),
-    RIDER_SEQUENCE(507, 14, 0x0),
-    RIDER_SEQUENCE(508, 14, 0x0),
-    RIDER_SEQUENCE(509, 14, 0x0),
-    RIDER_SEQUENCE(510, 14, 0x0),
-    RIDER_SEQUENCE(511, 14, 0x0),
-    RIDER_SEQUENCE(512, 14, 0x0),
+    RIDER_SEQUENCE(kAID_G_GATESTART, 58, kAnimCategory_Scene,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_GateLaunch, 58, kAnimCategory_Scene,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_G_GATE2BASE, 57, kAnimCategory_Scene, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_SG_FREERIDEGU, 201, kAnimCategory_Scene, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_StartGateIntoReady, 203, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateReadyCycle, 204, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateArmsCrossed, 205, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateCrouching, 206, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateEasyRock, 207, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHandsBehindBack, 208, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHandsOnHips, 209, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateLeanOnKnees, 210, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWeightShift, 211, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateVisualization, 212, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateFreeRideAmbient, 202, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateArmCycle, 213, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBreatheCycle, 214, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateSwayCycle, 215, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBigWeightShiftCycle, 216, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBoardSlideCycle, 217, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateFromBoardsSlideCycle, 218, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHandsOnHeadSwayCycle, 219, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateToBoardSlideCycle, 220, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateAdjustBinding, 228, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateAdjustGloves, 229, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateClapOnce, 230, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateClick2Binding, 231, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHerculesPose, 232, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateMilitarySalute, 233, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateSwingArms, 234, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWave2Crowd, 235, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWave2Hands, 236, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateArmsUpStretch, 237, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBackStretch, 238, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateOneLegStretch, 239, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateShoulderStretch, 240, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateSquatStretch, 241, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateTwist, 242, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateTouchToes, 243, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateTouchToes2, 244, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateChestTapTS, 245, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateGunShotTS, 246, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGatePointTS, 247, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateShowMusclesHS, 248, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWannaGoTS, 249, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBrushOffHS, 221, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateBrushOffTS, 222, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateGetLostTS, 223, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHeadShakeHS, 224, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateHeadShakeTS, 225, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWhatHS, 226, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_StartGateWhatTS, 227, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RL_BASECYCLEFAST, 106, kAnimCategory_Cruise,
+                   kSequence_HasUpdateRule | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_SWITCH, 101, kAnimCategory_Cruise, kSequence_HasUpdateRule),
+    RIDER_SEQUENCE(kAID_R_UNSWITCH, 102, kAnimCategory_Cruise, 0),
+    RIDER_SEQUENCE(kAID_R_FAKIECRUISE, 96, kAnimCategory_Cruise,
+                   kSequence_HasUpdateRule | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_SWITCH180HS, 103, kAnimCategory_Cruise, 0),
+    RIDER_SEQUENCE(kAID_R_SWITCH180TS, 104, kAnimCategory_Cruise, 0),
+    RIDER_SEQUENCE(kAID_R_PUSHTS, 108, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_ELBOWHS, 111, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_BOBBLESM, 117, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_BOBBLEM, 115, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_BOBBLEL, 114, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_ARMS, 93, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_TS, 95, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_HS, 94, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_HEADCHECKTS, 119, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_R_HEADCHECKHS, 120, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_Cheer, 121, kAnimCategory_Extra, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_A_LANDBOBBLE, 26, kAnimCategory_Extra, kSequence_Loops | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_J_PWDFWD, 68, kAnimCategory_Jump, kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFF, 75, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFFLIPBWD, 76, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFFLIPFWD, 77, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFMISTYBS, 78, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFMISTYFS, 79, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFRODEOBS, 80, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFRODEOFS, 81, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFSPINBS, 83, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_TAKEOFFSPINFS, 82, kAnimCategory_Jump,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_J_2GO, 84, kAnimCategory_Cruise, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_AA_BWD, 27, kAnimCategory_AirCycle, kSequence_HasUpdateRule | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_J_AIRT2S, 66, kAnimCategory_AirCycle, kSequence_HasUpdateRule | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_A_FALLRECOVER, 0, kAnimCategory_AirCycle, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_A_FAKIETOAIR, 25, kAnimCategory_AirCycle, 0),
+    RIDER_SEQUENCE(kAID_A_INTOFLIPBWD, 9, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTOFLIPFWD, 10, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTOMISTYBS, 11, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTOMISTYFS, 12, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTORODEOBS, 13, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTORODEOFS, 14, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTOSPINBS, 15, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_INTOSPINFS, 16, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_FLIPCYCLEBWD, 1, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_FLIPCYCLEFWD, 2, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_MISTYCYCLEBS, 3, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_MISTYCYCLEFS, 4, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_RODEOCYCLEBS, 5, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_RODEOCYCLEFS, 6, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_SPINCYCLEBS, 7, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_SPINCYCLEFS, 8, kAnimCategory_SpinCycle,
+                   kSequence_Loops | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFFLIPBWD, 17, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFFLIPFWD, 18, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFMISTYBS, 19, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFMISTYFS, 20, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFRODEOBS, 21, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFRODEOFS, 22, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFSPINBS, 23, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_A_OUTOFSPINFS, 24, kAnimCategory_SpinChange,
+                   kSequence_HoldsEnd | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_L_ATOMIC, 85, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_ATOMICBWD, 88, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_FAKIE, 89, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_NORMAL, 90, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_TAIL, 91, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_L_TAILBWD, 92, kAnimCategory_Land, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_B_BWD, 36, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_B_FWD, 35, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_B_HS, 31, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_B_TS, 32, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_B_HS2, 33, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_B_TS2, 34, kAnimCategory_Bump, 0),
+    RIDER_SEQUENCE(kAID_CC_BUTTSLIDE, 37, kAnimCategory_WStretched, kSequence_Loops | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CC_FACESLIDE, 39, kAnimCategory_WStretched, kSequence_Loops | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_F_FALLINGCYCLE, 40, kAnimCategory_WStretched, kSequence_Loops | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CC_CRUNCHCYCLE, 38, kAnimCategory_WCrunched, kSequence_Loops | kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CT_CRUNCH2STRETCH, 54, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_BUTT, 41, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_FACE, 42, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_FEET, 43, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_HEAD, 44, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_LEFT, 45, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CI_RIGHT, 46, kAnimCategory_WCrunched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_BUTT, 47, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_FACE, 48, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_FEET, 49, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_HEAD, 50, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_LEFT, 51, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_I_RIGHT, 52, kAnimCategory_WStretched, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CT_ROLLBWD2BASE, 53, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMBUTTFWD, 59, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMBUTTRIGHT, 60, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMFACEBWD, 62, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMFACEFWD, 63, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMFACERIGHT, 64, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_CT_CRUNCH2BASE, 55, kAnimCategory_GetUp, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_CT_STRETCH2BASE, 56, kAnimCategory_GetUp, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_GU_FROMBUTTRIGHT2FAKIE, 61, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_GU_FROMFACERIGHT2FAKIE, 65, kAnimCategory_GetUp, 0),
+    RIDER_SEQUENCE(kAID_RS_CYCLEBASE, 146, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_Loops),
+    RIDER_SEQUENCE(kAID_RS_FAKIE, 146, kAnimCategory_Railslide, kSequence_HasUpdateRule | kSequence_Loops),
+    RIDER_SEQUENCE(kAID_RS_FSANTIC, 143, kAnimCategory_Railslide, kSequence_HasUpdateRule),
+    RIDER_SEQUENCE(kAID_RS_BSANTIC, 140, kAnimCategory_Railslide, kSequence_HasUpdateRule),
+    RIDER_SEQUENCE(kAID_RSR_REG2FS, 193, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_FAKIE2FS, 194, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_REG2BS, 195, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_FAKIE2BS, 196, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_FS2REG, 197, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_FS2FAKIE, 198, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_BS2REG, 199, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSR_BS2FAKIE, 200, kAnimCategory_RailSpin, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_RSJ_BSTAKEOFF, 178, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_FSTAKEOFF, 173, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_TOFSROT, 161, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_TOBSROT, 162, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_TOFLIPFWD, 163, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_TOFLIPBWD, 164, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_FS_TOFLIPFWD, 174, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_FS_TOFLIPBWD, 175, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_FS_TOFSROT, 176, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_FS_TOBSROT, 177, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_BS_TOFLIPFWD, 179, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_BS_TOFLIPBWD, 180, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_BS_TOFSROT, 181, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSJ_BS_TOBSROT, 182, kAnimCategory_Railslide,
+                   kSequence_HasUpdateRule | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_INTOFSAIR, 192, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_INTOBSAIR, 191, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_FS_INTOFSROT, 183, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_FS_INTOBSROT, 184, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_FS_INTOFLIPFWD, 185, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_FS_INTOFLIPBWD, 186, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_BS_INTOFSROT, 187, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_BS_INTOBSROT, 188, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_BS_INTOFLIPFWD, 189, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_RSA_BS_INTOFLIPBWD, 190, kAnimCategory_SpinChange, kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_CANADIAN, 290, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_CHICKENSALAD, 291, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_CRAIL, 292, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_CROSS, 293, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_FLYINGSQUIRREL, 294, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_IGUANA, 295, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_INDY, 296, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_JAPAN, 297, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_LEIN, 298, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_MELANCHOLY, 299, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_METHOD, 300, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_MUTE, 302, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_NOSEGRAB, 303, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_NUCLEAR, 301, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_ROASTBEEF, 304, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_ROCKET, 305, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_SEATBELTAIR, 306, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_SKUNK, 307, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_SLOBAIR, 308, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_SPAGHETTI, 309, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_STALEFISH, 310, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_STALEMASKY, 311, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_STIFFY, 312, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_SWISSCHEESE, 313, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_TAILGRAB, 314, kAnimCategory_Grab, kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_T_EXPERIMENT, 315, kAnimCategory_Grab,
+                   kSequence_HoldsEvent1 | kSequence_FadesIfFree),
+    RIDER_SEQUENCE(kAID_TW_CANADIAN, 316, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_CHICKENSALAD, 317, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_CRAIL, 318, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_CROSS, 319, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_FLYINGSQUIRREL, 320, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_IGUANA, 321, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_INDY, 322, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_JAPAN, 323, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_LEIN, 324, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_MELANCHOLY, 325, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_METHOD, 326, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_MUTE, 328, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_NOSEGRAB, 329, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_NUCLEAR, 327, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_ROASTBEEF, 330, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_ROCKET, 331, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_SEATBELTAIR, 332, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_SKUNK, 333, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_SLOBAIR, 334, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_SPAGHETTI, 335, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_STALEFISH, 336, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_STALEMASKY, 337, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_STIFFY, 338, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_SWISSCHEESE, 339, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_TAILGRAB, 340, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_TW_EXPERIMENT, 341, kAnimCategory_Tweak, kSequence_HoldsEvent1),
+    RIDER_SEQUENCE(kAID_R_CRUISE2FINISH, 126, kAnimCategory_Finish, kSequence_Fades),
+    RIDER_SEQUENCE(kAID_Finish0To, 268, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish0Hold, 269, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish1To, 270, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish1Hold, 271, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish2To, 272, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish2Hold, 273, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish3To, 274, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish3Hold, 275, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish4To, 276, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish4Hold, 277, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish5To, 278, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish5Hold, 279, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish6To, 280, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish6Hold, 281, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish7To, 250, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish7Hold, 251, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish8To, 252, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish8Hold, 253, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish9To, 254, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish9Hold, 255, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish10To, 256, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish10Hold, 257, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish11To, 258, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish11Hold, 259, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish12To, 260, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish12Hold, 261, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish13To, 262, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish13Hold, 263, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish14To, 264, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish14Hold, 265, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish15To, 266, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish15Hold, 267, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish16To, 282, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish16Hold, 283, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish17To, 284, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish17Hold, 285, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish18To, 286, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish18Hold, 287, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_Finish19To, 288, kAnimCategory_Finish, 0),
+    RIDER_SEQUENCE(kAID_Finish19Hold, 289, kAnimCategory_Finish, kSequence_Loops),
+    RIDER_SEQUENCE(kAID_EliseFeBeautiful, 369, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFeLoveMe, 370, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFePerfect, 371, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFeBeautifulSway, 372, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFeLoveMeSway, 373, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFePerfectSway, 374, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseBigFinish, 375, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFlcCandy, 376, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFlcHaHaYeah, 377, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFlcImGood, 378, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFldNeverBefore, 379, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFldOooh, 380, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseFldThrownAway, 381, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseSgApplause, 382, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseSgLuvThisGame, 383, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_EliseSgPodium, 384, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeDomo, 385, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeSaveApplause, 387, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeWinning, 389, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeDomoSway, 386, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeSaveApplauseSway, 388, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFeWinningSway, 390, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroBigFinish, 391, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFlcBestEquip, 392, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFlcNoFlash, 393, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFlcTech, 394, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFldHowCould, 395, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFldMisJudged, 396, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroFldStupidEquip, 397, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroSgEyesClosed, 398, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroSgThankYou, 399, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_HiroSgUKnowBest, 400, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeFete, 401, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeGagner, 402, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeMeilleur, 403, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeFeteSway, 404, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeGagnerSway, 405, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFeMeilleurSway, 406, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPBigFinish, 407, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFlcImbatable, 408, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFlcMonpublic, 409, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFlcUnecoursep, 410, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFldIncroyable, 411, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFldPeupas, 412, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPFldReve, 413, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPSgAutograph, 414, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPSgBonneChance, 415, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JPSgGagnant, 416, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFeGlammapus, 417, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFeWunderbar, 418, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFeYaahHaHa, 419, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFeSway, 420, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenBigFinish, 421, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFlcVictoryIsMine, 422, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFlcDriving, 423, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFlcIAmTheMaster, 424, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFldAauugh, 425, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFldNoNoNo, 426, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenFldNotPossible, 427, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenSgBeGood, 428, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenSgNothing, 429, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_JurgenSgStayBack, 430, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeRyokairyok, 431, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeWakarimash, 432, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeYoshiikkuz, 433, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeRyokairyokSway, 434, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeWakarimashSway, 435, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFeYoshiikkuzSway, 436, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriBigFinish, 437, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFlcLaughOutLoud, 438, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFlcLettingMe, 439, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFlcThatWasGreat, 440, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFldAnotherRace, 441, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFldEmbarassing, 442, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriFldWhatSuppose, 443, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriSgHai, 444, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriSgThanks, 445, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_KaoriSgWhataBeauty, 446, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFeWhatever, 447, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFeWow, 448, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFeYahBlah, 449, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFeSway, 450, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacBigFinish, 451, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFlcThatRocks, 452, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFlcTimeTested, 453, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFlcYahBoy, 454, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFldAauugh, 455, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFldAwCmon, 456, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacFldThisSucks, 457, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacSgGiveItUp, 458, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacSgNumberOne, 459, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacSgShowTime, 460, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeBrilliant, 461, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeCrazy, 462, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeWinner, 463, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeBrilliantSway, 464, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeCrazySway, 465, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFeWinnerSway, 466, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyBigFinish, 467, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFlcCallMeMr, 468, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFlcCheersBoys, 469, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFlcOhYeah, 470, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFldAauugh, 471, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFldBullocks, 472, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobyFldRobbed, 473, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobySgMobyMoby, 474, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobySgMrJones, 475, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MobySgSuperstar, 476, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFeGirlsKickButt, 477, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFePickMe, 478, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFeYouRock, 479, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFeGirlsKickButtSway, 480, kAnimCategory_Scene,
+                   kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFePickMeSway, 481, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFeYouRockSway, 482, kAnimCategory_Scene, kSequence_Loops | kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeBigFinish, 483, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFlcLookWho, 484, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFlcOhYeahBaby, 485, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFlcWooHoo, 486, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFldOhNo, 487, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFldTotallySucks, 488, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeFldWontHappen, 489, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeSgOkClass, 490, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeSgCompetition, 491, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_ZoeSgLetsGetIt, 492, kAnimCategory_Scene, kSequence_HoldsEnd),
+    RIDER_SEQUENCE(kAID_MacLessonFinish2, 493, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MacLessonFinish1, 494, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MacLessonIntro1, 495, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MacLessonFinish3, 496, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MacLessonIntro2, 497, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JPLessonIntro1, 498, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JPLessonIntro2, 499, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JPLessonFinish1, 500, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JPLessonFinish2, 501, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JPLessonFinish3, 502, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JurgenLessonIntro1, 503, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JurgenLessonIntro2, 504, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JurgenLessonFinish1, 505, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JurgenLessonFinish2, 506, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_JurgenLessonFinish3, 507, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MobyLessonIntro1, 508, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MobyLessonIntro2, 509, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MobyLessonFinish1, 510, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MobyLessonFinish2, 511, kAnimCategory_Scene, 0),
+    RIDER_SEQUENCE(kAID_MobyLessonFinish3, 512, kAnimCategory_Scene, 0),
 };
 #endif
 

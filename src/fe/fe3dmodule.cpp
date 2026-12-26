@@ -815,7 +815,7 @@ INCLUDE_ASM("fe/fe3dmodule", func_00168030__11tFE3DModule);
 #ifdef SKIP_ASM
 void tFE3DModule::func_00168030()
 {
-    gpBXAudio->func_001FD340();
+    gpBXAudio->StopCharacterSound();
 }
 #endif
 

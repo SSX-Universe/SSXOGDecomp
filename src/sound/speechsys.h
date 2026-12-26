@@ -41,11 +41,11 @@ public:
     void SPEECH_Deinit(); // deletes the channels and shuts the speech library down
     int SPEECH_IsReady(int index); // whether the channel can take a sample now
     void SPEECH_Update(); // plays what the speech library has for each channel that can take it
-    void SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5); // makes a channel
+    void SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int syncStream); // makes a channel
     void SPEECH_LoadConfig(int index, const char* section); // loads another section into the channel's instance
     int SPEECH_FindBank(tSpeechSample* sample); // offers the sample to each channel until one takes it
-    void SPEECH_SetSync(int index, int value); // sets Unknown190 of the channel's instance
-    void SPEECH_SetPosition(int index, const t4vect* value); // sets Unknown194 of it
+    void SPEECH_SetSync(int index, int value); // whether the channel keeps time with its other stream
+    void SPEECH_SetPosition(int index, const t4vect* value); // where it speaks from, or 0
     void SPEECH_Play(int index); // plays what the speech library has chosen for a channel
     void ClearAndPurge(int index); // the same, and stops the channel
 
@@ -58,7 +58,7 @@ extern cSpeechSys* gpSpeechSys;
 // One speaking channel ("SpeechInstance" is its allocation tag). Size 0x198.
 class cSpeechInstance {
 public:
-    cSpeechInstance(int index, int stream, const char* section, float* volControl, int a5);
+    cSpeechInstance(int index, int stream, const char* section, float* volControl, int syncStream);
     void LoadConfig(int index, const char* section); // reads the channel's section of the speech config
     ~cSpeechInstance();
     int IsReady(); // whether the stream is free, or within half a second of its end
@@ -77,7 +77,7 @@ public:
     /* 0x09C */ int mNumBanks;
     /* 0x0A0 */ cSpeechBank* mBanks[60];
     /* 0x190 */ int mSync; // descriptive name
-    /* 0x194 */ const t4vect* Unknown194; // where samples are played, or 0 (cBXAudio::PlayPositional takes it)
+    /* 0x194 */ const t4vect* mPosition; // where samples are played, or 0 (cBXAudio::PlayPositional takes it); descriptive name
 };
 
 #endif /* SOUND_SPEECHSYS_H */

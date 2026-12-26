@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_BXTREE_H
 #define INTERSECT_BXTREE_H
 
@@ -18,9 +17,9 @@ public:
     // Reads the tree from data; returns the number of bytes read (0 if data is null).
     int Load(unsigned char* data, int treeID);
     // Whether a boarder's collision spheres touch the tree.
-    bool IsRiderTreeCollision(const cBoarderSphereTree* rider, t4Vector& hitPos, t4Vector& hitNorm);
+    bool IsRiderTreeCollision(const cBoarderSphereTree* rider, t4Vector& overlap, t4Vector& ipos);
     bool Is2SidedTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& normal,
-                              t4Vector& hitPos, t4Vector& hitNorm);
+                              t4Vector& overlap, t4Vector& ipos);
     void Draw();
     void drawLeaves(int depth, const t4Vector& center, int level, int node);
 

@@ -1,8 +1,6 @@
-// This game's layout of the course data object (the global at 0x299CC8) and of the records it serves, written
-// from the assembly of world/coursedata and of the world intersection files. It has the include guard of
-// object/objunknown346488.h, which still has SSX Tricky's layout of the class: a file includes one of the two, this
-// one first. The classes keep Tricky's placeholder names where the code is the same; member names that Tricky does
-// not have are descriptive.
+// The course's data (the global gCourseData) and the records it serves. It has the include guard of
+// object/objunknown346488.h, which still has SSX Tricky's layout of the class: a file includes one of the two, this one
+// first. The functions follow Tricky's; member names that Tricky does not have are descriptive.
 #ifndef OBJECT_OBJUNKNOWN346488_H
 #define OBJECT_OBJUNKNOWN346488_H
 
@@ -25,7 +23,8 @@ struct tTexFlipRecord;
 
 // The header of the course (descriptive name): the grid of terrain groups. Only what decompiled code reads.
 struct tWorldHeader {
-    /* 0x00 */ char Unknown00[0xC];
+    /* 0x00 */ float Version; // 9.71
+    /* 0x04 */ char Unknown04[8];
     /* 0x0C */ float OriginX; // the corner of the grid
     /* 0x10 */ float OriginY;
     /* 0x14 */ char Unknown14[0x10];
@@ -37,6 +36,9 @@ struct tWorldHeader {
     /* 0x38 */ int NumTexFlips;
     /* 0x3C */ char Unknown3C[6];
     /* 0x42 */ short NodesWide; // a group is this many nodes on a side
+    /* 0x44 */ short LightmapSize; // what cPS2BezierMan::InitTables builds its tables for
+    /* 0x46 */ short Unknown46;
+    // The models, the groups, the animated materials, the materials and the rails follow (loadCourse).
 };
 
 // A node of a group's grid (Tricky's tPS2INode; this game's layout). Size 0x30.
@@ -69,6 +71,10 @@ struct tGroupHeader {
     /* 0x0C */ t3Vector BBoxMin;
     /* 0x18 */ t3Vector BBoxMax;
     /* 0x24 */ short NumInstances;
+    /* 0x26 */ short NumPatches;
+    /* 0x28 */ short NumLights;
+    /* 0x2A */ short NumSegments;
+    /* 0x2C */ short NumRefs;
 };
 
 // A terrain group as loaded (Tricky's tPS2TGroup; this game's layout). The records are in the group's data.
@@ -79,7 +85,7 @@ struct tPS2TGroup {
     /* 0x0C */ tInstanceRecord* Instances; // 0x110 bytes each
     /* 0x10 */ tPatchRecord* Patches;      // 0x1C0 bytes each
     /* 0x14 */ int Lights;
-    /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each
+    /* 0x18 */ cSplineSegment* Unknown18; // 0x80 bytes each; setupCourseTables leaves it out, and nothing calls its reader
     /* 0x1C */ cSplineSegment* Segments;  // the spline segments, 0x80 bytes each
     /* 0x20 */ int NodesInView;            // a bit for each node
     /* 0x24 */ int InView;
@@ -88,7 +94,7 @@ struct tPS2TGroup {
 // An entry of the course's table of groups. Size 0x8.
 struct tWorldGroupEntry {
     /* 0x0 */ tPS2TGroup* Group; // null while the group is not loaded
-    /* 0x4 */ int Unknown4;
+    /* 0x4 */ int HasGroup; // 0 for a cell without one (descriptive name)
 };
 
 // The scripts of an instance, by kind (descriptive name). Size 0x1C.
@@ -99,7 +105,8 @@ struct tScriptSet {
 // The scripts of a course as this game's code reads them (descriptive name; object/scriptnode.h still has Tricky's
 // tCourseScripts).
 struct tWorldScripts { // in the file the pointers are offsets
-    /* 0x00 */ char Unknown00[8];
+    /* 0x00 */ float Version; // 1.01
+    /* 0x04 */ char Unknown04[4];
     /* 0x08 */ int NumSets;
     /* 0x0C */ union { int SetsOffset; tScriptSet* Sets; };
     /* 0x10 */ int NumTreeLists;
@@ -122,6 +129,29 @@ struct tWorldMaterialEntry {
 struct tWorldTexFlip {
     /* 0x0 */ int Count;
     /* 0x4 */ short Textures[8];
+};
+
+// A mesh of a course model, and the model (this game's cMdrModel file) as far as the world's code reads them
+// (descriptive names).
+struct tCourseModelMesh {
+    /* 0x00 */ t3Vector Min;
+    /* 0x0C */ t3Vector Max;
+    /* 0x18 */ char Unknown18[4];
+    /* 0x1C */ int HasTransform; // whether the mesh has a matrix of its own
+    /* 0x20 */ int Flags;
+};
+struct tCourseModel {
+    /* 0x00 */ int NumMeshes;
+    /* 0x04 */ int Flags; // 1: an instance of it was near a rider (cAIWorld)
+    /* 0x08 */ char Unknown08[4];
+    /* 0x0C */ float AnimLength; // 0 for a model that does not move
+    /* 0x10 */ char Unknown10[0x14];
+    /* 0x24 */ tCourseModelMesh* Meshes[1];
+};
+// An entry of cCourseData::Models.
+struct tCourseModelEntry {
+    /* 0x0 */ tCourseModel* Model;
+    /* 0x4 */ int Unknown4;
 };
 
 // The collision trees of one model (unnamed). Size 0x8.
@@ -150,7 +180,9 @@ struct tPolyModelMeshList {
     /* 0x4 */ int Count;
 };
 
-// A list of up to 0xA2 terrain groups (unnamed). A null entry ends it. Size 0x28C.
+enum { kMaxPatchGroups = 0xA2 }; // descriptive name
+
+// A list of terrain groups (unnamed). A null entry ends it. Size 0x28C.
 class cPatchGroupList {
 public:
     cPatchGroupList();
@@ -159,7 +191,7 @@ public:
     tPS2TGroup* getGroup(int index);
     void addGroup(tPS2TGroup* group); // adds one
 
-    /* 0x000 */ tPS2TGroup* Groups[0xA2];
+    /* 0x000 */ tPS2TGroup* Groups[kMaxPatchGroups];
     /* 0x288 */ int Count;
 };
 
@@ -230,10 +262,10 @@ public:
     /* 0x03C */ cAIFwdDiffCache FwdDiffCache; // descriptive name
     /* 0x050 */ cPatchGroupList GroupsInView;    // the groups in view
     /* 0x2DC */ int Unknown2DC[512];          // -1 when it is built and when the course is purged
-    /* 0xADC */ int UnknownADC;
+    /* 0xADC */ int UnknownADC; // 0 from the start; nothing reads it, nor the table before it
     /* 0xAE0 */ int FirstLightmap; // the texture number of the first image of the course's light map file
     /* 0xAE4 */ int NumGroups;
-    /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes;
+    /* 0xAE8 */ struct tSoundBoxGrid* SoundBoxes; // _Unknown/tu_001650F8.h
 };
 extern cCourseData gCourseData;
 

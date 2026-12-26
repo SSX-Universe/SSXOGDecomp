@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_WORLDINTTYPES_H
 #define INTERSECT_WORLDINTTYPES_H
 
@@ -52,7 +51,7 @@ struct tIntHint {
 struct tPolyModelMesh {
     /* 0x00 */ int NumFaces;
     /* 0x04 */ int NumVertices;
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ int Unknown08; // nothing sets it: in the file this is the padding after the faces
     /* 0x0C */ int (*Face)[3]; // three vertex indices per face
     /* 0x10 */ t4Vector* Vertex;
     /* 0x14 */ t4Vector* Normal;
@@ -107,7 +106,6 @@ public:
         }
         return inside;
     }
-    // The same test as IsInBox, instruction for instruction (nothing in the split asm refers to it).
     // Tests the faces of a mesh (SSX 3 name) and keeps the hit closest to the ideal parameter.
     bool IsMeshInt(const tPolyModelMesh* mesh, bool is2Sided, t4Vector* point, t4Vector* hitNormal, float* param);
 

@@ -13,23 +13,6 @@ void SetDepthMask(cPS2GraphicsMan*, int value, int one);
 }
 class tUVScrollModel;
 class tWorldMaterial;
-// The model of an instance as these two draws read it (descriptive names).
-struct tCourseModelMesh {
-    char Unknown00[0x1C];
-    int HasTransform; // whether it has its own transform
-};
-struct tCourseModel {
-    int NumMeshes;
-    int Flags;
-    char Unknown08[4];
-    float AnimLength; // 0 for a model that does not move
-    char Unknown10[0x14];
-    tCourseModelMesh* Meshes[1];
-};
-struct tCourseModelEntry {
-    tCourseModel* Model;
-    int Unknown04;
-};
 static inline tCourseModelEntry* courseModels(cCourseData* course)
 {
     return *reinterpret_cast<tCourseModelEntry**>(&course->Models);

@@ -7,6 +7,7 @@
 
 INCLUDE_ASM("sound/fileparser", __10FileParserPCci);
 #ifdef SKIP_ASM
+// Loads the file; a missing one reads as empty.
 FileParser::FileParser(const char* Filename, int MemType)
 {
     mStart = 0;
@@ -31,6 +32,7 @@ FileParser::~FileParser()
 
 INCLUDE_ASM("sound/fileparser", GetChar__10FileParser);
 #ifdef SKIP_ASM
+// The next character.
 char FileParser::GetChar()
 {
     return *mCursor++;
@@ -65,6 +67,8 @@ bool FileParser::SkipSpace()
 
 INCLUDE_ASM("sound/fileparser", SkipSectionNames__10FileParser);
 #ifdef SKIP_ASM
+// Skips the names that follow the first: one block of settings can belong to several sections. True if nothing comes
+// after them.
 bool FileParser::SkipSectionNames()
 {
     SkipSpace();
@@ -116,6 +120,7 @@ char* FileParser::FindNextSection()
 
 INCLUDE_ASM("sound/fileparser", FindSection__10FileParserPCc);
 #ifdef SKIP_ASM
+// Moves past the "[name]" of the section, from here on.
 bool FileParser::FindSection(const char* Section)
 {
     char* section;
@@ -130,6 +135,7 @@ bool FileParser::FindSection(const char* Section)
 
 INCLUDE_ASM("sound/fileparser", FindPartialSection__10FileParserPCc);
 #ifdef SKIP_ASM
+// The same for a section whose name holds the given one, or is held by it.
 bool FileParser::FindPartialSection(const char* name)
 {
     char* section;
@@ -144,6 +150,7 @@ bool FileParser::FindPartialSection(const char* name)
 
 INCLUDE_ASM("sound/fileparser", GetString__10FileParser);
 #ifdef SKIP_ASM
+// Reads a text in quotes into mKey.
 char* FileParser::GetString()
 {
     int i = 0;
@@ -175,6 +182,7 @@ char* FileParser::GetName()
 
 INCLUDE_ASM("sound/fileparser", GetFloat__10FileParser);
 #ifdef SKIP_ASM
+// Reads a number.
 float FileParser::GetFloat()
 {
     float value;
@@ -187,6 +195,7 @@ float FileParser::GetFloat()
 
 INCLUDE_ASM("sound/fileparser", GetInt__10FileParser);
 #ifdef SKIP_ASM
+// Reads a whole number.
 int FileParser::GetInt()
 {
     int value;
@@ -199,6 +208,7 @@ int FileParser::GetInt()
 
 INCLUDE_ASM("sound/fileparser", ExpectToken__10FileParserPCc);
 #ifdef SKIP_ASM
+// Skips the given text; not 0 if something else is there.
 int FileParser::ExpectToken(const char* Token)
 {
     int i;
@@ -228,6 +238,7 @@ bool FileParser::IsEOF()
 
 INCLUDE_ASM("sound/fileparser", AssignString__10FileParserPCcPc);
 #ifdef SKIP_ASM
+// If the word just read is ID, reads = and a text into Dest. True if it did.
 bool FileParser::AssignString(const char* ID, char* Dest)
 {
     if (stricmp_(mKey, ID) != 0) {
@@ -247,6 +258,7 @@ bool FileParser::AssignString(const char* ID, char* Dest)
 
 INCLUDE_ASM("sound/fileparser", AssignFloat__10FileParserPCcPf);
 #ifdef SKIP_ASM
+// The same as AssignString for a number.
 bool FileParser::AssignFloat(const char* key, float* out)
 {
     if (stricmp_(mKey, key) != 0) {
@@ -262,6 +274,7 @@ bool FileParser::AssignFloat(const char* key, float* out)
 
 INCLUDE_ASM("sound/fileparser", AssignInt__10FileParserPCcPi);
 #ifdef SKIP_ASM
+// The same as AssignString for a whole number.
 bool FileParser::AssignInt(const char* ID, int* Dest)
 {
     if (stricmp_(mKey, ID) != 0) {

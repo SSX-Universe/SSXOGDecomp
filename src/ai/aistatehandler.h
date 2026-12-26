@@ -33,7 +33,16 @@ public:
     void startInBlocks(cAI& ai);
     void skipToInBlocks(cAI& ai);
 
-    /* 0x4 */ int State;     // the step of the sequence
+    // The scenes before a race, in order: the places of their scripts in a row of gRaceCameraScripts (the scripts' names).
+    enum {
+        kPreRace_RaceLoaded = 0,
+        kPreRace_PreLoad = 1,
+        kPreRace_PreRace = 2,
+        kPreRace_LoadBlocks = 3,
+        kPreRace_PreBlocks = 4,
+        kPreRace_InBlocks = 5
+    };
+    /* 0x4 */ int State;     // the scene that runs
     /* 0x8 */ int ScriptSet; // which of the table's sets of camera animations
 };
 
@@ -60,13 +69,13 @@ public:
 
 // The step the end of a race is at (descriptive names; cEndRaceHandler::OnUpdate goes through them).
 enum tEndRaceStep {
-    kEndRaceStep0 = 0,
-    kEndRaceStep1 = 1,
-    kEndRaceStep2 = 2,
-    kEndRaceStep3 = 3,
-    kEndRaceStep4 = 4,
-    kEndRaceStep5 = 5,
-    kEndRaceStep6 = 6
+    kEndRace_Results = 0, // waits for the player; the replay starts by itself
+    kEndRace_LoadScene = 1,
+    kEndRace_Scene = 2, // the winner's or the loser's
+    kEndRace_AfterScene = 3, // waits for the player, with the riders in their other models
+    kEndRace_LoadReplay = 4,
+    kEndRace_LoadRestart = 5,
+    kEndRace_GoOn = 6
 };
 
 class cEndRaceHandler : public cAIStateHandler {
@@ -83,7 +92,9 @@ public:
     void goOn(cAI& ai);
 
     /* 0x4 */ tEndRaceStep Step; // the step of the sequence; descriptive name
-    /* 0x8 */ int FirstScene;          // how the race ended; descriptive name
+    // The scene after the race (descriptive names, after the camera scripts EndRacePos, EndRaceNeg and EndRaceBF).
+    enum { kEndScene_None = 0, kEndScene_Positive = 1, kEndScene_Negative = 2, kEndScene_BigFinish = 3 };
+    /* 0x8 */ int FirstScene; // descriptive name
 };
 
 // The lesson handlers and the replay one are defined in other files.

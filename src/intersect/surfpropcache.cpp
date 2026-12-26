@@ -391,6 +391,7 @@ void cSurfPropCache::init()
 
 INCLUDE_ASM("intersect/surfpropcache", purge__14cSurfPropCache);
 #ifdef SKIP_ASM
+// Nothing to free.
 void cSurfPropCache::purge()
 {
 }

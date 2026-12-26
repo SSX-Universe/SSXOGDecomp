@@ -101,6 +101,14 @@ enum tInstanceFlags {
     INST_START_FLAGS = 0xFFFF0000, // the high half
 };
 
+// Descriptive names: what an instance is tested against when something may hit it (instanceIntersect). Any other number
+// means that nothing can.
+enum tCollisionMethod {
+    kCollision_Mesh = 1, // its polygons
+    kCollision_Box = 2, // the boxes of its model's meshes
+    kCollision_SphereTree = 3
+};
+
 // A world instance, as far as the controller nodes use it (the SSX 3 decomp's tInstanceRecord). Checked here:
 // m_iFlags at 0xE8 and m_pActiveNode at 0x100 (Tricky has the node at 0xE4). Everything else is Tricky's
 // layout up to 0xE4 and unknown after the flags.
@@ -122,16 +130,17 @@ struct tInstanceRecord {
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
     /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags; // tInstanceFlags
-    // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
-    /* 0xEC */ struct tInstanceScripts* Scripts; // descriptive name
-    union {
-        /* 0xF0 */ int m_iMaterialBlock; // the block's number until the course is resolved
-        /* 0xF0 */ tMaterialBlockRecord* m_MaterialBlock;
-    };
+    // 0xF4 to 0xF7 are SSX Tricky's members, not checked in this game.
+    /* 0xEC */ float Mass; // 0 for one that can't move; checked, and so is Elasticity (cBoarder::doObjectCollision)
+    /* 0xF0 */ short CollisionMethod; // tCollisionMethod
+    /* 0xF2 */ short PolyMeshIndex; // the index of its collision meshes, for kCollision_Mesh
     /* 0xF4 */ short CollisionIndex; // the index of its collision trees (cCourseData::getSphereTreeInfo)
     // The instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
     /* 0xF6 */ short CollisionSound;
-    /* 0xF8 */ char UnknownF8[8];
+    /* 0xF8 */ float Elasticity; // how much of the speed a hit gives back; descriptive name
+    // Bit fields: retail tests the surface with nor.
+    /* 0xFC */ int ScriptSet : 16; // the index of its scripts in the course's (getWScriptHeaderId), or negative
+    /* 0xFE */ int SurfaceType : 16; // an eSurfaceType when riders can ride on it, or -1
     /* 0x100 */ cControllerNode* m_pActiveNode; // the node driving the instance
 
     // Descriptive name: where the transform puts the origin.

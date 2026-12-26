@@ -29,6 +29,7 @@ int SPCH_AddEventDB(void* events, int index);
 
 INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
 #ifdef SKIP_ASM
+// A print for the speech library that prints nothing.
 void speechPrintNothing(char* format, ...)
 {
 }
@@ -36,6 +37,7 @@ void speechPrintNothing(char* format, ...)
 
 INCLUDE_ASM("sound/speechsys", speechPrint__FPce);
 #ifdef SKIP_ASM
+// A print for the speech library.
 void speechPrint(char* format, ...)
 {
     if (format) {
@@ -77,6 +79,7 @@ void* speechAlloc(long size, const char* name)
 
 INCLUDE_ASM("sound/speechsys", speechFree__FPv);
 #ifdef SKIP_ASM
+// A free function for the speech library.
 void speechFree(void* block)
 {
     if (block) {
@@ -87,15 +90,16 @@ void speechFree(void* block)
 
 INCLUDE_ASM("sound/speechsys", __11cSpeechBankPCcT1);
 #ifdef SKIP_ASM
+// Loads a bank's header and gives it to the speech library.
 cSpeechBank::cSpeechBank(const char* path, const char* name)
 {
-    SoundSys->Unknown_2(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
+    SoundSys->SndAssert(libc__strlen(name) < 0x40, "strlen(Name) < SNDMAXPATHLEN",
                           "source/sound/newsound/speechsys.cpp", 35);
     sprintf(mName, "%s%s", path, name);
     char file[0x100];
     sprintf(file, "%s.hdr", mName);
     mHeader = REAL__loadfileadr_(file, 0);
-    SoundSys->Unknown_2(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
+    SoundSys->SndAssert(mHeader != 0, "mHeader != 0", "source/sound/newsound/speechsys.cpp", 42);
     mBank = SPCH_AddBank(mHeader);
 }
 #endif
@@ -119,14 +123,16 @@ int cSpeechBank::IsBank(int bank)
 
 INCLUDE_ASM("sound/speechsys", __15cSpeechInstanceiiPCcPfi);
 #ifdef SKIP_ASM
-cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, float* volControl, int a5)
+// A channel on the given stream, with what a section of speech.inf lists. With another stream to keep time with (-1
+// for none), its samples can be made to start on that stream's ends (SetSync).
+cSpeechInstance::cSpeechInstance(int index, int stream, const char* section, float* volControl, int syncStream)
 {
     mStream = stream;
-    mSyncStream = a5;
+    mSyncStream = syncStream;
     mNumEventData = 0;
     mNumBanks = 0;
     mSync = 0;
-    Unknown194 = 0;
+    mPosition = 0;
     Unknown008[0] = 0;
     gpSpeechSys->STREAM_Create(mStream, volControl, 0, 0x20000);
     LoadConfig(index, section);
@@ -157,17 +163,17 @@ void cSpeechInstance::LoadConfig(int index, const char* section)
                 mNumEventData++;
             }
             if (stricmp_("BANK", key) == 0) {
-                SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
+                SoundSys->SndAssert(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
                                       "source/sound/newsound/speechsys.cpp", 109);
                 file.AssignString("BANK", value);
                 AddBank(value);
             }
             if (stricmp_("BANKPATH", key) == 0) {
-                SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
+                SoundSys->SndAssert(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS",
                                       "source/sound/newsound/speechsys.cpp", 119);
                 file.AssignString("BANKPATH", value);
                 sprintf(path, "%s%s*.hdr", mBasePath, value);
-                SoundSys->Unknown_2(0, "0", "source/sound/newsound/speechsys.cpp", 145);
+                SoundSys->SndAssert(0, "0", "source/sound/newsound/speechsys.cpp", 145);
             }
         }
     }
@@ -213,6 +219,7 @@ int cSpeechInstance::IsReady()
 
 INCLUDE_ASM("sound/speechsys", Update__15cSpeechInstancei);
 #ifdef SKIP_ASM
+// Plays the next event of the channel once it can take one.
 void cSpeechInstance::Update(int value)
 {
     if (IsReady()) {
@@ -223,9 +230,10 @@ void cSpeechInstance::Update(int value)
 
 INCLUDE_ASM("sound/speechsys", AddBank__15cSpeechInstancePCc);
 #ifdef SKIP_ASM
+// Loads one more bank.
 void cSpeechInstance::AddBank(const char* name)
 {
-    SoundSys->Unknown_2(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS", "source/sound/newsound/speechsys.cpp", 225);
+    SoundSys->SndAssert(mNumBanks < 60, "mNumBanks < MAXSPCHBANKS", "source/sound/newsound/speechsys.cpp", 225);
     mBanks[mNumBanks] = new ("SpeechBank", 0) cSpeechBank(mBasePath, name);
     mNumBanks++;
 }
@@ -233,6 +241,10 @@ void cSpeechInstance::AddBank(const char* name)
 
 INCLUDE_ASM("sound/speechsys", FindBank__15cSpeechInstanceP13tSpeechSample);
 #ifdef SKIP_ASM
+// Plays a sample if its bank is one of the channel's; 0 if it isn't. With SetSync the sample is held back until 30 ms
+// before the end of what the other stream plays, or of the next one when that is too near. The times are read before
+// the test for a missing other stream, so without one the stream system is asked for stream -1, the word in front of
+// its array.
 int cSpeechInstance::FindBank(tSpeechSample* sample)
 {
     for (int i = 0; i < mNumBanks; i++) {
@@ -246,7 +258,7 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
             int difference = abs(time - otherTime);
             if (gpSpeechSys->STREAM_Requests(mStream) && mSync && mSyncStream != -1) {
                 if (!gpSpeechSys->STREAM_Playing(mStream)) {
-                    return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+                    return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, mPosition);
                 } else {
                     if (otherTime > 300) {
                         if (difference >= 40) {
@@ -261,7 +273,7 @@ int cSpeechInstance::FindBank(tSpeechSample* sample)
                                 handle, 0, 0, 0);
                             return handle;
                         }
-                        return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+                        return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, mPosition);
                     } else {
                         otherTime -= 30;
                         otherTime += length;
@@ -284,7 +296,7 @@ handle,
                                            handle, 0, 0, 0);
                 return handle;
             }
-            return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, Unknown194);
+            return gpSpeechSys->PlayPositional(mStream, name, sample->mOffset, mPosition);
         }
     }
     return 0;
@@ -377,11 +389,11 @@ void cSpeechSys::SPEECH_Update()
 
 INCLUDE_ASM("sound/speechsys", SPEECH_CreateChannel__10cSpeechSysiiPCcPfi);
 #ifdef SKIP_ASM
-void cSpeechSys::SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int a5)
+void cSpeechSys::SPEECH_CreateChannel(int index, int stream, const char* section, float* volControl, int syncStream)
 {
-    SoundSys->Unknown_2(!mSpeechInstance[index], "!mSpeechInstance[Channel]", "source/sound/newsound/speechsys.cpp",
+    SoundSys->SndAssert(!mSpeechInstance[index], "!mSpeechInstance[Channel]", "source/sound/newsound/speechsys.cpp",
                           448);
-    mSpeechInstance[index] = new ("SpeechInstance", 0) cSpeechInstance(index, stream, section, volControl, a5);
+    mSpeechInstance[index] = new ("SpeechInstance", 0) cSpeechInstance(index, stream, section, volControl, syncStream);
 }
 #endif
 
@@ -427,7 +439,7 @@ INCLUDE_ASM("sound/speechsys", SPEECH_SetPosition__10cSpeechSysiPC6t4vect);
 void cSpeechSys::SPEECH_SetPosition(int index, const t4vect* value)
 {
     if (mSpeechInstance[index]) {
-        mSpeechInstance[index]->Unknown194 = value;
+        mSpeechInstance[index]->mPosition = value;
     }
 }
 #endif
@@ -442,6 +454,7 @@ void cSpeechSys::SPEECH_Play(int index)
 
 INCLUDE_ASM("sound/speechsys", ClearAndPurge__10cSpeechSysi);
 #ifdef SKIP_ASM
+// Lets the speech library choose and drop what is queued, then stops the stream.
 void cSpeechSys::ClearAndPurge(int index)
 {
     if (mSpeechInstance[index]) {

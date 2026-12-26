@@ -10,10 +10,7 @@
 #include "string.h"
 #include "render/graphicsman.h"
 
-extern const float D_002BD400[18]; // the masses of a boarder's collision spheres
-
-// This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
-// application to a cPS2GraphicsMan. Only what this file calls is declared.
+extern const float kBoarderSphereMasses[18]; // the masses of a boarder's collision spheres
 
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float epsilon);
 bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
@@ -67,6 +64,7 @@ void cBoarderSphereTree::init(float size)
 
 INCLUDE_ASM("intersect/riderspheretree", setBones__18cBoarderSphereTreeP8t4Matrix);
 #ifdef SKIP_ASM
+// Sets the rider's bones, whose places Update reads.
 void cBoarderSphereTree::setBones(t4Matrix* bones)
 {
     Bones = bones;
@@ -150,6 +148,7 @@ void cBoarderSphereTree::Update()
 
 INCLUDE_ASM("intersect/riderspheretree", ApplyOffset__18cBoarderSphereTreeRC8t4Vector);
 #ifdef SKIP_ASM
+// Moves all the spheres by an offset.
 void cBoarderSphereTree::ApplyOffset(const t4Vector& offset)
 {
     boundCen += offset;
@@ -180,14 +179,14 @@ void getMassProperties(const cBoarderSphereTree* spheres, float& mass, t4Vector&
     center = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
     MEM_fill(inertia, 0, 9 * sizeof(float));
     for (int i = 0; i < spheres->Count; i++) {
-        mass += D_002BD400[i];
-        center += spheres->Spheres[i].Center * D_002BD400[i];
+        mass += kBoarderSphereMasses[i];
+        center += spheres->Spheres[i].Center * kBoarderSphereMasses[i];
     }
     center /= mass;
     for (int i = 0; i < spheres->Count; i++) {
         t3Vector at;
         t4Vector offset = spheres->Spheres[i].Center - center;
-        float weight = D_002BD400[i];
+        float weight = kBoarderSphereMasses[i];
         at = asVector3(offset);
         inertia[0] += weight * (at.Vector.Y * at.Vector.Y + at.Vector.Z * at.Vector.Z);
         inertia[4] += weight * (at.Vector.Z * at.Vector.Z + at.Vector.X * at.Vector.X);
@@ -204,7 +203,7 @@ void getMassProperties(const cBoarderSphereTree* spheres, float& mass, t4Vector&
 
 #ifdef SKIP_ASM
 // The masses of a boarder's collision spheres.
-extern const float D_002BD400[18] = {
+extern const float kBoarderSphereMasses[18] = {
     4.0f, 2.0f, 2.0f, 2.0f, 2.0f, 2.0f, 2.0f, 2.0f, 4.0f, 4.0f, 2.0f, 2.0f, 2.0f, 2.0f, 3.0f, 3.0f, 3.0f,
     3.0f,
 };
@@ -212,6 +211,7 @@ extern const float D_002BD400[18] = {
 
 INCLUDE_ASM("intersect/riderspheretree", GetBoundBox__C18cBoarderSphereTreeR9tBoundBox);
 #ifdef SKIP_ASM
+// The box around all the spheres, active or not, and the centre of the bounding sphere.
 void cBoarderSphereTree::GetBoundBox(tBoundBox& box) const
 {
     box.MaxPoint = boundCen;

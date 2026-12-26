@@ -64,7 +64,8 @@ static inline t3Vector projectedOnto(const t3vect& v, const t3vect& onto)
            static_cast<const t3Vector&>(onto);
 }
 // Turns the shot to what the camera looks at.
-void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
+void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int restart, float* sinceLanding, int leansFully,
+                       int isChase)
 {
     t3Vector target(0.0f, 0.0f, 0.0f);
     t3Vector position = shot->Position;
@@ -96,13 +97,13 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
 
         if (targets[Values->Target].Boarder) {
             int motion = targets[Values->Target].Boarder->MotionState;
-            if (motion == 1 && targets[Values->Target].Boarder->AirPredictor.getAirTimeLeft() < 1.0f / 30.0f) {
+            if (motion == MS_Air && targets[Values->Target].Boarder->AirPredictor.getAirTimeLeft() < 1.0f / 30.0f) {
                 t3Vector velocity(toThree(getLandVelocity(targets[Values->Target].Boarder->AirPredictor)));
                 t3Vector normal(toThree(!getLandNormal(targets[Values->Target].Boarder->AirPredictor)));
                 if (dot(-velocity, normal) > 1000.0f) {
-                    *arg3 = 0.0f;
+                    *sinceLanding = 0.0f;
                 }
-            } else if (arg5 == 1 && motion == 2 && *arg3 < 1.0f / 12.0f) {
+            } else if (isChase == 1 && motion == MS_Ground && *sinceLanding < 1.0f / 12.0f) {
                 t3Vector velocity(toThree(getLandVelocity(targets[Values->Target].Boarder->AirPredictor)));
                 t3Vector normal(toThree(!getLandNormal(targets[Values->Target].Boarder->AirPredictor)));
                 float amount = dot(-velocity, normal);
@@ -135,8 +136,8 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
         cBoarder* rider = targets[Values->Target].Boarder;
         if (rider) {
             int motion = rider->MotionState;
-            if ((Values->LeansWithRider == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
-                motion != 6) {
+            if ((Values->LeansWithRider == 1 || leansFully == 1) && motion != MS_Air && motion != MS_Railslide && motion != MS_Wipeout &&
+                motion != MS_WipeoutRecover) {
                 t3Vector up = toThree(rider->GroundNormal);
                 t3vect direction = !(target - position);
                 t3vect tipped = !(up - projectedOnto(up, direction));
@@ -158,7 +159,7 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
                 if (lean < -1.0f) {
                     lean = -1.0f;
                 }
-                float divisor = arg4 ? 1.0f : Values->LeanDivisor;
+                float divisor = leansFully ? 1.0f : Values->LeanDivisor;
                 shot->Roll = angle / divisor;
             }
         }
@@ -193,12 +194,13 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
 
 INCLUDE_ASM("camera/camlook", setAngles__8tCamLookffff);
 #ifdef SKIP_ASM
-void tCamLook::setAngles(float x, float y, float z, float value)
+// Sets the angles that are added to the direction of the target, and the field of view.
+void tCamLook::setAngles(float yaw, float pitch, float roll, float fieldOfView)
 {
-    Values->Yaw = x;
-    Values->Pitch = y;
-    Values->Roll = z;
-    Values->FieldOfView = value;
+    Values->Yaw = yaw;
+    Values->Pitch = pitch;
+    Values->Roll = roll;
+    Values->FieldOfView = fieldOfView;
 }
 #endif
 

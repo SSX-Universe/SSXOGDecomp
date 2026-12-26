@@ -169,6 +169,9 @@ bool cWorldIntersectType::IsPatchInt(const tPatchRecord* patch, t4Vector& point,
 
 INCLUDE_ASM("intersect/worldinttypes", IsMeshInt__19cWorldIntersectTypePC14tPolyModelMeshbP8t4VectorT3Pf);
 #ifdef SKIP_ASM
+// Tests every face of a mesh for the hit whose param is closest to the ideal one; when that is negative, the first
+// hit ends the search. Retail compares each hit with the one before it, not with the best so far, so with three or
+// more hits it can keep the wrong one.
 bool cWorldIntersectType::IsMeshInt(const tPolyModelMesh* mesh, bool is2Sided, t4Vector* point, t4Vector* hitNormal,
                                     float* param)
 {
@@ -207,8 +210,7 @@ bool cWorldIntersectType::IsMeshInt(const tPolyModelMesh* mesh, bool is2Sided, t
 
 INCLUDE_ASM("intersect/worldinttypes", GetFwdDiff__11cCourseDataPC12tPatchRecordPP10tAIFwdDiff);
 #ifdef SKIP_ASM
-// This file's copy of an inline function of the course data's class (a wrapper that ends in a call is not inlined):
-// Tricky's func_0025C750, which is a function of its _Unknown/tu_00257DC0.
+// This file's copy of an inline function of the course data's class (a wrapper that ends in a call is not inlined).
 void cCourseData::GetFwdDiff(const tPatchRecord* patch, tAIFwdDiff** diff)
 {
     FwdDiffCache.GetFwdDiff(patch, diff);

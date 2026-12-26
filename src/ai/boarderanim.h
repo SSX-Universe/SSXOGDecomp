@@ -56,15 +56,15 @@ public:
     }
 
 // Descriptive names, in the order of the players' members.
-SEQUENCE_START(cStartAnim0);       // id 0
-SEQUENCE_START(cStartCruise);      // id 0x34
-SEQUENCE_START(cStartFromFrame);   // id 1: keeps the current frame
-SEQUENCE_START(cStartRandomOf3);   // id 0x6D
-SEQUENCE_START(cStartRandom3By2);  // ids 0x3A and 0x3B
-SEQUENCE_START(cStartRandom2By3);  // ids 0x3C to 0x3E
-SEQUENCE_START(cStartRandomOf5);   // id 0x44
-SEQUENCE_START(cStartByBoard);     // id 0x95
-SEQUENCE_START(cStartPlain);       // every other id
+SEQUENCE_START(cStartGateStart);       // kAID_G_GATESTART
+SEQUENCE_START(cStartCruise);      // kAID_RL_BASECYCLEFAST
+SEQUENCE_START(cStartFromFrame);   // kAID_GateLaunch: keeps the current frame
+SEQUENCE_START(cStartRandomOf3);   // kAID_L_ATOMIC
+SEQUENCE_START(cStartRandom3By2);  // kAID_R_PUSHTS and kAID_R_ELBOWHS
+SEQUENCE_START(cStartRandom2By3);  // kAID_R_BOBBLESM to kAID_R_BOBBLEL
+SEQUENCE_START(cStartRandomOf5);   // kAID_Cheer
+SEQUENCE_START(cStartByBoard);     // kAID_RS_FAKIE
+SEQUENCE_START(cStartPlain);       // every other one
 SEQUENCE_START(cStartHair);        // the hair player's
 
 // Named after SSX Tricky's update functions where this one mixes by the same thing.
@@ -82,19 +82,19 @@ SEQUENCE_UPDATE(cUpdateTurn);       // of the usual boards
 SEQUENCE_UPDATE(cUpdateTurnBoard2); // of board kind 2
 SEQUENCE_UPDATE(cUpdateNoneBoard2);
 
-SEQUENCE_EXPIRE(cExpireInto37);
-SEQUENCE_EXPIRE(cExpireInto10);
-SEQUENCE_EXPIRE(cExpireInto05);
-SEQUENCE_EXPIRE(cExpireInto02);
+SEQUENCE_EXPIRE(cExpireIntoFakieCruise);
+SEQUENCE_EXPIRE(cExpireIntoGateBreathe);
+SEQUENCE_EXPIRE(cExpireIntoGateReady);
+SEQUENCE_EXPIRE(cExpireIntoGate2Base);
 SEQUENCE_EXPIRE(cExpireIntoCruiseReset); // clears the lean, brake and crouch
-SEQUENCE_EXPIRE(cExpireInto50);
+SEQUENCE_EXPIRE(cExpireIntoJump2Go);
 SEQUENCE_EXPIRE(cExpireIntoSpinCycle);
 SEQUENCE_EXPIRE(cExpireIntoAir);
 SEQUENCE_EXPIRE(cExpireUber);
 SEQUENCE_EXPIRE(cExpireFade);
 SEQUENCE_EXPIRE(cExpireIntoCruiseByBoard);
-SEQUENCE_EXPIRE(cExpireInto7C);
-SEQUENCE_EXPIRE(cExpireInto7B);
+SEQUENCE_EXPIRE(cExpireIntoCrunchCycle);
+SEQUENCE_EXPIRE(cExpireIntoFallingCycle);
 SEQUENCE_EXPIRE(cExpireNop); // SSX Tricky's onExpireNOP
 
 // A player of animation sequences: the list of what plays, and what a sequence started by id is given.
@@ -126,10 +126,10 @@ public:
     int getClipCode(); // the player's clip code for the current id and the board
     float getClipProgress();
     int isAtClipStart();
-    int isCurrentAnimTweak();
+    int isGrabReached();
     int isClipFinished(); // whether the clip has ended
-    int isCurrentAnimEventSet(int mark);
-    int isCurrentAnimEventJustSet(int mark);
+    int isCurrentAnimEventSet(int point); // a tClipPoint
+    int isCurrentAnimEventJustSet(int point);
     void stopAll();
     void changeHeadingOffset(float value); // passed on to the list
     void clearHoldFrame(int value);
@@ -203,7 +203,7 @@ public:
 class cRiderAnim : public cAnimPlayer {
 public:
     cRiderAnim();
-    int play(int id, int offset, int start); // returns the id that now plays, 0x1A6 for none
+    int play(int id, int offset, int start); // returns the id that now plays, kAID_None for none; start is a tClipPoint
     virtual void setHandlers(cBoarderSequence* sequence);
     virtual void reset();
     void playRailDismount();
@@ -225,7 +225,7 @@ public:
     cSequenceUpdate* getUpdateAirAdjust();
     cSequenceUpdate* getUpdateAirCycle();
 
-    /* 0x3D8 */ cStartAnim0 StartAnim0;
+    /* 0x3D8 */ cStartGateStart StartGateStart;
     /* 0x3DC */ cStartCruise StartCruise;
     /* 0x3E0 */ cStartFromFrame StartFromFrame;
     /* 0x3E4 */ cStartRandomOf3 StartRandomOf3;
@@ -244,19 +244,19 @@ public:
     /* 0x418 */ cUpdateRail UpdateRail;
     /* 0x41C */ cUpdateNone UpdateNone;
     /* 0x420 */ cUpdateTakeoff UpdateTakeoff;
-    /* 0x424 */ cExpireInto37 ExpireInto37;
-    /* 0x428 */ cExpireInto10 ExpireInto10;
-    /* 0x42C */ cExpireInto05 ExpireInto05;
-    /* 0x430 */ cExpireInto02 ExpireInto02;
+    /* 0x424 */ cExpireIntoFakieCruise ExpireIntoFakieCruise;
+    /* 0x428 */ cExpireIntoGateBreathe ExpireIntoGateBreathe;
+    /* 0x42C */ cExpireIntoGateReady ExpireIntoGateReady;
+    /* 0x430 */ cExpireIntoGate2Base ExpireIntoGate2Base;
     /* 0x434 */ cExpireIntoCruiseReset ExpireIntoCruiseReset;
-    /* 0x438 */ cExpireInto50 ExpireInto50;
+    /* 0x438 */ cExpireIntoJump2Go ExpireIntoJump2Go;
     /* 0x43C */ cExpireIntoSpinCycle ExpireIntoSpinCycle;
     /* 0x440 */ cExpireIntoAir ExpireIntoAir;
     /* 0x444 */ cExpireUber ExpireUber;
     /* 0x448 */ cExpireFade ExpireFade;
     /* 0x44C */ cExpireIntoCruiseByBoard ExpireIntoCruiseByBoard;
-    /* 0x450 */ cExpireInto7C ExpireInto7C;
-    /* 0x454 */ cExpireInto7B ExpireInto7B;
+    /* 0x450 */ cExpireIntoCrunchCycle ExpireIntoCrunchCycle;
+    /* 0x454 */ cExpireIntoFallingCycle ExpireIntoFallingCycle;
     /* 0x458 */ cExpireNop ExpireNop;
 };
 
@@ -282,7 +282,7 @@ public:
 // The hair's player.
 class cHairAnim : public cAnimPlayer {
 public:
-    cHairAnim(int character);
+    cHairAnim(int head);
     virtual void setHandlers(cBoarderSequence* sequence);
 
     // Each of these starts one of the hair's sequences.
