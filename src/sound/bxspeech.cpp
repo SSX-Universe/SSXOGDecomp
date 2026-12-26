@@ -1907,8 +1907,6 @@ int getAnnouncerLanguageId()
 
 INCLUDE_ASM("sound/bxspeech", SayResultsScreen__8cBXAudio);
 #ifdef SKIP_ASM
-// 86.3%: checked against the assembly; the behaviour is the same; the saved registers and the code of the kind test
-// in the inner loop
 // Descriptive name. An inline: retail forms the object's address and then the part's.
 static inline tRaceRoster& getCourse(cGameData& data)
 {
@@ -1949,19 +1947,18 @@ void cBXAudio::SayResultsScreen()
             int flags;
             int otherFlags;
             SetRankingBits(&surfaceFlags, surface, surface);
-            int place = func_00154078(&gGameData);
-            SetRoundBits(&flags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
-            place = func_00154078(&gGameData);
-            SetRoundResultBits(&otherFlags, place, getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundBits(&flags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundResultBits(&otherFlags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
             if (flags & 0x78) {
                 addRankingResultEvent(&surfaceFlags, &language);
                 SPEECH_Play(0);
+                tSpeechUnknown27E9A8* news = gNews;
                 int count = gNumNews;
                 for (int i = 0; i < count; i++) {
                     int found = 0;
                     for (int j = 0; j < i; j++) {
-                        unsigned int kind = (gNews + i)->Unknown04;
-                        unsigned int other = gNews[j].Unknown04;
+                        unsigned int kind = (news + i)->Unknown04;
+                        unsigned int other = news[j].Unknown04;
                         if (kind == other) {
                             found = 1;
                         }
@@ -1971,14 +1968,14 @@ void cBXAudio::SayResultsScreen()
                     }
                     if (!found) {
                         int event;
-                        switch (gNews[i].Unknown04) {
+                        switch (news[i].Unknown04) {
                         case 0:
                         case 1:
                         case 2:
                             event = 8;
                             addUnlockedEvent(&event, &language);
                             int trackFlags;
-                            SetTrackBits(&trackFlags, gNews[i].Unknown08);
+                            SetTrackBits(&trackFlags, news[i].Unknown08);
                             addUnlockedTrackEvent(&trackFlags, &language);
                             break;
                         case 3:
