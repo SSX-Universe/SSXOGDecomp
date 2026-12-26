@@ -3934,7 +3934,6 @@ cUnlockedOverlay::cUnlockedOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cUnlockedOverlayi);
 #ifdef SKIP_ASM
-// 95.5%: registers in the loop over the news; the values below share the layout of the other results screens
 // Lays out the unlocked screen: a column for each player who unlocked something, listing how many of each kind.
 void cUnlockedOverlay::onShow(int arg)
 {
@@ -3959,12 +3958,13 @@ void cUnlockedOverlay::onShow(int arg)
     ASSERT(numNews >= 0);
     int used[4];
     for (int i = 0; i < 4; i++) {
-        used[i] = 0;
         Names[i] = 0;
         Details[i] = 0;
-        for (int j = 0; j < kNumNewsTypes; j++) {
-    ASSERT(numNews >= 0);
-            counts[i][j] = 0;
+        used[i] = 0;
+        int* row = counts[i]; // cleared from its last element down
+        row += kNumNewsTypes - 1;
+        for (int j = kNumNewsTypes - 1; j >= 0; j--) {
+            *row-- = 0;
         }
     }
     int i;
@@ -4024,6 +4024,7 @@ void cUnlockedOverlay::onShow(int arg)
     }
 #undef LIST
 
+    ASSERT(columns);
     if (columns > 1) {
         TwoColumns = 1;
         setColumnX(0, 60.0f);
@@ -4035,8 +4036,8 @@ void cUnlockedOverlay::onShow(int arg)
     setColumnWidth(0, 280.0f);
     setColumnWidth(1, 280.0f);
     setColumnAlign(1, kResultsAlignLeft);
-    gResultsColumnUsesMenuFont[1] = kTrue;
     gResultsColumnUsesMenuFont[0] = kTrue;
+    gResultsColumnUsesMenuFont[1] = kTrue;
 }
 #endif
 
