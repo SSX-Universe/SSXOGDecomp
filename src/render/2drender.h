@@ -33,7 +33,7 @@ public:
     void scaleAlpha(float alpha) { Colour.A *= alpha; }
     void setColour(float alpha, tRGB colour) { setColourValues(alpha, colour.R, colour.G, colour.B); }
     void overlaySetColour(const tARGB& colour); // ui/overlayman's copy of the same forwarder
-    void replaySetColour(const struct tUnknownColour& colour); // ui/replayoverlay's copy
+    void replaySetColour(const struct tARGB& colour); // ui/replayoverlay's copy
     // Copies of the two above and of setColour that other files hold; nothing calls them.
     void menuSetColourValues(float a, float r, float g, float b); // util/menu's
     void menuSetColourRgb(float r, float g, float b); // util/menu's

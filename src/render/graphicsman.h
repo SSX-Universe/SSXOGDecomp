@@ -1,4 +1,5 @@
-// This game's graphics manager: descriptive names; its functions are those of SSX Tricky's cGraphicsMan. SSX Tricky reaches its graphics manager through the application
+// This game's graphics manager: descriptive names; its functions are those of SSX Tricky's cGraphicsMan. SSX Tricky
+// reaches its graphics manager through the application
 // (gpApplication->Unknown724) and calls virtuals of cGraphicsMan; here the manager is an object of its own with plain
 // member functions, most of which pass the call on to a second object, the draw state.
 // The one declaration of the class for util/menu, object/railmannode, the animated-object nodes
@@ -36,6 +37,8 @@ public:
     void appManSetPixelTest(int value, int value2, float f);
     void appManSetBlendMode(int value);
     void appManSetViewportWindow(float x, float y, float w, float h);
+    void replaySetViewportPerspective(float fov, float zNear, float zFar); // ui/replayoverlay's copies, these two
+    void replaySetViewportWindow(float x, float y, float w, float h);
     void DrawFrame();
     // ai/boarderrender's copies of inline forwarders (the other files call these).
     void RestoreFrameLock();
@@ -67,7 +70,8 @@ public:
     void graphicsRenderLineStrip(int numVertices, const tBxVertex* vertices, int unknown);
     // Tricky's AddLockedFrameTexture; returns the texture's id.
     int AddLockedFrameTexture(int width, int height, int one);
-    int ClipBoxToView(const t4Vector& min, const t4Vector& max); // 1 when the box is out of view; Tricky's func_001E1B10
+    // 1 when the box is out of view; Tricky's func_001E1B10
+    int ClipBoxToView(const t4Vector& min, const t4Vector& max);
     // Draws a circle around the point, facing the view.
     void DrawSphere(const t4Vector& center, float radius, const tARGB& colour, int detail);
     // Draws a world model.

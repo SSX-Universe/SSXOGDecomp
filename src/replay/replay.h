@@ -41,9 +41,46 @@ enum tReplayState {
     kReplayEnd = 13,
 };
 
+// Descriptive names, after the names that the replay's panel shows for the cameras (getReplayCameraMode).
+enum tReplayCameraMode {
+    kReplayCamera_Reverse = 1,
+    kReplayCamera_Near = 2,
+    kReplayCamera_Eyeball = 3,
+    kReplayCamera_Medium = 4,
+    kReplayCamera_Far = 5,
+    kReplayCamera_Overhead = 6,
+    kReplayCamera_TV = 7,
+    kReplayCamera_Manual = 8, // moved with the right stick
+    kReplayCamera_Artist = 10
+};
+
+// Descriptive names: the steps of a save, each a function of cReplay.
+enum tReplayWriteState {
+    kReplayWrite_HeaderStart = 0,
+    kReplayWrite_Header = 1,
+    kReplayWrite_CamerasStart = 2,
+    kReplayWrite_Cameras = 3,
+    kReplayWrite_FramesStart = 4,
+    kReplayWrite_Frames = 5,
+    kReplayWrite_HighlightsStart = 6,
+    kReplayWrite_Highlights = 7,
+    kReplayWrite_InputStart = 8,
+    kReplayWrite_Input = 9,
+    kReplayWrite_SnapShotsStart = 10,
+    kReplayWrite_SnapShots = 11,
+    kReplayWrite_PadStart = 12,
+    kReplayWrite_Pad = 13,
+    kReplayWrite_LastStep = 14,
+    kReplayWrite_Done = 15
+};
+
+// Descriptive names. A block of a saved replay is 16KB, of which the first 8 bytes are its header.
+enum { kReplayWriteBlock = 0x4000, kReplayWriteData = 0x3FF8, kReplayVersion = 0x12300003 };
+enum { kMaxHighlights = 16, kMaxCameraCuts = 0x80, kReplayBlockData = 0x3FC, kBlockCommands = 200 };
+
 class cBoarder;
 
-// The thing the replay follows through the frames, set with setPlaylist (unnamed; no name evidence).
+// The highlights that a replay shows one after another, set with setPlaylist.
 class cHighlightPlaylist {
 public:
     cHighlightPlaylist() { clear(); }
@@ -57,20 +94,22 @@ public:
     int seekNext(unsigned int tick); // moves to the first slot after the tick, or returns 0
     int seekPrev(unsigned int tick); // moves to the last slot before the tick, or returns 0
     void setCurrent(int index); // makes a slot the current one
-    // Descriptive name: the number of slots. Written in place, cReplayControlOverlay::func_001AB908 is 99.7%.
+    // Descriptive name: the number of slots. Written in place, cReplayControlOverlay::updateOverlay is 99.7%.
     int count() const { return Count; }
+    void gameClear();   // main/game's copy of clear
+    void replayClear(); // ui/replayoverlay's
 
     /* 0x00 */ int Count;
     /* 0x04 */ int Current;
     /* 0x08 */ cHighlight* Slots[16];
 };
-// The camera settings from a tick on, one entry of a cCameraTrack (unnamed; no name evidence).
-struct tUnknown194D18Entry {
+// The camera settings from a tick on, one entry of a cCameraTrack (descriptive name).
+struct tCameraCut {
     // The values getReplayCamera gives and setReplayCamera takes.
-    /* 0x00 */ float Unknown00;
-    /* 0x04 */ float Unknown04;
-    /* 0x08 */ float Unknown08;
-    /* 0x0C */ float Unknown0C;
+    /* 0x00 */ float Yaw;
+    /* 0x04 */ float Pitch;
+    /* 0x08 */ float Distance;
+    /* 0x0C */ float FieldOfView;
     /* 0x10 */ int Rider;
     /* 0x14 */ int Mode; // the camera (getReplayCameraMode)
     /* 0x18 */ unsigned int Tick;
@@ -97,8 +136,8 @@ public:
 
     /* 0x000 */ int Count;
     /* 0x004 */ int Current;
-    /* 0x008 */ tUnknown194D18Entry Default; // used while D_0032CA4C is clear
-    /* 0x024 */ tUnknown194D18Entry Entries[0x80];
+    /* 0x008 */ tCameraCut Default; // used while cGameData::AdvancedReplay is clear
+    /* 0x024 */ tCameraCut Entries[0x80];
 };
 // A running count and byte sum of the data written to a saved replay (SSX 3's tWriteCheckSum).
 struct tWriteCheckSum {
@@ -120,7 +159,7 @@ struct tNumObj {
 };
 // What a saved replay starts with (SSX 3's tReplayManSaveHeader, older layout). Size 0x58.
 struct tReplayManSaveHeader {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int CheckSum; // of all that writeReplaySetup wrote, with 0 here
     /* 0x04 */ int SaveSize;
     /* 0x08 */ int Version;
     /* 0x0C */ int NumSaveFrames;
@@ -139,7 +178,7 @@ public:
     void clear(); // zeroes it
 
     /* 0x00 */ int TimerTick;
-    /* 0x04 */ unsigned int Length; // the replay's Unknown30
+    /* 0x04 */ unsigned int Length; // the replay's EndRecordTick
     /* 0x008 */ unsigned int FrameTicks[128]; // the tick each frame starts at
     /* 0x208 */ int SlotCount;
     /* 0x20C */ cHighlight* Slots[16];
@@ -213,7 +252,7 @@ public:
     void endHighlight();
     cReplayFrame* saveFrame(int unknown, int ticks, int arg); // three arguments in this game
     void startReplay(int unused, cHighlightPlaylist* list);
-    void func_00198A88();
+    void holdForPlayback(); // descriptive name; as the replay's overlay opens
     // Adds the block to the running count and checksum of what is saved, and makes it the next to write.
     // Restores the objects saved in a bucket from the frame (SSX 3's restoreBucket takes its arguments the other
     // way round).
@@ -314,14 +353,14 @@ public:
     /* 0x5D70 */ char* WriteTmp; // the temporary write buffer (SSX 3 name)
     /* 0x5D74 */ char* WriteSrc; // the data being saved (SSX 3 name)
     /* 0x5D78 */ int WriteSrcSize;
-    /* 0x5D7C */ int WriteState;
+    /* 0x5D7C */ int WriteState; // a tReplayWriteState
     // Without Tricky's checksum; checked where the save functions use them.
     /* 0x5D80 */ int WriteSize; // bytes in the write block so far (SSX 3 name)
     /* 0x5D84 */ int WriteIndex;
     /* 0x5D88 */ int WriteIndexMax;
     /* 0x5D8C */ int WriteSaveSize;
     /* 0x5D90 */ int WriteRemaining;
-    /* 0x5D94 */ int Unknown5D94;
+    /* 0x5D94 */ int WritePadSize; // zeroes that fill the block after the last data
     /* 0x5D98 */ cReplayFrame* WriteFrame; // the next frame to save (SSX 3 name)
     /* 0x5D9C */ char* WriteBlockData; // the frame block to save next (SSX 3 name)
     /* 0x5DA0 */ struct tReplayCmdBlock* WriteCmdBlock; // the commands to save next

@@ -173,16 +173,16 @@ void renderGame(cGame* game)
     }
 
     if (!game->DynamicLOD) {
-        game->Unknown6C = 1.0f;
+        game->RiderLODScale = 1.0f;
     } else {
-        float value = game->Unknown6C * ((game->FrameRate - 30.0f) * (1.0f / 180.0f) + 1.0f);
-        game->Unknown6C = value;
+        float value = game->RiderLODScale * ((game->FrameRate - 30.0f) * (1.0f / 180.0f) + 1.0f);
+        game->RiderLODScale = value;
         if (value < 0.4f) {
             value = 0.4f;
         } else if (value > 4.0f) {
             value = 4.0f;
         }
-        game->Unknown6C = value;
+        game->RiderLODScale = value;
     }
 
     float range = 30000.0f;
@@ -205,8 +205,8 @@ void renderGame(cGame* game)
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         gGraphicsMan.SetViewportWindow(game->Views[i].Window);
-        lessonManSetViewportPerspective(&gGraphicsMan, game->Views[game->CurrentView].View.Unknown50,
-                      game->Views[game->CurrentView].View.Unknown54, range);
+        lessonManSetViewportPerspective(&gGraphicsMan, game->Views[game->CurrentView].View.HalfFieldOfView,
+                      game->Views[game->CurrentView].View.NearPlane, range);
         *gGraphicsMan.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
         gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
         lessonManApplyView(&gGraphicsMan);
@@ -219,7 +219,7 @@ void renderGame(cGame* game)
         gGraphicsMan.SetDrawLayer(2);
         gApplication.BezierMan->DrawPatches();
         gGraphicsMan.SetDrawLayer(layer);
-        float amount = game->Views[game->CurrentView].View.Unknown58;
+        float amount = game->Views[game->CurrentView].View.LastPicture;
         if (fade < amount) {
             fade = amount;
         }

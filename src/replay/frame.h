@@ -7,6 +7,15 @@
 #include "common.h"
 #include "bx/bxobjnode.h"
 
+// Descriptive names: what the parts of a saved replay start with.
+enum tReplayMark {
+    kReplayMark_Blocks = 0x11111111,
+    kReplayMark_Cache = 0x11111112, // a player's commands
+    kReplayMark_Frame = 0x11111113,
+    kReplayMark_Recorder = 0x11111114,
+    kReplayMark_Highlight = 0x11111115
+};
+
 // One recorded replay frame, a node of the replay's doubly linked list (SSX 3's cReplayFrame, which is a
 // cReplayFramePtr with its list links after the block; Tricky's cBxReplayFrame has no vtable, so they start
 // at 0x10).
@@ -38,36 +47,35 @@ public:
 
 // A frame as the replay saves it: this header, then the blocks. Size 0x1C (this game's; SSX 3's tReplayFrameSave).
 struct tReplayFrameSave {
-    /* 0x00 */ int Marker; // 0x11111113
+    /* 0x00 */ int Marker; // kReplayMark_Frame
     /* 0x04 */ unsigned int Tick; // the frame starts at
-    /* 0x08 */ int HoldCount; // the frame's Unknown30
+    /* 0x08 */ int HoldCount; // the frame's
     /* 0x0C */ tReplayBlocksSave Data;
 };
 
-// What a player's record is saved as, before its slots (unnamed; Tricky's layout, not checked here).
-struct tUnknown193118Save {
-    /* 0x00 */ int Marker; // 0x11111114
+// What a player's record is saved as, before its highlights (descriptive name).
+struct tHighlightRecorderSave {
+    /* 0x00 */ int Marker; // kReplayMark_Recorder
     /* 0x04 */ int Count;
     /* 0x08 */ unsigned int Ticks[3]; // of each slot's frame
 };
 
-// A slot as the replay saves it (unnamed; 0x18 bytes in this game).
-struct tUnknown193A78Save {
-    /* 0x00 */ int Marker; // 0x11111115
+// A highlight as the replay saves it (0x18 bytes in this game; descriptive name).
+struct tHighlightSave {
+    /* 0x00 */ int Marker; // kReplayMark_Highlight
     /* 0x04 */ unsigned int Tick; // of the slot's frame, -1 for none
-    /* 0x08 */ int Unknown04;
-    /* 0x0C */ float Unknown08;
+    /* 0x08 */ int Duration;
+    /* 0x0C */ float Score;
     /* 0x10 */ int Index; // of the frame in the replay's list
     /* 0x14 */ int Player;
 };
 
-// A slot of the replay's per-player tables at 0x3DC8 (unnamed): it keeps a frame, a position in a run of
-// frames and two floats, and sits in a free list while unused (owner -1).
+// A highlight: a part of the replay that a player marked or that his tricks earned. It has a frame of its own to start
+// from. It sits in a free list while unused (player -1).
 class cHighlight {
 public:
     cHighlight() {}
     ~cHighlight();
-    void func_0019A6C0();
     void setDuration(int frames);
     void save(char** data);
     bool load(char** data);
@@ -77,20 +85,19 @@ public:
     int getSaveSize();
     void reset() // descriptive name; inline in this game
     {
-        Unknown10 = -1;
-        Unknown04 = 0;
-        Unknown08 = 0.0f;
+        Player = -1;
+        Duration = 0;
+        Score = 0.0f;
         Frame = 0;
         NextFree = 0;
     }
 
-    // This game's layout (0x14 bytes; the names are this game's offsets). Tricky's type and second float are
-    // not here.
+    // This game's layout (0x14 bytes). SSX Tricky's type and second float are not here.
     /* 0x00 */ cReplayFrame* Frame; // descriptive name
-    /* 0x04 */ int Unknown04; // how many ticks the snapshot runs
-    /* 0x08 */ float Unknown08;
+    /* 0x04 */ int Duration; // in ticks
+    /* 0x08 */ float Score; // of its tricks: the best three are kept
     /* 0x0C */ cHighlight* NextFree; // the next free slot
-    /* 0x10 */ int Unknown10; // the owning player
+    /* 0x10 */ int Player; // the owning player
 };
 
 // What the replay keeps for each of up to four players (unnamed; the replay holds them at 0x3920): the frame

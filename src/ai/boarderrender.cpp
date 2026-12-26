@@ -2295,7 +2295,7 @@ void cBoarderRender::updateLOD()
     float cosine;
     fSinCos(gGraphicsMan.ViewportStack[gGraphicsMan.mViewportStackIdx].Fov, &sine, &cosine);
     distance *= sine / cosine;
-    float size = distance * 0.05f / gApplication.getGame()->Unknown6C;
+    float size = distance * 0.05f / gApplication.getGame()->RiderLODScale;
     if (size < 26.020023f) {
         ModelLOD = 0;
         SecondLOD = 0;
@@ -2348,9 +2348,9 @@ void cBoarderHandler::renderEffects()
         // &game->Views[game->CurrentView], added up in retail's order.
         tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) +
                                                        reinterpret_cast<unsigned int>(game) + 0x90);
-        if (view->View.Unknown58 < AnimLean.X) {
+        if (view->View.LastPicture < AnimLean.X) {
             ASSERT(view);
-            view->View.Unknown58 = AnimLean.X;
+            view->View.LastPicture = AnimLean.X;
         }
     }
     tBoarderRenderRecord& board = HandStreamer;

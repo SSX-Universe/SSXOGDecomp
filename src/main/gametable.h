@@ -323,7 +323,7 @@ struct tRaceRoster {
     /* 0x280 */ int AIRandomSeed; // SSX Tricky's name
     // The heat in the low half, the course's place in the circuit in the high one (SSX Tricky's name)
     /* 0x284 */ int HeatAndCourse;
-    /* 0x288 */ char Unknown288[4];
+    /* 0x288 */ int CheckSum; // of all this, with 0 here, in a saved replay
     /* 0x28C */ int Difficulty; // a tDifficulty (SSX Tricky's name)
 };
 

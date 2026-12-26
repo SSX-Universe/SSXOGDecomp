@@ -1,6 +1,6 @@
 // The two overlays of the unit `ui/replayoverlay`. Names from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp);
 // sizes, offsets and virtual functions are this game's, read from the constructors (0x1E14C0, 0x1E52A8) and the
-// vtables (D_002B7D20; D_002B7BD8 and D_002B7C48). Only the members decompiled code uses are declared.
+// vtables. Only the members decompiled code uses are declared.
 #ifndef UI_REPLAYOVERLAY_H
 #define UI_REPLAYOVERLAY_H
 
@@ -12,6 +12,16 @@ enum tReplayMenuLine {
     REPLAY_MENU_SAVE = 0,
     REPLAY_MENU_EXIT = 1,
     REPLAY_MENU_CONTINUE = 2,
+};
+
+// Descriptive names: what the replay's memory card screens are doing.
+enum tReplayScreenState {
+    kReplayScreen_Save = 0,
+    kReplayScreen_Watch = 1, // the replay plays, under its controls
+    kReplayScreen_Menu = 2,
+    kReplayScreen_Resume = 3, // leaves the menu, and goes on to Watch
+    kReplayScreen_AskQuit = 4,
+    kReplayScreen_Leave = 5
 };
 
 class cFont;
@@ -49,8 +59,8 @@ public:
     /* 0x0F8 */ float FullTop; // descriptive name
     /* 0x0FC */ float PanelLeft; // the panel's left, right and width; descriptive name
     /* 0x100 */ float PanelRight; // descriptive name
-    /* 0x104 */ float Unknown104;
-    /* 0x108 */ float Unknown108;
+    /* 0x104 */ float PanelWidth;
+    /* 0x108 */ float Unknown108; // nothing uses it
     /* 0x10C */ float PanelCentre; // its middle; descriptive name
     /* 0x110 */ int TitleWidth; // descriptive name
     /* 0x114 */ int TitleHeight; // descriptive name
@@ -105,7 +115,7 @@ public:
     void updateQuitMessage();
     void drawReplayMenu();
 
-    /* 0x180 */ int State;
+    /* 0x180 */ int State; // a tReplayScreenState
     /* 0x184 */ int SelectedLine; // the answer chosen; descriptive name
     /* 0x188 */ int NextOverlay; // descriptive name
     /* 0x18C */ cBoarder* Port; // the rider whose view is kept while the overlay shows

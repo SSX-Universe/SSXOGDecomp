@@ -69,9 +69,9 @@ class cRenderView {
 public:
     /* 0x00 */ t4Vector Position;
     /* 0x10 */ t4Matrix Matrix;
-    /* 0x50 */ float Unknown50;
-    /* 0x54 */ float Unknown54;
-    /* 0x58 */ float Unknown58;
+    /* 0x50 */ float HalfFieldOfView; // in radians
+    /* 0x54 */ float NearPlane;
+    /* 0x58 */ float LastPicture; // how much of the last picture stays, from the camera's shot
 };
 
 // The view's matrix as an assignment of a view copies it: in eights.
@@ -94,9 +94,9 @@ struct tGameView {
         Boarder = v.Boarder;
         View.Position = v.View.Position;
         View.Matrix = v.View.Matrix;
-        View.Unknown50 = v.View.Unknown50;
-        View.Unknown54 = v.View.Unknown54;
-        View.Unknown58 = v.View.Unknown58;
+        View.HalfFieldOfView = v.View.HalfFieldOfView;
+        View.NearPlane = v.View.NearPlane;
+        View.LastPicture = v.View.LastPicture;
     }
     tGameView& operator=(const tGameView& v)
     {
@@ -105,9 +105,9 @@ struct tGameView {
         Boarder = v.Boarder;
         View.Position = v.View.Position;
         *reinterpret_cast<tViewMatrix*>(&View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&v.View.Matrix);
-        View.Unknown50 = v.View.Unknown50;
-        View.Unknown54 = v.View.Unknown54;
-        View.Unknown58 = v.View.Unknown58;
+        View.HalfFieldOfView = v.View.HalfFieldOfView;
+        View.NearPlane = v.View.NearPlane;
+        View.LastPicture = v.View.LastPicture;
         return *this;
     }
 };
@@ -162,7 +162,7 @@ public:
     void showLeaderFirst(); // gives the leading rider the first view
     void run(); // runs the race
     void updateGame(); // one frame
-    void restart(); // restarts the race (SSX Tricky's func_00180A10)
+    void restart(); // restarts the race
     bool isPaused(); // true while the nodes must not update (the menu system is active, ...)
     void inputCheckExact();
     cBoarder* getRider(int index);
@@ -201,7 +201,7 @@ public:
     /* 0x60 */ int LastDrawTick;
     /* 0x64 */ float FrameRate;
     /* 0x68 */ bool DynamicLOD; // descriptive name, from the debug menu's caption (this game only)
-    /* 0x6C */ float Unknown6C; // this game only; 1.0 when a race starts
+    /* 0x6C */ float RiderLODScale; // descriptive name: with DynamicLOD on, less while the frame rate is low
     /* 0x70 */ bool IsSnowing; // whether snow falls (the debug menu)
     /* 0x74 */ float SnowDensity;
     /* 0x78 */ char Unknown78[4];

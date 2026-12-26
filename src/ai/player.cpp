@@ -638,7 +638,7 @@ void cPlayer::setTrickScore(float value)
     if (Snapshots) {
         cHighlight* slot = Snapshots->HeldFrame;
         if (slot) {
-            slot->Unknown08 = value;
+            slot->Score = value;
         }
     }
 }

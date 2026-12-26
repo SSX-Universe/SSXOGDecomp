@@ -111,9 +111,9 @@ public:
     void purgeBlock(); // frees the blocks
     void takeFrom(cBxReplayFrame* from); // takes over another frame's blocks
     // replay/replay's copies of three inline functions (they end in a call, so they are not inlined).
-    void func_0019A6B8();
-    void func_0019A6C0();
-    void func_0019A6E8();
+    void beginRead();
+    void beginWrite();
+    void dropBlocks();
     // Descriptive names; the four are inline in retail (write and read repeat them).
     // The room left in a block from the cursor on.
     static int blockRoom(tReplayFrameBlock* block, char* cursor) { return 0x3FC - (cursor - block->Data); }

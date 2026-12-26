@@ -28,6 +28,8 @@
 #include "util/debugmenu.h"
 #include "string.h"
 #include "util/menu.h"
+#include "input/input.h"
+#include "render/2drender.h"
 
 // The running game (SSX Tricky's _Unknown/tu_0017E0F8), written from this game's code.
 
@@ -42,32 +44,16 @@ extern "C" {
 extern "C" void restartView(cBxCamera* camera);
 }
 
-// What the function at 0x188F68's neighbours read of a rider (the class in ai/boarder.h has not this game's layout).
-struct tUnknownRider {
-    /* 0x0000 */ char Unknown0000[0x9C];
-    /* 0x009C */ int Unknown9C; // the place
-    /* 0x00A0 */ char Unknown00A0[0x2A8];
-    /* 0x0348 */ int Unknown0348;
-    /* 0x034C */ char Unknown034C[0x44];
-    /* 0x0390 */ int Unknown390; // the id
-    /* 0x0394 */ char Unknown0394[0x7FDC];
-    /* 0x8370 */ struct tScore {
-        char Unknown000[0xD0];
-        int Unknown0D0; // the score
-    } Unknown8370;
-
-    tScore& getScore() { return Unknown8370; } // descriptive name
-};
 // The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
-class cUnknownCameraBase {
+class cGameCamera {
 public:
     char Unknown000[0xF9C];
-    virtual ~cUnknownCameraBase();
+    virtual ~cGameCamera();
 };
-class cUnknownCamControlBase {
+class cGameCamControl {
 public:
     char Unknown0[0x8];
-    virtual ~cUnknownCamControlBase();
+    virtual ~cGameCamControl();
 };
 
 class cFlexPanelMan { // object/objnodes
@@ -84,29 +70,16 @@ void holdPicture();
 extern tRaceRoster gRoster;
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
-extern int D_002C4E40[1];
-extern float D_0028AD40[];
+extern int kMergeBuckets[1];
 
-// A player, as far as this file reads it.
-struct tUnknownAI {
-    char Unknown00[0x24];
-    int Unknown24; // the race's state (SSX Tricky's CurrentAIState)
-};
-struct tUnknownPlayerPad {
-    char Unknown0[4];
-    int Unknown04; // whether the pad is plugged in
-};
-struct tUnknownPlayer {
-    cBoarder* Boarder;
-    char Unknown4[0x89C];
-    tUnknownPlayerPad** Unknown8A0;
-};
-struct tUnknownRiderView {
-    char Unknown00[0x24];
-    int Unknown24; // which view follows him
+// A player, as far as this file reads him: ai/player.h still has SSX Tricky's layout.
+struct tGamePlayer {
+    /* 0x000 */ cBoarder* Boarder;
+    /* 0x004 */ char Unknown004[0x89C];
+    /* 0x8A0 */ cInput* Input;
 };
 // The audio object, as far as its virtual table goes (the pointer is at 0x32000).
-class cUnknownAudioBase {
+class cGameAudio {
 public:
     char Unknown0[0x32000];
     virtual void unknownSlot1();
@@ -153,7 +126,7 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 {
     cBoarder* rider = ai->Boarders[0];
     if (view < ai->NumberOfPlayersAllocated) {
-        tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(ai->Players[view]);
+        tGamePlayer* player = reinterpret_cast<tGamePlayer*>(ai->Players[view]);
         rider = player ? player->Boarder : 0;
     } else if (view < ai->NumberOfRidersAllocated) {
         rider = ai->Boarders[ai->NumberOfRidersAllocated - view - 1];
@@ -164,17 +137,17 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
 extern "C" {
 // Deleting destructors in units that are not split.
 void purge__14cSurfPropCache(cSurfPropCache* object);
-void func_0021C648(cCourseConf* object);
+void purgeCourseConfigs(cCourseConf* object);
 void freeCourse(void* object);
 void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
 }
 // The classes of the objects the game deletes, as far as their destructors go.
-class cUnknownWorldBase {
+class cGameNode {
 public:
     char Unknown0[0x8];
-    virtual ~cUnknownWorldBase();
+    virtual ~cGameNode();
 };
-class cUnknownAIBase {
+class cGameAI {
 public:
     char Unknown0[0x8];
     virtual void unknownSlot0();
@@ -194,43 +167,35 @@ public:
 };
 
 // Three more empty classes of the file whose deleting destructors are at its tail (unnamed).
-class cUnknown18A190 {
+class cGameReplayBlocks {
 public:
-    ~cUnknown18A190();
+    ~cGameReplayBlocks();
 };
-class cUnknown18A100 {
+class cGameHighlight {
 public:
-    ~cUnknown18A100();
+    ~cGameHighlight();
     /* 0x00 */ char Unknown00[0x14];
 };
-class cUnknown18A120 {
+class cGameReplayFrame {
 public:
-    ~cUnknown18A120();
-    /* 0x00 */ cUnknown18A190 Unknown00;
+    ~cGameReplayFrame();
+    /* 0x00 */ cGameReplayBlocks Blocks;
     /* 0x01 */ char Unknown01[0x3B];
 };
 // The object those two classes' arrays are in (unnamed).
-class cUnknown18A028 {
+class cGameReplay {
 public:
-    ~cUnknown18A028();
+    ~cGameReplay();
     /* 0x0000 */ char Unknown0000[0x3968];
-    /* 0x3968 */ cUnknown18A100 Unknown3968[64];
+    /* 0x3968 */ cGameHighlight HighlightPool[64];
     /* 0x3E68 */ char Unknown3E68[0x100];
-    /* 0x3F68 */ cUnknown18A120 Unknown3F68[128];
-};
-// Two counts and a buffer (unnamed).
-class cUnknown18A0E0 {
-public:
-    void func_0018A0E0();
-    /* 0x00 */ int Unknown00;
-    /* 0x04 */ int Unknown04;
-    /* 0x08 */ char Unknown08[0x40];
+    /* 0x3F68 */ cGameReplayFrame Frames[128];
 };
 
 // What Init makes (SSX Tricky's Init). These classes are in other units: as far as this file makes them.
 static const int kZeroFill = 0x80000000; // descriptive name
-extern const tBlockPoolDesc D_002B37C0[12];
-extern const tBlockPoolDesc D_002B3820[4];
+extern const tBlockPoolDesc kMemPoolSizes[12];
+extern const tBlockPoolDesc kBlockManSizes[4];
 
 // The nodes this file makes with their constructors in line.
 class cModelsObjNode : public cBxObjNode { // the models
@@ -272,10 +237,10 @@ inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 }
 
 // The two settings objects, as far as their sizes go (main/game.h has SSX Tricky's).
-struct tUnknownNewSnowCache {
+struct tNewSnowCache {
     char Unknown0[0x6C0];
 };
-struct tUnknownNewWorldConf {
+struct tNewWorldConf {
     char Unknown0[0x554];
 };
 
@@ -283,31 +248,31 @@ struct tUnknownNewWorldConf {
 char* getSharedShot(char* camera);
 
 // The list cHighlightPlaylist is, as this file makes it.
-struct tUnknownNewList {
-    cUnknown18A0E0 List;
-    tUnknownNewList() { List.func_0018A0E0(); }
+struct tNewPlaylist {
+    char List[sizeof(cHighlightPlaylist)];
+    tNewPlaylist() { reinterpret_cast<cHighlightPlaylist*>(List)->gameClear(); }
 };
 
 // The replay, with its constructor in line here (the layout is replay.h's cReplay).
-struct tUnknownNewReplay {
+struct tNewReplay {
     struct tFrame {
         char Block[0x30]; // a cBxReplayFrame
-        int Unknown30;
+        int HoldCount;
         char Unknown34[8];
         tFrame()
         {
             reinterpret_cast<cBxReplayFrame*>(Block)->clear();
-            Unknown30 = 0;
+            HoldCount = 0;
         }
     };
 
     char Unknown0000[0x50];
-    cCameraTrack Unknown50[4];
-    tUnknownNewList Unknown38E0;
+    cCameraTrack CameraTracks[4];
+    tNewPlaylist AutoPlaylist;
     char Unknown3928[0x40];
-    cHighlight Unknown3968[64];
+    cHighlight HighlightPool[64];
     char Unknown3E68[0x100];
-    tFrame Unknown3F68[128];
+    tFrame Frames[128];
     char Unknown5D68[0x40];
 };
 #endif
@@ -337,30 +302,30 @@ void cGame::Init()
     LeaderView = 0;
     AIPaused = 0;
     DynamicLOD = false;
-    Unknown6C = 1.0f;
+    RiderLODScale = 1.0f;
     FrameRate = -1.0f;
     seedAIRandom(gGameData.getRoster()->AIRandomSeed);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
-    reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, D_002B37C0);
-    reinterpret_cast<cBlockMan*>(&gBlockMan)->init(4, D_002B3820);
+    reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, kMemPoolSizes);
+    reinterpret_cast<cBlockMan*>(&gBlockMan)->init(4, kBlockManSizes);
     gBucketMan.init(kNumBuckets);
     gBucketMan.setsortflag(3);
     AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
     AI = new ("AI", kZeroFill) cAI(kBucket_AI);
     PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
     if (gRoster.Mode != kGameModeLesson) {
-        tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
+        tNewReplay* replay = new ("ReplayMan", kZeroFill) tNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
         Replay->init();
     } else {
         Replay = 0;
     }
-    SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tUnknownNewSnowCache);
+    SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tNewSnowCache);
     SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
     CourseIndex = gApplication.findCourse(gRoster.Track);
-    WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tUnknownNewWorldConf);
+    WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tNewWorldConf);
     initCourseConfigs(WorldConf);
     CourseConf = WorldConf->getConfig(bracket(0, gGameData.getTrack(), 10));
     ClearColour = tRGB(CourseConf->ScreenColour[0] / 255.0f, CourseConf->ScreenColour[1] / 255.0f,
@@ -442,8 +407,8 @@ cGame::~cGame()
     if (Replay) {
         Replay->purge();
     }
-    delete reinterpret_cast<cUnknown18A028*>(Replay);
-    delete reinterpret_cast<cUnknownWorldBase*>(OverlayMan);
+    delete reinterpret_cast<cGameReplay*>(Replay);
+    delete reinterpret_cast<cGameNode*>(OverlayMan);
     gMenuSystem.Font = 0;
     TitleFont->purge();
     delete TitleFont;
@@ -453,20 +418,20 @@ cGame::~cGame()
     tRGB black(0.0f, 0.0f, 0.0f);
     setClearColour(&gPS2GraphicsMan, black);
     shutdownWorld(AIWorld);
-    delete reinterpret_cast<cUnknownWorldBase*>(AIWorld);
-    delete reinterpret_cast<cUnknownWorldBase*>(PreAI);
-    reinterpret_cast<cUnknownAIBase*>(AI)->purge();
-    delete reinterpret_cast<cUnknownWorldBase*>(AI);
+    delete reinterpret_cast<cGameNode*>(AIWorld);
+    delete reinterpret_cast<cGameNode*>(PreAI);
+    reinterpret_cast<cGameAI*>(AI)->purge();
+    delete reinterpret_cast<cGameNode*>(AI);
     deleteViews();
     purge__14cSurfPropCache(SnowCache);
     delete SnowCache;
     CourseConf = 0;
-    func_0021C648(reinterpret_cast<cCourseConf*>(WorldConf));
+    purgeCourseConfigs(reinterpret_cast<cCourseConf*>(WorldConf));
     delete WorldConf;
     WorldConf = 0;
-    delete reinterpret_cast<cUnknownWorldBase*>(PostAI);
-    delete reinterpret_cast<cUnknownWorldBase*>(LessonMan);
-    delete reinterpret_cast<cUnknownWorldBase*>(ParticleMan);
+    delete reinterpret_cast<cGameNode*>(PostAI);
+    delete reinterpret_cast<cGameNode*>(LessonMan);
+    delete reinterpret_cast<cGameNode*>(ParticleMan);
     ParticleMan = 0;
     gBucketMan.purge();
     purge__9cBlockMan(&gMemPool);
@@ -483,6 +448,7 @@ cGame::~cGame()
 
 INCLUDE_ASM("main/game", isPaused__5cGame);
 #ifdef SKIP_ASM
+// Whether the riders and the objects stand still: the debug menu, a replay that waits, or an overlay that asks for it.
 bool cGame::isPaused()
 {
     bool paused = false;
@@ -495,6 +461,7 @@ bool cGame::isPaused()
 
 INCLUDE_ASM("main/game", isPausedOrInMenu__5cGame);
 #ifdef SKIP_ASM
+// The same without the replay.
 bool cGame::isPausedOrInMenu()
 {
     bool paused = false;
@@ -507,6 +474,7 @@ bool cGame::isPausedOrInMenu()
 
 INCLUDE_ASM("main/game", getHUDDetail__5cGame);
 #ifdef SKIP_ASM
+// How much the race's display shows, from the options.
 int cGame::getHUDDetail()
 {
     return gGameData.getOptions()->HUDDetail;
@@ -515,6 +483,7 @@ int cGame::getHUDDetail()
 
 INCLUDE_ASM("main/game", setHUDDetail__5cGamei);
 #ifdef SKIP_ASM
+// Changes it, which is a change to save.
 void cGame::setHUDDetail(int value)
 {
     if (value != gGameData.getOptions()->HUDDetail) {
@@ -526,6 +495,7 @@ void cGame::setHUDDetail(int value)
 
 INCLUDE_ASM("main/game", getBrightness__5cGame);
 #ifdef SKIP_ASM
+// The screen's brightness from the options.
 float cGame::getBrightness()
 {
     return gGameData.getOptions()->Brightness;
@@ -549,6 +519,7 @@ void cGame::setBrightness(float brightness)
 
 INCLUDE_ASM("main/game", getSplitMode__5cGame);
 #ifdef SKIP_ASM
+// Whether the split screen is divided into an upper and a lower half.
 bool cGame::getSplitMode()
 {
     return gGameData.getOptions()->SplitHorizontal != 0;
@@ -557,6 +528,7 @@ bool cGame::getSplitMode()
 
 INCLUDE_ASM("main/game", setSplitMode__5cGamei);
 #ifdef SKIP_ASM
+// Changes it at once, which is a change to save.
 void cGame::setSplitMode(int value)
 {
     SideBySide = value ^ 1;
@@ -570,13 +542,13 @@ void cGame::setSplitMode(int value)
 
 INCLUDE_ASM("main/game", isFocusRider__5cGamei);
 #ifdef SKIP_ASM
-// Whether the rider with this id is the one to follow (SSX Tricky's func_0017F1F0).
+// Whether the rider with this id is the one to follow.
 bool cGame::isFocusRider(int id)
 {
     if (gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback()) {
         for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
             if (gApplication.getGame()->Replay->isCameraTarget(gApplication.getGame()->getRider(i)) &&
-                reinterpret_cast<tUnknownRider*>(gApplication.getGame()->getRider(i))->Unknown390 == id) {
+                gApplication.getGame()->getRider(i)->AIIndex == id) {
                 return true;
             }
         }
@@ -585,10 +557,10 @@ bool cGame::isFocusRider(int id)
     int best = 0;
     int bestValue = 30000;
     for (int i = 0; i < NumViews; i++) {
-        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder);
-        if (rider->Unknown9C < bestValue) {
-            best = rider->Unknown390;
-            bestValue = rider->Unknown9C;
+        cBoarder* rider = getView(i)->Boarder;
+        if (rider->RaceRanking < bestValue) {
+            best = rider->AIIndex;
+            bestValue = rider->RaceRanking;
         }
     }
     return id == best;
@@ -597,6 +569,7 @@ bool cGame::isFocusRider(int id)
 
 INCLUDE_ASM("main/game", restartCameras__5cGame);
 #ifdef SKIP_ASM
+// Lets every view's camera start anew.
 void cGame::restartCameras()
 {
     for (int i = 0; i < NumViews; i++) {
@@ -625,7 +598,8 @@ static inline t3vect unit(const t3vect& v)
 }
 
 // 77.60%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
-// matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295 trials, 100% covered).
+// matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295
+// trials, 100% covered).
 // The views' matrices from their cameras' shots.
 void cGame::updateViews()
 {
@@ -660,17 +634,17 @@ void cGame::updateViews()
         matrix.transpose();
         *reinterpret_cast<tViewMatrix*>(&Views[i].View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&matrix);
         // From 3.14 to 80 degrees.
-        Views[i].View.Unknown50 = bracket(0.054831136f, shot->FieldOfView * 0.5f, 1.3962634f);
+        Views[i].View.HalfFieldOfView = bracket(0.054831136f, shot->FieldOfView * 0.5f, 1.3962634f);
         Views[i].View.Position = t4Vector(shot->Position, 1.0f);
-        Views[i].View.Unknown54 = shot->NearPlane < 1.0f ? 1.0f : shot->NearPlane;
-        Views[i].View.Unknown58 = shot->LastPicture;
+        Views[i].View.NearPlane = shot->NearPlane < 1.0f ? 1.0f : shot->NearPlane;
+        Views[i].View.LastPicture = shot->LastPicture;
     }
 }
 #endif
 
 INCLUDE_ASM("main/game", createViews__5cGame);
 #ifdef SKIP_ASM
-// Makes the cameras (SSX Tricky's func_00180030).
+// Makes the cameras.
 void cGame::createViews()
 {
     if (AI->NumberOfPlayersAllocated >= 0) {
@@ -681,20 +655,20 @@ void cGame::createViews()
         }
     }
     UsualNumViews = NumViews;
-    CamControl = new ("CamController", 0x80000000) cCamControl(kBucket_Cameras);
+    CamControl = new ("CamController", kZeroFill) cCamControl(kBucket_Cameras);
     ASSERT(NumViews <= 4);
     for (int i = 0; i < NumViews; i++) {
-        Views[i].Camera = new ("Camera", 0x80000000) cBxCamera;
+        Views[i].Camera = new ("Camera", kZeroFill) cBxCamera;
         addPlayerCamera(CamControl, Views[i].Camera);
         if (i < AI->NumberOfPlayersAllocated) {
-            tUnknownPlayer* player = reinterpret_cast<tUnknownPlayer*>(AI->Players[i]);
+            tGamePlayer* player = reinterpret_cast<tGamePlayer*>(AI->Players[i]);
             Views[i].Boarder = player ? player->Boarder : 0;
         } else if (i < AI->NumberOfRidersAllocated) {
             Views[i].Boarder = AI->Boarders[AI->NumberOfRidersAllocated - i - 1];
         } else {
             Views[i].Boarder = AI->Boarders[0];
         }
-        reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
+        Views[i].Boarder->ViewIndex = i;
         setCameraRider(Views[i].Camera, Views[i].Boarder);
     }
     divideScreen(this);
@@ -707,9 +681,9 @@ INCLUDE_ASM("main/game", deleteViews__5cGame);
 void cGame::deleteViews()
 {
     for (int i = 0; i < NumViews; i++) {
-        delete reinterpret_cast<cUnknownCameraBase*>(getView(i)->Camera);
+        delete reinterpret_cast<cGameCamera*>(getView(i)->Camera);
     }
-    delete reinterpret_cast<cUnknownCamControlBase*>(CamControl);
+    delete reinterpret_cast<cGameCamControl*>(CamControl);
 }
 #endif
 
@@ -739,7 +713,7 @@ void divideScreen(cGame* game)
 
 INCLUDE_ASM("main/game", resetViews__5cGame);
 #ifdef SKIP_ASM
-// Puts the views back in their order and the cameras on their riders (SSX Tricky's func_00180518).
+// Puts the views back in their order and the cameras on their riders.
 void cGame::resetViews()
 {
     if (LeaderView > 0) {
@@ -749,7 +723,7 @@ void cGame::resetViews()
     }
     for (int i = 0; i < NumViews; i++) {
         cBoarder* rider = getViewRider(AI, i);
-        reinterpret_cast<tUnknownRiderView*>(Views[i].Boarder)->Unknown24 = i;
+        Views[i].Boarder->ViewIndex = i;
         setCameraRider(Views[i].Camera, rider);
     }
     LeaderView = 0;
@@ -758,14 +732,14 @@ void cGame::resetViews()
 
 INCLUDE_ASM("main/game", getLeader__5cGame);
 #ifdef SKIP_ASM
-// The view of the leading rider (SSX Tricky's func_00180760).
+// The view of the leading rider.
 int cGame::getLeader()
 {
     int leader = -1;
     if (gRoster.Mode == kGameModeCircuitShowoff || gRoster.Mode == kGameModePracticeShowoff) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float score = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->getScore().Unknown0D0;
+            float score = reinterpret_cast<tRiderResult*>(getView(i)->Boarder->getScoring()->Unknown60)->Score;
             if (best < score || leader == -1) {
                 best = score;
                 leader = i;
@@ -774,7 +748,7 @@ int cGame::getLeader()
     } else {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float value = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->Unknown0348;
+            float value = getView(i)->Boarder->FinishTime;
             if (value < best || leader == -1) {
                 best = value;
                 leader = i;
@@ -787,7 +761,7 @@ int cGame::getLeader()
 
 INCLUDE_ASM("main/game", showLeaderFirst__5cGame);
 #ifdef SKIP_ASM
-// Gives the leading rider the first view (SSX Tricky's func_00180848).
+// Gives the leading rider the first view.
 void cGame::showLeaderFirst()
 {
     LeaderView = 0;
@@ -830,6 +804,7 @@ void cGame::restart()
 
 INCLUDE_ASM("main/game", restartRiders__5cGame);
 #ifdef SKIP_ASM
+// Puts the riders back to the start; as restart, but the race itself isn't set up again.
 void cGame::restartRiders()
 {
     gApplication.setReadsPads(0);
@@ -854,6 +829,7 @@ void cGame::restartRiders()
 
 INCLUDE_ASM("main/game", finishInit__5cGame);
 #ifdef SKIP_ASM
+// What is left to do before the race runs. A saved replay is loaded here and opens the replay's screens.
 void cGame::finishInit()
 {
     DebugMenu->func_0018CF28();
@@ -878,7 +854,7 @@ INCLUDE_ASM("main/game", run__5cGame);
 // Runs the race until it is left.
 void cGame::run()
 {
-    DebugMenu = new ("DebugMenu", 0x80000000) cDebugMenu;
+    DebugMenu = new ("DebugMenu", kZeroFill) cDebugMenu;
     finishInit();
     gpBXAudio->InGameInit();
     gApplication.endLoadModule();
@@ -899,7 +875,7 @@ void cGame::run()
         if (!IsLeaving) {
             renderGame(this);
             SYNCTASK_run(0);
-            reinterpret_cast<cUnknownAudioBase*>(gpBXAudio)->update(frames / 60.0f);
+            reinterpret_cast<cGameAudio*>(gpBXAudio)->update(frames / 60.0f);
         }
     }
     for (int idle = 0; !idle; idle = gPS2GraphicsMan.isRenderThreadIdle()) {
@@ -914,6 +890,7 @@ void cGame::run()
 
 INCLUDE_ASM("main/game", getCamera__Fi);
 #ifdef SKIP_ASM
+// A view's camera, 0 when there is no such view.
 cBxCamera* getCamera(int index)
 {
     cGame* game = gApplication.getGame();
@@ -926,6 +903,7 @@ cBxCamera* getCamera(int index)
 
 INCLUDE_ASM("main/game", getRider__5cGamei);
 #ifdef SKIP_ASM
+// A rider by his number.
 cBoarder* cGame::getRider(int index)
 {
     ASSERT(index >= 0 && index < AI->NumberOfRidersAllocated);
@@ -935,7 +913,7 @@ cBoarder* cGame::getRider(int index)
 
 INCLUDE_ASM("main/game", updateBuckets__5cGame);
 #ifdef SKIP_ASM
-// Updates the buckets (SSX Tricky's func_001814C0).
+// Updates the buckets.
 void cGame::updateBuckets()
 {
     if (isPaused()) {
@@ -947,7 +925,7 @@ void cGame::updateBuckets()
             gBucketMan.updateBucket(kUpdateBuckets[i]);
         }
         for (int i = 0; i < 1; i++) {
-            gBucketMan.mergeBucket(D_002C4E40[i]);
+            gBucketMan.mergeBucket(kMergeBuckets[i]);
         }
         gBucketMan.updateBucket(12);
     }
@@ -965,12 +943,12 @@ void cGame::updateGame()
     updateBuckets();
     if (gMenuSystem.isActive()) {
         gMenuSystem.input();
-    } else if (!OverlayMan->isInputBlocked() && reinterpret_cast<tUnknownAI*>(AI)->Unknown24 != 1 &&
-               reinterpret_cast<tUnknownAI*>(AI)->Unknown24 != 6) {
+    } else if (!OverlayMan->isInputBlocked() && AI->CurrentAIState != AIS_PreRace &&
+               AI->CurrentAIState != AIS_LoadLesson) {
         bool found = false;
         if (!Replay || !Replay->Loaded) {
             for (int i = 0; i < AI->NumberOfPlayersAllocated; i++) {
-                if (!(*reinterpret_cast<tUnknownPlayer*>(AI->Players[i])->Unknown8A0)->Unknown04) {
+                if (!reinterpret_cast<tGamePlayer*>(AI->Players[i])->Input->Pad->Connected) {
                     found = true;
                 }
             }
@@ -1003,7 +981,7 @@ void resetGameView()
 {
     gGraphicsMan.CurrentView->identity();
     gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);
-    D_0028AD40[0] = 0.002f;
+    gShapeRenderer.Depth = 0.002f;
 }
 #endif
 
@@ -1011,6 +989,7 @@ INCLUDE_ASM("main/game", _GLOBAL_$I$Init__5cGame);
 
 INCLUDE_ASM("main/game", _$_14cEffectsLoader);
 #ifdef SKIP_ASM
+// Empty.
 cEffectsLoader::~cEffectsLoader()
 {
 }
@@ -1018,6 +997,7 @@ cEffectsLoader::~cEffectsLoader()
 
 INCLUDE_ASM("main/game", gamePurgeTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// This file's copies of the graphics manager's inline functions, these three.
 void cGraphicsMan::gamePurgeTextures()
 {
     gPS2GraphicsMan.PurgeTextures();
@@ -1026,6 +1006,7 @@ void cGraphicsMan::gamePurgeTextures()
 
 INCLUDE_ASM("main/game", gameUploadTextures__12cGraphicsMan);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::gameUploadTextures()
 {
     gPS2GraphicsMan.UploadTextures();
@@ -1034,45 +1015,51 @@ void cGraphicsMan::gameUploadTextures()
 
 INCLUDE_ASM("main/game", gameInitTextures__12cGraphicsMani);
 #ifdef SKIP_ASM
+// As above.
 void cGraphicsMan::gameInitTextures(int value)
 {
     gPS2GraphicsMan.InitTextures(value);
 }
 #endif
 
-INCLUDE_ASM("main/game", _$_14cUnknown18A028);
+INCLUDE_ASM("main/game", _$_11cGameReplay);
 #ifdef SKIP_ASM
-cUnknown18A028::~cUnknown18A028()
+// This file's copies of the replay's inline destructors, all empty, under names of their own.
+cGameReplay::~cGameReplay()
 {
 }
 #endif
 
-INCLUDE_ASM("main/game", func_0018A0E0__14cUnknown18A0E0);
+INCLUDE_ASM("main/game", gameClear__18cHighlightPlaylist);
 #ifdef SKIP_ASM
-void cUnknown18A0E0::func_0018A0E0()
+// This file's copy of the inline that empties a playlist.
+void cHighlightPlaylist::gameClear()
 {
-    Unknown00 = 0;
-    Unknown04 = 0;
-    MEM_fill(Unknown08, 0, sizeof(Unknown08));
+    Count = 0;
+    Current = 0;
+    MEM_fill(Slots, 0, sizeof(Slots));
 }
 #endif
 
-INCLUDE_ASM("main/game", _$_14cUnknown18A100);
+INCLUDE_ASM("main/game", _$_14cGameHighlight);
 #ifdef SKIP_ASM
-cUnknown18A100::~cUnknown18A100()
+// As cGameReplay's.
+cGameHighlight::~cGameHighlight()
 {
 }
 #endif
 
-INCLUDE_ASM("main/game", _$_14cUnknown18A120);
+INCLUDE_ASM("main/game", _$_16cGameReplayFrame);
 #ifdef SKIP_ASM
-cUnknown18A120::~cUnknown18A120()
+// As cGameReplay's.
+cGameReplayFrame::~cGameReplayFrame()
 {
 }
 #endif
 
 INCLUDE_ASM("main/game", func_0018A170__Fv);
 #ifdef SKIP_ASM
+// Three empty functions that nothing calls.
 void func_0018A170()
 {
 }
@@ -1080,6 +1067,7 @@ void func_0018A170()
 
 INCLUDE_ASM("main/game", func_0018A178__Fv);
 #ifdef SKIP_ASM
+// As above.
 void func_0018A178()
 {
 }
@@ -1087,6 +1075,7 @@ void func_0018A178()
 
 INCLUDE_ASM("main/game", func_0018A180__Fv);
 #ifdef SKIP_ASM
+// As above.
 void func_0018A180()
 {
 }
@@ -1094,15 +1083,17 @@ void func_0018A180()
 
 INCLUDE_ASM("main/game", closeCourseArchive__12cApplication);
 #ifdef SKIP_ASM
+// The course's files have been read.
 void cApplication::closeCourseArchive()
 {
     CourseArchive.close();
 }
 #endif
 
-INCLUDE_ASM("main/game", _$_14cUnknown18A190);
+INCLUDE_ASM("main/game", _$_17cGameReplayBlocks);
 #ifdef SKIP_ASM
-cUnknown18A190::~cUnknown18A190()
+// As cGameReplay's.
+cGameReplayBlocks::~cGameReplayBlocks()
 {
 }
 #endif
@@ -1147,14 +1138,14 @@ int kUpdateBuckets[11] = { 0, 1, 2, 3, 5, 6, 7, 8, 4, 10, 11 };
 int kPausedUpdateBuckets[3] = { 8, 10, 12 };
 
 // Nothing in the program refers to these.
-const char* D_00285AC0[3] = { "back_00", "back_01", "jchair" };
+const char* kUnusedGameNames[3] = { "back_00", "back_01", "jchair" };
 #endif
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4E40[1] = {3};
+int kMergeBuckets[1] = {3};
 // The block pools: how many blocks each has and their size.
-extern const tBlockPoolDesc D_002B37C0[12] = {
+extern const tBlockPoolDesc kMemPoolSizes[12] = {
     { 10, 32 },
     { 20, 48 },
     { 30, 64 },
@@ -1171,7 +1162,7 @@ extern const tBlockPoolDesc D_002B37C0[12] = {
 #endif
 
 #ifdef SKIP_ASM
-const tBlockPoolDesc D_002B3820[4] = {
+const tBlockPoolDesc kBlockManSizes[4] = {
     { 8, 32 },
     { 256, 1008 },
     { 568, 1024 },

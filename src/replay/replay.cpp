@@ -37,7 +37,6 @@ static inline char* replayPointerBase()
     return *reinterpret_cast<char**>(reinterpret_cast<char*>(&gCourseData) + 0x28);
 }
 
-int func_00192D20(cBxReplayFrame* frame);
 extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 
 // Descriptive name: the number of riders (the AI manager's word at 0x80; src/ai/aimanager.h is not yet right).
@@ -70,14 +69,9 @@ static inline int replayRiderIndex(cBoarder* rider)
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(rider) + 0x390);
 }
-void getReplayCamera(float* a, float* b, float* c, float* d, int* mode);
-void setReplayCamera(float a, float b, float c, float d, int rider, int mode);
+void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
+void setReplayCamera(float yaw, float pitch, float distance, float fieldOfView, int rider, int update);
 
-// Another file's copy of cHighlightPlaylist's "empties the list".
-class cUnknown18A0E0 {
-public:
-    void func_0018A0E0();
-};
 
 class cBxCamera;
 extern "C" void stopScript(cBxCamera* camera);
@@ -87,12 +81,9 @@ extern const int kReplayBuckets[4];
 void saveAIRandom(cBxReplayFrame* data);
 void restoreAIRandom(cBxReplayFrame* data);
 
-void func_0023D5B0(cBxReplayFrame* data);
-void func_0023D5C0(cBxReplayFrame* data);
 void startReplayCamera(int on);
 void setReplayCameraMode(int value);
 int getReplayCameraMode();
-// Unknown076C of the table is set while the replay keeps more than one camera setting per player.
 #include "main/gametable.h"
 extern cGameData gGameData;
 void startFade();
@@ -103,11 +94,9 @@ extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache);
 extern "C" void clearReplayCache(cReplayCache* cache);
 extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd);
 extern "C" void appendCmdBlock(cReplayCache* cache, tReplayCmdBlock* block);
-extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd);
+extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache,
+                                                     const tControlCmd* cmd);
 extern "C" tReplayCmdBlock* initEmptyCmdBlock(tReplayCmdBlock* block, cReplayCache* cache);
-// The camera's saved offsets and rider.
-void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
-void setReplayCamera(float a, float b, float c, float d, int rider, int arg);
 #endif
 
 INCLUDE_ASM("replay/replay", isPauseAI__C7cReplay);
@@ -155,6 +144,7 @@ bool cReplay::isPauseAI() const
 
 INCLUDE_ASM("replay/replay", rewind__7cReplay);
 #ifdef SKIP_ASM
+// Goes back to the start, or to the start of the playlist's highlight.
 void cReplay::rewind()
 {
     NextFrame = 0;
@@ -176,6 +166,7 @@ void cReplay::rewind()
 
 INCLUDE_ASM("replay/replay", lastFrame__7cReplay);
 #ifdef SKIP_ASM
+// Goes to the last frame, or to the start of the playlist's highlight.
 void cReplay::lastFrame()
 {
     NextFrame = 0;
@@ -274,11 +265,12 @@ INCLUDE_ASM("replay/replay", saveFrame__7cReplayP12cReplayFrameii);
 void cReplay::saveFrame(cReplayFrame* frame, int unused, int ticks)
 {
     frame->FrameType = 1;
-    frame->func_0019A6C0();
+    frame->beginWrite();
     saveAIRandom(frame);
     frame->FrameStartTick = ticks;
     for (int i = 0; i < 4; i++) {
-        for (cBxObjNode* node = gBucketMan.first(kReplayBuckets[i]); node; node = gBucketMan.next(node, kReplayBuckets[i])) {
+        for (cBxObjNode* node = gBucketMan.first(kReplayBuckets[i]); node; node =
+             gBucketMan.next(node, kReplayBuckets[i])) {
             node->writeToReplayFrame(frame);
         }
     }
@@ -291,9 +283,10 @@ void cReplay::saveFrame(cReplayFrame* frame, int unused, int ticks)
 
 INCLUDE_ASM("replay/replay", restoreFrame__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
+// Puts the game back to a frame of the replay.
 void cReplay::restoreFrame(cReplayFrame* frame)
 {
-    ASSERT(State != 0xD);
+    ASSERT(State != kReplayEnd);
     ASSERT(PlaybackFrame);
     restoreFrame(reinterpret_cast<cBxReplayFrame*>(frame));
 }
@@ -324,13 +317,14 @@ INCLUDE_ASM("replay/replay", restoreFrame__7cReplayP14cBxReplayFrame);
 // Puts the game back to the state the frame's block holds (SSX 3's restoreFrame).
 void cReplay::restoreFrame(cBxReplayFrame* data)
 {
-    gBucketMan.purgeBucket(3);
-    gBucketMan.purgeBucket(0xD);
-    gBucketMan.purgeBucket(4);
-    data->func_0019A6B8();
+    gBucketMan.purgeBucket(kBucket_Objects);
+    gBucketMan.purgeBucket(kBucket_Dead);
+    gBucketMan.purgeBucket(kBucket_Emitters);
+    data->beginRead();
     restoreAIRandom(data);
     for (int i = 0; i < 4; i++) {
-        for (cBxObjNode* node = gBucketMan.first(kReplayBuckets[i]); node; node = gBucketMan.next(node, kReplayBuckets[i])) {
+        for (cBxObjNode* node = gBucketMan.first(kReplayBuckets[i]); node; node =
+             gBucketMan.next(node, kReplayBuckets[i])) {
             node->readFromReplayFrame(data);
         }
     }
@@ -342,6 +336,7 @@ void cReplay::restoreFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", restoreBucket__7cReplayP14cBxReplayFramei);
 #ifdef SKIP_ASM
+// Makes the objects that saveBucket saved again.
 void cReplay::restoreBucket(cBxReplayFrame* data, int bucket)
 {
     int header[2];
@@ -446,6 +441,7 @@ void cReplay::restoreObject(cBxReplayFrame* data, int bucket)
 
 INCLUDE_ASM("replay/replay", saveDeadBucket__7cReplayP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the ids of the instances that are gone.
 void cReplay::saveDeadBucket(cBxReplayFrame* data)
 {
     tNumObj numobj;
@@ -468,6 +464,7 @@ void cReplay::saveDeadBucket(cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", restoreDeadBucket__7cReplayP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Takes them away again.
 void cReplay::restoreDeadBucket(cBxReplayFrame* data)
 {
     tNumObj numobj;
@@ -503,14 +500,14 @@ void cReplay::stepFrame(int restart)
         gApplication.getGame()->OverlayMan->hideOverlay(4, -1);
         gApplication.getGame()->AI->resetAllEffects();
         if (AutoReplay && Playlist) {
-            int player = AutoPlaylist.getCurrent()->Unknown10;
+            int player = AutoPlaylist.getCurrent()->Player;
             ASSERT(static_cast<unsigned int>(player) < 4);
             cBoarder* rider = replayViewRider(gApplication.getGame(), player);
-            float x, y, z, roll;
-            int mode;
-            getReplayCamera(&x, &y, &z, &roll, &mode);
-            setReplayCamera(x, y, z, roll, replayRiderIndex(rider), 0);
-            setReplayCameraMode(7);
+            float yaw, pitch, distance, fieldOfView;
+            int followed;
+            getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &followed);
+            setReplayCamera(yaw, pitch, distance, fieldOfView, replayRiderIndex(rider), 0);
+            setReplayCameraMode(kReplayCamera_TV);
         } else {
             CameraTracks[Player].seek(PlaybackTick);
             applyCamera();
@@ -546,10 +543,10 @@ void cReplay::stepFrame(int restart)
                 rewind();
                 stepFrame(1);
                 cBoarder* rider = replayViewRider(gApplication.getGame(), Player);
-                float x, y, z, roll;
-                int mode;
-                getReplayCamera(&x, &y, &z, &roll, &mode);
-                setReplayCamera(x, y, z, roll, replayRiderIndex(rider), 0);
+                float yaw, pitch, distance, fieldOfView;
+                int followed;
+                getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &followed);
+                setReplayCamera(yaw, pitch, distance, fieldOfView, replayRiderIndex(rider), 0);
             } else {
                 State = kPlaybackInput;
             }
@@ -573,6 +570,7 @@ void cReplay::stepFrame(int restart)
 
 INCLUDE_ASM("replay/replay", applyCamera__7cReplay);
 #ifdef SKIP_ASM
+// Gives the watched player's camera cut to the camera.
 void cReplay::applyCamera()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -582,6 +580,7 @@ void cReplay::applyCamera()
 
 INCLUDE_ASM("replay/replay", addCameraCut__7cReplayUi);
 #ifdef SKIP_ASM
+// Adds a cut for the watched player; whether it is a new one.
 int cReplay::addCameraCut(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -591,6 +590,7 @@ int cReplay::addCameraCut(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", updateCameraCut__7cReplayUi);
 #ifdef SKIP_ASM
+// Changes the cut that covers the tick.
 void cReplay::updateCameraCut(unsigned int tick)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -600,6 +600,7 @@ void cReplay::updateCameraCut(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", hasCameraRoom__7cReplay);
 #ifdef SKIP_ASM
+// Whether the watched player can have another cut.
 int cReplay::hasCameraRoom()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -609,6 +610,7 @@ int cReplay::hasCameraRoom()
 
 INCLUDE_ASM("replay/replay", removeCameraCut__7cReplayi);
 #ifdef SKIP_ASM
+// Removes the cut at the tick; whether there was one.
 int cReplay::removeCameraCut(int arg)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -624,6 +626,7 @@ int cReplay::removeCameraCut(int arg)
 
 INCLUDE_ASM("replay/replay", initCameras__7cReplay);
 #ifdef SKIP_ASM
+// Gives every player's cuts the camera as it is.
 void cReplay::initCameras()
 {
     for (int i = 0; i < 4; i++) {
@@ -634,6 +637,7 @@ void cReplay::initCameras()
 
 INCLUDE_ASM("replay/replay", getFrame__7cReplayi);
 #ifdef SKIP_ASM
+// A frame by its place in the list.
 cReplayFrame* cReplay::getFrame(int index)
 {
     cReplayFrame* frame = FirstFrame;
@@ -647,6 +651,7 @@ cReplayFrame* cReplay::getFrame(int index)
 
 INCLUDE_ASM("replay/replay", findFrame__7cReplayUi);
 #ifdef SKIP_ASM
+// The frame that covers a tick; the frames of other players' highlights don't count.
 cReplayFrame* cReplay::findFrame(unsigned int ticks)
 {
     cReplayFrame* p;
@@ -668,6 +673,7 @@ cReplayFrame* cReplay::findFrame(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", findNextFrame__7cReplayUi);
 #ifdef SKIP_ASM
+// The frame after it, or itself at the end.
 cReplayFrame* cReplay::findNextFrame(unsigned int ticks)
 {
     cReplayFrame* found = findFrame(ticks);
@@ -684,6 +690,7 @@ cReplayFrame* cReplay::findNextFrame(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", findPrevFrame__7cReplayUi);
 #ifdef SKIP_ASM
+// The frame before it, or itself at the start.
 cReplayFrame* cReplay::findPrevFrame(unsigned int ticks)
 {
     cReplayFrame* found = findFrame(ticks);
@@ -700,6 +707,7 @@ cReplayFrame* cReplay::findPrevFrame(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", isHighlightFrame__7cReplayiP12cReplayFrame);
 #ifdef SKIP_ASM
+// Whether a highlight of the player starts from the frame.
 int cReplay::isHighlightFrame(int player, cReplayFrame* frame)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
@@ -714,6 +722,7 @@ int cReplay::isHighlightFrame(int player, cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", getFrameIndex__7cReplayP12cReplayFrame);
 #ifdef SKIP_ASM
+// A frame's place in the list.
 int cReplay::getFrameIndex(cReplayFrame* frame)
 {
     int index = 0;
@@ -729,6 +738,7 @@ int cReplay::getFrameIndex(cReplayFrame* frame)
 
 INCLUDE_ASM("replay/replay", getNumFrames__7cReplay);
 #ifdef SKIP_ASM
+// How many frames there are.
 int cReplay::getNumFrames()
 {
     if (!LastFrame) {
@@ -744,6 +754,7 @@ int cReplay::getNumFrames()
 
 INCLUDE_ASM("replay/replay", countFrames__7cReplay);
 #ifdef SKIP_ASM
+// The same without the one that holds the race while the replay plays.
 int cReplay::countFrames()
 {
     if (!LastFrame) {
@@ -761,6 +772,7 @@ int cReplay::countFrames()
 
 INCLUDE_ASM("replay/replay", getLastFrameIndex__7cReplay);
 #ifdef SKIP_ASM
+// The place of the last frame.
 int cReplay::getLastFrameIndex()
 {
     if (!LastFrame) {
@@ -776,6 +788,7 @@ int cReplay::getLastFrameIndex()
 
 INCLUDE_ASM("replay/replay", rewindFrame__7cReplay);
 #ifdef SKIP_ASM
+// Goes back to the start of the frame that covers the current tick.
 void cReplay::rewindFrame()
 {
     if (Playlist) {
@@ -795,6 +808,7 @@ void cReplay::rewindFrame()
 
 INCLUDE_ASM("replay/replay", nextFrame__7cReplay);
 #ifdef SKIP_ASM
+// Goes a frame on; not while a playlist plays.
 void cReplay::nextFrame()
 {
     if (!Playlist) {
@@ -808,6 +822,7 @@ void cReplay::nextFrame()
 
 INCLUDE_ASM("replay/replay", prevFrame__7cReplay);
 #ifdef SKIP_ASM
+// Goes a frame back; not while a playlist plays.
 void cReplay::prevFrame()
 {
     if (!Playlist) {
@@ -821,6 +836,7 @@ void cReplay::prevFrame()
 
 INCLUDE_ASM("replay/replay", endReplay__7cReplay);
 #ifdef SKIP_ASM
+// The race is over: the recording ends at the next update.
 void cReplay::endReplay()
 {
     if (!EndReplay && !Loaded) {
@@ -833,6 +849,7 @@ void cReplay::endReplay()
 
 INCLUDE_ASM("replay/replay", startRace__7cReplay);
 #ifdef SKIP_ASM
+// Starts the recording.
 void cReplay::startRace()
 {
     if (State == kPreRace) {
@@ -854,29 +871,29 @@ void cReplay::update()
     }
     int asked = Cmd;
     NextFrame = 0;
-    if (asked == 7) {
-        State = 3;
+    if (asked == kReplayCmd_Pause) {
+        State = kPlaybackInput;
     }
     switch (State) {
-    case 11:
-        gBucketMan.purgeBucket(3);
-        gBucketMan.purgeBucket(0xD);
-        gBucketMan.purgeBucket(4);
+    case kStartRace:
+        gBucketMan.purgeBucket(kBucket_Objects);
+        gBucketMan.purgeBucket(kBucket_Dead);
+        gBucketMan.purgeBucket(kBucket_Emitters);
         gApplication.getGame()->AIWorld->clear();
         func_00104210(gApplication.getGame()->AIWorld);
         initCameras();
-        State = 12;
+        State = kStartRace1;
         break;
-    case 0:
-    case 12:
-        State = 0;
+    case kGameRecording:
+    case kStartRace1:
+        State = kGameRecording;
         SaveFrame = 0;
         if (EndReplay) {
             if (Loaded) {
                 break;
             }
             saveFrame(0, RecordTick, 1);
-            State = 13;
+            State = kReplayEnd;
         } else {
             if (RecordTick % SaveFrameTicks == 0) {
                 saveFrame(0, RecordTick, 0);
@@ -890,23 +907,23 @@ void cReplay::update()
             RecordTick++;
         }
         break;
-    case 3:
+    case kPlaybackInput:
         endHighlight();
         processInput();
         break;
-    case 2:
+    case kInstantPlayback:
         if (PlaybackTick % SaveFrameTicks != 0 && PlaybackTick % 10 == 0) {
             if (beginHighlight()) {
-                State = 1;
+                State = kGamePlayback;
             } else {
-                State = 3;
+                State = kPlaybackInput;
             }
         }
         processInput();
         break;
-    case 9: {
+    case kStartAutoReplay: {
         ASSERT(Loaded || EndReplay);
-        reinterpret_cast<cUnknown18A0E0*>(&AutoPlaylist)->func_0018A0E0();
+        AutoPlaylist.gameClear();
         Player = gApplication.getGame()->LeaderView;
         if (Player < 0) {
             Player = 0;
@@ -941,26 +958,26 @@ void cReplay::update()
         } else {
             startReplay(0, 0);
         }
-        State = 1;
+        State = kGamePlayback;
         AutoReplay = 1;
         break;
     }
-    case 8:
+    case kPlaybackLoad:
         processInput();
-        State = 3;
+        State = kPlaybackInput;
         break;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-        State = 3;
+    case kPlaybackStep:
+    case kPlaybackUpdate:
+    case kPlaybackStepUpdate:
+    case kPlaybackStart:
+        State = kPlaybackInput;
         break;
-    case 1:
+    case kGamePlayback:
     default:
         processInput();
         break;
-    case 10:
-    case 13:
+    case kPreRace:
+    case kReplayEnd:
         break;
     }
 }
@@ -968,7 +985,7 @@ void cReplay::update()
 
 INCLUDE_ASM("replay/replay", processInput__7cReplay);
 #ifdef SKIP_ASM
-// Carries out the command given in Unknown20, or plays the next tick.
+// Carries out the command in Cmd, or plays the next tick.
 void cReplay::processInput()
 {
     switch (Cmd) {
@@ -983,9 +1000,9 @@ void cReplay::processInput()
         rewind();
         stepFrame(1);
         if (PlaybackTick) {
-            State = 5;
+            State = kPlaybackUpdate;
         } else {
-            State = 6;
+            State = kPlaybackStepUpdate;
         }
         startFade();
         break;
@@ -994,9 +1011,9 @@ void cReplay::processInput()
         lastFrame();
         stepFrame(1);
         if (PlaybackTick) {
-            State = 5;
+            State = kPlaybackUpdate;
         } else {
-            State = 6;
+            State = kPlaybackStepUpdate;
         }
         startFade();
         break;
@@ -1011,9 +1028,9 @@ void cReplay::processInput()
         }
         stepFrame(1);
         if (PlaybackTick) {
-            State = 5;
+            State = kPlaybackUpdate;
         } else {
-            State = 6;
+            State = kPlaybackStepUpdate;
         }
         startFade();
         break;
@@ -1092,6 +1109,7 @@ cHighlightRecorder* cReplay::addSnapShot(int player)
 
 INCLUDE_ASM("replay/replay", removeSnapShot__7cReplayP18cHighlightRecorder);
 #ifdef SKIP_ASM
+// Deletes a player's record and frees its place.
 void cReplay::removeSnapShot(cHighlightRecorder* player)
 {
     int i = 0;
@@ -1112,6 +1130,7 @@ void cReplay::removeSnapShot(cHighlightRecorder* player)
 
 INCLUDE_ASM("replay/replay", setPlaylist__7cReplayP18cHighlightPlaylist);
 #ifdef SKIP_ASM
+// Has the replay follow a list of highlights, or none.
 void cReplay::setPlaylist(cHighlightPlaylist* arg)
 {
     Playlist = arg;
@@ -1132,9 +1151,9 @@ void cReplay::startReplay(int unused, cHighlightPlaylist* list)
         SaveFrame = saveFrame(1, RecordTick, 1);
     }
     Playlist = list;
-    Cmd = static_cast<tReplayCommand>(0);
+    Cmd = kReplayCmd_None;
     AutoReplay = 0;
-    State = 7;
+    State = kPlaybackStart;
     rewind();
     stepFrame(1);
 }
@@ -1142,6 +1161,7 @@ void cReplay::startReplay(int unused, cHighlightPlaylist* list)
 
 INCLUDE_ASM("replay/replay", stopReplay__7cReplay);
 #ifdef SKIP_ASM
+// Goes back to the race as it was when the replay started.
 void cReplay::stopReplay()
 {
     if (AutoReplay) {
@@ -1155,17 +1175,17 @@ void cReplay::stopReplay()
     } else {
         cReplayFrame* frame = SaveFrame;
         ASSERT(frame != 0);
-        ASSERT(State != 0xD);
+        ASSERT(State != kReplayEnd);
         Playlist = 0;
         restoreFrame(frame);
         if (EndReplay) {
             gApplication.getGame()->PostAI->poseRiders();
-            State = 13;
+            State = kReplayEnd;
         } else {
             freeReplayFrame(SaveFrame);
             SaveFrame = 0;
             gApplication.getGame()->PostAI->poseRiders();
-            State = 0;
+            State = kGameRecording;
         }
     }
 }
@@ -1173,6 +1193,7 @@ void cReplay::stopReplay()
 
 INCLUDE_ASM("replay/replay", addCache__7cReplay);
 #ifdef SKIP_ASM
+// As addSnapShot, for a player's commands.
 cReplayCache* cReplay::addCache()
 {
     for (int i = 0; i < 4; i++) {
@@ -1187,6 +1208,7 @@ cReplayCache* cReplay::addCache()
 
 INCLUDE_ASM("replay/replay", removeCache__7cReplayP12cReplayCache);
 #ifdef SKIP_ASM
+// Deletes it and frees its place.
 void cReplay::removeCache(cReplayCache* cache)
 {
     int i = 0;
@@ -1207,6 +1229,7 @@ void cReplay::removeCache(cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", fillSaveInfo__7cReplayP15cReplaySaveInfo);
 #ifdef SKIP_ASM
+// What the panel shows about the recording.
 void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 {
     info->clear();
@@ -1234,7 +1257,7 @@ INCLUDE_ASM("replay/replay", allocHighlight__7cReplayUii);
 cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
-    if (NumHighlights[player] >= 16) {
+    if (NumHighlights[player] >= kMaxHighlights) {
         return 0;
     }
     ASSERT(FreeHighlights);
@@ -1242,12 +1265,12 @@ cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
         ASSERT(Highlights[player][i]->Frame);
         if (highlightFrame(Highlights[player][i])->FrameStartTick >= tick) {
             cHighlight* slot = FreeHighlights;
-            slot->Unknown10 = player;
-            slot->Unknown04 = 0;
+            slot->Player = player;
+            slot->Duration = 0;
             FreeHighlights = slot->NextFree;
             slot->Frame = 0;
             slot->NextFree = 0;
-            slot->Unknown08 = 0.0f;
+            slot->Score = 0.0f;
             for (int j = NumHighlights[player] - 1; j >= i; j--) {
                 Highlights[player][j + 1] = Highlights[player][j];
             }
@@ -1257,12 +1280,12 @@ cHighlight* cReplay::allocHighlight(unsigned int tick, int player)
         }
     }
     cHighlight* slot = FreeHighlights;
-    slot->Unknown10 = player;
-    slot->Unknown04 = 0;
+    slot->Player = player;
+    slot->Duration = 0;
     FreeHighlights = slot->NextFree;
     slot->NextFree = 0;
     Highlights[player][NumHighlights[player]++] = slot;
-    slot->Unknown08 = 0.0f;
+    slot->Score = 0.0f;
     slot->Frame = 0;
     return slot;
 }
@@ -1289,6 +1312,7 @@ void cReplay::freeHighlight(int player, cHighlight* slot)
 
 INCLUDE_ASM("replay/replay", findHighlight__7cReplayiUi);
 #ifdef SKIP_ASM
+// The player's highlight that starts at the tick.
 cHighlight* cReplay::findHighlight(int player, unsigned int ticks)
 {
     for (int i = 0; i < NumHighlights[player]; i++) {
@@ -1314,14 +1338,14 @@ int cReplay::canAddHighlight()
     int i;
     for (i = 0; i < NumHighlights[Player]; i++) {
         int ticks = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
-        if (ticks >= 0 && ticks <= Highlights[Player][i]->Unknown04) {
+        if (ticks >= 0 && ticks <= Highlights[Player][i]->Duration) {
             break;
         }
     }
     if (i < NumHighlights[Player]) {
         return 1;
     }
-    return NumHighlights[Player] < 16;
+    return NumHighlights[Player] < kMaxHighlights;
 }
 #endif
 
@@ -1340,14 +1364,14 @@ int cReplay::beginHighlight()
     int i;
     for (i = 0; i < NumHighlights[Player]; i++) {
         int ticks = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
-        if (ticks >= 0 && ticks <= Highlights[Player][i]->Unknown04 + 11) {
+        if (ticks >= 0 && ticks <= Highlights[Player][i]->Duration + 11) {
             break;
         }
     }
     if (i < NumHighlights[Player]) {
         RecordingStartTick = PlaybackTick;
         RecordingHighlight = Highlights[Player][i];
-        RecordingHighlight->Unknown04 = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
+        RecordingHighlight->Duration = PlaybackTick - Highlights[Player][i]->Frame->FrameStartTick;
         return 1;
     }
     cHighlight* slot = allocHighlight(PlaybackTick, Player);
@@ -1355,10 +1379,10 @@ int cReplay::beginHighlight()
         RecordingHighlight = slot;
         RecordingStartTick = PlaybackTick;
         cReplayFrame* frame = saveFrame(1, PlaybackTick, 0);
-        slot->Unknown04 = 0;
+        slot->Duration = 0;
         slot->Frame = frame;
-        slot->Unknown08 = 0.0f;
-        slot->Unknown10 = Player;
+        slot->Score = 0.0f;
+        slot->Player = Player;
         return 1;
     }
     return 0;
@@ -1367,6 +1391,7 @@ int cReplay::beginHighlight()
 
 INCLUDE_ASM("replay/replay", cancelSnapShots__7cReplay);
 #ifdef SKIP_ASM
+// Gives up the highlights that are being recorded.
 void cReplay::cancelSnapShots()
 {
     for (int i = 0; i < 4; i++) {
@@ -1384,10 +1409,10 @@ INCLUDE_ASM("replay/replay", endHighlight__7cReplay);
 void cReplay::endHighlight()
 {
     if (RecordingHighlight) {
-        int player = RecordingHighlight->Unknown10;
+        int player = RecordingHighlight->Player;
         ASSERT(static_cast<unsigned int>(player) < 4);
         ASSERT(PlaybackTick >= RecordingStartTick);
-        RecordingHighlight->Unknown04 += PlaybackTick - RecordingStartTick;
+        RecordingHighlight->Duration += PlaybackTick - RecordingStartTick;
         unsigned int start = RecordingHighlight->Frame->FrameStartTick;
         unsigned int end = PlaybackTick;
         for (int i = 0; i < NumHighlights[player]; i++) {
@@ -1396,9 +1421,9 @@ void cReplay::endHighlight()
                 unsigned int tick = other->Frame->FrameStartTick;
                 if (tick >= start && tick < end) {
                     int over = end - tick;
-                    over = other->Unknown04 - over;
+                    over = other->Duration - over;
                     if (over > 0) {
-                        RecordingHighlight->Unknown04 += over;
+                        RecordingHighlight->Duration += over;
                     }
                     cHighlightRecorder*& recorder = HighlightRecorders[player];
                     ASSERT(recorder);
@@ -1423,7 +1448,7 @@ int cReplay::removeHighlight()
     for (int i = 0; i < NumHighlights[Player]; i++) {
         cHighlight* slot = Highlights[Player][i];
         int ticks = PlaybackTick - slot->Frame->FrameStartTick;
-        if (slot->Unknown04 >= ticks) {
+        if (slot->Duration >= ticks) {
             cHighlightRecorder* record = *(HighlightRecorders + Player);
             ASSERT(this);
             record->forgetHighlight(slot);
@@ -1438,6 +1463,7 @@ int cReplay::removeHighlight()
 
 INCLUDE_ASM("replay/replay", __12cReplayCache);
 #ifdef SKIP_ASM
+// Without commands.
 cReplayCache::cReplayCache()
 {
     reset();
@@ -1446,6 +1472,7 @@ cReplayCache::cReplayCache()
 
 INCLUDE_ASM("replay/replay", _$_12cReplayCache);
 #ifdef SKIP_ASM
+// Frees the blocks.
 cReplayCache::~cReplayCache()
 {
     clearReplayCache(this);
@@ -1454,6 +1481,7 @@ cReplayCache::~cReplayCache()
 
 INCLUDE_ASM("replay/replay", reset__12cReplayCache);
 #ifdef SKIP_ASM
+// Forgets the blocks without freeing them.
 void cReplayCache::reset()
 {
     Current = 0;
@@ -1468,6 +1496,7 @@ void cReplayCache::reset()
 
 INCLUDE_ASM("replay/replay", resetReplayCache);
 #ifdef SKIP_ASM
+// Frees the blocks and starts afresh.
 extern "C" void resetReplayCache(cReplayCache* cache)
 {
     clearReplayCache(cache);
@@ -1477,6 +1506,7 @@ extern "C" void resetReplayCache(cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", clearReplayCache);
 #ifdef SKIP_ASM
+// Frees the blocks.
 extern "C" void clearReplayCache(cReplayCache* cache)
 {
     tReplayCmdBlock* block;
@@ -1491,6 +1521,7 @@ extern "C" void clearReplayCache(cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", moveTo__12cReplayCacheUi);
 #ifdef SKIP_ASM
+// Finds the command that covers a tick; false past the last.
 bool cReplayCache::moveTo(unsigned int ticks)
 {
     tReplayCmdBlock* block;
@@ -1498,13 +1529,13 @@ bool cReplayCache::moveTo(unsigned int ticks)
     unsigned int total = 0;
     for (block = First; block; block = block->Next) {
         int i;
-        for (i = 0; i < 200 && count < RecordCursor; i++, count++) {
+        for (i = 0; i < kBlockCommands && count < RecordCursor; i++, count++) {
             total += block->Counts[i];
             if (ticks < total) {
                 break;
             }
         }
-        if (i < 200) {
+        if (i < kBlockCommands) {
             break;
         }
     }
@@ -1520,6 +1551,7 @@ bool cReplayCache::moveTo(unsigned int ticks)
 
 INCLUDE_ASM("replay/replay", updateControlCmd__12cReplayCacheR11tControlCmd);
 #ifdef SKIP_ASM
+// A player's command of this tick: recorded while he plays, replaced by the recorded one in a replay.
 bool cReplayCache::updateControlCmd(tControlCmd& cmd)
 {
     bool ret = false;
@@ -1585,10 +1617,11 @@ extern "C" tReplayCmdBlock* newEmptyCmdBlock(cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", appendControlCmd);
 #ifdef SKIP_ASM
+// Adds a command that lasts one tick so far. 127 blocks are the most.
 extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 {
-    int index = cache->RecordCursor % 200;
-    if ((cache->RecordCursor - 1) % 200 == 199) {
+    int index = cache->RecordCursor % kBlockCommands;
+    if ((cache->RecordCursor - 1) % kBlockCommands == kBlockCommands - 1) {
         if (cache->RecordCursor >= 0x6338) {
             replayFull(gApplication.getGame()->Replay);
             return;
@@ -1608,6 +1641,7 @@ extern "C" void appendControlCmd(cReplayCache* cache, const tControlCmd& cmd)
 
 INCLUDE_ASM("replay/replay", addControlCmd__12cReplayCacheRC11tControlCmd);
 #ifdef SKIP_ASM
+// Adds a tick to the last command when nothing changed, else a new command.
 static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 {
     for (int i = 0; i < 1; i++) {
@@ -1621,7 +1655,7 @@ static inline bool differ(const tControlCmd& a, const tControlCmd& b)
 bool cReplayCache::addControlCmd(const tControlCmd& cmd)
 {
     if (RecordCursor > 0) {
-        int index = (RecordCursor - 1) % 200;
+        int index = (RecordCursor - 1) % kBlockCommands;
         if (differ(cmd, Current->Commands[index])) {
             appendControlCmd(this, cmd);
             return true;
@@ -1646,20 +1680,21 @@ bool cReplayCache::addControlCmd(const tControlCmd& cmd)
 
 INCLUDE_ASM("replay/replay", getControlCmd__12cReplayCacheR11tControlCmd);
 #ifdef SKIP_ASM
+// The recorded command of the next tick.
 bool cReplayCache::getControlCmd(tControlCmd& cmd)
 {
     MEM_fill(&cmd, 0, 4);
     if (PlaybackCursor >= RecordCursor) {
         return false;
     }
-    int index = PlaybackCursor % 200;
+    int index = PlaybackCursor % kBlockCommands;
     if (PlaybackLeft <= 0) {
         PlaybackLeft = PlaybackBlock->Counts[index];
     }
     cmd = PlaybackBlock->Commands[index];
     if (--PlaybackLeft <= 0) {
         PlaybackCursor++;
-        if (PlaybackCursor % 200 == 0) {
+        if (PlaybackCursor % kBlockCommands == 0) {
             PlaybackBlock = PlaybackBlock->Next;
         }
     }
@@ -1669,6 +1704,7 @@ bool cReplayCache::getControlCmd(tControlCmd& cmd)
 
 INCLUDE_ASM("replay/replay", appendCmdBlock);
 #ifdef SKIP_ASM
+// Adds a block to the end of the list.
 extern "C" void appendCmdBlock(cReplayCache* self, tReplayCmdBlock* block)
 {
     if (self->Last) {
@@ -1696,12 +1732,13 @@ extern "C" int getReplayCacheSaveSize(const cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", loadReplayCache);
 #ifdef SKIP_ASM
+// Reads what writeInput saved.
 extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
 {
     int header[4];
     MEM_copy(header, *data, sizeof(header));
     *data += sizeof(header);
-    ASSERT(header[0] == 0x11111112);
+    ASSERT(header[0] == kReplayMark_Cache);
     cache->RecordCursor = header[1];
     int i;
     for (i = 0; i < header[2]; i++) {
@@ -1720,6 +1757,7 @@ extern "C" bool loadReplayCache(cReplayCache* cache, char** data)
 
 INCLUDE_ASM("replay/replay", countCmdBlocks);
 #ifdef SKIP_ASM
+// How many blocks there are.
 extern "C" int countCmdBlocks(const cReplayCache* cache)
 {
     int count = 0;
@@ -1750,7 +1788,9 @@ extern "C" int getRecordingCmdBlock(const cReplayCache* cache)
 
 INCLUDE_ASM("replay/replay", initContinuationCmdBlock);
 #ifdef SKIP_ASM
-extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache, const tControlCmd* cmd)
+// Sets up a block that starts with a command.
+extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cReplayCache* cache,
+                                                     const tControlCmd* cmd)
 {
     if (block) {
         block->Next = 0;
@@ -1764,6 +1804,7 @@ extern "C" tReplayCmdBlock* initContinuationCmdBlock(tReplayCmdBlock* block, cRe
 
 INCLUDE_ASM("replay/replay", initEmptyCmdBlock);
 #ifdef SKIP_ASM
+// Sets up a block without commands.
 extern "C" tReplayCmdBlock* initEmptyCmdBlock(tReplayCmdBlock* block, cReplayCache* cache)
 {
     if (block) {
@@ -1778,6 +1819,7 @@ extern "C" tReplayCmdBlock* initEmptyCmdBlock(tReplayCmdBlock* block, cReplayCac
 
 INCLUDE_ASM("replay/replay", clear__14cBxReplayFrame);
 #ifdef SKIP_ASM
+// No blocks; those it had aren't freed.
 void cBxReplayFrame::clear()
 {
     Block = 0;
@@ -1810,6 +1852,7 @@ tReplayFrameBlock* cBxReplayFrame::allocBlock()
 
 INCLUDE_ASM("replay/replay", newBlock__14cBxReplayFrame);
 #ifdef SKIP_ASM
+// A new block; the pool must have room.
 tReplayFrameBlock* cBxReplayFrame::newBlock()
 {
     tReplayFrameBlock* block = new ("ReplayBlock", 0x08000000) tReplayFrameBlock;
@@ -1820,6 +1863,7 @@ tReplayFrameBlock* cBxReplayFrame::newBlock()
 
 INCLUDE_ASM("replay/replay", readRewind__14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads from the start.
 void cBxReplayFrame::readRewind()
 {
     ReadBlock = Block;
@@ -1829,6 +1873,7 @@ void cBxReplayFrame::readRewind()
 
 INCLUDE_ASM("replay/replay", writeRewind__14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes from the start; the blocks stay.
 void cBxReplayFrame::writeRewind()
 {
     if (Block == 0) {
@@ -1848,7 +1893,7 @@ void cBxReplayFrame::write(const char* data, int size)
     int room = writeRoom();
     if (room == 0) {
         nextWriteBlock();
-        room = 0x3FC;
+        room = kReplayBlockData;
     }
     if (room >= size) {
         MEM_copy(WriteData, data, size);
@@ -1860,13 +1905,13 @@ void cBxReplayFrame::write(const char* data, int size)
         data += room;
         WriteData += room;
         Size += room;
-        while (size >= 0x3FC) {
+        while (size >= kReplayBlockData) {
             nextWriteBlock();
-            MEM_copy(WriteData, data, 0x3FC);
-            size -= 0x3FC;
-            data += 0x3FC;
-            WriteData += 0x3FC;
-            Size += 0x3FC;
+            MEM_copy(WriteData, data, kReplayBlockData);
+            size -= kReplayBlockData;
+            data += kReplayBlockData;
+            WriteData += kReplayBlockData;
+            Size += kReplayBlockData;
         }
         if (size > 0) {
             nextWriteBlock();
@@ -1906,7 +1951,7 @@ void cBxReplayFrame::overwrite(const char* data, int size)
         ASSERT(WriteBlock->Next);
         WriteBlock = WriteBlock->Next;
         WriteData = WriteBlock->Data;
-        room = 0x3FC;
+        room = kReplayBlockData;
     }
     if (room >= size) {
         MEM_copy(WriteData, data, size);
@@ -1916,14 +1961,14 @@ void cBxReplayFrame::overwrite(const char* data, int size)
         size -= room;
         data += room;
         WriteData += room;
-        while (size >= 0x3FC) {
+        while (size >= kReplayBlockData) {
             ASSERT(WriteBlock->Next);
             WriteBlock = WriteBlock->Next;
             WriteData = WriteBlock->Data;
-            MEM_copy(WriteData, data, 0x3FC);
-            size -= 0x3FC;
-            data += 0x3FC;
-            WriteData += 0x3FC;
+            MEM_copy(WriteData, data, kReplayBlockData);
+            size -= kReplayBlockData;
+            data += kReplayBlockData;
+            WriteData += kReplayBlockData;
         }
         if (size > 0) {
             ASSERT(WriteBlock->Next);
@@ -1948,7 +1993,7 @@ void cBxReplayFrame::writeSkip(int size)
         }
         WriteBlock = WriteBlock->Next;
         WriteData = WriteBlock->Data;
-        room = 0x3FC;
+        room = kReplayBlockData;
     }
     if (room >= size) {
         WriteData += size;
@@ -1957,12 +2002,12 @@ void cBxReplayFrame::writeSkip(int size)
         size -= room;
         WriteData += room;
         Size += room;
-        while (size >= 0x3FC) {
+        while (size >= kReplayBlockData) {
             if (WriteBlock->Next == 0) {
                 WriteBlock->Next = allocBlock();
             }
-            size -= 0x3FC;
-            Size += 0x3FC;
+            size -= kReplayBlockData;
+            Size += kReplayBlockData;
             WriteBlock = WriteBlock->Next;
             WriteData = reinterpret_cast<char*>(WriteBlock) + 0x400;
         }
@@ -1987,18 +2032,18 @@ void cBxReplayFrame::read(char* data, int size)
     int room = readRoom();
     if (room == 0) {
         nextReadBlock();
-        room = 0x3FC;
+        room = kReplayBlockData;
     }
     if (room < size) {
         MEM_copy(data, ReadData, room);
         size -= room;
         data += room;
         nextReadBlock();
-        while (size >= 0x3FC) {
+        while (size >= kReplayBlockData) {
             ASSERT(ReadBlock != 0);
-            MEM_copy(data, ReadData, 0x3FC);
-            size -= 0x3FC;
-            data += 0x3FC;
+            MEM_copy(data, ReadData, kReplayBlockData);
+            size -= kReplayBlockData;
+            data += kReplayBlockData;
             nextReadBlock();
         }
         if (size > 0) {
@@ -2034,14 +2079,14 @@ void cBxReplayFrame::readSkip(int size)
     int room = readRoom();
     if (room == 0) {
         nextReadBlock();
-        room = 0x3FC;
+        room = kReplayBlockData;
     }
     if (room < size) {
         size -= room;
         nextReadBlock();
-        while (size >= 0x3FC) {
+        while (size >= kReplayBlockData) {
             ASSERT(ReadBlock);
-            size -= 0x3FC;
+            size -= kReplayBlockData;
             nextReadBlock();
         }
         if (size > 0) {
@@ -2081,7 +2126,7 @@ int cBxReplayFrame::getCapacity()
 {
     int size = 0;
     for (tReplayFrameBlock* block = Block; block != 0; block = block->Next) {
-        size += 0x3FC;
+        size += kReplayBlockData;
     }
     return size;
 }
@@ -2094,7 +2139,7 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
 {
     tReplayBlocksSave save;
     MEM_copy(&save, header, 0x10);
-    ASSERT(save.Marker == 0x11111111);
+    ASSERT(save.Marker == kReplayMark_Blocks);
     for (int i = 0; i < save.Count; i++) {
         tReplayFrameBlock* block = newBlock();
         if (WriteBlock != 0) {
@@ -2104,8 +2149,8 @@ bool cBxReplayFrame::loadBlock(char** data, const char* header)
             WriteBlock = block;
             Block = block;
         }
-        MEM_copy(block->Data, *data, 0x3FC);
-        *data += 0x3FC;
+        MEM_copy(block->Data, *data, kReplayBlockData);
+        *data += kReplayBlockData;
     }
     ASSERT(WriteBlock);
     Size = save.Size;
@@ -2152,6 +2197,7 @@ cAIUnknownRefItem* readReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, 
 
 INCLUDE_ASM("replay/replay", readReplayEmitterData__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
+// Reads a pointer that was saved as an offset in the course.
 char* readReplayEmitterData(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     int offset;
@@ -2162,6 +2208,7 @@ char* readReplayEmitterData(cBxReplayFrame* unused, cBxReplayFrame* data)
 
 INCLUDE_ASM("replay/replay", readReplayNodeData__FP14cBxReplayFrameT0);
 #ifdef SKIP_ASM
+// The same again.
 char* readReplayNodeData(cBxReplayFrame* unused, cBxReplayFrame* data)
 {
     int offset;
@@ -2208,6 +2255,7 @@ void writeReplayInstance(cBxReplayFrame* unused, cBxObjNode* node, cAIUnknownRef
 
 INCLUDE_ASM("replay/replay", writeReplayEmitterData__FP14cBxReplayFramePcT0);
 #ifdef SKIP_ASM
+// Saves a pointer as an offset in the course.
 void writeReplayEmitterData(cBxReplayFrame* unused, char* pointer, cBxReplayFrame* data)
 {
     int offset = pointer - replayPointerBase();
@@ -2217,6 +2265,7 @@ void writeReplayEmitterData(cBxReplayFrame* unused, char* pointer, cBxReplayFram
 
 INCLUDE_ASM("replay/replay", writeReplayNodeData__FP14cBxReplayFramePcT0);
 #ifdef SKIP_ASM
+// The same again.
 void writeReplayNodeData(cBxReplayFrame* unused, char* pointer, cBxReplayFrame* data)
 {
     int offset = pointer - replayPointerBase();
@@ -2255,9 +2304,10 @@ void cBxReplayFrame::takeFrom(cBxReplayFrame* from)
 
 INCLUDE_ASM("replay/replay", purge__12cReplayFrame);
 #ifdef SKIP_ASM
+// Clears the frame without freeing its blocks.
 void cReplayFrame::purge()
 {
-    func_0019A6E8();
+    dropBlocks();
     resetFrame();
 }
 #endif
@@ -2274,6 +2324,7 @@ void cReplayFrame::clearFrame()
 
 INCLUDE_ASM("replay/replay", resetFrame__12cReplayFrame);
 #ifdef SKIP_ASM
+// The frame's fields.
 void cReplayFrame::resetFrame()
 {
     FrameStartTick = 0;
@@ -2300,7 +2351,7 @@ bool cReplayFrame::loadFrame(char** d)
     char* src = *d;
     *d = src + 0x1C;
     MEM_copy(&save, src, 0x1C);
-    ASSERT(save.Marker == 0x11111113);
+    ASSERT(save.Marker == kReplayMark_Frame);
     loadBlock(d, src + 0xC);
     FrameStartTick = save.Tick;
     HoldCount = static_cast<tBool>(save.HoldCount);
@@ -2310,6 +2361,7 @@ bool cReplayFrame::loadFrame(char** d)
 
 INCLUDE_ASM("replay/replay", __18cHighlightRecorderi);
 #ifdef SKIP_ASM
+// A player's record, empty.
 cHighlightRecorder::cHighlightRecorder(int player)
 {
     ASSERT(player >= 0 && player < 4);
@@ -2320,6 +2372,7 @@ cHighlightRecorder::cHighlightRecorder(int player)
 
 INCLUDE_ASM("replay/replay", _$_18cHighlightRecorder);
 #ifdef SKIP_ASM
+// Gives up his highlights.
 cHighlightRecorder::~cHighlightRecorder()
 {
     freeHighlights();
@@ -2328,6 +2381,7 @@ cHighlightRecorder::~cHighlightRecorder()
 
 INCLUDE_ASM("replay/replay", clear__18cHighlightRecorder);
 #ifdef SKIP_ASM
+// Nothing is being marked, and nothing is kept.
 void cHighlightRecorder::clear()
 {
     Current = 0;
@@ -2357,6 +2411,7 @@ void cHighlightRecorder::freeHighlights()
 
 INCLUDE_ASM("replay/replay", reset__18cHighlightRecorder);
 #ifdef SKIP_ASM
+// The same for a record in use.
 void cHighlightRecorder::reset()
 {
     Current = 0;
@@ -2394,6 +2449,7 @@ int cHighlightRecorder::update()
 
 INCLUDE_ASM("replay/replay", cancel__18cHighlightRecorder);
 #ifdef SKIP_ASM
+// Gives up the highlight that is being marked.
 void cHighlightRecorder::cancel()
 {
     dropCurrent();
@@ -2468,9 +2524,9 @@ INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 void cHighlightRecorder::keepHighlight()
 {
     if (HeldFrame && HeldFrame->Frame) {
-        int player = HeldFrame->Unknown10;
+        int player = HeldFrame->Player;
         ASSERT(static_cast<unsigned int>(player) < 4);
-        if (HeldFrame->Unknown08 > 0.0f) {
+        if (HeldFrame->Score > 0.0f) {
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
@@ -2478,11 +2534,11 @@ void cHighlightRecorder::keepHighlight()
                     HeldFrame = 0;
                     return;
                 }
-                if (Highlights[i]->Unknown08 < Highlights[worst]->Unknown08) {
+                if (Highlights[i]->Score < Highlights[worst]->Score) {
                     worst = i;
                 }
             }
-            if (Highlights[worst]->Unknown08 < HeldFrame->Unknown08) {
+            if (Highlights[worst]->Score < HeldFrame->Score) {
                 Highlights[worst]->purge();
                 gApplication.getGame()->Replay->freeHighlight(player, Highlights[worst]);
                 Highlights[worst] = HeldFrame;
@@ -2497,6 +2553,7 @@ void cHighlightRecorder::keepHighlight()
 
 INCLUDE_ASM("replay/replay", forgetHighlight__18cHighlightRecorderP10cHighlight);
 #ifdef SKIP_ASM
+// A highlight is about to be freed.
 void cHighlightRecorder::forgetHighlight(cHighlight* slot)
 {
     for (int i = 0; i < 3; i++) {
@@ -2528,8 +2585,8 @@ INCLUDE_ASM("replay/replay", save__18cHighlightRecorderPPc);
 void cHighlightRecorder::save(char** data)
 {
     char* dest = *data;
-    tUnknown193118Save save;
-    save.Marker = 0x11111114;
+    tHighlightRecorderSave save;
+    save.Marker = kReplayMark_Recorder;
     *data = dest + sizeof(save);
     save.Count = 0;
     for (int i = 0; i < 3; i++) {
@@ -2552,10 +2609,10 @@ INCLUDE_ASM("replay/replay", load__18cHighlightRecorderPPc);
 bool cHighlightRecorder::load(char** data)
 {
     char* src = *data;
-    tUnknown193118Save save;
+    tHighlightRecorderSave save;
     *data = src + sizeof(save);
     MEM_copy(&save, src, sizeof(save));
-    ASSERT(save.Marker == 0x11111114);
+    ASSERT(save.Marker == kReplayMark_Recorder);
     for (int i = 0; i < save.Count; i++) {
         ASSERT(static_cast<unsigned int>(Player) < 4);
         Highlights[i] = gApplication.getGame()->Replay->findHighlight(Player, save.Ticks[i]);
@@ -2585,7 +2642,7 @@ INCLUDE_ASM("replay/replay", setDuration__10cHighlight);
 void cHighlight::setDuration()
 {
     ASSERT(Frame != 0);
-    Unknown04 = gApplication.getGame()->Replay->RecordTick - Frame->FrameStartTick + 0x3C;
+    Duration = gApplication.getGame()->Replay->RecordTick - Frame->FrameStartTick + 0x3C;
 }
 #endif
 
@@ -2600,23 +2657,24 @@ int cHighlight::getSaveSize()
 
 INCLUDE_ASM("replay/replay", save__10cHighlightPPc);
 #ifdef SKIP_ASM
+// Saves the highlight.
 void cHighlight::save(char** data)
 {
     char* dest = *data;
-    tUnknown193A78Save save;
-    save.Marker = 0x11111115;
+    tHighlightSave save;
+    save.Marker = kReplayMark_Highlight;
     *data = dest + 0x18;
     if (Frame) {
         save.Tick = Frame->FrameStartTick;
-        save.Unknown04 = Unknown04;
-        save.Unknown08 = Unknown08;
+        save.Duration = Duration;
+        save.Score = Score;
         save.Index = gApplication.getGame()->Replay->getFrameIndex(Frame);
-        save.Player = Unknown10;
+        save.Player = Player;
     } else {
         save.Tick = 0xFFFFFFFF;
         save.Index = -1;
-        save.Unknown04 = 0;
-        save.Unknown08 = 0.0f;
+        save.Duration = 0;
+        save.Score = 0.0f;
         save.Player = 0;
     }
     MEM_copy(dest, &save, 0x18);
@@ -2625,32 +2683,34 @@ void cHighlight::save(char** data)
 
 INCLUDE_ASM("replay/replay", load__10cHighlightPPc);
 #ifdef SKIP_ASM
+// Reads what save saved.
 bool cHighlight::load(char** data)
 {
     char* src = *data;
-    tUnknown193A78Save save;
+    tHighlightSave save;
     *data = src + sizeof(save);
     MEM_copy(&save, src, sizeof(save));
-    ASSERT(save.Marker == 0x11111115);
+    ASSERT(save.Marker == kReplayMark_Highlight);
     if (save.Index != -1) {
         Frame = gApplication.getGame()->Replay->getFrame(save.Index);
     } else {
         Frame = 0;
     }
-    Unknown04 = save.Unknown04;
-    Unknown08 = save.Unknown08;
-    Unknown10 = save.Player;
+    Duration = save.Duration;
+    Score = save.Score;
+    Player = save.Player;
     return true;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", startAutoReplay__7cReplay);
 #ifdef SKIP_ASM
+// The replay behind the results.
 void cReplay::startAutoReplay()
 {
     if (!AutoReplay && State != kStartAutoReplay) {
         State = kStartAutoReplay;
-        stopScript(reinterpret_cast<cBxCamera**>(gApplication.getGame())[0xA0 / 4]);
+        stopScript(gApplication.getGame()->Views[0].Camera);
         gpBXAudio->BeginAllRiderSound();
     }
 }
@@ -2658,6 +2718,7 @@ void cReplay::startAutoReplay()
 
 INCLUDE_ASM("replay/replay", stopAutoReplay__7cReplay);
 #ifdef SKIP_ASM
+// Ends it.
 void cReplay::stopAutoReplay()
 {
     if (AutoReplay) {
@@ -2673,13 +2734,14 @@ static inline bool isStateValid(int state) { return state != 0 && state < 10; }
 #endif
 INCLUDE_ASM("replay/replay", isCameraTarget__7cReplayP8cBoarder);
 #ifdef SKIP_ASM
+// Whether the replay's camera follows the rider.
 bool cReplay::isCameraTarget(cBoarder* rider)
 {
     ASSERT(isStateValid(State));
     if (rider) {
-        float a, b, c, d;
+        float yaw, pitch, distance, fieldOfView;
         int index;
-        getReplayCamera(&a, &b, &c, &d, &index);
+        getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &index);
         if (rider->AIIndex == index) {
             return true;
         }
@@ -2688,9 +2750,10 @@ bool cReplay::isCameraTarget(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_00198A88__7cReplay);
+INCLUDE_ASM("replay/replay", holdForPlayback__7cReplay);
 #ifdef SKIP_ASM
-void cReplay::func_00198A88()
+// Keeps the race as it is now in a frame, to come back to, unless there is one already.
+void cReplay::holdForPlayback()
 {
     Playlist = 0;
     if (!SaveFrame) {
@@ -2729,7 +2792,7 @@ extern "C" int getReplaySaveSize(cReplay* replay)
             size += replay->HighlightPool[j].getSaveSize();
         }
     }
-    size += (size + 0x3FF7) / 0x3FF8 * 8;
+    size += (size + 0x3FF7) / kReplayWriteData * 8;
     ASSERT(size <= 0x10FD70);
     return size;
 }
@@ -2737,11 +2800,12 @@ extern "C" int getReplaySaveSize(cReplay* replay)
 
 INCLUDE_ASM("replay/replay", initSave__7cReplay);
 #ifdef SKIP_ASM
+// Takes the buffers and starts with the header.
 void cReplay::initSave()
 {
     WriteBlock = static_cast<char*>(operator new(0x4000, "WriteBlock", 0x4000000));
-    WriteTmp = new ("WriteTmp", 0x4000000) char[0x4000];
-    WriteState = 0;
+    WriteTmp = new ("WriteTmp", 0x4000000) char[kReplayWriteBlock];
+    WriteState = kReplayWrite_HeaderStart;
     WriteData = 0;
     WriteIndex = 0;
     WriteIndexMax = 0;
@@ -2754,16 +2818,17 @@ void cReplay::initSave()
     WriteCacheSave = 0;
     WriteSaveSize = 0;
     WriteRemaining = 0;
-    Unknown5D94 = 0;
+    WritePadSize = 0;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", writeBuffered__7cReplay);
 #ifdef SKIP_ASM
+// Copies what the step gave into the block, as far as there is room.
 void cReplay::writeBuffered()
 {
     if (WriteSrc && WriteSrcSize > 0) {
-        int size = WriteSrcSize <? (0x3FF8 - WriteSize);
+        int size = WriteSrcSize <? (kReplayWriteData - WriteSize);
         if (size > 0) {
             MEM_copy(WriteData, WriteSrc, size);
             WriteData += size;
@@ -2772,74 +2837,75 @@ void cReplay::writeBuffered()
             WriteSize += size;
         }
     }
-    ASSERT(WriteSize <= 0x3FF8);
+    ASSERT(WriteSize <= kReplayWriteData);
     ASSERT(WriteSrcSize >= 0);
 }
 #endif
 
 INCLUDE_ASM("replay/replay", getSaveData__7cReplayPPcRi);
 #ifdef SKIP_ASM
+// Fills a block of 16KB; its first word is left for a checksum, the second is how much of it is used.
 bool cReplay::getSaveData(char** data, int& size)
 {
-    if (WriteState == 15) {
+    if (WriteState == kReplayWrite_Done) {
         return false;
     }
     WriteSize = 0;
     WriteData = WriteBlock + 8;
     for (;;) {
         writeBuffered();
-        if (WriteSize < 0x3FF8) {
+        if (WriteSize < kReplayWriteData) {
         switch (WriteState) {
-        case 0:
+        case kReplayWrite_HeaderStart:
             writeHeaderStart();
             break;
-        case 1:
+        case kReplayWrite_Header:
             writeHeader();
             break;
-        case 2:
+        case kReplayWrite_CamerasStart:
             writeCamerasStart();
             break;
-        case 3:
+        case kReplayWrite_Cameras:
             writeCameras();
             break;
-        case 4:
+        case kReplayWrite_FramesStart:
             writeFramesStart();
             break;
-        case 5:
+        case kReplayWrite_Frames:
             writeFrames();
             break;
-        case 6:
+        case kReplayWrite_HighlightsStart:
             writeHighlightsStart();
             break;
-        case 7:
+        case kReplayWrite_Highlights:
             writeHighlights();
             break;
-        case 8:
+        case kReplayWrite_InputStart:
             writeInputStart();
             break;
-        case 9:
+        case kReplayWrite_Input:
             writeInput();
             break;
-        case 10:
+        case kReplayWrite_SnapShotsStart:
             writeSnapShotsStart();
             break;
-        case 11:
+        case kReplayWrite_SnapShots:
             writeSnapShots();
             break;
-        case 12:
+        case kReplayWrite_PadStart:
             writePadStart();
             break;
-        case 13:
+        case kReplayWrite_Pad:
             writePad();
             break;
-        case 14:
+        case kReplayWrite_LastStep:
             WriteState++;
             break;
-        case 15:
+        case kReplayWrite_Done:
             break;
         }
         }
-        if (WriteSize >= 0x3FF8 || WriteState == 15) {
+        if (WriteSize >= kReplayWriteData || WriteState == kReplayWrite_Done) {
             break;
         }
     }
@@ -2852,6 +2918,7 @@ bool cReplay::getSaveData(char** data, int& size)
 
 INCLUDE_ASM("replay/replay", writeHeaderStart__7cReplay);
 #ifdef SKIP_ASM
+// Sets up the header.
 void cReplay::writeHeaderStart()
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(WriteTmp);
@@ -2862,7 +2929,7 @@ void cReplay::writeHeaderStart()
     header->RecordTick = RecordTick;
     header->EndRecordTick = EndRecordTick;
     header->Players = riderCount(gApplication.getGame());
-    header->Version = 0x12300003;
+    header->Version = kReplayVersion;
     header->Player = Player;
     for (int i = 0; i < 4; i++) {
         header->SlotCounts[i] = NumHighlights[i];
@@ -2875,6 +2942,7 @@ void cReplay::writeHeaderStart()
 
 INCLUDE_ASM("replay/replay", writeHeader__7cReplay);
 #ifdef SKIP_ASM
+// Saves it.
 void cReplay::writeHeader()
 {
     WriteSrcSize = 0x58;
@@ -2921,6 +2989,7 @@ void cReplay::writeCameras()
 
 INCLUDE_ASM("replay/replay", writeFramesStart__7cReplay);
 #ifdef SKIP_ASM
+// The first frame to save: not the one that holds the race.
 void cReplay::writeFramesStart()
 {
     WriteFrame = FirstFrame;
@@ -2942,15 +3011,15 @@ void cReplay::writeFrames()
     if (WriteBlockData) {
         tReplayFrameBlock* block = reinterpret_cast<tReplayFrameBlock*>(WriteBlockData);
         WriteSrc = block->Data;
-        WriteSrcSize = 0x3FC;
+        WriteSrcSize = kReplayBlockData;
         WriteBlockData = reinterpret_cast<char*>(block->Next);
         return;
     }
     if (WriteFrame) {
         tReplayFrameSave* save = reinterpret_cast<tReplayFrameSave*>(WriteTmp);
-        save->Marker = 0x11111113;
+        save->Marker = kReplayMark_Frame;
         save->Tick = WriteFrame->FrameStartTick;
-        save->Data.Marker = 0x11111111;
+        save->Data.Marker = kReplayMark_Blocks;
         save->Data.Size = WriteFrame->Size;
         save->HoldCount = WriteFrame->HoldCount;
         int count = 0;
@@ -2977,6 +3046,7 @@ void cReplay::writeFrames()
 
 INCLUDE_ASM("replay/replay", writeHighlightsStart__7cReplay);
 #ifdef SKIP_ASM
+// Nothing to prepare.
 void cReplay::writeHighlightsStart()
 {
     WriteSrc = 0;
@@ -2997,7 +3067,7 @@ void cReplay::writeHighlights()
         }
     }
     int size = data - WriteTmp;
-    ASSERT(size <= 0x3FF8);
+    ASSERT(size <= kReplayWriteData);
     WriteSrc = WriteTmp;
     WriteSrcSize = size;
     WriteState++;
@@ -3006,6 +3076,7 @@ void cReplay::writeHighlights()
 
 INCLUDE_ASM("replay/replay", writeInputStart__7cReplay);
 #ifdef SKIP_ASM
+// The players' commands from the first player on.
 void cReplay::writeInputStart()
 {
     WriteIndex = 0;
@@ -3037,7 +3108,7 @@ void cReplay::writeInput()
         cReplayCache*& cache = Caches[WriteIndex];
         if (cache) {
             tReplayCacheSave* header = reinterpret_cast<tReplayCacheSave*>(WriteTmp);
-            header->Type = 0x11111112;
+            header->Type = kReplayMark_Cache;
             WriteCmdBlock = cache->First;
             WriteCacheSave = header;
             WriteCacheSave->CurrentBlock = getRecordingCmdBlock(cache);
@@ -3059,6 +3130,7 @@ void cReplay::writeInput()
 
 INCLUDE_ASM("replay/replay", writeSnapShotsStart__7cReplay);
 #ifdef SKIP_ASM
+// Nothing to prepare.
 void cReplay::writeSnapShotsStart()
 {
     WriteSrc = 0;
@@ -3079,7 +3151,7 @@ void cReplay::writeSnapShots()
         }
     }
     int size = data - WriteTmp;
-    ASSERT(size <= 0x3FF8);
+    ASSERT(size <= kReplayWriteData);
     WriteSrc = WriteTmp;
     WriteSrcSize = size;
     WriteState++;
@@ -3088,19 +3160,20 @@ void cReplay::writeSnapShots()
 
 INCLUDE_ASM("replay/replay", writePadStart__7cReplay);
 #ifdef SKIP_ASM
+// How much is missing to the size of a save: it is the same for all.
 void cReplay::writePadStart()
 {
-    MEM_fill(WriteTmp, 0, 0x4000);
-    Unknown5D94 = 0;
+    MEM_fill(WriteTmp, 0, kReplayWriteBlock);
+    WritePadSize = 0;
     if (WriteSize > 0) {
-        Unknown5D94 = 0x3FF8 - WriteSize;
+        WritePadSize = kReplayWriteData - WriteSize;
     }
     WriteRemaining = 0x10FD70 - WriteSaveSize;
-    if (Unknown5D94 >= WriteRemaining) {
-        Unknown5D94 = WriteRemaining;
+    if (WritePadSize >= WriteRemaining) {
+        WritePadSize = WriteRemaining;
         WriteRemaining = 0;
     } else {
-        WriteRemaining -= Unknown5D94;
+        WriteRemaining -= WritePadSize;
     }
     WriteRemaining -= (static_cast<unsigned int>(WriteRemaining + 0x3FFF) >> 14) * 8;
     WriteState++;
@@ -3109,14 +3182,15 @@ void cReplay::writePadStart()
 
 INCLUDE_ASM("replay/replay", writePad__7cReplay);
 #ifdef SKIP_ASM
+// Saves zeroes.
 void cReplay::writePad()
 {
-    if (Unknown5D94 > 0) {
-        WriteSrcSize = Unknown5D94;
+    if (WritePadSize > 0) {
+        WriteSrcSize = WritePadSize;
         WriteSrc = WriteTmp;
-        Unknown5D94 = 0;
+        WritePadSize = 0;
     } else if (WriteRemaining > 0) {
-        int size = WriteRemaining <= 0x3FF8 ? WriteRemaining : 0x3FF8;
+        int size = WriteRemaining <= kReplayWriteData ? WriteRemaining : kReplayWriteData;
         WriteSrc = WriteTmp;
         WriteSrcSize = size;
         WriteRemaining -= size;
@@ -3173,7 +3247,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     header->Players = riderCount(gApplication.getGame());
     header->SlotCounts = replay->NumHighlights; // GCC 2.9 copies whole arrays, as retail does here
     *data = reinterpret_cast<char*>(header + 1);
-    header->Version = 0x12300003;
+    header->Version = kReplayVersion;
     for (int owner = 0; owner < 4; owner++) {
         for (int j = 0; j < replay->NumHighlights[owner]; j++) {
             replay->Highlights[owner][j]->save(data);
@@ -3184,13 +3258,13 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
             replay->HighlightRecorders[record]->save(data);
         }
     }
-    header->Unknown00 = 0;
+    header->CheckSum = 0;
     int sum = 0;
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(header);
     for (unsigned int k = 0; k < static_cast<unsigned int>(header->SaveSize); k++) {
         sum += *bytes++;
     }
-    header->Unknown00 = sum;
+    header->CheckSum = sum;
 }
 #endif
 
@@ -3205,7 +3279,7 @@ bool cReplay::load(char** data)
     if (!hasSameRiders(header)) {
         return false;
     }
-    ASSERT(header->Version == 0x12300003);
+    ASSERT(header->Version == kReplayVersion);
     SaveFrameTicks = header->SaveFrameTicks;
     Loaded = 1;
     ReplayError = header->ReplayError != 0;
@@ -3255,7 +3329,7 @@ bool cReplay::load(char** data)
             HighlightRecorders[record]->load(data);
         }
     }
-    State = 8;
+    State = kPlaybackLoad;
     Playlist = 0;
     Cmd = static_cast<tReplayCommand>(1);
     for (int rider = 0; rider < *reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->AI) + 0x8C);
@@ -3281,6 +3355,7 @@ unsigned int cCameraTrack::getLastTick()
 
 INCLUDE_ASM("replay/replay", clear__12cCameraTrack);
 #ifdef SKIP_ASM
+// No cuts.
 void cCameraTrack::clear()
 {
     MEM_fill(Entries, 0, sizeof(Entries));
@@ -3292,6 +3367,7 @@ void cCameraTrack::clear()
 
 INCLUDE_ASM("replay/replay", reset__12cCameraTrack);
 #ifdef SKIP_ASM
+// The same.
 void cCameraTrack::reset()
 {
     clear();
@@ -3317,30 +3393,30 @@ INCLUDE_ASM("replay/replay", addCut__12cCameraTrackUi);
 // there is changed instead.
 int cCameraTrack::addCut(unsigned int tick)
 {
-    float a, b, c, d;
+    float yaw, pitch, distance, fieldOfView;
     int rider;
-    getReplayCamera(&a, &b, &c, &d, &rider);
+    getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &rider);
     if (!tick) {
         Default.Mode = getReplayCameraMode();
-        Default.Unknown00 = a;
-        Default.Unknown04 = b;
-        Default.Unknown08 = c;
-        Default.Unknown0C = d;
+        Default.Yaw = yaw;
+        Default.Pitch = pitch;
+        Default.Distance = distance;
+        Default.FieldOfView = fieldOfView;
         Default.Rider = rider;
     }
     for (int i = 0; i < Count; i++) {
         if (Entries[i].Tick == tick) {
             Entries[i].Mode = getReplayCameraMode();
-            Entries[i].Unknown00 = a;
-            Entries[i].Unknown04 = b;
-            Entries[i].Unknown08 = c;
-            Entries[i].Unknown0C = d;
+            Entries[i].Yaw = yaw;
+            Entries[i].Pitch = pitch;
+            Entries[i].Distance = distance;
+            Entries[i].FieldOfView = fieldOfView;
             Entries[i].Rider = rider;
             seek(tick);
             return 0;
         }
     }
-    if (Count < 0x80) {
+    if (Count < kMaxCameraCuts) {
         for (int i = Count - 1; i >= 0; i--) {
             if (Entries[i].Tick < tick) {
                 for (int j = Count - 1; j > i; j--) {
@@ -3348,10 +3424,10 @@ int cCameraTrack::addCut(unsigned int tick)
                 }
                 i++;
                 Entries[i].Mode = getReplayCameraMode();
-                Entries[i].Unknown00 = a;
-                Entries[i].Unknown04 = b;
-                Entries[i].Unknown08 = c;
-                Entries[i].Unknown0C = d;
+                Entries[i].Yaw = yaw;
+                Entries[i].Pitch = pitch;
+                Entries[i].Distance = distance;
+                Entries[i].FieldOfView = fieldOfView;
                 Entries[i].Rider = rider;
                 Entries[i].Tick = tick;
                 Count++;
@@ -3360,10 +3436,10 @@ int cCameraTrack::addCut(unsigned int tick)
             }
         }
         Entries[Count].Mode = getReplayCameraMode();
-        Entries[Count].Unknown00 = a;
-        Entries[Count].Unknown04 = b;
-        Entries[Count].Unknown08 = c;
-        Entries[Count].Unknown0C = d;
+        Entries[Count].Yaw = yaw;
+        Entries[Count].Pitch = pitch;
+        Entries[Count].Distance = distance;
+        Entries[Count].FieldOfView = fieldOfView;
         Entries[Count].Rider = rider;
         Entries[Count++].Tick = tick;
         seek(tick);
@@ -3378,27 +3454,27 @@ INCLUDE_ASM("replay/replay", updateCut__12cCameraTrackUi);
 // Changes the entry in use at the tick to the camera's settings.
 void cCameraTrack::updateCut(unsigned int tick)
 {
-    float a, b, c, d;
+    float yaw, pitch, distance, fieldOfView;
     int rider;
-    getReplayCamera(&a, &b, &c, &d, &rider);
+    getReplayCamera(&yaw, &pitch, &distance, &fieldOfView, &rider);
     if (gGameData.AdvancedReplay) {
         for (int i = Count - 1; i >= 0; i--) {
             if (!(tick < Entries[i].Tick)) {
                 Entries[i].Mode = getReplayCameraMode();
-                Entries[i].Unknown00 = a;
-                Entries[i].Unknown04 = b;
-                Entries[i].Unknown08 = c;
-                Entries[i].Unknown0C = d;
+                Entries[i].Yaw = yaw;
+                Entries[i].Pitch = pitch;
+                Entries[i].Distance = distance;
+                Entries[i].FieldOfView = fieldOfView;
                 Entries[i].Rider = rider;
                 break;
             }
         }
     } else {
         Default.Mode = getReplayCameraMode();
-        Default.Unknown00 = a;
-        Default.Unknown04 = b;
-        Default.Unknown08 = c;
-        Default.Unknown0C = d;
+        Default.Yaw = yaw;
+        Default.Pitch = pitch;
+        Default.Distance = distance;
+        Default.FieldOfView = fieldOfView;
         Default.Rider = rider;
     }
 }
@@ -3410,7 +3486,7 @@ INCLUDE_ASM("replay/replay", hasRoom__12cCameraTrack);
 int cCameraTrack::hasRoom()
 {
     if (gGameData.AdvancedReplay) {
-        return Count < 0x80;
+        return Count < kMaxCameraCuts;
     }
     return 0;
 }
@@ -3476,6 +3552,7 @@ int cCameraTrack::advance(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", getTick__12cCameraTracki);
 #ifdef SKIP_ASM
+// A cut's tick.
 unsigned int cCameraTrack::getTick(int index)
 {
     ASSERT(index >= 0 && index < Count);
@@ -3491,20 +3568,21 @@ INCLUDE_ASM("replay/replay", applyCamera__12cCameraTrack);
 // Gives the current entry's settings to the replay camera.
 void cCameraTrack::applyCamera()
 {
-    tUnknown194D18Entry* entry = &Default;
+    tCameraCut* entry = &Default;
     if (gGameData.AdvancedReplay) {
         ASSERT(Current >= 0);
         entry = &Entries[Current];
     }
     setReplayCameraMode(entry->Mode);
-    if (entry->Mode == 8) {
-        setReplayCamera(entry->Unknown00, entry->Unknown04, entry->Unknown08, entry->Unknown0C, entry->Rider, 1);
+    if (entry->Mode == kReplayCamera_Manual) {
+        setReplayCamera(entry->Yaw, entry->Pitch, entry->Distance, entry->FieldOfView, entry->Rider, 1);
     }
 }
 #endif
 
 INCLUDE_ASM("replay/replay", getCurrent__18cHighlightPlaylist);
 #ifdef SKIP_ASM
+// The highlight that plays.
 cHighlight* cHighlightPlaylist::getCurrent()
 {
     ASSERT(Slots[Current]->Frame);
@@ -3532,12 +3610,13 @@ unsigned int cHighlightPlaylist::getEndTick()
     cHighlight* slot = Slots[Current];
     ASSERT(slot);
     ASSERT(slot->Frame);
-    return slot->Frame->FrameStartTick + slot->Unknown04;
+    return slot->Frame->FrameStartTick + slot->Duration;
 }
 #endif
 
 INCLUDE_ASM("replay/replay", next__18cHighlightPlaylist);
 #ifdef SKIP_ASM
+// The next one; whether there is one.
 int cHighlightPlaylist::next()
 {
     cHighlight* slot = Slots[Current];
@@ -3553,6 +3632,7 @@ int cHighlightPlaylist::next()
 
 INCLUDE_ASM("replay/replay", seekNext__18cHighlightPlaylistUi);
 #ifdef SKIP_ASM
+// The first highlight that starts after a tick; whether there is one.
 int cHighlightPlaylist::seekNext(unsigned int tick)
 {
     for (int i = 0; i < Count; i++) {
@@ -3567,6 +3647,7 @@ int cHighlightPlaylist::seekNext(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", seekPrev__18cHighlightPlaylistUi);
 #ifdef SKIP_ASM
+// The last highlight that starts before a tick; whether there is one.
 int cHighlightPlaylist::seekPrev(unsigned int tick)
 {
     for (int i = Count - 1; i > 0; i--) {
@@ -3589,6 +3670,7 @@ int cHighlightPlaylist::seekPrev(unsigned int tick)
 
 INCLUDE_ASM("replay/replay", getCurrentFrame__18cHighlightPlaylist);
 #ifdef SKIP_ASM
+// The frame it starts from.
 cReplayFrame* cHighlightPlaylist::getCurrentFrame()
 {
     cHighlight* slot = Slots[Current];
@@ -3599,9 +3681,10 @@ cReplayFrame* cHighlightPlaylist::getCurrentFrame()
 
 INCLUDE_ASM("replay/replay", add__18cHighlightPlaylistP10cHighlight);
 #ifdef SKIP_ASM
+// Adds a highlight; past sixteen they are left out.
 void cHighlightPlaylist::add(cHighlight* slot)
 {
-    if (Count < 16) {
+    if (Count < kMaxHighlights) {
         Slots[Count++] = slot;
     }
 }
@@ -3627,6 +3710,7 @@ cBlockMan ReplayBlockPool asm("gBlockMan");
 
 INCLUDE_ASM("replay/replay", clear__18cHighlightPlaylist);
 #ifdef SKIP_ASM
+// Empties the list.
 void cHighlightPlaylist::clear()
 {
     Count = 0;
@@ -3637,24 +3721,26 @@ void cHighlightPlaylist::clear()
 
 INCLUDE_ASM("replay/replay", clear__15cReplaySaveInfo);
 #ifdef SKIP_ASM
+// Empties it.
 void cReplaySaveInfo::clear()
 {
     MEM_fill(this, 0, 0x250);
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A6B8__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", beginRead__14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cBxReplayFrame::func_0019A6B8()
+// The file's copies of three inline functions of the frame's header.
+void cBxReplayFrame::beginRead()
 {
     readRewind();
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A6C0__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", beginWrite__14cBxReplayFrame);
 #ifdef SKIP_ASM
 // The file's copies of three inline functions of the frame's header.
-void cBxReplayFrame::func_0019A6C0()
+void cBxReplayFrame::beginWrite()
 {
     writeRewind();
 }
@@ -3662,14 +3748,16 @@ void cBxReplayFrame::func_0019A6C0()
 
 INCLUDE_ASM("replay/replay", _$_10cHighlight);
 #ifdef SKIP_ASM
+// Empty.
 cHighlight::~cHighlight()
 {
 }
 #endif
 
-INCLUDE_ASM("replay/replay", func_0019A6E8__14cBxReplayFrame);
+INCLUDE_ASM("replay/replay", dropBlocks__14cBxReplayFrame);
 #ifdef SKIP_ASM
-void cBxReplayFrame::func_0019A6E8()
+// As beginRead.
+void cBxReplayFrame::dropBlocks()
 {
     clear();
 }
