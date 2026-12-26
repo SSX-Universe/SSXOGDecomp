@@ -443,9 +443,8 @@ void cFE3DScreen::update()
 
 INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 #ifdef SKIP_ASM
-// 91.51%: checked against the assembly; the behaviour is the same; registers, the frame, and the order of the box
-// flags' stores
 // Draws the screen's own things over its models: the message box and the notice.
+// 93.8%: the text boxes addresses are not kept in saved registers and their last stores are ordered differently
 void cFE3DScreen::draw(cFont* font)
 {
     float width = D_002913B0.FrameWidth;
@@ -521,10 +520,7 @@ void cFE3DScreen::draw(cFont* font)
         D_00295E90.SetDrawLayer(0x10);
         D_00295E90.SetBlendMode(3);
         D_00295E90.BoarderRenderSetTexture(-1, 1);
-        gShapeRenderer.Colour.A = 0.3f;
-        gShapeRenderer.Colour.R = 0.0f;
-        gShapeRenderer.Colour.G = 0.0f;
-        gShapeRenderer.Colour.B = 0.0f;
+        gShapeRenderer.setColour(0.3f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-256.0f, -224.0f, 512.0f, 448.0f);
     }
     hideNotice();
