@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24). cMonitorInstance and
-// cMonitor's own members are checked against this game's sound/monitor (22 of 23 functions match); the base
-// classes' layouts are still Tricky's apart from their sizes.
+// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), with this game's layout: all of
+// the functions of sound/monitor match, and the base classes' headers have this game's members.
 #ifndef SOUND_MONITOR_H
 #define SOUND_MONITOR_H
 
@@ -73,7 +72,7 @@ public:
 
     // The three counters are volatile in the PSP build's debug info too (cMonitor, at 0x8C, 0x90 and 0x94 there): the
     // 100 Hz callback changes them from another thread.
-    // This game's offsets (Tricky's are 0x80 to 0x90).
+
     /* 0x32160 */ volatile int mCounter;
     /* 0x32164 */ volatile int mLastCounter;
     /* 0x32168 */ volatile int mReEntryCheck;

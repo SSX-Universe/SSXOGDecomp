@@ -20,7 +20,6 @@ enum tPadSetup {
     kPadSetup_Ready = 10,
 };
 
-struct tPadDeviceState;
 
 // The bits of a pad's buttons. The names are those of the game's own table, kPadButtonNames (input/input.cpp), which the
 // button map files use; SHIFT and SHIFT2 are L1/R1 and L2/R2. UP to LEFT, a direction by either the d-pad or the left stick,
@@ -60,9 +59,8 @@ enum ePadButton {
 // PAD_NONE is no button at all: a control that has none (descriptive names, both).
 enum { PAD_NONE = -1 };
 
-// A pad as the menu system reads it. The vtable pointer sits at 0x38 (GCC 2.x layout). Virtuals are in the order
-// of the retail vtable; slots 8-10 are pure here and filled in by cPS2Device (cPS2Device::GetInputBufferSize,
-// ::Read, ::ConvertToBxFormat in the upstream names). Only the members used by decompiled code are declared.
+// A pad as the menu system reads it. The vtable pointer sits at 0x34 (GCC 2.x layout). Virtuals are in the order
+// of the retail vtable; the last three are pure here and filled in by cPS2Device.
 class cPadDevice {
 public:
     cPadDevice();
@@ -72,7 +70,7 @@ public:
     virtual void setSmallMotor(int on, int frames); // runs the small motor
     virtual void setLargeMotor(int frames, float strength); // runs the large motor
     virtual void setMotorsOn(int on); // turns the motors on or off
-    // This game has no slots for SSX Tricky's func_0017AA88 and func_0017AA80 (save and load the state).
+    // SSX Tricky's class has two more slots here, which save and load the state.
     virtual int GetInputBufferSize() = 0;
     virtual void Read(void* buffer) = 0;
     virtual void ConvertToBxFormat(void* buffer) = 0;
@@ -94,36 +92,23 @@ public:
     int isConnected();
     int func_00182948();
 
-    // This game (checked by cMenuSys::isKey and getButtons only): the button mask is at 0x0C and the
-    // key at 0x28, four bytes lower than in Tricky (0x10, 0x2C). Which of Tricky's first four members this game
-    // lacks is not known; Tricky's Buttons is the one left out here, and the rest is Tricky's order, unchecked.
+
     /* 0x00 */ int Unknown00;
     /* 0x04 */ int Connected; // descriptive name
     /* 0x08 */ int LastButtons; // descriptive name
-    /* 0x0C */ int Buttons; // the buttons held (Tricky: DirectionX)
-    /* 0x10 */ float DirectionX;
+    /* 0x0C */ int Buttons; // the buttons held: ePadButton
+    /* 0x10 */ float DirectionX; // the d-pad: -1, 0 or 1 (left and up are -1)
     /* 0x14 */ float DirectionY;
-    /* 0x18 */ float LeftStickX;
+    /* 0x18 */ float LeftStickX; // the sticks: -1 to 1, up is negative
     /* 0x1C */ float LeftStickY;
     /* 0x20 */ float RightStickX;
     /* 0x24 */ float RightStickY;
-    /* 0x28 */ int Key; // the key (Tricky: HeldKey)
+    /* 0x28 */ int Key; // the key
     /* 0x2C */ int HeldKey;
     /* 0x30 */ int RepeatCount;
     /* 0x34 */ // vtable pointer
 };
 
-// The pad state that cPS2Device's slots 6 and 7 save to and load from a buffer (members 0x0C-0x28 of cPadDevice).
-struct tPadDeviceState {
-    /* 0x00 */ int LastButtons;
-    /* 0x04 */ int Buttons;
-    /* 0x08 */ float DirectionX;
-    /* 0x0C */ float DirectionY;
-    /* 0x10 */ float LeftStickX;
-    /* 0x14 */ float LeftStickY;
-    /* 0x18 */ float RightStickX;
-    /* 0x1C */ float RightStickY;
-};
 
 // Descriptive name: one frame of a PS2 pad's input as the pad cache stores it. Size 0x2C (GetInputBufferSize).
 struct tPS2PadInput {
@@ -137,7 +122,7 @@ struct tPS2PadInput {
     /* 0x28 */ int RightY;
 };
 
-// The PS2 pad (size 0x1C0). Declared for the pad cache's constructor and the slots decompiled so far.
+// The PS2 pad (size 0x1C0).
 class cPS2Device : public cPadDevice {
 public:
     cPS2Device(int port, int slot, int wantAnalog, int lockMode);
@@ -158,7 +143,7 @@ public:
     /* 0x40 */ int Reconnecting; // descriptive name
     /* 0x44 */ int MotorsOn; // 1 after construction; the motor setters do nothing while it is 0
     /* 0x48 */ tBool HasPressure; // the buttons report pressure
-    /* 0x4C */ tBool IsDualShock2; // a DualShock 2
+    /* 0x4C */ tBool IsAnalog; // the pad is in its analogue mode (id 7), with sticks; a DualShock 2 or an older one
     /* 0x50 */ int MotorsReady; // the motors are set up
     /* 0x54 */ int WantAnalog;
     /* 0x58 */ int LockMode;

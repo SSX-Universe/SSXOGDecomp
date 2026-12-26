@@ -119,7 +119,7 @@ static inline tGroupRef& getRef(tGroupRef* refs, int first, int j)
     return refs[first];
 }
 // The point of a rail within 300 of a position where the rail crosses the plane through it across a direction:
-// the point, the rail's direction and its surface type (in Tricky's func_00259330's place; this game's search).
+// the point, the rail's direction and its surface type.
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info)
 {
@@ -311,7 +311,7 @@ static inline void getCellMiddle(t4Vector& middle, const tWorldHeader* header, i
 }
 
 // The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
-// node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
+// node's lights.
 void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions)
 {

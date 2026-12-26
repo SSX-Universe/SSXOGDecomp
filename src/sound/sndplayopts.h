@@ -70,7 +70,7 @@ public:
     void func_00207BD0();
     void OPTS_Azimuth(unsigned short azimuth);
     void OPTS_Elevation(short elevation);
-    void OPTS_Position(const void* pos); // also sets use3dpos of the level's options
+    void OPTS_Position(const void* pos);
     void OPTS_Vanish(float vanish); // descriptive name (the setter of what OPTS_GetVanish reads)
     void OPTS_Radius(float radius);
     void OPTS_StaticPos();
@@ -94,7 +94,7 @@ public:
     /* 0x32120 */ cDelayOpts mDelay[4]; // ends at 0x32160
 };
 
-// The sound library's call that fills in its default play options (unnamed here; Tricky's SNDplaysetdef by its use).
+// The sound library's call that fills in its default play options.
 extern "C" int SNDplaysetdef(SNDPLAYOPTS* opts);
 
 inline void cSndPlayOpts::OPTS_LibDefault()

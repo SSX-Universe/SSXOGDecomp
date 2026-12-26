@@ -149,7 +149,6 @@ float tweenFloat(float from, float to)
 INCLUDE_ASM("fe/fe3dmodule", tweenInt__Fii);
 #ifdef SKIP_ASM
 // The same for a whole number.
-
 int tweenInt(int from, int to)
 {
     return static_cast<int>((to - from) * gTweenTime / gTweenPeriod) + from;
@@ -471,7 +470,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
     renderObjectList(&module->Objects, &lights);
-    module->CurrentScreen->update();
+    module->CurrentScreen->drawModels();
     gGraphicsMan.SetDepthMask(1);
     gGraphicsMan.SetPixelTest(GM_DEPTHTEST_ALWAYS, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDrawLayer(kFELayer_Text);
@@ -644,8 +643,8 @@ void tFE3DModule::initCamera()
 
 INCLUDE_ASM("fe/fe3dmodule", loadFrontEnd);
 #ifdef SKIP_ASM
-// Loads what the front end needs: the level's materials made plain, the fonts, the HUD's texture, the two riders
-// and the lists.
+// Loads what the front end needs: the scene, its instances without their nodes and with their flags as the course has
+// them, the fonts, the HUD's texture, the two riders and the lists.
 extern "C" void loadFrontEnd(tFE3DModule* module)
 {
     gGraphicsMan.ModuleInitTextures(0);
@@ -659,13 +658,13 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
                     int count = node->NumModelsAndGems;
                     tGroupRef* refs = &group->Refs[node->FirstModel];
                     for (int k = 0; k < count; k++) {
-                        char* material = reinterpret_cast<char*>(group->Instances) + refs[k].Index * 0x110;
-                        int flags = *reinterpret_cast<int*>(material + 0xE8);
-                        *reinterpret_cast<int*>(material + 0x100) = 0;
+                        char* instance = reinterpret_cast<char*>(group->Instances) + refs[k].Index * 0x110;
+                        int flags = *reinterpret_cast<int*>(instance + 0xE8);
+                        *reinterpret_cast<int*>(instance + 0x100) = 0;
                         flags &= 0xFFFF0000;
                         flags |= flags >> 16;
                         flags |= 2;
-                        *reinterpret_cast<int*>(material + 0xE8) = flags;
+                        *reinterpret_cast<int*>(instance + 0xE8) = flags;
                     }
                 }
             }
@@ -774,7 +773,7 @@ void tFE3DModule::updateAudio()
 
 INCLUDE_ASM("fe/fe3dmodule", playEventSound__11tFE3DModulei);
 #ifdef SKIP_ASM
-// Starts the front end's sound for one of its events, unless it is still playing.
+// Starts the front end's sound for one of its events, or, if the last one is still playing, fades that out instead.
 void tFE3DModule::playEventSound(int event)
 {
     if (static_cast<unsigned int>(event) < 4 || event == 0x10 || event == 0x11) {

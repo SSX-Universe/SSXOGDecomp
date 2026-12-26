@@ -294,7 +294,8 @@ void cBoarderSphereTree::GetMaskBoundBox(t4Vector& min, t4Vector& max) const
 INCLUDE_ASM("intersect/riderspheretree", IsRiderCollision__18cBoarderSphereTreeRC18cBoarderSphereTreeR8t4VectorT2);
 #ifdef SKIP_ASM
 // Tests the bounding spheres, then each of this tree's spheres against each of the other's. On the first overlap,
-// direction gets the push out of it and position the contact point.
+// direction gets the push that takes the other tree out of this one. position is meant to be the contact point, but the
+// original goes from the centre of this tree's sphere away from the other's, so it lies on the sphere's far side.
 bool cBoarderSphereTree::IsRiderCollision(const cBoarderSphereTree& other, t4Vector& direction, t4Vector& position)
 {
     t4Vector diff;

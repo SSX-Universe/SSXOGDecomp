@@ -57,7 +57,6 @@ struct tAIRaceCameras {
 };
 extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
-// The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
 
 enum { kCharacterBankSize = 0x41000 }; // of cAI::SoundBuffer (descriptive name)
 // Whether the bank with the riders' voices is loaded (descriptive name).

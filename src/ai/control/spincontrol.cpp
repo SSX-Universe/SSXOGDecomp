@@ -231,7 +231,7 @@ void cSpinControl::update(const tControlCmd& cmd)
         if (cSpinControlState::SpinState != 2) {
             cRiderAnim* clip = RiderAnim;
             clip->FrameRateFactor = Entry->Stats[kAbility_Spin] * 0.674178123f * (1.0f / 255.0f) + 0.544913888f;
-            clip->playSpin();
+            clip->playSpinExit();
             RiderAnim->FrameRateFactor = 1.0f;
             cSpinControlState::SpinState = 2;
             if (cSpinControlState::MaxSpinSpeed < 0.0f) {

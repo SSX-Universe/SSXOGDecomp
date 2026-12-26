@@ -572,7 +572,6 @@ void cBoarder::catchRail()
 INCLUDE_ASM("ai/boardercollide", checkTerrainCollision__8cBoarder);
 #ifdef SKIP_ASM
 // Pushes the rider out of the ground his body is in, and bounces him off it.
-// An instance id of all ones is none (retail compares the zero-extended word with 0xFFFFFFFF).
 int cBoarder::checkTerrainCollision()
 {
     tIntersectInfo info;
@@ -607,6 +606,7 @@ int cBoarder::checkTerrainCollision()
         hit.Reflect = info.Inorm;
         hit.Vel = speed;
         reactToCollision(hit, info.Inorm, bounce);
+        // An instance id of all ones is none; a long, as retail compares the zero-extended word.
         long instance = reinterpret_cast<const unsigned int&>(info.Inst);
         if (instance != 0xFFFFFFFFL) {
             gpBXAudio->CollisionSound(this, findCourseInstance(&gCourseData, reinterpret_cast<tInstanceId&>(info.Inst)));

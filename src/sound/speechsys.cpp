@@ -12,9 +12,6 @@
 #include "stdio.h"
 #include "util/debugmenu.h"
 
-// The speech library and libc (unnamed here). By their use against Tricky's code: SPCH_AddBank is
-// SPCH_AddBank, SPCH_FreeBank SPCH_FreeBank, SPCH_Play SPCH_Play, SPCH_GetSampleDataRate SPCH_GetSampleDataRate,
-// SPCH_Init SPCH_Init, SPCH_Deinit SPCH_Deinit; SPCH_AddEventDB takes a loaded event file and the channel.
 
 INCLUDE_ASM("sound/speechsys", speechPrintNothing__FPce);
 #ifdef SKIP_ASM

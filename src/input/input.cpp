@@ -17,7 +17,6 @@ struct tPadButtonName {
 };
 extern tPadButtonName kPadButtonNames[49];
 
-// C string functions (unnamed).
 
 INCLUDE_ASM("input/input", setDefaults);
 #ifdef SKIP_ASM

@@ -213,7 +213,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardTitle);
 #ifdef SKIP_ASM
-// Draws the screen's title when the card asks for it, and the card's status.
+// Draws the device's name when there is a card in it, and the card's status.
 extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
 {
     gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
@@ -320,7 +320,7 @@ extern "C" void drawFileTitles(cFE3DMCOverlay* overlay, unsigned short** titles,
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawSaveScreen__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// Draws the list of save slots' titles and what can be pressed.
+// Draws the title of the save (there is one: the last slot's stands) and what can be pressed.
 void cFE3DMCOverlay::drawSaveScreen()
 {
     drawCardTitle(this);
@@ -351,7 +351,7 @@ void cFE3DMCOverlay::drawSaveScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 #ifdef SKIP_ASM
-// Draws the line of help (text 0xAC) in the middle, with mFlash as its alpha.
+// Draws the warning not to take the card out, with mFlash as its alpha.
 void cFE3DMCOverlay::drawCardWarning()
 {
     cTextBlock box;
@@ -398,9 +398,10 @@ void cFE3DMCOverlay::onCardIdle()
 INCLUDE_ASM("fe/fe3dmcoverlay", drawQuestion__14cFE3DMCOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
 // Questions and messages are the screen's message box: the text, its two choices, and which of them is on X.
-void cFE3DMCOverlay::drawQuestion(const unsigned short* a, const unsigned short* b, const unsigned short* c, int d)
+void cFE3DMCOverlay::drawQuestion(const unsigned short* text, const unsigned short* first,
+                                  const unsigned short* second, int firstOnX)
 {
-    Screen->openMessageBox(&Module->LocaleFont, a, b, c, d);
+    Screen->openMessageBox(&Module->LocaleFont, text, first, second, firstOnX);
 }
 #endif
 

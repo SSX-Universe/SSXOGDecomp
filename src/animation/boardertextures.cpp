@@ -10,15 +10,15 @@
 #include "string.h"
 extern "C" {
 void* SHAPE_findentryz(void* file, const char* tag);
-char* scalePositionPackets(char* data, float scale);
-char* scaleColourPackets(char* data, float scale);
-char* scaleStripPackets(char* data, float scale);
+char* scaleRigidShadowPackets(char* data, float scale);
+char* scaleRigidPackets(char* data, float scale);
+char* scaleSkinnedPackets(char* data, float scale);
 }
 struct tTextureLabel { // "plr": three bytes are copied
     char Text[3];
 };
 extern tTextureLabel kRiderTextureLabel[];
-char* scaleVertexPackets(char* data, float scale);
+char* scaleSkinnedShadowPackets(char* data, float scale);
 // The length of a packet, from a tag of a chain (descriptive names).
 static inline int tagQwords(unsigned long tag) { return static_cast<int>(tag) & 0xFFFF; }
 static inline int tagId(unsigned long tag) { return static_cast<int>(tag >> 28) & 7; }
@@ -78,7 +78,7 @@ void cBoarderTextures::createTextures()
 
 INCLUDE_ASM("animation/boardertextures", loadTextureFile__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
-// Loads a file and hands it to the reader above.
+// Loads a shape file and adds its textures.
 void cBoarderTextures::loadTextureFile(const char* name)
 {
     void* shapes = FILE_loadpack(name, 0x10);
@@ -177,11 +177,12 @@ static inline int packetLength(int bytes, int quads)
     return bytes % 16 ? quads * 16 + 0x40 : quads * 16 + 0x30;
 }
 
-INCLUDE_ASM("animation/boardertextures", scaleColourPackets);
+INCLUDE_ASM("animation/boardertextures", scaleRigidPackets);
 #ifdef SKIP_ASM
-// Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
-// links; returns where the chain ends (descriptive reading).
-char* scaleColourPackets(char* start, float scale)
+// Scales the positions in the packets of a rigid material and relocates the chain's links; returns where the chain
+// ends. A batch has two packets: its strips with the vertices of each, then for each vertex its texture coordinates
+// (4 bytes), its normal (6 bytes) and its position (src/render/vu/character.vu).
+char* scaleRigidPackets(char* start, float scale)
 {
     char* data = start;
     int done = 0;
@@ -230,11 +231,11 @@ char* scaleColourPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("animation/boardertextures", scaleStripPackets);
+INCLUDE_ASM("animation/boardertextures", scaleSkinnedPackets);
 #ifdef SKIP_ASM
-// The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
-// to pass over.
-char* scaleStripPackets(char* start, float scale)
+// The same for a skinned material: a batch's one packet has a row for each bone, with how many positions and how many
+// normals follow it, then each bone's positions and its normals, which are passed over.
+char* scaleSkinnedPackets(char* start, float scale)
 {
     char* data = start;
     int done = 0;
@@ -280,10 +281,10 @@ char* scaleStripPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("animation/boardertextures", scalePositionPackets);
+INCLUDE_ASM("animation/boardertextures", scaleRigidShadowPackets);
 #ifdef SKIP_ASM
-// The same for a chain whose second packet holds only positions.
-char* scalePositionPackets(char* start, float scale)
+// The same as scaleRigidPackets for the shadow's materials, whose vertices are only positions.
+char* scaleRigidShadowPackets(char* start, float scale)
 {
     char* data = start;
     int done = 0;
@@ -327,11 +328,10 @@ char* scalePositionPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("animation/boardertextures", scaleVertexPackets__FPcf);
+INCLUDE_ASM("animation/boardertextures", scaleSkinnedShadowPackets__FPcf);
 #ifdef SKIP_ASM
-// Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
-// (descriptive reading).
-char* scaleVertexPackets(char* start, float scale)
+// The same as scaleSkinnedPackets for the shadow's materials, which have no normals.
+char* scaleSkinnedShadowPackets(char* start, float scale)
 {
     char* data = start;
     int done = 0;
@@ -384,20 +384,20 @@ void tMdfMaterial::relocateAndScale(int base, float scale)
     SkinnedEnd = base + SkinnedEnd;
     if (Flags & kMaterial_Shadow) {
         if (Flags & kMaterial_Rigid) {
-            char* end = scalePositionPackets(reinterpret_cast<char*>(RigidPackets), scale);
+            char* end = scaleRigidShadowPackets(reinterpret_cast<char*>(RigidPackets), scale);
             ASSERT(end == reinterpret_cast<char*>(RigidEnd));
         }
         if (Flags & kMaterial_Skinned) {
-            char* end = scaleVertexPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
+            char* end = scaleSkinnedShadowPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
             ASSERT(end == reinterpret_cast<char*>(SkinnedEnd));
         }
     } else {
         if (Flags & kMaterial_Rigid) {
-            char* end = scaleColourPackets(reinterpret_cast<char*>(RigidPackets), scale);
+            char* end = scaleRigidPackets(reinterpret_cast<char*>(RigidPackets), scale);
             ASSERT(end == reinterpret_cast<char*>(RigidEnd));
         }
         if (Flags & kMaterial_Skinned) {
-            char* end = scaleStripPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
+            char* end = scaleSkinnedPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
             ASSERT(end == reinterpret_cast<char*>(SkinnedEnd));
         }
     }

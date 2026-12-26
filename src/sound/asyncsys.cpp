@@ -7,10 +7,7 @@
 #include "sound/asyncsys.h"
 #include "asyncfile.h"
 
-// The asynchronous file loader (bx/asyncbigfile). ASYNCFILE_loadat starts a load of a file into a buffer and
-// ASYNCFILE_getstatus gives a load's state (unnamed here).
-
-// A block for asynchronous loads, allocated by allocAsyncData (unnamed).
+// A block for asynchronous loads, allocated by allocAsyncData.
 extern void* gAsyncData;
 
 INCLUDE_ASM("sound/asyncsys", __9cAsyncSysi);

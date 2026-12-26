@@ -81,11 +81,11 @@ static inline void setSounds(cFE3DWidget* item, int value)
 {
     item->PlaysSounds = static_cast<tBool>(value);
 }
-static inline void setFixed(cFE3DWidget* item, int value)
+static inline void setHighlightStyle(cFE3DWidget* item, int value)
 {
     item->HighlightStyle = static_cast<tBool>(value);
 }
-static inline void setStays(cFE3DWidget* item, int value)
+static inline void setAlign(cFE3DWidget* item, int value)
 {
     item->Align = static_cast<tBool>(value);
 }
@@ -93,7 +93,7 @@ static inline void setFont(cFE3DPopup* popup, cFont* font)
 {
     popup->Font = font;
 }
-static inline void setTitleY(cFE3DPopup* popup, int y)
+static inline void setItemY(cFE3DPopup* popup, int y)
 {
     popup->ItemY = y;
 }
@@ -260,7 +260,7 @@ void cFE3DOptionScreen::openOptionPopup()
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
-        setTitleY(popup, -0x46);
+        setItemY(popup, -0x46);
         break;
     }
     case kMenuObject_Option_Controller: {
@@ -268,7 +268,7 @@ void cFE3DOptionScreen::openOptionPopup()
         Popup = popup;
         setFont(popup, &OwnModule->LocaleFont);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
-        setTitleY(popup, -0x46);
+        setItemY(popup, -0x46);
         break;
     }
     case kMenuObject_Option_Game: {
@@ -276,7 +276,7 @@ void cFE3DOptionScreen::openOptionPopup()
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
-        setTitleY(popup, -0x46);
+        setItemY(popup, -0x46);
         break;
     }
     case kMenuObject_Option_MemoryCard: {
@@ -285,7 +285,7 @@ void cFE3DOptionScreen::openOptionPopup()
         setFont(popup, &OwnModule->MenuFont);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         popup->ItemX = -0x42;
-        setTitleY(popup, -0x36);
+        setItemY(popup, -0x36);
         break;
     }
     case kMenuObject_Option_Credits: {
@@ -425,11 +425,11 @@ int cFE3DOptionScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3doptionscreen", update__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", drawModels__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-void cFE3DOptionScreen::update()
+void cFE3DOptionScreen::drawModels()
 {
-    cFE3DScreen::update();
+    cFE3DScreen::drawModels();
     if (Popup) {
         Popup->update();
     }
@@ -577,7 +577,7 @@ void cFE3DWidget::input(int buttons)
 
 INCLUDE_ASM("fe/fe3doptionscreen", drawSelectionBar__11cFE3DWidgetiiii);
 #ifdef SKIP_ASM
-// A blue bar that brightens downwards.
+// A blue bar that gets more solid downwards.
 void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
@@ -1176,7 +1176,7 @@ INCLUDE_ASM("fe/fe3doptionscreen", input__15cFE3DAudioPopupi);
 // Descriptive name: an inline of the original, by the order retail works the address out in.
 static inline float& masterVolume(cBXAudio* audio) { return audio->MasterVolume; }
 
-// The sound popup's input: says the new setting's level and applies it.
+// The sound popup's input: plays a sample at the new volume and applies it.
 int cFE3DAudioPopup::input(int buttons)
 {
     int item = Selected;
@@ -1226,12 +1226,12 @@ cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const c
       LoadReplay("Load Replay", "")
 {
     MemoryCard = 0;
-    setFixed(&SaveGame, 1);
-    setStays(&SaveGame, 0);
-    setFixed(&LoadGame, 1);
-    setStays(&LoadGame, 0);
-    setFixed(&LoadReplay, 1);
-    setStays(&LoadReplay, 0);
+    setHighlightStyle(&SaveGame, 1);
+    setAlign(&SaveGame, 0);
+    setHighlightStyle(&LoadGame, 1);
+    setAlign(&LoadGame, 0);
+    setHighlightStyle(&LoadReplay, 1);
+    setAlign(&LoadReplay, 0);
     addItem(&SaveGame);
     addItem(&LoadGame);
     addItem(&LoadReplay);
@@ -1656,10 +1656,10 @@ void cFE3DCreditsPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3doptionscreen", autoLoadOptions);
+INCLUDE_ASM("fe/fe3doptionscreen", autoLoadReplay);
 #ifdef SKIP_ASM
-// Loads the options from the memory card at start-up, without asking.
-extern "C" void autoLoadOptions()
+// Reads the first replay on the memory card, without asking, and sets the race up from its header. Nothing calls it.
+extern "C" void autoLoadReplay()
 {
     cPS2MemCard card;
     int state = 0;

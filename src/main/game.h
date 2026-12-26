@@ -86,7 +86,7 @@ struct tGameView {
     /* 0x20 */ cRenderView View;
 
     tGameView() {}
-    // Retail copies a view field by field, down to the members of View (func_00180518, func_00180848).
+    // Retail copies a view field by field, down to the members of View.
     tGameView(const tGameView& v) : Window(v.Window)
     {
         Camera = v.Camera;
@@ -166,8 +166,8 @@ public:
     void inputCheckExact();
     cBoarder* getRider(int index);
     // The view being drawn and a view by its index. Inline is an inference: most of retail's uses add the index to the
-    // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
-    // func_00180030 and func_00180518 only match with Views[index].
+    // object before the array's offset, which this gives and Views[index] written in place doesn't; two of the
+    // game's own functions only match with Views[index].
     tGameView* getCurrentView() { return &Views[CurrentView]; } // descriptive name
     tGameView* getView(int index) { return &Views[index]; }
     // ai/ai's copies (inline in the original).

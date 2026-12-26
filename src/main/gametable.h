@@ -289,7 +289,7 @@ public:
 
 // Descriptive names: the courses, by their place in gVenueRecords (Tricky's enum, with this game's order: the texts of
 // the course screen tell the same). An enum, as retail's stores of one move past stores of ints
-// (func_001C0050__23cSelectNextVenueOverlayi).
+// (cSelectNextVenueOverlay).
 enum tVenue {
     kVenueNone = -1,
     kVenueSnowdream = 0,
