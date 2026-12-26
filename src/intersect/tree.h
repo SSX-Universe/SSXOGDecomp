@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_TREE_H
 #define INTERSECT_TREE_H
 
@@ -18,7 +17,6 @@ struct tSphTreeInfo;
 
 bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float epsilon);
 
-// Run-length encodes len bytes of in into out; returns the encoded size.
 // Unpacks a run-length encoded tree into dest; returns the unpacked size.
 int sphTreeUnRLE(unsigned char* dest, unsigned char* src);
 
@@ -65,27 +63,27 @@ public:
     void TransformAbs(const t4Matrix& matrix); // SSX 3's TransformAbs
     void AddOffset(const t4Vector& offset);
     void addOffset(const t4Vector& offset); // SSX 3's MoveOffset
-    bool IsSphereCollision(const t4Vector& center, float radius, t4Vector& hitPos, t4Vector& hitNorm);
-    bool IsTreeCollision(SphereTree& other, t4Vector& hitPos, t4Vector& hitNorm);
-    bool IsPlaneCollision(const t4Vector& plane, t4Vector& hitPos, t4Vector& hitNorm);
+    bool IsSphereCollision(const t4Vector& center, float radius, t4Vector& overlap, t4Vector& ipos);
+    bool IsTreeCollision(SphereTree& other, t4Vector& overlap, t4Vector& ipos);
+    bool IsPlaneCollision(const t4Vector& plane, t4Vector& overlap, t4Vector& ipos);
     bool IsTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& normal,
-                        t4Vector& hitPos, t4Vector& hitNorm);
-    bool IsBoxCollision(const t3Vector& boxMin, const t3Vector& boxMax, t4Vector& hitPos, t4Vector& hitNorm);
+                        t4Vector& overlap, t4Vector& ipos);
+    bool IsBoxCollision(const t3Vector& boxMin, const t3Vector& boxMax, t4Vector& overlap, t4Vector& ipos);
     const t3Vector& GetCenterOfMass() const { return treeInfo->centerOfMass; }
     const t3Matrix& GetMomentOfInertia() const { return treeInfo->momentOfInertia; }
     const t3Matrix& GetInvMomentOfInertia() const { return treeInfo->invMomentOfInertia; }
     float GetRadius() const;
     const t4Vector& GetCenter() const { return transCenter; }
     bool isSphereCollision(const t4Vector& center, float radius, const t4Vector& nodeCenter, int level, int node,
-                           t4Vector& hitPos, t4Vector& hitNorm) const;
+                           t4Vector& overlap, t4Vector& ipos) const;
     bool isBoxCollision(const t3Vector& boxMin, const t3Vector& boxMax, const t4Vector& nodeCenter, int level,
-                        int node, t4Vector& hitPos, t4Vector& hitNorm) const;
-    bool isTreeCollision(const SphereTree& other, const t4Vector& nodeCenter, int level, int node, t4Vector& hitPos,
-                         t4Vector& hitNorm) const;
+                        int node, t4Vector& overlap, t4Vector& ipos) const;
+    bool isTreeCollision(const SphereTree& other, const t4Vector& nodeCenter, int level, int node, t4Vector& overlap,
+                         t4Vector& ipos) const;
     void checkTriCollision(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& normal,
-                           const t4Vector& nodeCenter, int level, int node, t4Vector& hitPos, t4Vector& hitNorm);
-    void checkPlaneCollision(const t4Vector& plane, const t4Vector& nodeCenter, int level, int node, t4Vector& hitPos,
-                             t4Vector& hitNorm);
+                           const t4Vector& nodeCenter, int level, int node, t4Vector& overlap, t4Vector& ipos);
+    void checkPlaneCollision(const t4Vector& plane, const t4Vector& nodeCenter, int level, int node, t4Vector& overlap,
+                             t4Vector& ipos);
     bool isSphereInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& center,
                            float) const
     {

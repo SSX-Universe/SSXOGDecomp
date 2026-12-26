@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// The layout and most names follow the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp); the members that this game's
+// matching functions use are checked by them.
 #ifndef INTERSECT_WORLDBOARDER_H
 #define INTERSECT_WORLDBOARDER_H
 
@@ -82,10 +81,8 @@ public:
 
     /* 0x50 */ cBoarderSphereTree* st;
     /* 0x54 */ cBoarderSphereTree* origSt;
-    /* 0x58 */ char Unknown58[8];
     /* 0x60 */ cBoarderSphereTree localTree;
     /* 0x2D0 */ int HasIgnoredNormal; // descriptive name
-    /* 0x2D4 */ char Unknown2D4[0xC];
     /* 0x2E0 */ t4Vector IgnoredNormal; // descriptive name
     /* 0x2F0 */ int FrontOnly;
 };

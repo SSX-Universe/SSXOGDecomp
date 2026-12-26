@@ -24,6 +24,7 @@ cBxCache::~cBxCache()
 
 INCLUDE_ASM("intersect/aifwddiff", allocate__8cBxCacheii);
 #ifdef SKIP_ASM
+// Makes room for numSlots entries of slotSize bytes, none of them used yet.
 void cBxCache::allocate(int numSlots, int slotSize)
 {
     release();
@@ -40,6 +41,7 @@ void cBxCache::allocate(int numSlots, int slotSize)
 
 INCLUDE_ASM("intersect/aifwddiff", release__8cBxCache);
 #ifdef SKIP_ASM
+// Frees the buffers.
 void cBxCache::release()
 {
     if (Slots) {
@@ -57,6 +59,8 @@ void cBxCache::release()
 
 INCLUDE_ASM("intersect/aifwddiff", ageHits__8cBxCache);
 #ifdef SKIP_ASM
+// Starts a new period: this one's hits become the last one's, less one, so that an entry nobody asks for soon counts
+// as free.
 void cBxCache::ageHits()
 {
     for (int i = 0; i < NumSlots; i++) {
@@ -69,6 +73,8 @@ void cBxCache::ageHits()
 
 INCLUDE_ASM("intersect/aifwddiff", takeSlot__8cBxCache);
 #ifdef SKIP_ASM
+// Returns the data of a slot to fill: the first one with no hits left, or else the one with the fewest. It starts
+// with two hits.
 char* cBxCache::takeSlot()
 {
     int smallest = 2000000000;
@@ -95,6 +101,7 @@ char* cBxCache::takeSlot()
 
 INCLUDE_ASM("intersect/aifwddiff", countHit__8cBxCachei);
 #ifdef SKIP_ASM
+// Counts a use of the slot, up to 2,000,000,000.
 void cBxCache::countHit(int slot)
 {
     if (slot >= 0 && slot < NumSlots) {
