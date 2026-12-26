@@ -51,7 +51,7 @@ def disassemble(obj):
     for out in functions.values():
         while out and out[-1] == "nop":
             out.pop()
-        out[:] = [re.sub(r"(-?\d+\(gp\)|SYM\(gp\)\w+)$", "GP", i) for i in out]
+        out[:] = [re.sub(r"(?<=,gp,)(-?\d+|SYMGPREL)$", "GP", re.sub(r"(-?\d+\(gp\)|SYM\(gp\)\w+)$", "GP", i)) for i in out]
     return functions
 
 
