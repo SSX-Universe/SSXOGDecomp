@@ -76,7 +76,7 @@ cBoarder* __8cBoarder(void* memory);
 }
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void PopViewport(cGraphicsMan* manager);
 extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
 extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
@@ -477,7 +477,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     gGraphicsMan.SetTextureClamp(GM_CLAMP_REPEAT);
     listGroupsNear(&gCourseData, t4Vector(eye, 1.0f), 5);
     clipGroups(&gCourseData, t4Vector(module->Camera.Position, 1.0f), 30000.0f);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
     tLightMats lights;
     setLightMats(&lights, t4Vector(1.0f, 1.0f, 1.0f, 1.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f),
                  t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(1.0f, 0.0f, 0.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),

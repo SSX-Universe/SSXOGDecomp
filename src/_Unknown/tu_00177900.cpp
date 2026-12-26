@@ -1495,7 +1495,7 @@ extern tBoardCamera kCharCustomCameras[];
 void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tBlendedPose* pose);
-extern "C" void func_00131838(cGraphicsMan* graphics);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
@@ -1569,12 +1569,12 @@ void cFE3DBoardObject::draw()
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), BoardAngleNow);
     model->poseBoard(&boardMatrix);
     model->poseMeshes(2);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
     static_cast<cFE3DRiderScreen*>(Screen)->drawRider(rider, IsShadowPass, 0);
     static_cast<cFE3DRiderScreen*>(Screen)->drawPreview(rider, IsShadowPass);
     gGraphicsMan.popMatrix();
     gPS2GraphicsMan.SetVu1Program(0, 0);
-    func_00131838(&gGraphicsMan);
+    lessonManApplyView(&gGraphicsMan);
 }
 
 #endif

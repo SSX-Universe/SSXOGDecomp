@@ -144,7 +144,7 @@ public:
     void objNodesDrawFrame();
     void ApplyView();
     void SetViewportWindow(const tRect& rect);
-    void func_00131838() asm("func_00131838");
+    void lessonManApplyView() asm("lessonManApplyView");
     tDrawMatrix* getMatrixStack();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
     void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
