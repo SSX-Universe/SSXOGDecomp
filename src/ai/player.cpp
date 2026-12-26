@@ -604,6 +604,7 @@ cInput* cPlayer::getInput()
 
 INCLUDE_ASM("ai/player", func_00135A08__Fv);
 #ifdef SKIP_ASM
+// This function and the five after it are the file's copies of cBoarderCache's empty virtual functions.
 int func_00135A08()
 {
     return 0;

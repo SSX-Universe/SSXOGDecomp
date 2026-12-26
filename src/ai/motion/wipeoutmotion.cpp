@@ -476,6 +476,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", hitRider__14cWipeOutMotionP8cBoarder);
 #ifdef SKIP_ASM
+// Nothing: a fallen rider passes through the others.
 void cWipeOutMotion::hitRider(cBoarder* other)
 {
 }

@@ -19,6 +19,7 @@
 class cBoarderCache {
 public:
     virtual ~cBoarderCache();
+    // Empty in every class; what they are for is not known.
     virtual void func_0010DDA0();
     virtual void func_0010DD98();
     virtual void func_0010DD90();

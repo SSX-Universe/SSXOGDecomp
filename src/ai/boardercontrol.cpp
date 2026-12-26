@@ -53,6 +53,7 @@ void cBoarder::setupLean(float turn)
 
 INCLUDE_ASM("ai/boardercontrol", setupRailBalance__8cBoarderf);
 #ifdef SKIP_ASM
+// Leans towards the turn on a rail, the faster the further there is to go.
 void cBoarder::setupRailBalance(float turn)
 {
     Lean.RateSlide(turn, bracket(0.1f, EA::Math::fAbs(turn - Lean.X) * 7.0173593f, 8.018349f));

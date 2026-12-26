@@ -375,6 +375,7 @@ INCLUDE_ASM("ai/motion/groundmotion", _GLOBAL_$I$getSnowForce__13cGroundMotionPC
 
 INCLUDE_ASM("ai/motion/groundmotion", resolve__13cStaticMotion);
 #ifdef SKIP_ASM
+// Nothing: a rider who is held in place does not move.
 void cStaticMotion::resolve()
 {
 }

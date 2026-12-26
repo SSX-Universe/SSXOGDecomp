@@ -353,6 +353,7 @@ void cLandHardControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__16cLandHardControli);
 #ifdef SKIP_ASM
+// Ends the landing highlight and lets go of lean, crouch and brake.
 void cLandHardControl::loseFocus(int next)
 {
     endHighlight();

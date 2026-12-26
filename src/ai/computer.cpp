@@ -888,7 +888,7 @@ cComputer::~cComputer()
 
 INCLUDE_ASM("ai/computer", func_00122090__Fv);
 #ifdef SKIP_ASM
-// No reference to this function or to the next one is known.
+// This function and the five after it are the file's copies of cBoarderCache's empty virtual functions.
 int func_00122090()
 {
     return 0;

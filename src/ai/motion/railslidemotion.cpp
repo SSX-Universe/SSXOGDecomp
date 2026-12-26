@@ -184,6 +184,7 @@ INCLUDE_ASM("ai/motion/railslidemotion", _GLOBAL_$I$gainFocus__16cRailSlideMotio
 
 INCLUDE_ASM("ai/motion/railslidemotion", func_00141760__5tquatffff);
 #ifdef SKIP_ASM
+// The file's copy of the quaternion's setComponents.
 tquat& tquat::func_00141760(float w, float x, float y, float z)
 {
     W = w;

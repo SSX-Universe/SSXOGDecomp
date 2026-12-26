@@ -165,6 +165,7 @@ cSnowStrips::cSnowStrips()
 
 INCLUDE_ASM("ai/boarderrender", reset__11cSnowStrips);
 #ifdef SKIP_ASM
+// Drops the strips.
 void cSnowStrips::reset()
 {
     NumStrips = 0;
@@ -472,6 +473,7 @@ cSnowBursts::cSnowBursts()
 
 INCLUDE_ASM("ai/boarderrender", reset__11cSnowBursts);
 #ifdef SKIP_ASM
+// Drops the bursts and their strips.
 void cSnowBursts::reset()
 {
     Strips.reset();
@@ -882,6 +884,7 @@ cCarveSpray::cCarveSpray()
 
 INCLUDE_ASM("ai/boarderrender", reset__11cCarveSpray);
 #ifdef SKIP_ASM
+// Drops the spray.
 void cCarveSpray::reset()
 {
     Jitter = 0;
@@ -1127,6 +1130,7 @@ cBoardEmitters::cBoardEmitters()
 
 INCLUDE_ASM("ai/boarderrender", reset__14cBoardEmitters);
 #ifdef SKIP_ASM
+// No emitters, and no glow.
 void cBoardEmitters::reset()
 {
     NumEmitters = 0;
@@ -1144,25 +1148,10 @@ static inline t4Vector rowOf(const t4Matrix& matrix, int row) // descriptive nam
     return t4Vector(m[row][0], m[row][1], m[row][2], m[row][3]);
 }
 
-// The fields of a surface record (main/game.h's tSurfData) that the spray reads, at this game's offsets;
-// descriptive names.
-struct tSpraySurfaceView {
-    /* 0x00 */ char Unknown00[0x30];
-    /* 0x30 */ float Rate;
-    /* 0x34 */ float Size;
-    /* 0x38 */ float MinLife;
-    /* 0x3C */ float MaxLife;
-    /* 0x40 */ int Texture;
-    /* 0x44 */ float Grey;
-    /* 0x48 */ float Lighten;
-    /* 0x4C */ float Opacity;
-    /* 0x50 */ eGMBlendMode Blend;
-};
-
-static inline const tSpraySurfaceView* surfaceRecord(const cSurfPropCache* table, int surface)
+static inline const tSurfData* surfaceRecord(const cSurfPropCache* table, int surface)
 {
     ASSERT(static_cast<unsigned int>(surface) < eST_Num);
-    return reinterpret_cast<const tSpraySurfaceView*>(&table->SurfData[surface]);
+    return &table->SurfData[surface];
 }
 
 static inline int particleTexture(int index)
@@ -1256,17 +1245,17 @@ void cBoardEmitters::update(cBoarder* boarder)
         throwing -= (along * 0.5f) * side;
         sideSpeed = along;
         forwardSpeed = 0.0f;
-        const tSpraySurfaceView* surface = surfaceRecord(gApplication.getGame()->SnowCache, boarder->SurfaceType);
-        rate *= surface->Rate;
-        minSize = surface->Size * 0.8f;
-        maxSize = surface->Size * 1.2f;
-        minLife = surface->MinLife;
-        maxLife = surface->MaxLife;
-        texture = surface->Texture;
-        opacity = surface->Opacity;
-        grey = surface->Grey;
-        lighten = surface->Lighten;
-        blend = surface->Blend;
+        const tSurfData* surface = surfaceRecord(gApplication.getGame()->SnowCache, boarder->SurfaceType);
+        rate *= surface->SprayRate;
+        minSize = surface->SpraySize * 0.8f;
+        maxSize = surface->SpraySize * 1.2f;
+        minLife = surface->SprayMinLife;
+        maxLife = surface->SprayMaxLife;
+        texture = surface->SprayTexture;
+        opacity = surface->SprayOpacity;
+        grey = surface->SprayGrey;
+        lighten = surface->SprayLighten;
+        blend = static_cast<eGMBlendMode>(surface->SprayBlend);
     } else if (boarder->MotionState == MS_Air) {
         if (IsInAir == 0) {
             AirRate = 70.0f;
@@ -1422,6 +1411,7 @@ cBoardTrailRing::cBoardTrailRing()
 
 INCLUDE_ASM("ai/boarderrender", reset__15cBoardTrailRing);
 #ifdef SKIP_ASM
+// Drops the trail.
 void cBoardTrailRing::reset()
 {
     LightSide = 0.0f;
@@ -1987,6 +1977,7 @@ void cBoardSpray::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", render__11cBoardSpray);
 #ifdef SKIP_ASM
+// Draws all that the board leaves; the trail only with one view, or with two riders at most.
 void cBoardSpray::render()
 {
     Puffs.render();
@@ -2003,6 +1994,7 @@ void cBoardSpray::render()
 
 INCLUDE_ASM("ai/boarderrender", reset__11cBoardSpray);
 #ifdef SKIP_ASM
+// Drops all that the board has left.
 void cBoardSpray::reset()
 {
     Puffs.reset();
@@ -2664,6 +2656,8 @@ void cBoarderHandler::clearStreamers()
 
 INCLUDE_ASM("ai/boarderrender", func_0011EDE8__Fv);
 #ifdef SKIP_ASM
+// This function and the five after it are the file's copies of cBoarderCache's empty virtual functions; nothing
+// refers to them.
 int func_0011EDE8()
 {
     return 0;
@@ -2708,6 +2702,7 @@ void func_0011EE10()
 
 INCLUDE_ASM("ai/boarderrender", func_0011EE18__13tBoarderValuef);
 #ifdef SKIP_ASM
+// Another copy of tBoarderValue's setValue.
 void tBoarderValue::func_0011EE18(float value)
 {
     Y = 0.0f;
