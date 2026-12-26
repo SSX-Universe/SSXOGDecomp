@@ -23,20 +23,20 @@ INCLUDE_ASM("mem/memclass", MEM_initblock);
 extern "C" int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev,
                              MEMBLOCK* next)
 {
-    block->signature = 0x424D;
+    block->signature = MEMSIG_BLOCK;
     block->next = next;
     block->prev = prev;
     block->type = type;
     block->size = size;
     char* tail = reinterpret_cast<char*>(block + 1) + size;
-    if (type & 0x200) {
+    if (type & MEMF_ENDMARK) {
         putm(tail, 0x42454E44, 4);
     }
     if (type & 0x800) {
         puti(tail + 0xC, 0, 4);
     }
     tail += infosize;
-    if (name != 0 && (type & 0x100)) {
+    if (name != 0 && (type & MEMF_NAME)) {
         libc__strcpy_newlib_(tail, name);
         tail += libc__strlen(tail) + 1;
     }
@@ -56,8 +56,8 @@ extern "C" int MEMCLASS_reset(void)
 INCLUDE_ASM("mem/memclass", MEMCLASS_create__FiPCcPviiiiiiiiPFv_i);
 #ifdef SKIP_ASM
 // Lays out a class over the memory: a low block holding the class, one free block and a high end block. Returns the
-// free block's size.
-int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+// free block's size. An allocation is aligned to defaultalign, or with MEMF_CLASSALIGN to alignment.
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int defaultalign, int alignment, int infosize,
                   int endmarks, int arg9, int names, int lock, int (*arg12)(void))
 {
     char buf[256];
@@ -83,13 +83,13 @@ int MEMCLASS_create(int classID, const char* name, void* memory, int size, int m
     memclass[classID & MEMF_CLASS] = mem;
     MEM_fill(mem, 0, sizeof(MEMCLASS));
     libc__strcpy_newlib_(mem->name, name);
-    bottom->signature = 0x4253;
-    top->signature = 0x4253;
+    bottom->signature = MEMSIG_SENTINEL;
+    top->signature = MEMSIG_SENTINEL;
     mem->freehead.signature = MEMSIG_SENTINEL;
     mem->freehead.nextfree = &mem->freehead;
     mem->freehead.prevfree = &mem->freehead;
     mem->freehead.size = 0x7FFFFFFF;
-    mem->defaultalign = minBlock;
+    mem->defaultalign = defaultalign;
     mem->align = alignment;
     mem->infosize = infosize;
     mem->flags = flags;
@@ -110,7 +110,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_freeblocks__Fi);
 // Frees every block of a class but its end blocks.
 void MEMCLASS_freeblocks(int classID)
 {
-    MEMBLOCK* block = static_cast<MEMBLOCK*>(memclass[classID & 0xF]->bottomblock);
+    MEMBLOCK* block = static_cast<MEMBLOCK*>(memclass[classID & MEMF_CLASS]->bottomblock);
     while (block) {
         if (!(block->type & MEMTYPE_SENTINEL)) {
             REAL__MEM_free(block + 1);
@@ -124,7 +124,7 @@ INCLUDE_ASM("mem/memclass", MEMCLASS_remove);
 #ifdef SKIP_ASM
 extern "C" int MEMCLASS_remove(int classID)
 {
-    MEMCLASS** slot = &memclass[classID & 0xF];
+    MEMCLASS** slot = &memclass[classID & MEMF_CLASS];
     MEMCLASS* mem = *slot;
     int result = 0;
 
@@ -154,7 +154,7 @@ int MEMCLASS_getfree(void)
 
 INCLUDE_ASM("mem/memclass", MEM_largestunused__Fv);
 #ifdef SKIP_ASM
-// The size of the largest free block of the class of classID, or 0. The list's head (signature 0x4253) has the
+// The size of the largest free block of the class of classID, or 0. The list's head has the
 // largest size of all, so it ends the walk.
 inline int MEM_largest(int classID)
 {
@@ -180,8 +180,7 @@ inline int MEM_largest(int classID)
     return size;
 }
 
-// The size of the default class's largest free block with its header, or 0. The list's head (signature 0x4253) has
-// the largest size of all, so it ends the walk.
+// The most bytes that the default class's largest free block can hold (its header not counted), or 0.
 int MEM_largestunused(void)
 {
     return MEM_largest(mb_default);

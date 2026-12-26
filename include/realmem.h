@@ -43,9 +43,9 @@ void MemPool_Free(struct tMemPool* pool, void* block);
 // Allocates from the second pool (unnamed; flags 0x0C000000 choose it).
 void* blockManAlloc(struct tMemPool* pool, int size, int flags, const char* name, int arg5, int arg6);
 
-// The size of an allocated block (unnamed; 0x0023B460. Tricky's is func_002CD9B0 above).
+// The size of an allocated block, its header not counted.
 int MEM_size(void* data);
-// Clears size bytes (unnamed; 0x0023B918).
+// Clears size bytes.
 void MEM_clear(void* dest, int size);
 
 #ifdef __cplusplus
@@ -108,7 +108,7 @@ extern "C" int MEM_initadr(void* memory, int size); // the heap
 extern void* gDefaultHeap; // the memory the classes were set up in
 extern "C" void MEM_shutdown(void);
 extern "C" int func_0023B458(void);
-int MEMCLASS_create(int classID, const char* name, void* memory, int size, int minBlock, int alignment, int infosize,
+int MEMCLASS_create(int classID, const char* name, void* memory, int size, int defaultalign, int alignment, int infosize,
                     int endmarks, int arg9, int names, int lock, int (*arg12)(void));
 extern "C" int MEM_validaddress(const void* address, int size, int flags);
 

@@ -14,13 +14,6 @@
 #include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
 #include "main/game.h"
-
-
-
-
-// This game's graphics manager (unnamed; see util/menu.cpp): a global object, where Tricky goes through the
-// application to a cPS2GraphicsMan. Only what this file calls is declared.
-
 #endif
 
 INCLUDE_ASM("render/particle", init__16tParticleEmitteriiffRC8t4Vectorf);

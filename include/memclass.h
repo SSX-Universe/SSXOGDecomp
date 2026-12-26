@@ -22,16 +22,16 @@
 
 // The header in front of every block a memory class hands out. Size 0x10.
 struct MEMBLOCK {
-    /* 0x0 */ unsigned short signature; // 0x424D ("MB"), 0x424F while its state changes, 0x4253 for the two end blocks
-    /* 0x2 */ unsigned short type;      // the class id and the allocation flags; 0x4000 free, 0x8000 an end block
-    /* 0x4 */ int size;
+    /* 0x0 */ unsigned short signature; // MEMSIG_...
+    /* 0x2 */ unsigned short type;      // the class id, MEMF_... and MEMTYPE_...
+    /* 0x4 */ int size;                  // of its data: without this header
     /* 0x8 */ MEMBLOCK* next;
     /* 0xC */ MEMBLOCK* prev;
 };
 
 // A free block: a block header followed by the free list links. Size 0x18.
 struct FREEBLOCK {
-    /* 0x00 */ unsigned short signature; // 0x4246 ("FB")
+    /* 0x00 */ unsigned short signature; // MEMSIG_FREE
     /* 0x02 */ unsigned short type;
     /* 0x04 */ int size;
     /* 0x08 */ MEMBLOCK* next;
@@ -51,11 +51,11 @@ struct MEMCLASS {
     /* 0x30 */ int infosize;
     /* 0x34 */ int flags;
     /* 0x38 */ int mutex; // a semaphore of createThreadLock, or 0
-    /* 0x3C */ int (*Unknown3C)(void); // the last argument of func_002CD278 (func_002CD790)
+    /* 0x3C */ int (*Unknown3C)(void); // the last argument of MEMCLASS_create; nothing reads it
 };
 
 // The memory classes by class id (SSX 3's memclass).
-extern MEMCLASS* memclass[16];
+extern MEMCLASS* memclass[NUMMEMCLASSES];
 
 extern "C" {
 // This game's names.
@@ -71,12 +71,9 @@ int MEM_checkblock(MEMBLOCK* block);
 int MEM_validateclass(int classID);
 // Writes a block's header, end mark and name; returns the length of it all.
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int infosize, int type, MEMBLOCK* prev, MEMBLOCK* next);
-// Changes the size of a block in place, as far as the free memory after it allows. Returns data.
-
 int MEMCLASS_remove(int classID);
 int MEM_totalunused(void);
 
-// Setting up and removing the classes (tu_002CD798.cpp).
 void* libc__malloc(unsigned int size);
 }
 
@@ -84,10 +81,10 @@ void* libc__malloc(unsigned int size);
 // keeps names. MEM_blockinfosize is its out of line form; retail has it inlined in the allocator.
 inline int MEM_infosize(const char* name, int flags)
 {
-    MEMCLASS* mem = memclass[flags & 0xF];
+    MEMCLASS* mem = memclass[flags & MEMF_CLASS];
     int length = 0;
 
-    if (name != 0 && (mem->flags & 0x100)) {
+    if (name != 0 && (mem->flags & MEMF_NAME)) {
         length = libc__strlen(name) + 1;
     }
     return mem->infosize + length;
@@ -119,8 +116,8 @@ inline void FREE_add(MEMCLASS* mem, MEMBLOCK* block)
     free->prevfree = prev;
     prev->nextfree = free;
     next->prevfree = free;
-    free->type |= 0x4000;
-    free->signature = 0x4246;
+    free->type |= MEMTYPE_FREE;
+    free->signature = MEMSIG_FREE;
 }
 
 extern "C" unsigned int geti(const void* data, int bytes); // reads size bytes at any alignment

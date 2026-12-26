@@ -8,10 +8,10 @@
 
 INCLUDE_ASM("mem/memstd", MEM_shutdown);
 #ifdef SKIP_ASM
-// At exit: removes every class and frees their memory.
+// At exit: removes every class and frees the default heap. The memory of the other classes is their makers'.
 extern "C" void MEM_shutdown(void)
 {
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < NUMMEMCLASSES; i++) {
         if (memclass[i] != 0) {
             MEMCLASS_remove(i);
         }

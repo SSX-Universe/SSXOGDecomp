@@ -13,14 +13,8 @@
 #include "bx/appman.h"
 #include "string.h"
 
-// Draws a text at x, y and measures one (unnamed).
-
 void drawBox(tRect rect, tRGB colour, int);
 
-// This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
-// for blocks outside them.
-
-// This game's pad cache is an object of its own; Tricky reaches it through the application (gpApplication->Pads).
 // The language is gApplication.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
