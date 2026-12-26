@@ -165,52 +165,52 @@ INCLUDE_ASM("ai/boardercontrol", updateTweak__8cBoarderii);
 // of a trick is still playing.
 bool cBoarder::updateTweak(int hold, int trick)
 {
-    if (TweakState == 3) {
+    if (TweakState == kTweak_NotRising) {
         if (!(0.0f < Velocity.Vector.Z)) {
             return 0;
         }
-        TweakState = 0;
+        TweakState = kTweak_None;
     }
     cRiderAnim* player;
     if (CurGrab != kIS_NoGrab) {
-        if (RiderAnim->isCurrentAnimTweak()) {
+        if (RiderAnim->isGrabReached()) {
             if (GrabHoldTicks == 0) {
                 getScoring()->evGrabHold(RiderAnim->CurrentAnimID);
             }
             GrabHoldTicks++;
             gpBXAudio->Tweak(this);
         }
-        if (hold && TweakState == 0 && !RiderAnim->isCurrentAnimTweak()) {
-            TweakState = 2;
+        if (hold && TweakState == kTweak_None && !RiderAnim->isGrabReached()) {
+            TweakState = kTweak_TooEarly;
             return 1;
         }
-        if (hold == (TweakState != 0)) {
+        if (hold == (TweakState != kTweak_None)) {
             if (CurGrab == trick) {
                 return 1;
             }
         }
-        if (CurGrab != trick || TweakState != 0) {
+        if (CurGrab != trick || TweakState != kTweak_None) {
             gpBXAudio->FadeRiderSound(this);
             player = RiderAnim;
             if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak)) {
                 player->clearHoldFrame(kAnimCategory_Tweak);
             } else {
-                if (!player->isCurrentAnimTweak()) {
+                if (!player->isGrabReached()) {
                     if (RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start) == kAID_None) {
                         getScoring()->evGrabHold(RiderAnim->CurrentAnimID);
                     }
                 }
                 RiderAnim->clearHoldFrame(kAnimCategory_Grab);
             }
-            TweakState = 0;
+            TweakState = kTweak_None;
             CurGrab = kIS_NoGrab;
             GrabHoldTicks = 0;
         } else {
             player = RiderAnim;
-            if (isClipType(player->CurrentAnimID, kAnimCategory_Grab) && player->isCurrentAnimTweak()) {
+            if (isClipType(player->CurrentAnimID, kAnimCategory_Grab) && player->isGrabReached()) {
                 RiderAnim->playTweak();
                 getScoring()->setGrabPower(RiderAnim->CurrentAnimID);
-                TweakState = 1;
+                TweakState = kTweak_On;
             }
         }
     } else if (trick != kIS_NoGrab) {
@@ -303,7 +303,7 @@ bool cBoarder::updateTweak(int hold, int trick)
             RiderAnim->FrameRateFactor = 1.0f;
             if (anim != kAID_None) {
                 CurGrab = trick;
-                TweakState = 0;
+                TweakState = kTweak_None;
                 GrabHoldTicks = 0;
                 return 1;
             }
@@ -311,7 +311,7 @@ bool cBoarder::updateTweak(int hold, int trick)
     }
     cRiderAnim* current = RiderAnim;
     if (isClipType(current->CurrentAnimID, kAnimCategory_Grab) || isClipType(current->CurrentAnimID, kAnimCategory_Tweak)) {
-        if (current->isCurrentAnimEventJustSet(7)) {
+        if (current->isCurrentAnimEventJustSet(kClipPoint_Event1)) {
             getScoring()->evReleaseGrab(RiderAnim->CurrentAnimID);
         }
         return 1;
@@ -337,7 +337,7 @@ void cBoarder::playPunchAnim(int left, int right)
         player->CurrentAnimID = removeExtraClips(&player->List);
         ExtraAnim = kExtraAnim_None;
     }
-    RiderAnim->GraftingMask = 0x1FFE;
+    RiderAnim->GraftingMask = kJoints_UpperBody;
     if (left) {
         if (IsRidingFakie) {
             RiderAnim->play(kAID_R_PUSHTS, 0, kClipPoint_Start);
@@ -353,7 +353,7 @@ void cBoarder::playPunchAnim(int left, int right)
         }
         ExtraAnim = kExtraAnim_PunchRight;
     }
-    RiderAnim->GraftingMask = 0xFFFFFFFF;
+    RiderAnim->GraftingMask = ALL_JOINTS;
 }
 #endif
 
@@ -371,13 +371,13 @@ void cBoarder::playLeanAnim()
         if (_AIrand() % 96 == 0) {
             float crouch = Crouch.X;
             ExtraAnim = kExtraAnim_Bobble;
-            RiderAnim->GraftingMask = 0x1FE0;
+            RiderAnim->GraftingMask = kJoints_Arms;
             if (crouch < 0.2f) {
                 RiderAnim->play(size > 0.8000276f ? kAID_R_BOBBLEL : kAID_R_BOBBLEM, 0, kClipPoint_Start);
             } else if (crouch > 0.9f) {
                 RiderAnim->play(kAID_R_BOBBLESM, 0, kClipPoint_Start);
             }
-            RiderAnim->GraftingMask = 0xFFFFFFFF;
+            RiderAnim->GraftingMask = ALL_JOINTS;
         }
     }
 }
@@ -385,7 +385,7 @@ void cBoarder::playLeanAnim()
 
 INCLUDE_ASM("ai/boardercontrol", playCheer__8cBoarder);
 #ifdef SKIP_ASM
-// Cheers when the boost bar is over half and one of the tricks shown was of kind 2.
+// Cheers when the boost bar is over half and a message shows points that were earned.
 void cBoarder::playCheer()
 {
     if (ExtraAnim != kExtraAnim_None) {
@@ -395,15 +395,15 @@ void cBoarder::playCheer()
         if (RiderAnim->CurrentAnimID == kAID_RL_BASECYCLEFAST) {
             int found = 0;
             for (int i = 0; i < 10; i++) {
-                if ((getScoring()->Messages + i)->Type == 2) {
+                if ((getScoring()->Messages + i)->Type == kHFX_EarnPoints) {
                     found = 1;
                     break;
                 }
             }
             if (found) {
-                RiderAnim->GraftingMask = 0x1FFE;
+                RiderAnim->GraftingMask = kJoints_UpperBody;
                 RiderAnim->play(kAID_Cheer, 0, kClipPoint_Start);
-                RiderAnim->GraftingMask = 0xFFFFFFFF;
+                RiderAnim->GraftingMask = ALL_JOINTS;
                 ExtraAnim = kExtraAnim_Cheer;
                 gpBXAudio->SaySuccessfulTrick(this);
             }
@@ -420,9 +420,9 @@ void cBoarder::playLandBobble()
 {
     cRiderAnim* player = RiderAnim;
     if (player->CurrentAnimID != kAID_A_LANDBOBBLE && ExtraAnim == kExtraAnim_None) {
-        player->GraftingMask = 0x1DC0;
+        player->GraftingMask = kJoints_LandBobble;
         player->play(kAID_A_LANDBOBBLE, 0, kClipPoint_Start);
-        RiderAnim->GraftingMask = 0xFFFFFFFF;
+        RiderAnim->GraftingMask = ALL_JOINTS;
         ExtraAnim = kExtraAnim_LandBobble;
     }
 }
@@ -447,7 +447,7 @@ void cBoarder::updateExtraAnim()
         }
         break;
     case kExtraAnim_Cheer:
-        if (id != 0x44) {
+        if (id != kAID_Cheer) {
             ExtraAnim = kExtraAnim_None;
         }
         break;

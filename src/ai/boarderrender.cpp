@@ -49,7 +49,7 @@ static inline void greyOut(tBoarderRenderVector& colour, float amount)
 // Descriptive name: the surface's record, with its assertion in line.
 static inline const tSurfData* surfaceAt(const cSurfPropCache* table, int surface)
 {
-    ASSERT((unsigned)surface < 0x12);
+    ASSERT((unsigned)surface < eST_Num);
     return &table->SurfData[surface];
 }
 
@@ -87,7 +87,7 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 void setLightMats(tLightMats* mats, const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& d,
                    const t4Vector& e, const t4Vector& f, const t4Vector& g);
 
-// Descriptive helper: a vector against the matrix's rows, one component each (in line in func_00133C20).
+// Descriptive helper: a vector against the matrix's rows, one component each (in line).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
 {
     t4Vector result;
@@ -110,7 +110,7 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
     return axis;
 }
 
-// Descriptive name: func_00122E48 in line.
+// Descriptive name; in line.
 static inline int getDriverOf(const cBoarder* boarder) { return boarder->Driver; }
 
 // The object at 0x3E4 of cBoarderRender (unnamed; its allocation is called "PlayerIndicator").
@@ -679,7 +679,7 @@ void cSnowPuffs::update(cBoarder* boarder)
     int surface = boarder->SurfaceType;
     const t4Matrix& board = boarder->BoardMatrix;
     t4Vector position(board.Rows[3].Vector.X, board.Rows[3].Vector.Y, board.Rows[3].Vector.Z, board.Rows[3].Vector.W);
-    bool isPowder = surface == 3 || surface == 4;
+    bool isPowder = surface == eST_Snow_Powder || surface == eST_Snow_DeepPowder;
     if (!isPowder && !(EA::Math::fAbs(boarder->Lean.X) > 0.2f)) {
         return;
     }
@@ -1161,7 +1161,7 @@ struct tSpraySurfaceView {
 
 static inline const tSpraySurfaceView* surfaceRecord(const cSurfPropCache* table, int surface)
 {
-    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    ASSERT(static_cast<unsigned int>(surface) < eST_Num);
     return reinterpret_cast<const tSpraySurfaceView*>(&table->SurfData[surface]);
 }
 
@@ -1489,33 +1489,33 @@ void cBoardTrailRing::update(cBoarder* boarder)
     float textureScale = 0.0f;
     bool isMade;
     switch (boarder->SurfaceType) {
-    case 1:
-    case 2:
+    case eST_Snow_Packed:
+    case eST_Snow_Loose:
     case 8:
     case 15:
     case 16:
         textureScale = 0.02855919f;
         isMade = true;
         break;
-    case 5:
+    case eST_Ice_Surface:
         textureScale = 0.19974777f;
         isMade = true;
         break;
-    case 3:
-    case 4:
+    case eST_Snow_Powder:
+    case eST_Snow_DeepPowder:
         textureScale = 0.016661247f;
         isMade = true;
         break;
-    case 0:
+    case eST_Reset:
     case 6:
     case 7:
-    case 9:
-    case 10:
+    case eST_Rock_Surface:
+    case eST_Rock_WipeOut:
     case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 17:
+    case eST_Wood_Surface:
+    case eST_Metal_Surface:
+    case eST_Glass_Surface:
+    case eST_NoCollision:
     default:
         isMade = false;
         break;
@@ -1524,7 +1524,7 @@ void cBoardTrailRing::update(cBoarder* boarder)
         boarder->MotionState != MS_WipeoutRecover) {
         isMade = false;
     }
-    if (boarder->HitType == 2 || boarder->HitType == 3) {
+    if (boarder->HitType == kHITTYPE_ANIMATED || boarder->HitType == kHITTYPE_NONE) {
         isMade = false;
     }
     if (!isMade) {

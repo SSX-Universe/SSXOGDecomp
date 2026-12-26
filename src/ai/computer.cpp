@@ -38,8 +38,6 @@ static inline float clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 
-extern int D_0027BA9C[]; // not small data
-
 // Descriptive name: whether an angle in degrees is just short of or just past a whole number of periods.
 static inline int turnSize(int x) { return x > -1 ? x : -x; } // descriptive name
 static inline bool isNearTurn(int angle, int period)
@@ -130,10 +128,10 @@ void cComputer::initAlways()
 
 INCLUDE_ASM("ai/computer", getSkill__9cComputer);
 #ifdef SKIP_ASM
-// 89.5%: not analysed.
+// 89.5%: not analysed. How well he rides: nothing in semi-pro, else by his accuracy.
 float cComputer::getSkill()
 {
-    if (!D_0027BA9C[0]) {
+    if (gRoster.Difficulty == kDifficulty_SemiPro) {
         return 0.0f;
     }
     if (mAccuracy != 1.0f) {
@@ -230,15 +228,15 @@ void cComputer::getGateCmd(tControlCmd* cmd)
 
 INCLUDE_ASM("ai/computer", getPrewindCmd__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// 73.3%: not analysed.
+// 73.3%: not analysed. Holds the jump until the path says to let go, with the spin and flip he has chosen.
 void cComputer::getPrewindCmd(tControlCmd* cmd)
 {
     tPathEventNode** events;
     int mask = 0;
     int count = AIPath->getEventsInRange(PrevPathParam, PathParam + 50.0f, &events, &mask, 0);
     for (int i = 0; i < count; i++) {
-        if (events[i]->Type == 14) {
-            if (mask & 0x4000) {
+        if (events[i]->Type == PE_Jump) {
+            if (mask & 1 << PE_Jump) {
                 if (Speed < mDesiredSpeed - 138.88889f) {
                     cmd->PrewindCmd.BoostHeld = 1;
                 }

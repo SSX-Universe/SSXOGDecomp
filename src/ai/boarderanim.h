@@ -126,10 +126,10 @@ public:
     int getClipCode(); // the player's clip code for the current id and the board
     float getClipProgress();
     int isAtClipStart();
-    int isCurrentAnimTweak();
+    int isGrabReached();
     int isClipFinished(); // whether the clip has ended
-    int isCurrentAnimEventSet(int mark);
-    int isCurrentAnimEventJustSet(int mark);
+    int isCurrentAnimEventSet(int point); // a tClipPoint
+    int isCurrentAnimEventJustSet(int point);
     void stopAll();
     void changeHeadingOffset(float value); // passed on to the list
     void clearHoldFrame(int value);
@@ -282,7 +282,7 @@ public:
 // The hair's player.
 class cHairAnim : public cAnimPlayer {
 public:
-    cHairAnim(int character);
+    cHairAnim(int head);
     virtual void setHandlers(cBoarderSequence* sequence);
 
     // Each of these starts one of the hair's sequences.

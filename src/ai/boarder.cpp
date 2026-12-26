@@ -92,7 +92,7 @@ struct tRiderMatrix {
 };
 static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surface)
 {
-    ASSERT((unsigned)surface < 0x12);
+    ASSERT((unsigned)surface < eST_Num);
     return &table->SurfData[surface];
 }
 
@@ -227,7 +227,7 @@ void cBoarder::initAlways()
     ASSERT(gApplication.Game);
     SnowDensity = gApplication.getGame()->SnowDensity;
     CurGrab = kIS_NoGrab;
-    TweakState = 0;
+    TweakState = kTweak_None;
     GrabHoldTicks = 0;
     for (int i = 0; i < 6; i++) {
         Slots[i].CollideTick = 0;
@@ -325,8 +325,8 @@ float cBoarder::getDistanceLeft()
 
 INCLUDE_ASM("ai/boarder", initAnimation);
 #ifdef SKIP_ASM
-// Makes the rider's animation player (the computer's and the player's differ in their vtables), and a second one for
-// some boards.
+// Makes the rider's animation player (one class for board kind 2 and one for the others), and a second one for
+// the hair of Elise, Kaori and Zoe.
 extern "C" void initAnimation(cBoarder* rider)
 {
     if (rider->RiderAnim) {
@@ -340,8 +340,9 @@ extern "C" void initAnimation(cBoarder* rider)
     }
     rider->RiderAnim->setRider(rider);
 
-    int kind = rider->Entry->HeadModelId;
-    if (kind == 7 || kind == 1 || kind == 5 || kind == 0xF || kind == 9 || kind == 0xD) {
+    int head = rider->Entry->HeadModelId;
+    if (head == kHead_Elise || head == kHead_Kaori || head == kHead_Zoe || head == kHead_Elise2 || head == kHead_Kaori2 ||
+        head == kHead_Zoe2) {
         cHairAnim* hair = new (reinterpret_cast<char*>(rider) + 0x71C0) cHairAnim(rider->Entry->HeadModelId);
         cSkelSequenceList* list = &hair->List;
         list->Rider = rider;
@@ -1496,6 +1497,7 @@ cBxCamera* cBoarder::getViewCamera()
 
 INCLUDE_ASM("ai/boarder", func_00109420__8cBoarder);
 #ifdef SKIP_ASM
+// Whether 0x55 of the rider's entry is -1, which it always is, or he has none.
 bool cBoarder::func_00109420()
 {
     if (Entry != 0) {
@@ -1595,7 +1597,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
             RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start);
         }
         AirPredictor.startLaunchIntoAir();
-        TweakState = 3;
+        TweakState = kTweak_NotRising;
     } else {
         updateGround();
         setMotionState(MS_Ground);
@@ -1867,10 +1869,9 @@ void cBoarder::doFinishEvent()
 
 // Descriptive name: the part of v along n. Written in place the function drops to 99.3% (an address kept in a
 // register);
-// func_00132648 has the same helper.
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
-// Descriptive name: the product in line, where func_00102E80 is the real function.
+// Descriptive name: the product in line, where there is a real function too.
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
@@ -2317,6 +2318,7 @@ float cBoarder::mixByte(float from, float to, unsigned char amount)
 
 INCLUDE_ASM("ai/boarder", func_0010DB80__8cBoarder);
 #ifdef SKIP_ASM
+// Empty.
 void cBoarder::func_0010DB80()
 {
 }
@@ -2597,7 +2599,7 @@ void cAnimPlayer::reset()
     List.ring()->removeAll();
     CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
-    GraftingMask = 0xFFFFFFFF;
+    GraftingMask = ALL_JOINTS;
     IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }

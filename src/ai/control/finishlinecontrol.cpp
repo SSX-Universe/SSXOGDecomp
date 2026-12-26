@@ -10,6 +10,7 @@
 #include "ui/overlaytextcolours.h"
 #include "main/gametable.h"
 #include "sound/asyncsys.h"
+#include "ui/overlays.h"
 #endif
 
 #ifdef SKIP_ASM
@@ -41,17 +42,19 @@ unsigned int _AIrand();
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isFinishWaitOver__18cFinishLineControl);
 #ifdef SKIP_ASM
+// Whether he has stood for a while: four seconds since the line.
 int cFinishLineControl::isFinishWaitOver()
 {
-    return cFinishLineControlState::FinishState > 1 && FinishFrames > 0xF0;
+    return cFinishLineControlState::FinishState > cFinishLineControlState::kFinish_Stop && FinishFrames > 240;
 }
 #endif
 
 INCLUDE_ASM("ai/control/finishlinecontrol", isReactionDone__18cFinishLineControl);
 #ifdef SKIP_ASM
+// Whether he has shown how he took his place.
 int cFinishLineControl::isReactionDone()
 {
-    return cFinishLineControlState::FinishState == 4;
+    return cFinishLineControlState::FinishState == cFinishLineControlState::kFinish_Hold;
 }
 #endif
 
@@ -62,9 +65,9 @@ void cFinishLineControl::gainFocus(int previous)
 {
     ASSERT(previous != 3);
     if (Speed > 277.77777f) {
-        cFinishLineControlState::FinishState = 0;
+        cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Brake;
     } else {
-        cFinishLineControlState::FinishState = 1;
+        cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Stop;
     }
     FinishFrames = 0;
 }
@@ -76,16 +79,16 @@ INCLUDE_ASM("ai/control/finishlinecontrol", update__18cFinishLineControlRC11tCon
 void cFinishLineControl::update(const tControlCmd& cmd)
 {
     FinishFrames++;
-    bool isLate = FinishFrames > 0x12C;
+    bool isLate = FinishFrames > 300;
     switch (cFinishLineControlState::FinishState) {
-    case 0:
+    case cFinishLineControlState::kFinish_Brake:
         setupCrouchBrake(0.0f, 1.0f);
         if (isLate || EA::Math::fAbs(Brake.X) == 1.0f || Speed < 277.77777f) {
             setupLean(0.0f);
-            cFinishLineControlState::FinishState = 1;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Stop;
         }
         break;
-    case 1:
+    case cFinishLineControlState::kFinish_Stop:
         moveCrouch(0.0f);
         setupLean(0.0f);
         moveBrake(0.0f);
@@ -93,12 +96,12 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         Speed *= 0.93f;
         if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
             RiderAnim->play(kAID_R_CRUISE2FINISH, 0, kClipPoint_Start);
-            cFinishLineControlState::FinishState = 2;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_StandUp;
             Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Speed = 0.0f;
         }
         break;
-    case 2:
+    case cFinishLineControlState::kFinish_StandUp:
         Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
         Speed = 0.0f;
         if (isLate || RiderAnim->isClipFinished()) {
@@ -106,7 +109,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
             int mode = race.Mode;
             if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 if (getShowoffMedal(getRaceStats().Score,
-                                  race.Track) == 3) {
+                                  race.Track) == kMedalNone) {
                     playBadFinishClip(*this, Entry->TrickSet);
                 } else {
                     playGoodFinishClip(*this, Entry->TrickSet);
@@ -119,16 +122,16 @@ void cFinishLineControl::update(const tControlCmd& cmd)
                 }
             }
             setMotionState(MS_Static);
-            cFinishLineControlState::FinishState = 3;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Reaction;
         }
         break;
-    case 3:
+    case cFinishLineControlState::kFinish_Reaction:
         if (RiderAnim->isClipFinished()) {
             playFinishHoldClip(this);
-            cFinishLineControlState::FinishState = 4;
+            cFinishLineControlState::FinishState = cFinishLineControlState::kFinish_Hold;
         }
         break;
-    case 4:
+    case cFinishLineControlState::kFinish_Hold:
         break;
     }
 }

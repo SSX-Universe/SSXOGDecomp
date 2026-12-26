@@ -1053,36 +1053,36 @@ void cBxCamera::startScene(tCamDirectorCue* cue)
             if (rider != -1) {
                 const char* suffix = 0;
                 switch (static_cast<int>(gApplication.getGame()->getRider(rider)->Entry->HeadModelId)) {
-                case 3:
-                case 11:
+                case kHead_Mac:
+                case kHead_Mac2:
                     suffix = "mac";
                     break;
-                case 4:
-                case 12:
+                case kHead_Moby:
+                case kHead_Moby2:
                     suffix = "moby";
                     break;
-                case 1:
-                case 9:
+                case kHead_Kaori:
+                case kHead_Kaori2:
                     suffix = "kaori";
                     break;
-                case 7:
-                case 15:
+                case kHead_Elise:
+                case kHead_Elise2:
                     suffix = "elise";
                     break;
-                case 0:
-                case 8:
+                case kHead_Hiro:
+                case kHead_Hiro2:
                     suffix = "hiro";
                     break;
-                case 6:
-                case 14:
+                case kHead_JP:
+                case kHead_JP2:
                     suffix = "jp";
                     break;
-                case 2:
-                case 10:
+                case kHead_Jurgen:
+                case kHead_Jurgen2:
                     suffix = "jurgen";
                     break;
-                case 5:
-                case 13:
+                case kHead_Zoe:
+                case kHead_Zoe2:
                     suffix = "zoe";
                     break;
                 }

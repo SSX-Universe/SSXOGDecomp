@@ -181,7 +181,7 @@ bool cBoarder::updateGround()
         HitType = static_cast<eHitType>(3);
         return false;
     }
-    ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+    ASSERT(static_cast<unsigned int>(info.Stype) < eST_Num);
     if (SurfaceType != info.Stype) {
         SurfaceType = info.Stype;
         SurfaceChanged = 0x80000001;
@@ -454,7 +454,7 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
     cRiderAnim* player = RiderAnim;
     if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak) ||
         isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
-        if (!player->isCurrentAnimEventSet(1)) {
+        if (!player->isCurrentAnimEventSet(kClipPoint_Event3)) {
             return false;
         }
     }

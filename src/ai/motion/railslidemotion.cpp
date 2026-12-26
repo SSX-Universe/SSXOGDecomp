@@ -14,7 +14,6 @@
 
 #ifdef SKIP_ASM
 
-tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 tquat slerp(const tquat& from, const tquat& to, float amount);
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
                              tIntersectInfo* info);

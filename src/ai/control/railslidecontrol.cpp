@@ -17,7 +17,7 @@ INCLUDE_ASM("ai/control/railslidecontrol", gainFocus__17cRailSlideControli);
 // Turns the board across the rail for a slide, from the way he rides.
 void cRailSlideControl::gainFocus(int previous)
 {
-    cRailSlideControlState::RailTurn = 0;
+    cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_None;
     TurnedAngle = 0;
     float heading = RiderAnim->HeadingOffset;
     getScoring()->evSpin(0);
@@ -74,7 +74,7 @@ void cRailSlideControl::update(const tControlCmd& cmd)
     } else if (cmd.RailslideCmd.JumpPressed) {
         IsJumpHeld = 1;
     }
-    if (cRailSlideControlState::RailTurn == 0) {
+    if (cRailSlideControlState::RailTurn == cRailSlideControlState::kRailTurn_None) {
         if (cmd.RailslideCmd.SpinMode || cmd.RailslideCmd.getRailSpin() != 0.0f) {
             float value = cmd.RailslideCmd.getRailSpin();
             if (value != 0.0f) {
@@ -116,11 +116,11 @@ INCLUDE_ASM("ai/control/railslidecontrol", updateTurn__17cRailSlideControl);
 void cRailSlideControl::updateTurn()
 {
     switch (cRailSlideControlState::RailTurn) {
-    case 3:
+    case cRailSlideControlState::kRailTurn_ToRiding:
         RailslideMode = kRSM_Riding;
         RiderAnim->play(kAID_RS_CYCLEBASE, 0, kClipPoint_Start);
         break;
-    case 4:
+    case cRailSlideControlState::kRailTurn_ToFakie:
         if (BoardKind == kBoard_Alpine) {
             IsRidingFakie ^= 1;
         } else {
@@ -131,18 +131,18 @@ void cRailSlideControl::updateTurn()
         RailslideMode = kRSM_Fakie;
         RiderAnim->play(kAID_RS_FAKIE, 0, kClipPoint_Start);
         break;
-    case 2:
+    case cRailSlideControlState::kRailTurn_ToFS:
         RailslideMode = kRSM_FS;
         RiderAnim->play(kAID_RS_FSANTIC, 0, kClipPoint_Start);
         break;
-    case 1:
+    case cRailSlideControlState::kRailTurn_ToBS:
         RailslideMode = kRSM_BS;
         RiderAnim->play(kAID_RS_BSANTIC, 0, kClipPoint_Start);
         break;
-    case 0:
+    case cRailSlideControlState::kRailTurn_None:
         break;
     }
-    cRailSlideControlState::RailTurn = 0;
+    cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_None;
 }
 #endif
 
@@ -174,19 +174,19 @@ void turnOnRail(cRailSlideControl* control, bool side)
         case 0:
         case 1:
             control->RiderAnim->play(kAID_RSR_REG2FS, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 2;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToFS;
             break;
         case 2:
             control->RiderAnim->play(kAID_RSR_FAKIE2BS, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 1;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToBS;
             break;
         case 3:
             control->RiderAnim->play(kAID_RSR_FS2FAKIE, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 4;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToFakie;
             break;
         case 4:
             control->RiderAnim->play(kAID_RSR_BS2REG, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 3;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToRiding;
             break;
         }
     } else {
@@ -197,19 +197,19 @@ void turnOnRail(cRailSlideControl* control, bool side)
         case 0:
         case 1:
             control->RiderAnim->play(kAID_RSR_REG2BS, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 1;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToBS;
             break;
         case 2:
             control->RiderAnim->play(kAID_RSR_FAKIE2FS, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 2;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToFS;
             break;
         case 3:
             control->RiderAnim->play(kAID_RSR_FS2REG, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 3;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToRiding;
             break;
         case 4:
             control->RiderAnim->play(kAID_RSR_BS2FAKIE, 0, kClipPoint_Start);
-            control->cRailSlideControlState::RailTurn = 4;
+            control->cRailSlideControlState::RailTurn = cRailSlideControlState::kRailTurn_ToFakie;
             break;
         }
     }

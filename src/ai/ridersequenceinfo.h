@@ -192,6 +192,16 @@ enum tSequenceFlags {
     kSequence_Fades = 2 << kSequence_FadeShift
 };
 
+// The joints that a sequence on top of another moves (cAnimPlayer::GraftingMask); descriptive names, by the sequences that
+// they are for.
+enum tJointMask {
+    kJoints_HeadCheck = 0x238, // 3, 4 (the head), 5 and 9
+    kJoints_LandBobble = 0x1DC0, // the arms without 5 and 9, where they start
+    kJoints_Arms = 0x1FE0,
+    kJoints_UpperBody = 0x1FFE
+};
+#define ALL_JOINTS 0xFFFFFFFF
+
 // A row of kPlayerClipCodes. An enum: retail loads it across stores of ints (descriptive name).
 enum tAIAnimClipID { kAnimClip_None = -1 };
 

@@ -59,7 +59,7 @@ public:
 
 class cWipeOutRecoverMotionState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int Unknown08;
+    /* 0x08 */ int Unknown08; // 0 whenever it begins or ends; nothing reads it
 };
 
 class cBumpControlState : public cReplayRecordHeader {
@@ -70,14 +70,15 @@ public:
 
 class cCruiseControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float LookBehindSec; // the seconds since func_001033D0 last had something to do
+    /* 0x08 */ float LookBehindSec; // the seconds since he last looked behind
     /* 0x0C */ int IsJumpHeld; // this game: set while a flag of the command holds (checked: cruise update)
     /* 0x10 */ // this game: the state is 0x10 bytes; SSX Tricky's int Unknown10 is left out
 };
 
 class cFinishLineControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int FinishState; // the step of the sequence after the finish
+    enum { kFinish_Brake = 0, kFinish_Stop = 1, kFinish_StandUp = 2, kFinish_Reaction = 3, kFinish_Hold = 4 };
+    /* 0x08 */ int FinishState; // what he does after the finish (descriptive names)
     /* 0x0C */ int FinishFrames; // the frames since
 };
 
@@ -109,7 +110,7 @@ public:
 
 class cNaturalAirControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ float StartLean; // the rider's Unknown214 when the control began
+    /* 0x08 */ float StartLean; // the rider's Lean when the control began
 };
 
 class cPrewindControlState : public cReplayRecordHeader {
@@ -120,7 +121,8 @@ public:
 
 class cRailSlideControlState : public cReplayRecordHeader {
 public:
-    /* 0x08 */ int RailTurn;
+    enum { kRailTurn_None = 0, kRailTurn_ToBS = 1, kRailTurn_ToFS = 2, kRailTurn_ToRiding = 3, kRailTurn_ToFakie = 4 };
+    /* 0x08 */ int RailTurn; // the way the board turns on the rail; descriptive names
     /* 0x0C */ int TurnedAngle; // the angle turned so far, in degrees
     /* 0x10 */ int IsJumpHeld;
 };
@@ -136,9 +138,9 @@ public:
     /* 0x20 */ float MaxFlipSpeed;
     /* 0x24 */ float MinFlipSpeed;
     /* 0x28 */ float LeastFlipSpeed;
-    /* 0x2C */ float SpinSpeed; // how fast he turns, in radians a second; its handler offset, as the rider has an Unknown2C
+    /* 0x2C */ float SpinSpeed; // how fast he turns, in radians a second
     /* 0x30 */ float FlipSpeed; // how fast he flips; its handler offset
-    /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (func_0011DB00)
+    /* 0x34 */ float LandTurnAngle; // the angle about LandTurnAxis (cBoarder::getAirTurn)
     /* 0x38 */ char Unknown38[8];
     /* 0x40 */ t4Vector LandTurnAxis;
     /* 0x50 */ int IsLateSpin; // checked: update reads it as an int
@@ -314,7 +316,7 @@ public:
 };
 
 // 0x4F0 (motion state 5). Size 0x100.
-// Retail has cWipeoutMotionState as a private base (its type info), but cBoarder::func_0011D830 and
+// Retail has cWipeoutMotionState as a private base (its type info), but a function of cBoarder and
 // cBXAudio::HandleWipeoutSlide use the state from outside, and how retail lets them isn't known.
 class cWipeOutMotion : virtual public cBoarder, public cWipeoutMotionState {
 public:
@@ -473,7 +475,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void setLandCrouch(float speed); // SSX Tricky's func_001049A0
+    void setLandCrouch(float speed);
 };
 
 // 0x700 (control state 13). Size 0x10.
@@ -502,7 +504,7 @@ public:
     void update(const tControlCmd& cmd);
     void writeToReplayFrame(cBxReplayFrame* frame);
     void readFromReplayFrame(cBxReplayFrame* frame);
-    void slidePrewind(float target, int flip, tBoarderValue* value, float rate); // SSX Tricky's func_00105A60
+    void slidePrewind(float target, int flip, tBoarderValue* value, float rate);
 };
 
 // 0x720 (control state 15). Size 0x20.
@@ -558,7 +560,7 @@ struct cAirControlState : public cReplayRecordHeader {
     /* 0x18 */ int IsTiltReversed;
     /* 0x1C */ float LandTurnLeft;
     /* 0x20 */ float LandTurnAxisX;
-    /* 0x24 */ float LandTurnAxisY; // with Unknown20 and 28, the axis the rider turns back about
+    /* 0x24 */ float LandTurnAxisY; // with X and Z, the axis the rider turns back about
     /* 0x28 */ float LandTurnAxisZ;
     /* 0x2C */ char Unknown2C_[4];
 };
@@ -591,7 +593,7 @@ public:
 // The bucket node, the last base, is at 0x868 here (the nodes of object/railmannode cast from it).
 // Its counterpart in SSX 3 is cRiderHandler.
 // THIS GAME's offsets of the bases, all checked against the handler's switches (loseMotionState-updateControl) and its
-// replay functions (func_00106178, func_00106370): cBoarderRender 0x0, cAirMotion 0x480, cGroundMotion 0x4B0,
+// replay functions: cBoarderRender 0x0, cAirMotion 0x480, cGroundMotion 0x4B0,
 // cRailSlideMotion 0x4C0, cStaticMotion 0x4E0, cWipeOutMotion 0x4F0, cWipeOutRecoverMotion 0x5F0, cVoidControl 0x600,
 // then the controls 0x610, 0x630, 0x650, 0x660, 0x670, 0x690, 0x6A0, 0x6C0, 0x6D0, 0x6E0, 0x6F0, 0x700, 0x710, 0x730,
 // 0x750, 0x7C0, 0x7D0, 0x7E0, 0x820, 0x830, 0x840 and 0x850. The offsets in the classes' comments below are SSX

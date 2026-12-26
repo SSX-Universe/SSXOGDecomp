@@ -100,13 +100,13 @@ void cCruiseControl::lookBehind()
             float angle = minradian(Slots[i].Theta - Heading);
             if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
                 ExtraAnim = kExtraAnim_HeadCheck;
-                RiderAnim->GraftingMask = 0x238;
+                RiderAnim->GraftingMask = kJoints_HeadCheck;
                 if ((angle < 0.0f) == IsRidingFakie) {
                     RiderAnim->play(kAID_R_HEADCHECKHS, 0, kClipPoint_Start);
                 } else {
                     RiderAnim->play(kAID_R_HEADCHECKTS, 0, kClipPoint_Start);
                 }
-                RiderAnim->GraftingMask = 0xFFFFFFFF;
+                RiderAnim->GraftingMask = ALL_JOINTS;
                 return;
             }
         }
@@ -419,7 +419,7 @@ void cLandNormalControl::gainFocus(int previous)
             cRiderAnim* player = RiderAnim;
             player->CurrentAnimID = removeExtraClips(&player->List);
         }
-        unsigned int mask = 0x1FFE;
+        unsigned int mask = kJoints_UpperBody;
         ExtraAnim = kExtraAnim_Land;
         RiderAnim->GraftingMask = mask;
         t4Vector direction = Velocity * (1.0f / Speed);
@@ -437,7 +437,7 @@ void cLandNormalControl::gainFocus(int previous)
                 RiderAnim->play(kAID_L_HS, 0, kClipPoint_Start);
             }
         }
-        RiderAnim->GraftingMask = 0xFFFFFFFF;
+        RiderAnim->GraftingMask = ALL_JOINTS;
     }
 }
 #endif

@@ -22,8 +22,6 @@
 
 #ifdef SKIP_ASM
 
-t4Vector func_00128A18(const t4Vector& direction, const t4Vector& other);
-tquat func_00250A48(const tquat& from, const tquat& to, float amount);
 #endif
 
 #endif
@@ -41,7 +39,7 @@ static inline float dot3(const t3Vector& a, const t3Vector& b)
 
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
-    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    ASSERT(static_cast<unsigned int>(surface) < eST_Num);
     return &table->SurfData[surface];
 }
 tquat slerp(const tquat& from, const tquat& to, float amount);
@@ -206,7 +204,7 @@ void cWipeOutMotion::resolve()
             if (!grounded || info.Inorm.Vector.Z > GroundNormal.Vector.Z) {
                 GroundNormal = info.Inorm;
             }
-            ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+            ASSERT(static_cast<unsigned int>(info.Stype) < eST_Num);
             if (info.HitType == static_cast<eHitType>(0) || info.HitType == static_cast<eHitType>(2)) {
                 SurfaceType = info.Stype;
             } else {
@@ -735,7 +733,7 @@ bool cWipeOutMotion::findGround()
         HitType = static_cast<eHitType>(3);
         return false;
     } else {
-        ASSERT(static_cast<unsigned int>(info.Stype) < 0x12);
+        ASSERT(static_cast<unsigned int>(info.Stype) < eST_Num);
         SurfaceType = info.Stype;
         HitType = info.HitType;
         GroundNormal = info.Inorm;

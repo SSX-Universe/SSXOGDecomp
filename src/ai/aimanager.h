@@ -81,7 +81,7 @@ public:
     /* 0x08C */ int NumberOfRidersAllocated; // the number of riders
     /* 0x090 */ cPlayer* Players[4];
     /* 0x0A0 */ cComputer* Computers[6];
-    /* 0x0B8 */ void* UnknownB4[4];
+    /* 0x0B8 */ void* Unknown0B8[4]; // cleared with the riders; nothing fills or reads it
     /* 0x0C8 */ cBoarder* Boarders[6]; // the riders, NumberOfRidersAllocated of them
     /* 0x0E0 */ bool IsRestart; // descriptive name
     /* 0x0E4 */ bool HasNewEntries;

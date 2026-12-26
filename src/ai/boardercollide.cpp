@@ -67,7 +67,7 @@ void cBoarder::checkOpponentCollisions()
     float impulse;
         for (cBroadPhasePair* pair = BroadPhaseBox.Pairs; pair; pair = pair->Next[pair->isSecond(&BroadPhaseBox)]) {
         cBxSortObjNode* node = pair->getOtherChecked(&BroadPhaseBox)->Owner;
-        if (reinterpret_cast<const int*>(node)[0x14 / 4] != 0x1A) {
+        if (node->ObjNodeType != ATYPE_BOARDER) {
             continue;
         }
         other = static_cast<cBoarderHandler*>(node);
@@ -126,7 +126,7 @@ void cBoarder::checkOpponentCollisions()
         }
     }
 
-    int count = reinterpret_cast<const int*>(gApplication.getGame()->AI)[0x8C / 4];
+    int count = gApplication.getGame()->AI->NumberOfRidersAllocated;
     for (int i = 0; i < count; i++) {
         if (i == AIIndex) {
             continue;
@@ -149,12 +149,12 @@ void cBoarder::checkOpponentCollisions()
         if (getTick() - 3 < mine->CollideTick) {
             continue;
         }
-        if (!RiderAnim->isCurrentAnimEventSet(1) ||
-            RiderAnim->isCurrentAnimEventSet(2)) {
+        if (!RiderAnim->isCurrentAnimEventSet(kClipPoint_Event3) ||
+            RiderAnim->isCurrentAnimEventSet(kClipPoint_Event4)) {
             continue;
         }
         float angle = minradian(mine->Theta - Heading);
-        if (ExtraAnim == 3) {
+        if (ExtraAnim == kExtraAnim_PunchRight) {
             angle = -angle;
         }
         if (!(0.26043791f < angle && angle < 2.5065284f)) {
@@ -486,15 +486,15 @@ void cBoarder::catchRail()
     float angle = EA::Math::fATan2(normal * info.Inorm, across * info.Inorm);
     int type;
     if (EA::Math::fAbs(angle) < 0.61086524f) {
-        type = 1;
+        type = kRSM_Riding;
     } else if (2.5307274f < EA::Math::fAbs(angle)) {
-        type = 2;
+        type = kRSM_Fakie;
     } else if (0.0f < angle) {
-        type = 4;
+        type = kRSM_BS;
     } else {
-        type = 3;
+        type = kRSM_FS;
     }
-    bool isNew = static_cast<unsigned int>(RailslideMode - 3) >= 2;
+    bool isNew = static_cast<unsigned int>(RailslideMode - kRSM_FS) >= 2;
     float tolerance = 103.0f;
     if (isNew) {
         tolerance = 40.0f;
@@ -532,7 +532,7 @@ void cBoarder::catchRail()
     if (!fall) {
         if (catches) {
             int flip = 0;
-            if (MotionState == MS_Air && type == 2) {
+            if (MotionState == MS_Air && type == kRSM_Fakie) {
                 flip = BoardKind != kBoard_Alpine || IsRidingFakie == Entry->Goofy;
             } else if (MotionState == MS_Ground && !isNew) {
                 flip = 0;

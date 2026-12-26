@@ -4306,7 +4306,7 @@ void cRiderAnim::reset()
     List.ring()->removeAll();
     CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
-    GraftingMask = 0xFFFFFFFF;
+    GraftingMask = ALL_JOINTS;
     IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
@@ -4328,9 +4328,10 @@ int cAnimPlayer::isAtClipStart()
 }
 #endif
 
-INCLUDE_ASM("ai/boarderanim", isCurrentAnimTweak__11cAnimPlayer);
+INCLUDE_ASM("ai/boarderanim", isGrabReached__11cAnimPlayer);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimTweak()
+// Whether the grab has its hand on the board: the current clip has passed its event 1.
+int cAnimPlayer::isGrabReached()
 {
     return List.findState(CurrentAnimID)->words()[1] >> 1 & 1;
 }
@@ -4348,34 +4349,35 @@ int cAnimPlayer::isClipFinished()
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimEventSet(int kind)
+// Whether the current clip has passed one of its clip points; 1 if none plays. The start and the end never count.
+int cAnimPlayer::isCurrentAnimEventSet(int point)
 {
-    switch (kind) {
-    case 1: {
+    switch (point) {
+    case kClipPoint_Event3: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         if (!state) { // written out, unlike the cases below: the branch goes the other way
             return 1;
         }
         return (state->words()[1] >> 3) & 1;
     }
-    case 2: {
+    case kClipPoint_Event4: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 4) & 1 : 1;
     }
-    case 3: {
+    case kClipPoint_Event5: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 5) & 1 : 1;
     }
-    case 4: {
+    case kClipPoint_Event6: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 6) & 1 : 1;
     }
-    case 7: {
+    case kClipPoint_Event1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[1] >> 1) & 1 : 1;
     }
-    case 5:
-    case 6:
+    case kClipPoint_Start:
+    case kClipPoint_End:
         return 0;
     }
     return 0;
@@ -4384,34 +4386,35 @@ int cAnimPlayer::isCurrentAnimEventSet(int kind)
 
 INCLUDE_ASM("ai/boarderanim", isCurrentAnimEventJustSet__11cAnimPlayeri);
 #ifdef SKIP_ASM
-int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
+// Whether the current clip passed one of its clip points in the last step.
+int cAnimPlayer::isCurrentAnimEventJustSet(int point)
 {
-    switch (kind) {
-    case 1: {
+    switch (point) {
+    case kClipPoint_Event3: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         if (!state) { // written out, unlike the cases below: the branch goes the other way
             return 1;
         }
         return (state->words()[0] >> 3) & 1;
     }
-    case 2: {
+    case kClipPoint_Event4: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 4) & 1 : 1;
     }
-    case 3: {
+    case kClipPoint_Event5: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 5) & 1 : 1;
     }
-    case 4: {
+    case kClipPoint_Event6: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 6) & 1 : 1;
     }
-    case 7: {
+    case kClipPoint_Event1: {
         cBoarderSequence* state = List.findState(CurrentAnimID);
         return state ? (state->words()[0] >> 1) & 1 : 1;
     }
-    case 5:
-    case 6:
+    case kClipPoint_Start:
+    case kClipPoint_End:
         return 0;
     }
     return 0;
@@ -4421,19 +4424,19 @@ int cAnimPlayer::isCurrentAnimEventJustSet(int kind)
 INCLUDE_ASM("ai/boarderanim", __9cHairAnimi);
 #ifdef SKIP_ASM
 // The hair's player: its style's row of kHairClips.
-cHairAnim::cHairAnim(int character)
+cHairAnim::cHairAnim(int head)
 {
-    switch (character) {
-    case 7:
-    case 15:
+    switch (head) {
+    case kHead_Elise:
+    case kHead_Elise2:
         Style = 0;
         break;
-    case 1:
-    case 9:
+    case kHead_Kaori:
+    case kHead_Kaori2:
         Style = 1;
         break;
-    case 5:
-    case 13:
+    case kHead_Zoe:
+    case kHead_Zoe2:
         Style = 2;
         break;
     default:
@@ -5199,7 +5202,7 @@ void cAnimPlayer::stopAll()
     List.ring()->removeAll();
     CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
-    GraftingMask = 0xFFFFFFFF;
+    GraftingMask = ALL_JOINTS;
     IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }

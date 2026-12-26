@@ -30,7 +30,7 @@ extern "C" float evLand(cRiderMetrix* scoring, int which, bool fakie, bool steep
 // The surface's record (descriptive name); the assert leaves a lone sltiu.
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
-    ASSERT(static_cast<unsigned int>(surface) < 0x12);
+    ASSERT(static_cast<unsigned int>(surface) < eST_Num);
     return &table->SurfData[surface];
 }
 #endif
@@ -42,7 +42,7 @@ void cAirMotion::gainFocus(int previous)
 {
     AirPredictor.startLaunchIntoAir();
     CurGrab = kIS_NoGrab;
-    TweakState = 0;
+    TweakState = kTweak_None;
     GrabHoldTicks = 0;
 }
 #endif
@@ -65,7 +65,7 @@ void cAirMotion::resolve()
     AirPredictor.updateTimes();
     int surface = AirPredictor.getGuessLandSurface();
     if (surface != eST_Undefined) {
-        ASSERT(static_cast<unsigned int>(surface) < 0x12);
+        ASSERT(static_cast<unsigned int>(surface) < eST_Num);
         if (SurfaceType != surface) {
             SurfaceType = surface;
             SurfaceChanged = 0x80000001;
