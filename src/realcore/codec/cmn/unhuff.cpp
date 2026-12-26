@@ -101,7 +101,6 @@ extern "C" int UNHUFF_size(const void* data)
 
 INCLUDE_ASM("realcore/codec/cmn/unhuff", UNHUFF_decode);
 #ifdef SKIP_ASM
-// 95.6%: three spilled locals take other stack slots, and ours keeps the quick table address in a register
 // Unpacks Huffman data into dest and returns the unpacked size. tables is nonzero in the usual call: with 0 the
 // tables are not read (they are then whatever the stack holds).
 extern "C" int UNHUFF_decode(const void* src, void* dest, int tables)
@@ -129,7 +128,6 @@ extern "C" int UNHUFF_decode(const void* src, void* dest, int tables)
 
     if (qs) {
         {
-            int mostbits;
             int i;
             int bitnumtbl[16];
             unsigned int deltatbl[16];
@@ -155,73 +153,70 @@ extern "C" int UNHUFF_decode(const void* src, void* dest, int tables)
             ulen |= (v << 16);
 
             if (tables) {
+                int numchars;
+
                 {
-                    int numchars;
+                    unsigned int basecmp;
 
                     {
-                        unsigned int basecmp;
+                        SQgetbits(clue, 8); // clue byte
+                    }
 
-                        {
-                            SQgetbits(clue, 8); // clue byte
+                    numchars = 0;
+                    numbits = 1;
+                    basecmp = 0;
+
+                    // decode bitnums
+
+                    do
+                    {
+                        basecmp <<= 1;
+                        deltatbl[numbits] = basecmp-numchars;
+
+                        SQgetnum(bitnum); // # of codes of n bits
+                        bitnumtbl[numbits] = bitnum;
+
+                        numchars += bitnum;
+                        basecmp += bitnum;
+
+                        cmp = 0;
+                        if (bitnum) { // left justify cmp
+                            cmp = (basecmp << (16-numbits) & 0xffff);
                         }
 
-                        numchars = 0;
-                        numbits = 1;
-                        basecmp = 0;
+                        cmptbl[numbits++] = cmp;
 
-                        // decode bitnums
+                    }
+                    while (!bitnum || cmp); // n+1 bits in cmp?
+                }
+                int mostbits = numbits-1;
+                cmptbl[mostbits] = 0xffffffff; // force match on most bits
+
+                // decode leapfrog code table
+
+                {
+                    signed char leap[256];
+                    unsigned char nextchar;
+
+                    SQmemset(leap, 0, 256);
+                    nextchar = 0xff;
+
+                    for (i=0;i<numchars;++i) {
+                        int leapdelta=0;
+
+                        SQgetnum(leapdelta);
+                        ++leapdelta;
 
                         do
                         {
-                            basecmp <<= 1;
-                            deltatbl[numbits] = basecmp-numchars;
-
-                            SQgetnum(bitnum); // # of codes of n bits
-                            bitnumtbl[numbits] = bitnum;
-
-                            numchars += bitnum;
-                            basecmp += bitnum;
-
-                            cmp = 0;
-                            if (bitnum) { // left justify cmp
-                                cmp = (basecmp << (16-numbits) & 0xffff);
+                            ++nextchar;
+                            if (!leap[nextchar]) {
+                                --leapdelta;
                             }
+                        } while (leapdelta);
 
-                            cmptbl[numbits++] = cmp;
-
-                        }
-                        while (!bitnum || cmp); // n+1 bits in cmp?
-                    }
-                    cmptbl[numbits-1] = 0xffffffff; // force match on most bits
-
-                    mostbits = numbits-1;
-
-                    // decode leapfrog code table
-
-                    {
-                        signed char leap[256];
-                        unsigned char nextchar;
-
-                        SQmemset(leap, 0, 256);
-                        nextchar = 0xff;
-
-                        for (i=0;i<numchars;++i) {
-                            int leapdelta=0;
-
-                            SQgetnum(leapdelta);
-                            ++leapdelta;
-
-                            do
-                            {
-                                ++nextchar;
-                                if (!leap[nextchar]) {
-                                    --leapdelta;
-                                }
-                            } while (leapdelta);
-
-                            leap[nextchar] = 1;
-                            codetbl[i] = nextchar;
-                        }
+                        leap[nextchar] = 1;
+                        codetbl[i] = nextchar;
                     }
                 }
 
@@ -270,7 +265,14 @@ extern "C" int UNHUFF_decode(const void* src, void* dest, int tables)
                 // Main decoder
 
             for (;;) {
-                while (true) {
+                goto next;
+                do {
+                    // quick 8 fetch
+
+                    *qd++ = quickcodetbl[bits>>24];
+                    GET16BITS();
+                    bits = bitsunshifted<<(16-bitsleft);
+next:
                     // quick 8 decode
 
                     numbits = quicklentbl[bits>>24];
@@ -307,17 +309,7 @@ extern "C" int UNHUFF_decode(const void* src, void* dest, int tables)
                     }
                     bitsleft += 16;
 
-                    if (bitsleft<0) { // would fetching 16 bits do it?
-                        break;
-                    }
-
-                    // quick 8 fetch
-
-                    *qd++ = quickcodetbl[bits>>24];
-                    GET16BITS();
-                    bits = bitsunshifted<<(16-bitsleft);
-                }
-
+                } while (bitsleft>=0);
                 bitsleft = bitsleft-16+numbits; // back to normal
 
                 // 16 bit decoder
