@@ -270,7 +270,7 @@ float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersec
     if (method != 3 && method != 1 && method != 2) {
         return -1.0f;
     }
-    tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Unknown018 + inst->UnknownCC * 8);
+    tCourseModel* model = *reinterpret_cast<tCourseModel**>(table->Models + inst->UnknownCC * 8);
     ASSERT((reinterpret_cast<unsigned int>(inst) & 0xF) == 0);
     const t4Matrix* root = &inst->m_fmTransform;
     float ideal = test->GetIdealParam();

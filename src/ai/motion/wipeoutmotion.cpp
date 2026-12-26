@@ -874,10 +874,10 @@ extern "C" int getPairBoxIndex(cBroadPhasePair* pair, cBroadPhaseBox* box)
 }
 #endif
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C40);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionSetQuat);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line: sets the four parts.
-extern "C" tquat& func_00145C40(tquat& q, float w, float x, float y, float z)
+extern "C" tquat& wipeOutMotionSetQuat(tquat& q, float w, float x, float y, float z)
 {
     q.W = w;
     q.X = x;
@@ -898,10 +898,10 @@ extern "C" void* func_00145C58(void* self)
 #endif
 
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C60);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionScaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
-extern "C" t4Vector func_00145C60(const t4Vector& a, float scale)
+extern "C" t4Vector wipeOutMotionScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }
@@ -918,9 +918,9 @@ extern "C" void* func_00145C90(void* self)
 #endif
 
 
-INCLUDE_ASM("ai/motion/wipeoutmotion", func_00145C98);
+INCLUDE_ASM("ai/motion/wipeoutmotion", wipeOutMotionAddVector);
 #ifdef SKIP_ASM
-extern "C" void func_00145C98(t4Vector& a, const t4Vector& b)
+extern "C" void wipeOutMotionAddVector(t4Vector& a, const t4Vector& b)
 {
     ASSERT(b.w() == 0.0f);
     func_0012F278(a, b);

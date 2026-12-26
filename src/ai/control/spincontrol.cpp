@@ -638,10 +638,10 @@ void cAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 INCLUDE_ASM("ai/control/spincontrol", _GLOBAL_$I$update__18cNaturalAirControlRC11tControlCmd);
 
 
-INCLUDE_ASM("ai/control/spincontrol", func_0013CBD8);
+INCLUDE_ASM("ai/control/spincontrol", spinControlMultiply);
 #ifdef SKIP_ASM
 // The quaternion product, out of line (a header inline's copy).
-extern "C" tquat func_0013CBD8(const tquat& a, const tquat& b)
+extern "C" tquat spinControlMultiply(const tquat& a, const tquat& b)
 {
     return multiply(a, b);
 }

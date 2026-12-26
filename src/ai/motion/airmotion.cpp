@@ -278,10 +278,10 @@ extern "C" void changeMixerHeadingOffset(tPlayerMixerView* player, float value)
 }
 #endif
 
-INCLUDE_ASM("ai/motion/airmotion", func_0013F630);
+INCLUDE_ASM("ai/motion/airmotion", airMotionScaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
-extern "C" t4Vector func_0013F630(const t4Vector& a, float scale)
+extern "C" t4Vector airMotionScaleVector(const t4Vector& a, float scale)
 {
     return a * scale;
 }

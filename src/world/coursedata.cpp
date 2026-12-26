@@ -78,6 +78,7 @@ cPatchGroupList::cPatchGroupList()
 
 INCLUDE_ASM("world/coursedata", clear__15cPatchGroupList);
 #ifdef SKIP_ASM
+// Empties the list.
 void cPatchGroupList::clear()
 {
     for (int i = 0; i < 0xA2; i++) {
@@ -89,6 +90,7 @@ void cPatchGroupList::clear()
 
 INCLUDE_ASM("world/coursedata", getGroup__15cPatchGroupListi);
 #ifdef SKIP_ASM
+// A group of the list, 0 past the last one.
 tPS2TGroup* cPatchGroupList::getGroup(int index)
 {
     ASSERT(index >= 0 && index < 0xA2);
@@ -98,6 +100,7 @@ tPS2TGroup* cPatchGroupList::getGroup(int index)
 
 INCLUDE_ASM("world/coursedata", addGroup__15cPatchGroupListP10tPS2TGroup);
 #ifdef SKIP_ASM
+// Adds a group.
 void cPatchGroupList::addGroup(tPS2TGroup* group)
 {
     ASSERT(Count >= 0 && Count < 0xA2);
@@ -110,9 +113,9 @@ INCLUDE_ASM("world/coursedata", __11cCourseData);
 cCourseData::cCourseData()
 {
     Header = 0;
-    UnknownAE0 = -1;
-    Unknown004 = 0;
-    Unknown008 = 0;
+    FirstLightmap = -1;
+    GroupData = 0;
+    GroupRecords = 0;
     Groups = 0;
     Scripts = 0;
     SphereTrees = 0;
@@ -208,21 +211,21 @@ extern "C" void loadCourse(cCourseData* table, int course)
     ASSERT(header);
     ASSERT(table->Header);
     ASSERT(*reinterpret_cast<float*>(header->Unknown00) == 9.71f);
-    table->Unknown018 = reinterpret_cast<char*>(header) + 0x48;
-    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Unknown018 + header->Unknown30 * 8);
+    table->Models = reinterpret_cast<char*>(header) + 0x48;
+    table->Groups = reinterpret_cast<tWorldGroupEntry*>(table->Models + header->NumModels * 8);
     table->TexFlips = reinterpret_cast<tWorldTexFlip*>(table->Groups + header->GroupsWide * header->GroupsHigh);
     table->Materials = reinterpret_cast<tWorldMaterialEntry*>(table->TexFlips + header->NumTexFlips);
-    table->Unknown024 = reinterpret_cast<char*>(table->Materials + header->NumMaterials);
+    table->Rails = reinterpret_cast<char*>(table->Materials + header->NumMaterials);
 
-    table->Unknown004 = static_cast<char*>(FILE_loadpack(wdf, 0));
-    ASSERT(table->Unknown004);
+    table->GroupData = static_cast<char*>(FILE_loadpack(wdf, 0));
+    ASSERT(table->GroupData);
     int count = table->Header->GroupsWide * table->Header->GroupsHigh;
     table->NumGroups = count;
-    table->Unknown008 = new ("TGroups", 0x80000000) char[count * sizeof(tPS2TGroup)];
-    ASSERT(table->Unknown008);
-    tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(table->Unknown008);
+    table->GroupRecords = new ("TGroups", 0x80000000) char[count * sizeof(tPS2TGroup)];
+    ASSERT(table->GroupRecords);
+    tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(table->GroupRecords);
     tWorldGroupEntry* entry = table->Groups;
-    char* wdfData = table->Unknown004;
+    char* wdfData = table->GroupData;
     for (int i = 0; i < table->NumGroups; i++, entry++) {
         if (entry->Unknown4) {
             group->Header = reinterpret_cast<tGroupHeader*>(wdfData + reinterpret_cast<int>(entry->Group));
@@ -240,19 +243,19 @@ extern "C" void loadCourse(cCourseData* table, int course)
     }
     ASSERT(size);
     char* block = new ("WDR-128-align", 0) char[size + 0x7F];
-    table->Unknown014 = block;
+    table->ModelBlock = block;
     char* models = reinterpret_cast<char*>(reinterpret_cast<int>(block + 0x7F) & ~0x7F);
-    table->Unknown010 = reinterpret_cast<int>(models);
+    table->ModelBase = reinterpret_cast<int>(models);
     FILE_loadinto(wdr, models, 0);
-    ASSERT(table->Unknown010);
-    for (int m = 0; m < table->Header->Unknown30; m++) {
-        int* model = reinterpret_cast<int*>(m * 8 + reinterpret_cast<int>(table->Unknown018));
-        *model += table->Unknown010;
+    ASSERT(table->ModelBase);
+    for (int m = 0; m < table->Header->NumModels; m++) {
+        int* model = reinterpret_cast<int*>(m * 8 + reinterpret_cast<int>(table->Models));
+        *model += table->ModelBase;
         fixupModel(reinterpret_cast<tMdrModelFile*>(*model));
     }
     loadCourseTextures(table, ssh);
     if (course != -1) {
-        loadTableShapes(table, lightSsh);
+        loadLightmaps(table, lightSsh);
     }
     loadCourseScripts(table, wfx);
     if (!gApplication.FrontEnd) {
@@ -285,17 +288,17 @@ extern "C" void freeCourse(cCourseData* table)
     }
     delete[] header;
     table->Header = 0;
-    table->Unknown018 = 0;
+    table->Models = 0;
     table->Groups = 0;
     table->Materials = 0;
-    table->Unknown024 = 0;
-    delete[] table->Unknown004;
-    table->Unknown004 = 0;
-    delete[] table->Unknown008;
-    table->Unknown008 = 0;
-    table->Unknown010 = 0;
-    delete[] table->Unknown014;
-    table->Unknown014 = 0;
+    table->Rails = 0;
+    delete[] table->GroupData;
+    table->GroupData = 0;
+    delete[] table->GroupRecords;
+    table->GroupRecords = 0;
+    table->ModelBase = 0;
+    delete[] table->ModelBlock;
+    table->ModelBlock = 0;
     func_00223348(table);
     freeCourseScripts(table);
     table->FwdDiffCache.release();
@@ -436,6 +439,7 @@ void freeCourseScripts(cCourseData* obj)
 
 INCLUDE_ASM("world/coursedata", getWScriptHeaderId__FP11cCourseDataP15tInstanceRecordi);
 #ifdef SKIP_ASM
+// The number of an instance's script of one kind, -1 for none.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind)
 {
     tWorldScripts* scripts = table->Scripts;
@@ -454,6 +458,7 @@ int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind)
 
 INCLUDE_ASM("world/coursedata", getWScriptScript__FP11cCourseDatai);
 #ifdef SKIP_ASM
+// A script by its number.
 tScriptData* getWScriptScript(cCourseData* table, int script)
 {
     ASSERT(script >= 0 && script < table->Scripts->NumScripts);
@@ -635,7 +640,7 @@ static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
 extern "C" void clipGroups(cCourseData* table)
 {
     tPS2TGroup* group;
-    for (int i = 0; i < 0xA2 && (group = table->Unknown050.getGroup(i)) != 0; i++) {
+    for (int i = 0; i < 0xA2 && (group = table->GroupsInView.getGroup(i)) != 0; i++) {
         tGroupHeader* header = group->Header;
         t4Vector min;
         t4Vector max;
@@ -685,11 +690,12 @@ void loadCourseTextures(cCourseData* table, const char* name)
 }
 #endif
 
-INCLUDE_ASM("world/coursedata", loadTableShapes__FP11cCourseDataPCc);
+INCLUDE_ASM("world/coursedata", loadLightmaps__FP11cCourseDataPCc);
 #ifdef SKIP_ASM
-void loadTableShapes(cCourseData* table, const char* name)
+// Loads the course's light maps, and keeps the number of the first.
+void loadLightmaps(cCourseData* table, const char* name)
 {
-    table->UnknownAE0 = loadShapeTextures(table, name);
+    table->FirstLightmap = loadShapeTextures(table, name);
 }
 #endif
 
@@ -713,16 +719,18 @@ tTexFlipRecord* getTexFlip(cCourseRefMan* man, int id)
 
 INCLUDE_ASM("world/coursedata", getRailResource__FP13cCourseRefMani);
 #ifdef SKIP_ASM
+// The record of a rail or spline.
 tRailResource* getRailResource(cCourseRefMan* man, int id)
 {
     cCourseData* table = reinterpret_cast<cCourseData*>(man);
     ASSERT(id != -1);
-    return reinterpret_cast<tRailResource*>(table->Unknown024 + id * 0x34);
+    return reinterpret_cast<tRailResource*>(table->Rails + id * 0x34);
 }
 #endif
 
 INCLUDE_ASM("world/coursedata", addShapeTextures__FP11cCourseDataPCc);
 #ifdef SKIP_ASM
+// Makes a texture of every image of a shape file; the number of the first.
 int addShapeTextures(cCourseData* table, const char* name)
 {
     SHAPEFILE* file = static_cast<SHAPEFILE*>(FILE_loadpack(name, 0x10));
@@ -747,6 +755,7 @@ int addShapeTextures(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", loadShapeTextures__FP11cCourseDataPCc);
 #ifdef SKIP_ASM
+// The same, or -1 without the file.
 int loadShapeTextures(cCourseData* table, const char* name)
 {
     if (!FILE_exists(name)) {
@@ -774,6 +783,7 @@ int loadShapeTextures(cCourseData* table, const char* name)
 
 INCLUDE_ASM("world/coursedata", getINodeAt__11cCourseDataRC8t4VectorPiT2);
 #ifdef SKIP_ASM
+// The node of the grid under a position, and the node's column and row.
 tPS2INode* cCourseData::getINodeAt(const t4Vector& position, int* x, int* y)
 {
     tWorldHeader* header = Header;
@@ -792,6 +802,7 @@ tPS2INode* cCourseData::getINodeAt(const t4Vector& position, int* x, int* y)
 
 INCLUDE_ASM("world/coursedata", getINode__11cCourseDataii);
 #ifdef SKIP_ASM
+// The node at a column and row, counted over the whole course; 0 outside or while its group isn't loaded.
 tPS2INode* cCourseData::getINode(int x, int y)
 {
     if (x < 0 || x >= Header->GroupsWide * Header->NodesWide || !Header || y < 0 ||
@@ -854,6 +865,7 @@ tPatchRecord* getPatch(cCourseData* table, int section, int node, int patch)
 
 INCLUDE_ASM("world/coursedata", findCourseInstance__FP11cCourseDataG11tInstanceId);
 #ifdef SKIP_ASM
+// An instance by its group and its place there, or 0.
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id)
 {
     tPS2TGroup* group = table->getSection(id.Section);
@@ -866,6 +878,7 @@ tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id)
 
 INCLUDE_ASM("world/coursedata", getSplineSegment__FP11cCourseDataPC11tInstanceId);
 #ifdef SKIP_ASM
+// A segment by its group and its place there.
 cSplineSegment* getSplineSegment(cCourseData* table, const tInstanceId* ref)
 {
     tPS2TGroup* group = table->getSection(ref->Section);
@@ -916,6 +929,7 @@ INCLUDE_ASM("world/coursedata", _GLOBAL_$I$__15cPatchGroupList);
 // The file's tail: its copies of inline functions.
 INCLUDE_ASM("world/coursedata", isGroupFree__11cCourseDatai);
 #ifdef SKIP_ASM
+// Whether a group isn't loaded.
 bool cCourseData::isGroupFree(int index)
 {
     ASSERT(Header != 0);
@@ -925,17 +939,19 @@ bool cCourseData::isGroupFree(int index)
 
 INCLUDE_ASM("world/coursedata", addGroup__11cCourseDataP10tPS2TGroup);
 #ifdef SKIP_ASM
+// Adds a group to those in view.
 void cCourseData::addGroup(tPS2TGroup* group)
 {
-    Unknown050.addGroup(group);
+    GroupsInView.addGroup(group);
 }
 #endif
 
 INCLUDE_ASM("world/coursedata", clearGroups__11cCourseData);
 #ifdef SKIP_ASM
+// Empties the list of the groups in view.
 void cCourseData::clearGroups()
 {
-    Unknown050.clear();
+    GroupsInView.clear();
 }
 #endif
 

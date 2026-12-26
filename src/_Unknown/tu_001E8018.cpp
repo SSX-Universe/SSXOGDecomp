@@ -32,7 +32,7 @@ struct tUnknown1E8420Entry {
 };
 static inline tUnknown1E8420Entry* courseModels(cCourseData* course)
 {
-    return *reinterpret_cast<tUnknown1E8420Entry**>(&course->Unknown018);
+    return *reinterpret_cast<tUnknown1E8420Entry**>(&course->Models);
 }
 struct tMdrModelFile;
 struct tMdrMeshData;
@@ -59,7 +59,7 @@ void drawCourseModels(cCourseData* course)
     gPS2GraphicsMan.SetVu1Program(5, 0);
     gGraphicsMan.SetPixelTest(0, 2, 0.01f);
     for (i = 0; i < 0xA2; i++) {
-        tPS2TGroup* group = course->Unknown050.getGroup(i);
+        tPS2TGroup* group = course->GroupsInView.getGroup(i);
         if (!group) {
             break;
         }
@@ -147,7 +147,7 @@ void func_001E84F8(cCourseData* course)
         char* view = *reinterpret_cast<char**>(reinterpret_cast<char*>(game) + 0x24);
         gPS2GraphicsMan.SetFlareView(*reinterpret_cast<int*>(reinterpret_cast<char*>(game) + 0x290));
         for (int i = 0; i < 0xA2; i++) {
-            tPS2TGroup* group = course->Unknown050.getGroup(i);
+            tPS2TGroup* group = course->GroupsInView.getGroup(i);
             if (!group) {
                 break;
             }
@@ -164,7 +164,7 @@ void func_001E84F8(cCourseData* course)
                     }
                     tGroupRef* refs = group->Refs + *reinterpret_cast<short*>(node->Unknown12);
                     for (int j = 0; j < count; j++) {
-                        tLightRecord* item = &reinterpret_cast<tLightRecord*>(group->Unknown14)[refs[j].Index];
+                        tLightRecord* item = &reinterpret_cast<tLightRecord*>(group->Lights)[refs[j].Index];
                         ASSERT(item->FlareSize >= 0);
                         {
                             t4Vector position(item->m_fvWorldPos, 1.0f);
