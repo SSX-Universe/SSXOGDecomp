@@ -173,17 +173,17 @@ enum eMotionState {
     MS_WipeoutRecover = 6, // descriptive name, from cWipeOutRecoverMotion
 };
 
-// What the rider keeps at 0x170 (unnamed): the direction func_00127918 was given. An enum: retail moves the stores
-// past it.
-enum eRiderUnknown170 {
-    kRiderUnknown170_0 = 0,
-    kRiderUnknown170_1 = 1,
-    kRiderUnknown170_2 = 2,
-    kRiderUnknown170_3 = 3,
-    kRiderUnknown170_4 = 4,
-    kRiderUnknown170_5 = 5,
-    kRiderUnknown170_6 = 6,
-    kRiderUnknown170_7 = 7
+// What the rider does on top of the sequence that plays, with a mask of joints: the state updateExtraAnim keeps. An
+// enum: retail moves the stores past it (descriptive names; SSX Tricky has a second sequence player instead).
+enum eExtraAnim {
+    kExtraAnim_None = 0,
+    kExtraAnim_Bobble = 1, // wobbles in a hard turn
+    kExtraAnim_PunchLeft = 2,
+    kExtraAnim_PunchRight = 3,
+    kExtraAnim_Cheer = 4, // sequence 68, after a landing with much boost
+    kExtraAnim_HeadCheck = 5, // looks at a rider close behind
+    kExtraAnim_LandBobble = 6, // in the air
+    kExtraAnim_Land = 7 // arms and body take the landing
 };
 
 // THIS GAME's layout: 0x390 bytes, at 0x10 of the rider (the rider's own members start at 0x3A0); 0x380 of them are
@@ -238,7 +238,7 @@ public:
     /* 0x164 */ float FlipAngle; // unchecked. the flip's; descriptive name
     /* 0x168 */ float LeanAngle; // checked. how far the rider leans, in radians; descriptive name
     /* 0x16C */ eRailslideMode RailslideMode; // checked
-    /* 0x170 */ eRiderUnknown170 Unknown1E0; // checked. the direction func_00127918 was given
+    /* 0x170 */ eExtraAnim ExtraAnim; // checked
     /* 0x174 */ int CurGrab; // checked; descriptive name
     /* 0x178 */ int TweakState; // checked; descriptive name
     /* 0x17C */ int GrabHoldTicks; // checked

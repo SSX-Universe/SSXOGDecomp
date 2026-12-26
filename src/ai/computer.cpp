@@ -505,7 +505,7 @@ INCLUDE_ASM("ai/computer", checkForPunching__9cComputerPi);
 // Looks for a rider beside this one to hit: returns whether there is one, and which side it is on.
 bool cComputer::checkForPunching(int* side)
 {
-    if (Unknown1E0 == 2 || Unknown1E0 == 3) {
+    if (ExtraAnim == kExtraAnim_PunchLeft || ExtraAnim == kExtraAnim_PunchRight) {
         return false;
     }
     if (D_002852F8.getGame()->AI->Tick % 60 != 0) {

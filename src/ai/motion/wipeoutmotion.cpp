@@ -169,7 +169,7 @@ void cWipeOutMotion::resolve()
     float time = TimeWarp * (1.0f / 60.0f);
     int animation = Unknown6CF4->CurrentAnimID;
     cWipeoutMotionState::WipeoutSec += time;
-    if (animation == 0x79 || animation == 0x7A) {
+    if (animation == kAID_CC_BUTTSLIDE || animation == kAID_CC_FACESLIDE) {
         cWipeoutMotionState::OnGroundSec += time;
         const tSurfData* surface = getSurface(D_002852F8.getGame()->SnowCache, SurfaceType);
         float along = GroundNormal.Vector.Z * surface->Gravity;
@@ -183,7 +183,7 @@ void cWipeOutMotion::resolve()
         Velocity -= GroundNormal * (Velocity * GroundNormal);
         Unknown160 = ~Velocity;
         if (!findGround() || GroundNormal.Vector.Z < 0.3f || !isSafeSurface(SurfaceType)) {
-            Unknown6CF4->play(0x7B, 0, 5);
+            Unknown6CF4->play(kAID_F_FALLINGCYCLE, 0, 5);
             WipeOut.Unknown00 = Position;
             WipeOut.Unknown10 = GroundNormal;
             WipeOut.Velocity = GroundNormal;
@@ -191,7 +191,7 @@ void cWipeOutMotion::resolve()
             setupBody();
         }
         t4Vector side = GroundNormal % Forward;
-        if (animation == 0x7A) {
+        if (animation == kAID_CC_FACESLIDE) {
             side = -side;
         }
         float sine = ~side;
@@ -240,8 +240,8 @@ void cWipeOutMotion::resolve()
             } else {
                 SurfaceType = 0xA;
             }
-            if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == 0x7C) || animation == 0x7B ||
-                animation == 0x7D) {
+            if ((cWipeoutMotionState::OnGroundSec == 0.0f && animation == kAID_CC_CRUNCHCYCLE) || animation == kAID_F_FALLINGCYCLE ||
+                animation == kAID_CT_CRUNCH2STRETCH) {
                 playFallAnim();
                 AirPredictor.land();
             }
@@ -249,8 +249,8 @@ void cWipeOutMotion::resolve()
             cWipeoutMotionState::OnGroundSec += time;
         } else {
             if (cWipeoutMotionState::InAirSec > 0.1f) {
-                if (animation == 0x7C) {
-                    Unknown6CF4->play(0x7D, 0, 5);
+                if (animation == kAID_CC_CRUNCHCYCLE) {
+                    Unknown6CF4->play(kAID_CT_CRUNCH2STRETCH, 0, 5);
                     AirPredictor.startLaunchIntoAir();
                 } else {
                     AirPredictor.updateTimes();
@@ -275,7 +275,7 @@ void cWipeOutMotion::resolve()
                         float spin = ~Body.getW();
                         if (facing > 0.9f && spin < 4.0f) {
                             AirCycle.clear();
-                            Unknown6CF4->play(0x53, 0, 5);
+                            Unknown6CF4->play(kAID_A_FALLRECOVER, 0, 5);
                             setMotionState(MS_Air);
                             setControlState(CS_NaturalAir);
                             return;
@@ -295,9 +295,9 @@ void cWipeOutMotion::resolve()
             float up = Forward * GroundNormal;
             if (GroundNormal.Vector.Z > 0.34906584f) {
                 if (up > 0.75f) {
-                    Unknown6CF4->play(0x79, 0, 5);
+                    Unknown6CF4->play(kAID_CC_BUTTSLIDE, 0, 5);
                 } else if (up < -0.75f) {
-                    Unknown6CF4->play(0x7A, 0, 5);
+                    Unknown6CF4->play(kAID_CC_FACESLIDE, 0, 5);
                 } else {
                     t4Vector torque = Forward % GroundNormal;
                     torque *= time * (up < 0.0f ? -400000.0f : 400000.0f) * Body.getM();
@@ -310,10 +310,10 @@ void cWipeOutMotion::resolve()
             t4Vector toPath = !(IntersectPos - Position);
             if (EA::Math::fAbs(toPath * Forward) > 0.8f && Up * GroundNormal > 0.85f && updateGround() &&
                 isSafeSurface(SurfaceType)) {
-                if (isClipType(Unknown6CF4->CurrentAnimID, 0x11)) {
-                    Unknown6CF4->play(0x90, 0, 5);
+                if (isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_WCrunched)) {
+                    Unknown6CF4->play(kAID_CT_CRUNCH2BASE, 0, 5);
                 } else {
-                    Unknown6CF4->play(0x91, 0, 5);
+                    Unknown6CF4->play(kAID_CT_STRETCH2BASE, 0, 5);
                 }
                 setMotionState(MS_Ground);
                 setControlState(CS_Cruise);
@@ -330,9 +330,9 @@ void cWipeOutMotion::resolve()
         if (cWipeoutMotionState::OnGroundSec >= 3.0f || cWipeoutMotionState::WipeoutSec > 7.0f) {
             if (FinishTime >= 0) {
                 if (Forward * GroundNormal > 0.0f) {
-                    Unknown6CF4->play(0x79, 0, 5);
+                    Unknown6CF4->play(kAID_CC_BUTTSLIDE, 0, 5);
                 } else {
-                    Unknown6CF4->play(0x7A, 0, 5);
+                    Unknown6CF4->play(kAID_CC_FACESLIDE, 0, 5);
                 }
                 playGetUpAnim();
                 return;
@@ -340,8 +340,8 @@ void cWipeOutMotion::resolve()
             NormalDivergence = 1000000.0f;
         }
     }
-    ASSERT(isClipType(Unknown6CF4->CurrentAnimID, 0x12) ||
-           isClipType(Unknown6CF4->CurrentAnimID, 0x11));
+    ASSERT(isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_WStretched) ||
+           isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_WCrunched));
 }
 #endif
 
@@ -608,10 +608,10 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector ahead = !(IntersectPos - Position);
     float side = Up * ahead;
     float front = Side * ahead;
-    if (Unknown6CF4->CurrentAnimID == 0x7A) {
+    if (Unknown6CF4->CurrentAnimID == kAID_CC_FACESLIDE) {
         rotateOrientation(Side, 1.5707964f);
         if (side > limit) {
-            Unknown6CF4->play(0x8E, 0, 5);
+            Unknown6CF4->play(kAID_GU_FROMFACEFWD, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
@@ -623,27 +623,27 @@ void cWipeOutMotion::playGetUpAnim()
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                Unknown6CF4->play(0x93, 0, 5);
+                Unknown6CF4->play(kAID_GU_FROMFACERIGHT2FAKIE, 0, 5);
             } else {
                 Unknown6CF4->IsFlipped = kTrue;
-                Unknown6CF4->play(0x8F, 0, 5);
+                Unknown6CF4->play(kAID_GU_FROMFACERIGHT, 0, 5);
             }
         } else if (side < -limit) {
             rotateOrientation(Up, 3.1415927f);
-            Unknown6CF4->play(0x8D, 0, 5);
+            Unknown6CF4->play(kAID_GU_FROMFACEBWD, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            Unknown6CF4->play(0x8F, 0, 5);
+            Unknown6CF4->play(kAID_GU_FROMFACERIGHT, 0, 5);
         }
     } else {
         rotateOrientation(Side, -1.5707964f);
         if (side > limit) {
             rotateOrientation(Up, 3.1415927f);
-            Unknown6CF4->play(0x8A, 0, 5);
+            Unknown6CF4->play(kAID_CT_ROLLBWD2BASE, 0, 5);
         } else if (front > limit) {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, 1.5707964f);
@@ -655,20 +655,20 @@ void cWipeOutMotion::playGetUpAnim()
                 IsRidingFakie = 1;
             }
             if (BoardKind == 2) {
-                Unknown6CF4->play(0x92, 0, 5);
+                Unknown6CF4->play(kAID_GU_FROMBUTTRIGHT2FAKIE, 0, 5);
             } else {
                 Unknown6CF4->IsFlipped = kTrue;
-                Unknown6CF4->play(0x8C, 0, 5);
+                Unknown6CF4->play(kAID_GU_FROMBUTTRIGHT, 0, 5);
             }
         } else if (side < -limit) {
-            Unknown6CF4->play(0x8B, 0, 5);
+            Unknown6CF4->play(kAID_GU_FROMBUTTFWD, 0, 5);
         } else {
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
             }
-            Unknown6CF4->play(0x8C, 0, 5);
+            Unknown6CF4->play(kAID_GU_FROMBUTTRIGHT, 0, 5);
         }
     }
     unsigned int clip = Unknown6CF4->getClipCode();
@@ -686,53 +686,53 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", playFallAnim__14cWipeOutMotion);
 // Starts the animation for the way he falls, by which way up he meets the ground.
 void cWipeOutMotion::playFallAnim()
 {
-    bool lying = gRiderSequenceInfo[Unknown6CF4->CurrentAnimID].AnimCategory == 0x11;
+    bool lying = gRiderSequenceInfo[Unknown6CF4->CurrentAnimID].AnimCategory == kAnimCategory_WCrunched;
     float along = Up * GroundNormal;
     if (along < -0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x81, 0, 5);
+            Unknown6CF4->play(kAID_CI_HEAD, 0, 5);
         } else {
-            Unknown6CF4->play(0x87, 0, 5);
+            Unknown6CF4->play(kAID_I_HEAD, 0, 5);
         }
         return;
     }
     if (along > 0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x80, 0, 5);
+            Unknown6CF4->play(kAID_CI_FEET, 0, 5);
         } else {
-            Unknown6CF4->play(0x86, 0, 5);
+            Unknown6CF4->play(kAID_I_FEET, 0, 5);
         }
         return;
     }
     along = Side * GroundNormal;
     if (along > 0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x82, 0, 5);
+            Unknown6CF4->play(kAID_CI_LEFT, 0, 5);
         } else {
-            Unknown6CF4->play(0x88, 0, 5);
+            Unknown6CF4->play(kAID_I_LEFT, 0, 5);
         }
         return;
     }
     if (along < -0.7f) {
         if (lying) {
-            Unknown6CF4->play(0x83, 0, 5);
+            Unknown6CF4->play(kAID_CI_RIGHT, 0, 5);
         } else {
-            Unknown6CF4->play(0x89, 0, 5);
+            Unknown6CF4->play(kAID_I_RIGHT, 0, 5);
         }
         return;
     }
     along = Forward * GroundNormal;
     if (along > 0.0f) {
         if (lying) {
-            Unknown6CF4->play(0x7E, 0, 5);
+            Unknown6CF4->play(kAID_CI_BUTT, 0, 5);
         } else {
-            Unknown6CF4->play(0x84, 0, 5);
+            Unknown6CF4->play(kAID_I_BUTT, 0, 5);
         }
     } else {
         if (lying) {
-            Unknown6CF4->play(0x7F, 0, 5);
+            Unknown6CF4->play(kAID_CI_FACE, 0, 5);
         } else {
-            Unknown6CF4->play(0x85, 0, 5);
+            Unknown6CF4->play(kAID_I_FACE, 0, 5);
         }
     }
 }

@@ -173,7 +173,7 @@ INCLUDE_ASM("ai/control/spincontrol", update__18cNaturalAirControlRC11tControlCm
 void cNaturalAirControl::update(const tControlCmd& cmd)
 {
     int animation = Unknown6CF4->CurrentAnimID;
-    if (animation == 0x53) {
+    if (animation == kAID_A_FALLRECOVER) {
         Crouch.set(1.0f);
     } else {
         moveCrouch(cmd.NaturalAirCmd.getCruiseCrouch());
@@ -181,7 +181,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
     int flag = cmd.NaturalAirCmd.GrabPressed;
     if (Brake.X == 0.0f && Lean.X == 0.0f && PrewindSpin.X == 0.0f && PrewindFlip.X == 0.0f) {
         if (cmd.NaturalAirCmd.getCruiseTurn() != 0.0f || Crouch.X < 0.5f || flag) {
-            if (animation != 0x53) {
+            if (animation != kAID_A_FALLRECOVER) {
                 AirCycle.set(1.0f - Crouch.X);
                 if (AirPredictor.getUnknown44() > 0.35f) {
                     Unknown6CF4->playRailDismount();
@@ -336,13 +336,13 @@ void cSpinControl::update(const tControlCmd& cmd)
             }
             LeastFlipSpeed = 0.0f;
             int animation = Unknown6CF4->CurrentAnimID;
-            if (animation == 0x6B || animation == 0x6C) {
+            if (animation == kAID_A_OUTOFSPINBS || animation == kAID_A_OUTOFSPINFS) {
                 cSpinControlState::OutOfSpinPercent = 0.0f;
                 cSpinControlState::OutOfSpinAngle = 3.1415927f;
                 if (IsRidingFakie) {
                     cSpinControlState::OutOfSpinAngle = -cSpinControlState::OutOfSpinAngle;
                 }
-                if (animation == 0x6C) {
+                if (animation == kAID_A_OUTOFSPINFS) {
                     cSpinControlState::OutOfSpinAngle = -cSpinControlState::OutOfSpinAngle;
                 }
             } else {
@@ -351,14 +351,14 @@ void cSpinControl::update(const tControlCmd& cmd)
         } else {
             cRiderAnim* player = Unknown6CF4;
             int animation = player->CurrentAnimID;
-            if (animation == 0x6B || animation == 0x6C) {
+            if (animation == kAID_A_OUTOFSPINBS || animation == kAID_A_OUTOFSPINFS) {
                 float frame = player->getClipProgress();
                 float turned = (frame - cSpinControlState::OutOfSpinPercent) * 3.1415927f;
                 cSpinControlState::OutOfSpinPercent = frame;
                 if (IsRidingFakie) {
                     turned = -turned;
                 }
-                if (animation == 0x6C) {
+                if (animation == kAID_A_OUTOFSPINFS) {
                     turned = -turned;
                 }
                 SpinAngle += turned;
@@ -413,21 +413,21 @@ void cSpinControl::update(const tControlCmd& cmd)
 
     switch (cSpinControlState::SpinState) {
     case 0:
-        if (isClipType(Unknown6CF4->CurrentAnimID, 0xD)) {
+        if (isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_SpinCycle)) {
             cSpinControlState::SpinState = 1;
         }
         break;
     case 2:
         if (EA::Math::fAbs(SpinSpeed) < 0.7f && EA::Math::fAbs(FlipSpeed) < 0.7f) {
             cRiderAnim* player = Unknown6CF4;
-            if (player->CurrentAnimID == 0x6B || player->CurrentAnimID == 0x6C) {
+            if (player->CurrentAnimID == kAID_A_OUTOFSPINBS || player->CurrentAnimID == kAID_A_OUTOFSPINFS) {
                 if (!player->isClipFinished()) {
                     break;
                 }
             }
-            if (isClipType(Unknown6CF4->CurrentAnimID, 0xC) ||
-                isClipType(Unknown6CF4->CurrentAnimID, 0xD)) {
-                Unknown6CF4->play(0x52, 0, 5);
+            if (isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_SpinChange) ||
+                isClipType(Unknown6CF4->CurrentAnimID, kAnimCategory_SpinCycle)) {
+                Unknown6CF4->play(kAID_J_AIRT2S, 0, 5);
             }
             getScoring()->func_001377B8();
             AirCycle.clear();
@@ -562,16 +562,16 @@ INCLUDE_ASM("ai/control/spincontrol", update__11cAirControlRC11tControlCmd);
 void cAirControl::update(const tControlCmd& cmd)
 {
     int animation = Unknown6CF4->CurrentAnimID;
-    if (animation != 0x52 && animation != 0x45) {
+    if (animation != kAID_J_AIRT2S && animation != kAID_A_LANDBOBBLE) {
         AirCycle.clear();
-        if (animation == 0x54) {
+        if (animation == kAID_A_FAKIETOAIR) {
             if (cmd.AirCmd.Reset) {
                 resetToPath(101.46069f);
             }
             return;
         }
-        if (animation == 0x51) {
-            func_00111E20();
+        if (animation == kAID_AA_BWD) {
+            playLandBobble();
         }
     } else if (Velocity * Forward < 0.0f && !cAirControlState::Unknown14 && BoardKind != 2) {
         cAirControlState::Unknown18 ^= 1;
@@ -579,9 +579,9 @@ void cAirControl::update(const tControlCmd& cmd)
         rotateOrientation(Up, 3.1415927f);
         Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
         Unknown6CF4->IsFlipped = IsRidingFakie ? kTrue : kFalse;
-        Unknown6CF4->play(0x54, 0, 5);
+        Unknown6CF4->play(kAID_A_FAKIETOAIR, 0, 5);
     } else {
-        func_00111E20();
+        playLandBobble();
         if (0.0f < Velocity.Vector.Z) {
             AirCycle.RateSlide(0.0f, 2.16666675f);
         } else {
@@ -600,13 +600,13 @@ void cAirControl::update(const tControlCmd& cmd)
         playPunchAnim(cmd.AirCmd.getShoveLeft(), cmd.AirCmd.getShoveRight());
         if (cAirControlState::Unknown10) {
             if (moving) {
-                Unknown6CF4->play(0x51, 0, 5);
+                Unknown6CF4->play(kAID_AA_BWD, 0, 5);
                 cAirControlState::Unknown10 = 0;
             } else {
                 free = false;
             }
         } else if (!cAirControlState::Unknown14) {
-            Unknown6CF4->play(0x51, 0, 5);
+            Unknown6CF4->play(kAID_AA_BWD, 0, 5);
         }
         float x;
         float y;
@@ -645,21 +645,21 @@ void cAirControl::update(const tControlCmd& cmd)
                 angle = arcTangent(y, x);
             }
             if (2.3561945f < angle || angle < -2.3561945f) {
-                Unknown6CF4->play(0x5C, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOSPINFS, 0, 5);
             } else if (1.57079637f < angle && angle < 3.1415927f) {
-                Unknown6CF4->play(0x58, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOMISTYFS, 0, 5);
             } else if (0.785398185f < angle && angle < 2.3561945f) {
-                Unknown6CF4->play(0x56, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOFLIPFWD, 0, 5);
             } else if (0.0f < angle && angle < 1.57079637f) {
-                Unknown6CF4->play(0x57, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOMISTYBS, 0, 5);
             } else if (-0.785398185f < angle && angle < 0.785398185f) {
-                Unknown6CF4->play(0x5B, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOSPINBS, 0, 5);
             } else if (-1.57079637f < angle && angle < 0.0f) {
-                Unknown6CF4->play(0x59, 0, 5);
+                Unknown6CF4->play(kAID_A_INTORODEOBS, 0, 5);
             } else if (-2.3561945f < angle && angle < -0.785398185f) {
-                Unknown6CF4->play(0x55, 0, 5);
+                Unknown6CF4->play(kAID_A_INTOFLIPBWD, 0, 5);
             } else if (-3.1415927f < angle && angle < -1.57079637f) {
-                Unknown6CF4->play(0x5A, 0, 5);
+                Unknown6CF4->play(kAID_A_INTORODEOFS, 0, 5);
             }
             flagEventBoostPowerUp(getScoring()->evLateSpin(IsRidingFakie));
             setControlState(CS_Spin);

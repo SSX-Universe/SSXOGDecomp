@@ -263,7 +263,7 @@ INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
-    if (Unknown6CF4->CurrentAnimID == 0x50 || MotionState == 3 || ControlState == CS_LandHard ||
+    if (Unknown6CF4->CurrentAnimID == kAID_J_2GO || MotionState == 3 || ControlState == CS_LandHard ||
         ControlState == CS_Bump || ControlState == CS_Wipeout || ControlState == CS_WipeoutRecover || ControlState == CS_ChangeFakie || ControlState == CS_FakieCruise) {
         LeanOffset.RateSlide(0.0f, 66.666664f);
     } else {
@@ -322,7 +322,7 @@ void cBoarder::updateSkeleton()
 
     cRiderAnim* player = Unknown6CF4;
     if (player) {
-        if (!(ControlState == CS_Void && player->CurrentAnimID) && player->CurrentAnimID != 0xD1 && player->CurrentAnimID != 0xEB &&
+        if (!(ControlState == CS_Void && player->CurrentAnimID) && player->CurrentAnimID != kAID_T_EXPERIMENT && player->CurrentAnimID != kAID_TW_EXPERIMENT &&
             ControlState != CS_FinishLine) {
             if (MotionState == 2 || MotionState == 4) {
                 place += DampGroundNormal * KneeOffset * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
@@ -461,7 +461,7 @@ INCLUDE_ASM("ai/boarderground", checkLanding__8cBoarderRC8t4VectorRfT2);
 bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
 {
     cRiderAnim* player = Unknown6CF4;
-    if (isClipType(player->CurrentAnimID, 0x10) || isClipType(player->CurrentAnimID, 0xF)) {
+    if (isClipType(player->CurrentAnimID, kAnimCategory_Tweak) || isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         if (!player->isCurrentAnimEventSet(1)) {
             return false;
         }
@@ -512,7 +512,7 @@ void cBoarder::endRailslide()
 {
     if (RailslideMode) {
         Unknown6CF4->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
-        if (static_cast<unsigned int>(Unknown6CF4->CurrentAnimID - 0xAA) < 2) {
+        if (static_cast<unsigned int>(Unknown6CF4->CurrentAnimID - kAID_RSJ_BS_TOFLIPFWD) < 2) {
             Unknown6CF4->changeHeadingOffset(-3.1415927f);
             turnAround(this, 3.1415927f);
         }

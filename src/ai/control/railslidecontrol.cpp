@@ -138,10 +138,10 @@ void cRailSlideControl::gainFocus(int previous)
                 Unknown6CF4->IsFlipped = kFalse;
             }
             RailslideMode = kRSM_BS;
-            Unknown6CF4->play(0x97, 0, 5);
+            Unknown6CF4->play(kAID_RS_BSANTIC, 0, 5);
         } else {
             Unknown6CF4->setHeadingOffset(heading - 1.5707964f);
-            Unknown6CF4->play(0x96, 0, 5);
+            Unknown6CF4->play(kAID_RS_FSANTIC, 0, 5);
         }
     } else if (RailslideMode == kRSM_BS) {
         rotateOrientation(Up, 1.5707964f);
@@ -154,13 +154,13 @@ void cRailSlideControl::gainFocus(int previous)
                 Unknown6CF4->IsFlipped = kFalse;
             }
             RailslideMode = kRSM_FS;
-            Unknown6CF4->play(0x96, 0, 5);
+            Unknown6CF4->play(kAID_RS_FSANTIC, 0, 5);
         } else {
             Unknown6CF4->setHeadingOffset(heading + 1.5707964f);
-            Unknown6CF4->play(0x97, 0, 5);
+            Unknown6CF4->play(kAID_RS_BSANTIC, 0, 5);
         }
     } else {
-        Unknown6CF4->play(0x94, 0, 5);
+        Unknown6CF4->play(kAID_RS_CYCLEBASE, 0, 5);
     }
 }
 
@@ -231,7 +231,7 @@ void cRailSlideControl::updateTurn()
     switch (cRailSlideControlState::RailTurn) {
     case 3:
         RailslideMode = kRSM_Riding;
-        Unknown6CF4->play(0x94, 0, 5);
+        Unknown6CF4->play(kAID_RS_CYCLEBASE, 0, 5);
         break;
     case 4:
         if (BoardKind == 2) {
@@ -242,15 +242,15 @@ void cRailSlideControl::updateTurn()
             player->IsFlipped = kTrue;
         }
         RailslideMode = kRSM_Fakie;
-        Unknown6CF4->play(0x95, 0, 5);
+        Unknown6CF4->play(kAID_RS_FAKIE, 0, 5);
         break;
     case 2:
         RailslideMode = kRSM_FS;
-        Unknown6CF4->play(0x96, 0, 5);
+        Unknown6CF4->play(kAID_RS_FSANTIC, 0, 5);
         break;
     case 1:
         RailslideMode = kRSM_BS;
-        Unknown6CF4->play(0x97, 0, 5);
+        Unknown6CF4->play(kAID_RS_BSANTIC, 0, 5);
         break;
     case 0:
         break;
@@ -286,19 +286,19 @@ void turnOnRail(cRailSlideControl* control, bool side)
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            control->Unknown6CF4->play(0x98, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_REG2FS, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 2:
-            control->Unknown6CF4->play(0x9B, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_FAKIE2BS, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 3:
-            control->Unknown6CF4->play(0x9D, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_FS2FAKIE, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         case 4:
-            control->Unknown6CF4->play(0x9E, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_BS2REG, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         }
@@ -309,19 +309,19 @@ void turnOnRail(cRailSlideControl* control, bool side)
         switch (control->RailslideMode) {
         case 0:
         case 1:
-            control->Unknown6CF4->play(0x9A, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_REG2BS, 0, 5);
             control->cRailSlideControlState::RailTurn = 1;
             break;
         case 2:
-            control->Unknown6CF4->play(0x99, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_FAKIE2FS, 0, 5);
             control->cRailSlideControlState::RailTurn = 2;
             break;
         case 3:
-            control->Unknown6CF4->play(0x9C, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_FS2REG, 0, 5);
             control->cRailSlideControlState::RailTurn = 3;
             break;
         case 4:
-            control->Unknown6CF4->play(0x9F, 0, 5);
+            control->Unknown6CF4->play(kAID_RSR_BS2FAKIE, 0, 5);
             control->cRailSlideControlState::RailTurn = 4;
             break;
         }

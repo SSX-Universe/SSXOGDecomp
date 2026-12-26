@@ -70,10 +70,10 @@ public:
     void moveBrake(float value);
     void releaseJump();
     bool updateTweak(int hold, int trick); // the grab trick held on the pad
-    void playPunchAnim(int first, int second);
+    void playPunchAnim(int left, int right);
     void playLeanAnim();
-    void func_00111D30();
-    void func_00111E20();
+    void playCheer();
+    void playLandBobble();
     void updateExtraAnim();
     void leaveGround();
     void applyJumpPop(float value);

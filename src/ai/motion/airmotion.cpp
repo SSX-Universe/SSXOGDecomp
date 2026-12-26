@@ -189,11 +189,11 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
     bool hard = fall < -2777.1052f;
     setMotionState(2);
     cRiderAnim* player = Unknown6CF4;
-    if (isClipType(player->CurrentAnimID, 0xF)) {
+    if (isClipType(player->CurrentAnimID, kAnimCategory_Grab)) {
         Crouch.set(1.0f);
         Brake.clear();
         Lean.clear();
-        Unknown6CF4->play(0x34, 0, 5);
+        Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
         setControlState(CS_LandNormal);
     } else if (BoardKind == 2) {
         if (backwards) {
@@ -204,39 +204,39 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-                Unknown6CF4->play(0x6F, 0, 5);
+                Unknown6CF4->play(kAID_L_FAKIE, 0, 5);
             } else {
-                Unknown6CF4->play(0x34, 0, 5);
+                Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
             }
             setControlState(CS_LandHard);
         } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
-            Unknown6CF4->play(0x6F, 0, 5);
+            Unknown6CF4->play(kAID_L_FAKIE, 0, 5);
             setControlState(CS_LandHard);
         } else if (hard) {
-            Unknown6CF4->play(0x6D, 0, 5);
+            Unknown6CF4->play(kAID_L_ATOMIC, 0, 5);
             setControlState(CS_LandHard);
         } else if (leaning) {
-            Unknown6CF4->play(0x71, 0, 5);
+            Unknown6CF4->play(kAID_L_TAIL, 0, 5);
             setControlState(CS_LandHard);
         } else {
-            Unknown6CF4->play(0x34, 0, 5);
+            Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
             setControlState(CS_LandNormal);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                Unknown6CF4->play(0x72, 0, 5);
+                Unknown6CF4->play(kAID_L_TAILBWD, 0, 5);
             } else {
-                Unknown6CF4->play(0x6E, 0, 5);
+                Unknown6CF4->play(kAID_L_ATOMICBWD, 0, 5);
             }
         } else if (leaning) {
-            Unknown6CF4->play(0x71, 0, 5);
+            Unknown6CF4->play(kAID_L_TAIL, 0, 5);
         } else {
-            Unknown6CF4->play(0x6D, 0, 5);
+            Unknown6CF4->play(kAID_L_ATOMIC, 0, 5);
         }
         setControlState(CS_LandHard);
     } else {
-        Unknown6CF4->play(0x34, 0, 5);
+        Unknown6CF4->play(kAID_RL_BASECYCLEFAST, 0, 5);
         setControlState(CS_LandNormal);
     }
 }

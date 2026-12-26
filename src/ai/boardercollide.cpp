@@ -206,7 +206,7 @@ void cBoarder::checkOpponentCollisions()
         if (theirs->CollideTick == getTick()) {
             continue;
         }
-        if (static_cast<unsigned int>(Unknown1E0 - 2) >= 2) {
+        if (static_cast<unsigned int>(ExtraAnim - 2) >= 2) {
             continue;
         }
         if (reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48 * 158.32506f < theirs->XYDist) {
@@ -223,7 +223,7 @@ void cBoarder::checkOpponentCollisions()
             continue;
         }
         float angle = minradian(mine->Theta - Heading);
-        if (Unknown1E0 == 3) {
+        if (ExtraAnim == 3) {
             angle = -angle;
         }
         if (!(0.26043791f < angle && angle < 2.5065284f)) {

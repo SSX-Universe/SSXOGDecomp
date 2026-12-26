@@ -42,10 +42,10 @@ INCLUDE_ASM("ai/control/wipeoutcontrol", update__22cWipeOutRecoverControlRC11tCo
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
     int anim = Unknown6CF4->CurrentAnimID;
-    if (anim == 0x34 || anim == 0x50) {
+    if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
         setControlState(CS_Cruise);
         setMotionState(MS_Ground);
-    } else if (anim == 0x37) {
+    } else if (anim == kAID_R_FAKIECRUISE) {
         setControlState(CS_FakieCruise);
         setMotionState(MS_Ground);
     }

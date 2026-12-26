@@ -104,7 +104,7 @@ void cFinishLineControl::update(const tControlCmd& cmd)
         Velocity *= 0.93f;
         Unknown160 *= 0.93f;
         if (isLate || (Brake.X == 0.0f && Lean.X == 0.0f)) {
-            Unknown6CF4->play(0xEC, 0, 5);
+            Unknown6CF4->play(kAID_R_CRUISE2FINISH, 0, 5);
             cFinishLineControlState::FinishState = 2;
             Velocity = t4Vector(0.0f, 0.0f, 0.0f, 0.0f);
             Unknown160 = 0.0f;
