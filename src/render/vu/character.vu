@@ -8,7 +8,7 @@
 ;   Vu1DrawRigidShadow     as Vu1DrawRigid, positions only (drawUntextured)
 ;   Vu1DrawSkinnedShadow   as Vu1DrawSkinned, positions only
 ;
-; tUnknown1EBC68::buildPackets (tu_001EB0E0) and tUnknown1EF6C0::drawUntextured (tu_001EC068) put the calls of the four
+; cBoarderModelPart::buildPackets (tu_001EB0E0) and cBoarderModelPart::drawUntextured (tu_001EC068) put the calls of the four
 ; drawing entries into the model file's own DMA chains.
 ;
 ; For each bone b (both set-ups):  Net[b] = Bone[b] * Projection

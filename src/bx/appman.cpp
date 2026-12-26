@@ -34,8 +34,8 @@ extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shap
 void reportUsedMemory();
 void debug_printf(const char* format, ...); // this game's printf
 int libc__strlen(const char* path);
-void func_001EAED8();
-void func_001EAF88();
+void createMdfPools();
+void freeMdfPools();
 void clearAsyncBigFileRequests();
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int textLength(const unsigned short* text); // its length
@@ -374,7 +374,7 @@ void cApplication::Init(const char* name)
     gGameData.init();
     runMemoryCardScreen();
     LoadModule = new ("FirstLoadMan", 0x10) cUnknown216FF8;
-    func_001EAED8();
+    createMdfPools();
     clearAsyncBigFileRequests();
     int memoryClass = mb_default;
     mb_default = 0;
@@ -401,7 +401,7 @@ INCLUDE_ASM("bx/appman", Purge__12cApplication);
 void cApplication::Purge()
 {
     debug_printf("cApplication::Purge\n");
-    func_001EAF88();
+    freeMdfPools();
     FILESYS_delbigsync(D_002C4DB0, 100);
     FILESYS_delbigsync(D_002C4DB4, 100);
     FILESYS_delbigsync(D_002C4DB8, 100);

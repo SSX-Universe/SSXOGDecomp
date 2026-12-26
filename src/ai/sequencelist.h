@@ -12,29 +12,29 @@ class cAnimPlayer;
 class cUnknownRider;
 
 // The methods a sequence and its list share as nodes of a ring (the unsplit code at 0x1EAxxx). No members of its own.
-class tUnknown1EAC20 {
+class tSequenceNode {
 public:
     int getCount();
     cBoarderSequence* getNode(int index);
-    void removeNode(tUnknown1EAC20* other); // takes the node out of the list
-    void insertBefore(tUnknown1EAC20* other);
+    void removeNode(tSequenceNode* other); // takes the node out of the list
+    void insertBefore(tSequenceNode* other);
     void removeAll();
     void initList();
 };
 
-// The list's two sentinel nodes are whole sequence bases (tUnknown1EAAF0, 0x1D4 bytes each); the first one's next
+// The list's two sentinel nodes are whole sequence bases (cSkelSequence, 0x1D4 bytes each); the first one's next
 // pointer is the list's head.
 // The sequence base's constructor, which retail has in line wherever one is made.
-inline tUnknown1EAAF0::tUnknown1EAAF0()
+inline cSkelSequence::cSkelSequence()
 {
-    tUnknown1EAAF0::reset();
+    cSkelSequence::reset();
 }
 
 class cSkelSequenceNodes {
 public:
-    // The methods of tUnknown1EAC20: called on the object itself, but it cannot be a base class, as this compiler
+    // The methods of tSequenceNode: called on the object itself, but it cannot be a base class, as this compiler
     // gives an empty base class room.
-    tUnknown1EAC20* ring() { return reinterpret_cast<tUnknown1EAC20*>(this); }
+    tSequenceNode* ring() { return reinterpret_cast<tSequenceNode*>(this); }
     int getCount() { return ring()->getCount(); }
     cBoarderSequence* getNode(int index) { return ring()->getNode(index); }
 
@@ -45,8 +45,8 @@ public:
         Rider = 0;
     }
 
-    /* 0x000 */ tUnknown1EAAF0 First;
-    /* 0x1D4 */ tUnknown1EAAF0 Last;
+    /* 0x000 */ cSkelSequence First;
+    /* 0x1D4 */ cSkelSequence Last;
     /* 0x3A8 */ cUnknownRider* Rider; // descriptive name
     /* 0x3AC */ cAnimPlayer* Player;  // descriptive name
 };

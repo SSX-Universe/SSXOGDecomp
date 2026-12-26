@@ -407,7 +407,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
 {
     State = 0;
     StatsPopup = 0;
-    Module->RiderLoader.setFileManagers(&Module->ModelFile, &Module->TextureFile);
+    Module->RiderLoader.setArchives(&Module->ModelFile, &Module->TextureFile);
     ScreenId = kFEScreen_CharSelect;
     Board = 0;
     StartFrame = gApplication.TimerTick;

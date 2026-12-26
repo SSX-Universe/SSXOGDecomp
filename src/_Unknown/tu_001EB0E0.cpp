@@ -4,48 +4,9 @@
 #include "realmem.h"
 #include "render/graphicsman.h"
 #include "render/bxps2tex.h"
-struct tUnknown1EB258 {
-    void loadShapeFile(const char* name);
-    void loadShapes(void* data);
-    void func_001EB370(const char* name);
-    void func_001EB3B8(void* data);
-};
-extern "C" {
-void* FILE_loadpack(const char* name, int flags);
-
-}
-struct tUnknown1EB530 {
-    int getTextureIndex(int index);
-    int Count;
-    int Unknown04[13];
-    int Unknown38[1];
-};
-struct tUnknown1EBC48 {
-    char* allocate(int size);
-    int Unknown00;
-};
-char* func_001EAFD8(unsigned int pool, int size);
-// The members of the loader below that these functions use: up to ten four-letter tags and their textures
-// (descriptive names).
-struct tUnknown1EB0E0 {
-    void addFixedTextures();
-    int addTag(const char* tag);
-    int findTexture(const char* tag);
-    int Count;
-    char Tags[10][5];
-    int Textures[10];
-};
-// A block of packets and vertex data (descriptive names); the four offsets become pointers.
-struct tUnknown1EBB68 {
-    void relocateAndScale(int base, float scale);
-    int Flags;
-    int Unknown04;
-    int Unknown08;
-    int Unknown0C;
-    int Unknown10;
-    int Unknown14;
-    int Unknown18;
-};
+#include "_Unknown/tu_001EAE80.h"
+#include "_Unknown/tu_001EC068.h"
+extern "C" void* FILE_loadpack(const char* name, int flags);
 extern "C" {
 void* SHAPE_findentryz(void* file, const char* tag);
 int func_0025BF10(const char* a, const char* b, int length);
@@ -53,10 +14,10 @@ char* scalePositionPackets(char* data, float scale);
 char* scaleColourPackets(char* data, float scale);
 char* scaleStripPackets(char* data, float scale);
 }
-struct tUnknown1EB2A0Name { // "plr": three bytes are copied
+struct tTextureLabel { // "plr": three bytes are copied
     char Text[3];
 };
-extern tUnknown1EB2A0Name D_002C54D0[];
+extern tTextureLabel kRiderTextureLabel[];
 char* scaleVertexPackets(char* data, float scale);
 // The length of a packet, from a tag of a chain (descriptive names).
 static inline int tagQwords(unsigned long tag) { return static_cast<int>(tag) & 0xFFFF; }
@@ -89,35 +50,6 @@ static inline float* scaleVertices(float* vertex, int count, float scale)
     }
     return vertex;
 }
-// A model loaded from a file (descriptive names): the file's 0x40-byte header, and a copy of its data with the
-// entries and vertex arrays the header's offsets point to. The same class as tu_001EC068's tUnknown1EC068.
-struct tUnknown1EBC68Header {
-    char Unknown00[0x14];
-    int Size;
-    int Positions;
-    int Normals;
-    int Entries;
-    char Unknown24[4];
-    short NumEntries;
-    short NumPositions;
-    signed char Id;
-    char Unknown2D[2];
-    signed char NumNormals;
-    char Unknown30[0x10];
-};
-struct tUnknown1EBC68 {
-    void initModel(const tUnknown1EBC68Header* header, const void* data);
-    void buildPackets(int arg);
-    void scaleModel(const float* scale);
-    char Unknown00[0x14];
-    char* Buffer;
-    tUnknown1EBC68Header* Header;
-    char* Base;
-    char* Records;
-    char* Positions;
-    char* Normals;
-    tUnknown1EBB68* Entries;
-};
 extern "C" {
 void* func_0025A55C(void* dest, const void* src, int size); // memcpy
 }
@@ -125,20 +57,21 @@ extern "C" char Vu1DrawRigid[]; // the two VU1 programs, by their addresses in m
 extern "C" char Vu1DrawSkinned[];
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", addFixedTextures__14tUnknown1EB0E0);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", createTextures__16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EB0E0::addFixedTextures()
+// Enters the seven names of a rider's textures and makes room for each, a texture of 128 x 128 without a picture.
+void cBoarderTextures::createTextures()
 {
-    addTag("face");
-    addTag("head");
-    addTag("hair");
-    addTag("helm");
-    addTag("boot");
-    addTag("suit");
-    addTag("bord");
+    addName("face");
+    addName("head");
+    addName("hair");
+    addName("helm");
+    addName("boot");
+    addName("suit");
+    addName("bord");
     char* pixels = new ("dummy", 0x10) char[0x4000];
-    for (int i = 0; i < Count; i++) {
-        Textures[i] = gGraphicsMan.AddTexture(pixels, 0x80, 0x80, 3, 4, "plr", pixels, 1, 0);
+    for (int i = 0; i < NumTextures; i++) {
+        TextureIds[i] = gGraphicsMan.AddTexture(pixels, 0x80, 0x80, 3, 4, "plr", pixels, 1, 0);
     }
     if (pixels) {
         delete[] pixels;
@@ -146,52 +79,53 @@ void tUnknown1EB0E0::addFixedTextures()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", loadShapeFile__14tUnknown1EB258PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", loadTextureFile__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
 // Loads a file and hands it to the reader above.
-void tUnknown1EB258::loadShapeFile(const char* name)
+void cBoarderTextures::loadTextureFile(const char* name)
 {
-    void* data = FILE_loadpack(name, 0x10);
-    loadShapes(data);
-    REAL__MEM_free(data);
+    void* shapes = FILE_loadpack(name, 0x10);
+    loadTextures(shapes);
+    REAL__MEM_free(shapes);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", loadShapes__14tUnknown1EB258Pv);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", loadTextures__16cBoarderTexturesPv);
 #ifdef SKIP_ASM
-void tUnknown1EB258::loadShapes(void* data)
+// Adds the textures of a shape file that have one of the names.
+void cBoarderTextures::loadTextures(void* shapes)
 {
-    tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
-    for (int i = 0; i < self->Count; i++) {
-        void* shape = SHAPE_findentryz(data, self->Tags[i]);
+    for (int i = 0; i < NumTextures; i++) {
+        void* shape = SHAPE_findentryz(shapes, Names[i]);
         if (shape) {
             char name[0x10];
-            *reinterpret_cast<tUnknown1EB2A0Name*>(name) = D_002C54D0[0];
-            self->Textures[i] = gGraphicsMan.AddTexture(static_cast<SHAPE*>(shape), name, 0);
+            *reinterpret_cast<tTextureLabel*>(name) = kRiderTextureLabel[0];
+            TextureIds[i] = gGraphicsMan.AddTexture(static_cast<SHAPE*>(shape), name, 0);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB370__14tUnknown1EB258PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", updateTextureFile__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
-void tUnknown1EB258::func_001EB370(const char* name)
+// Loads a shape file and replaces the pictures of the textures that it has.
+void cBoarderTextures::updateTextureFile(const char* name)
 {
-    void* data = FILE_loadpack(name, 0x10);
-    func_001EB3B8(data);
-    REAL__MEM_free(data);
+    void* shapes = FILE_loadpack(name, 0x10);
+    updateTextures(shapes);
+    REAL__MEM_free(shapes);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", func_001EB3B8__14tUnknown1EB258Pv);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", updateTextures__16cBoarderTexturesPv);
 #ifdef SKIP_ASM
-void tUnknown1EB258::func_001EB3B8(void* data)
+// Replaces the pictures of the textures that a shape file has.
+void cBoarderTextures::updateTextures(void* shapes)
 {
-    tUnknown1EB0E0* self = reinterpret_cast<tUnknown1EB0E0*>(this);
-    int count = self->Count;
+    int count = NumTextures;
     for (int i = 0; i < count; i++) {
-        int texture = reinterpret_cast<tUnknown1EB530*>(this)->getTextureIndex(i);
-        void* shape = SHAPE_findentryz(data, self->Tags[i]);
+        int texture = getTextureId(i);
+        void* shape = SHAPE_findentryz(shapes, Names[i]);
         if (shape && texture >= 0) {
             gGraphicsMan.SetNewTextureData(static_cast<SHAPE*>(shape), texture);
         }
@@ -199,38 +133,41 @@ void tUnknown1EB258::func_001EB3B8(void* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", addTag__14tUnknown1EB0E0PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", addName__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
-int tUnknown1EB0E0::addTag(const char* tag)
+// The index of a name; a new one is added.
+int cBoarderTextures::addName(const char* name)
 {
-    for (int i = 0; i < Count; i++) {
-        if (func_0025BF10(Tags[i], tag, 4) == 0) {
+    for (int i = 0; i < NumTextures; i++) {
+        if (func_0025BF10(Names[i], name, 4) == 0) {
             return i;
         }
     }
-    ASSERT(Count < 10);
-    MEM_copy(Tags[Count], tag, 4);
-    Tags[Count][4] = 0;
-    return Count++;
+    ASSERT(NumTextures < 10);
+    MEM_copy(Names[NumTextures], name, 4);
+    Names[NumTextures][4] = 0;
+    return NumTextures++;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", getTextureIndex__14tUnknown1EB530i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", getTextureId__16cBoarderTexturesi);
 #ifdef SKIP_ASM
-int tUnknown1EB530::getTextureIndex(int index)
+// The id of the texture at an index.
+int cBoarderTextures::getTextureId(int index)
 {
-    ASSERT(index < Count);
-    return Unknown38[index];
+    ASSERT(index < NumTextures);
+    return TextureIds[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", findTexture__14tUnknown1EB0E0PCc);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", findTextureId__16cBoarderTexturesPCc);
 #ifdef SKIP_ASM
-int tUnknown1EB0E0::findTexture(const char* tag)
+// The id of the texture with a name, -1 when there is none.
+int cBoarderTextures::findTextureId(const char* name)
 {
-    for (int i = 0; i < Count; i++) {
-        if (func_0025BF10(Tags[i], tag, 4) == 0) {
-            return Textures[i];
+    for (int i = 0; i < NumTextures; i++) {
+        if (func_0025BF10(Names[i], name, 4) == 0) {
+            return TextureIds[i];
         }
     }
     return -1;
@@ -315,7 +252,8 @@ char* scaleStripPackets(char* start, float scale)
         int size = qwords * 16;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         const int* header = reinterpret_cast<const int*>(data + 0x30);
-        float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(const_cast<int*>(header)) + (blocks * 16 + 0x30));
+        float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(const_cast<int*>(header)) +
+                                                 (blocks * 16 + 0x30));
         for (int i = 0; i < blocks; i++) {
             int count = header[1];
             ASSERT(count);
@@ -438,66 +376,70 @@ char* scaleVertexPackets(char* start, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", relocateAndScale__14tUnknown1EBB68if);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", relocateAndScale__12tMdfMaterialif);
 #ifdef SKIP_ASM
-void tUnknown1EBB68::relocateAndScale(int base, float scale)
+// Makes the offsets of the packets pointers and scales their vertices.
+void tMdfMaterial::relocateAndScale(int base, float scale)
 {
-    Unknown0C = base + Unknown0C;
-    Unknown10 = base + Unknown10;
-    Unknown14 = base + Unknown14;
-    Unknown18 = base + Unknown18;
-    if (Flags & 0x10) {
-        if (Flags & 1) {
-            char* end = scalePositionPackets(reinterpret_cast<char*>(Unknown0C), scale);
-            ASSERT(end == reinterpret_cast<char*>(Unknown10));
+    RigidPackets = base + RigidPackets;
+    RigidEnd = base + RigidEnd;
+    SkinnedPackets = base + SkinnedPackets;
+    SkinnedEnd = base + SkinnedEnd;
+    if (Flags & kMaterial_Shadow) {
+        if (Flags & kMaterial_Rigid) {
+            char* end = scalePositionPackets(reinterpret_cast<char*>(RigidPackets), scale);
+            ASSERT(end == reinterpret_cast<char*>(RigidEnd));
         }
-        if (Flags & 2) {
-            char* end = scaleVertexPackets(reinterpret_cast<char*>(Unknown14), scale);
-            ASSERT(end == reinterpret_cast<char*>(Unknown18));
+        if (Flags & kMaterial_Skinned) {
+            char* end = scaleVertexPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
+            ASSERT(end == reinterpret_cast<char*>(SkinnedEnd));
         }
     } else {
-        if (Flags & 1) {
-            char* end = scaleColourPackets(reinterpret_cast<char*>(Unknown0C), scale);
-            ASSERT(end == reinterpret_cast<char*>(Unknown10));
+        if (Flags & kMaterial_Rigid) {
+            char* end = scaleColourPackets(reinterpret_cast<char*>(RigidPackets), scale);
+            ASSERT(end == reinterpret_cast<char*>(RigidEnd));
         }
-        if (Flags & 2) {
-            char* end = scaleStripPackets(reinterpret_cast<char*>(Unknown14), scale);
-            ASSERT(end == reinterpret_cast<char*>(Unknown18));
+        if (Flags & kMaterial_Skinned) {
+            char* end = scaleStripPackets(reinterpret_cast<char*>(SkinnedPackets), scale);
+            ASSERT(end == reinterpret_cast<char*>(SkinnedEnd));
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", allocate__14tUnknown1EBC48i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", allocate__12cMdfPoolUseri);
 #ifdef SKIP_ASM
-char* tUnknown1EBC48::allocate(int size)
+// Takes memory from the object's pool.
+char* cMdfPoolUser::allocate(int size)
 {
-    return func_001EAFD8(Unknown00, size);
+    return allocFromMdfPool(Pool, size);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", initModel__14tUnknown1EBC68PC20tUnknown1EBC68HeaderPCv);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", initModel__17cBoarderModelPartPC15tMdfModelHeaderPCv);
 #ifdef SKIP_ASM
-void tUnknown1EBC68::initModel(const tUnknown1EBC68Header* header, const void* data)
+// Copies a model from its file to the pool.
+void cBoarderModelPart::initModel(const tMdfModelHeader* header, const void* data)
 {
     ASSERT(!Buffer);
-    Header = reinterpret_cast<tUnknown1EBC68Header*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(0x40));
+    Header = reinterpret_cast<tMdfModelHeader*>(allocate(0x40));
     *Header = *header;
-    char* buffer = reinterpret_cast<tUnknown1EBC48*>(this)->allocate(header->Size);
+    char* buffer = allocate(header->DataSize);
     Buffer = buffer;
-    Base = buffer;
-    func_0025A55C(buffer, data, header->Size);
-    char* base = Base;
-    Records = base;
-    Positions = base + header->Positions;
-    Normals = base + header->Normals;
-    Entries = reinterpret_cast<tUnknown1EBB68*>(base + header->Entries);
+    Data = buffer;
+    func_0025A55C(buffer, data, header->DataSize);
+    char* base = Data;
+    TextureNames = reinterpret_cast<tMdfTextureName*>(base);
+    Bones = reinterpret_cast<tModelBone*>(base + header->BoneOffset);
+    HotSpots = reinterpret_cast<tHotSpot*>(base + header->HotSpotOffset);
+    Materials = reinterpret_cast<tMdfMaterial*>(base + header->MaterialOffset);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
-void tUnknown1EBC68::buildPackets(int arg)
+// Draws the part: the call of the VU1 program is written at the end of each chain of packets.
+void cBoarderModelPart::buildPackets(tCharModel* model)
 {
     ASSERT(gPS2GraphicsMan.State.Shader == 8);
     unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigid) >> 3;
@@ -505,27 +447,29 @@ void tUnknown1EBC68::buildPackets(int arg)
     unsigned long*& packet = gPS2GraphicsMan.VifPtr;
     cPS2DrawStateMan* list = gPS2GraphicsMan.mDrawStateMan;
     unsigned long* start;
-    for (int i = 0; i < Header->NumEntries; i++) {
-        gPS2GraphicsMan.SetTexture(Entries[i].Unknown04, 1);
-        tUnknown1EBB68* entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
-        ASSERT(!(entry->Flags & 0x10));
-        if (entry->Flags & 1) {
-            unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown10);
+    for (int i = 0; i < Header->NumMaterials; i++) {
+        gPS2GraphicsMan.SetTexture(Materials[i].TextureId, 1);
+        tMdfMaterial* material = reinterpret_cast<tMdfMaterial*>(i * sizeof(tMdfMaterial) +
+                                                                 reinterpret_cast<int>(Materials));
+        ASSERT(!(material->Flags & kMaterial_Shadow));
+        if (material->Flags & kMaterial_Rigid) {
+            unsigned long* tail = reinterpret_cast<unsigned long*>(material->RigidEnd);
             tail[0] = 0;
             tail[1] = static_cast<unsigned long>(first | 0x14000000) << 32;
             start = packet;
-            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
+            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(material->RigidPackets)) << 32 | 0x50000000;
             start[1] = 0;
             packet = start + 4;
             list->AddDMA(start, start + 2, 0);
         }
-        entry = reinterpret_cast<tUnknown1EBB68*>(i * sizeof(tUnknown1EBB68) + reinterpret_cast<int>(Entries));
-        if (entry->Flags & 2) {
-            unsigned long* tail = reinterpret_cast<unsigned long*>(entry->Unknown18);
+        material = reinterpret_cast<tMdfMaterial*>(i * sizeof(tMdfMaterial) + reinterpret_cast<int>(Materials));
+        if (material->Flags & kMaterial_Skinned) {
+            unsigned long* tail = reinterpret_cast<unsigned long*>(material->SkinnedEnd);
             tail[0] = 0;
             tail[1] = static_cast<unsigned long>(second | 0x14000000) << 32;
             start = packet;
-            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
+            start[0] = static_cast<unsigned long>(static_cast<unsigned int>(material->SkinnedPackets)) << 32 |
+                       0x50000000;
             start[1] = 0;
             packet = start + 4;
             list->AddDMA(start, start + 2, 0);
@@ -534,38 +478,40 @@ void tUnknown1EBC68::buildPackets(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__14tUnknown1EBC68PCf);
+INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleModel__17cBoarderModelPartPCf);
 #ifdef SKIP_ASM
-void tUnknown1EBC68::scaleModel(const float* pscale)
+// Scales the vertices, bones and hot spots. A negative scale makes the board 0.8 of its size and is taken as positive
+// for the other parts.
+void cBoarderModelPart::scaleModel(const float* pscale)
 {
     float scale = *pscale;
     if (scale < 0.0f) {
-        if (Header->Id == 1) {
+        if (Header->PartId == kModelPart_Board) {
             scale = 0.8f;
         } else {
             scale = -scale;
         }
     }
-    tUnknown1EBB68* entries = Entries;
-    for (int i = 0; i < Header->NumEntries; i++) {
-        entries[i].relocateAndScale(reinterpret_cast<int>(Base), scale);
+    tMdfMaterial* materials = Materials;
+    for (int i = 0; i < Header->NumMaterials; i++) {
+        materials[i].relocateAndScale(reinterpret_cast<int>(Data), scale);
     }
-    for (int j = 0; j < Header->NumPositions; j++) {
-        float* position = reinterpret_cast<float*>(Positions + j * 0x20 + 0x14);
+    for (int j = 0; j < Header->NumBones; j++) {
+        float* position = &Bones[j].Position.Vector.X;
         position[0] *= scale;
         position[1] *= scale;
         position[2] *= scale;
     }
-    for (int k = 0; k < Header->NumNormals; k++) {
-        float* normal = reinterpret_cast<float*>(Normals) + k * 4;
-        normal[0] *= scale;
-        normal[1] *= scale;
-        normal[2] *= scale;
+    for (int k = 0; k < Header->NumHotSpots; k++) {
+        float* spot = &HotSpots[k].x;
+        spot[0] *= scale;
+        spot[1] *= scale;
+        spot[2] *= scale;
     }
 }
 #endif
 
 #ifdef SKIP_ASM
 // The name the shapes of a loaded file are added under.
-tUnknown1EB2A0Name D_002C54D0[1] = { { { 'p', 'l', 'r' } } };
+tTextureLabel kRiderTextureLabel[1] = { { { 'p', 'l', 'r' } } };
 #endif

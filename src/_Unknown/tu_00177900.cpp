@@ -353,7 +353,8 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
             break;
         }
         int object = getIconObject(getEntryIndex(kTrackSelectCourses[i].Id, OwnModule->Player) + 1, 0xFF);
-        if (gGameData.isCourseExcluded(kTrackSelectCourses[i].Course) || kTrackSelectCourses[i].Course == kVenueWarmUp) {
+        if (gGameData.isCourseExcluded(kTrackSelectCourses[i].Course) ||
+            kTrackSelectCourses[i].Course == kVenueWarmUp) {
             dimObject(kTrackSelectCourses[i].Id);
             disableObject(kTrackSelectCourses[i].Id);
             hideObject(object);
@@ -850,14 +851,16 @@ void cFE3DTrackSelectScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
     if (gTrackSelectMode != kTrackSelect_Courses) {
-        if (gTrackSelectMode == kTrackSelect_Modes && (OwnModule->FadeState != kFEFade_Out || PreviousMode == kTrackSelect_Modes)) {
+        if (gTrackSelectMode == kTrackSelect_Modes &&
+            (OwnModule->FadeState != kFEFade_Out || PreviousMode == kTrackSelect_Modes)) {
             for (int i = 0; i < NumModes; i++) {
                 Items[i]->draw(&OwnModule->LocaleFont,
                                              -0x2F, ListY + i * 0x12, 1.0f);
             }
             return;
         }
-        if (gTrackSelectMode == kTrackSelect_Difficulties && (OwnModule->FadeState != kFEFade_Out || PreviousMode == kTrackSelect_Difficulties)) {
+        if (gTrackSelectMode == kTrackSelect_Difficulties &&
+            (OwnModule->FadeState != kFEFade_Out || PreviousMode == kTrackSelect_Difficulties)) {
             for (int i = 0; i < 3; i++) {
                 Items[i]->draw(&OwnModule->LocaleFont,
                                              -0x2F, ListY + i * 0x12, 1.0f);
@@ -1165,7 +1168,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
     LoadSlot = -1;
     loadChoice();
     KeepsModel = 0;
-    PartFlags.func_001E93B8();
+    PartFlags.setForFrontEnd();
     loadRiderModel();
     if (screen->ScreenId == kFEScreen_CharCustom) {
         RiderPlace = gPreviewRiderHome;
@@ -1454,10 +1457,10 @@ void cFE3DBoardObject::loadRiderModel()
     cBoarder* boarder = Screen->Module->Riders[static_cast<signed char>(Player)];
     if (KeepsModel) {
         KeepsModel = 0;
-        PartFlags.func_001E9480();
+        PartFlags.setForNewSuit();
         boarder->Model.InUse = 0;
     } else {
-        PartFlags.func_001E93B8();
+        PartFlags.setForFrontEnd();
         releaseRiderModel();
     }
     boarder->setEntry(0, entry);
@@ -1491,20 +1494,13 @@ extern tBoardCamera kCharSelectCameras[];
 extern tBoardCamera kCharCustomCameras[];
 void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
-void clearRiderModelPose(tRiderModelPose* pose);
+void clearRiderModelPose(tBlendedPose* pose);
 extern "C" void func_00131838(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// The pose of the rider's model that the picture is framed on (descriptive view).
-struct tBoardModelView {
-    /* 0x0000 */ char Unknown0000[0x472C];
-    /* 0x472C */ t3Vector Offset;
-    /* 0x4738 */ int Unknown4738;
-    /* 0x473C */ float Scale;
-};
 // Descriptive name (an inline of the original).
 static inline bool differs(const t4Vector& a, const t4Vector& b)
 {
@@ -1545,8 +1541,9 @@ void cFE3DBoardObject::draw()
     matrix.translate(vector);
     matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), turn);
     cBoarder* rider = static_cast<cFE3DRiderScreen*>(Screen)->Module->Riders[Player];
-    tUnknown1EE3E8* body = &rider->Model;
-    t4Vector scaled(reinterpret_cast<tBoardModelView*>(rider)->Scale * reinterpret_cast<tBoardModelView*>(rider)->Offset, 1.0f);
+    cBoarderModel* body = &rider->Model;
+    t4Vector scaled(rider->Model.Poses[kModelPart_Body].Scale.Vector.X * rider->Model.Poses[kModelPart_Body].Position,
+                    1.0f);
     matrix.translate(scaled);
     body->poseBody(&matrix);
     t4Matrix boardMatrix;
@@ -1562,11 +1559,12 @@ void cFE3DBoardObject::draw()
             BoardAngleNow += angleFromCentre(BoardAngle, BoardAngleNow) / 10.0f;
         }
     }
-    tUnknown1EE3E8* model = &rider->Model;
+    cBoarderModel* model = &rider->Model;
     BoardAngleNow = angleFromCentre(BoardAngleNow, 0.0f);
     reinterpret_cast<tDrawMatrix*>(&boardMatrix)->identity();
-    clearRiderModelPose(&model->Unknown3E30[1]);
-    boardMatrix.translate(BoardPlaceNow + t4Vector(kRiderPreviews[Rider].BoardX, 0.0f, kRiderPreviews[Rider].BoardZ, 0.0f));
+    clearRiderModelPose(&model->Poses[kModelPart_Board]);
+    boardMatrix.translate(BoardPlaceNow + t4Vector(kRiderPreviews[Rider].BoardX, 0.0f, kRiderPreviews[Rider].BoardZ,
+                                                   0.0f));
     boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), BoardAngleNow);
     model->poseBoard(&boardMatrix);
@@ -1595,7 +1593,7 @@ void cFE3DBoardObject::updateBoardClip()
         return;
     }
     if (LoadSlot >= 0) {
-        tUnknown1E8970* loader = &Screen->Module->RiderLoader;
+        cAsyncBdrLoad* loader = &Screen->Module->RiderLoader;
         if (loader->isSlotLoaded(LoadSlot)) {
             Screen->Module->RiderLoader.finishLoad(LoadSlot);
             Screen->Module->RiderLoader.freeSlot(LoadSlot);
@@ -1830,7 +1828,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     gPS2GraphicsMan.SetLightMats(lights);
     gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GEQUAL, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetDepthMask(0);
-    tUnknown1EE3E8* mesh = &rider->Model;
+    cBoarderModel* mesh = &rider->Model;
     mesh->drawParts(board);
     if (!board) {
         mesh->drawBlended();
@@ -1847,11 +1845,12 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
-    : cFE3DRiderScreen(module), Player(player), IsChoosing(kFalse), RightArrowUntil(0), LeftArrowUntil(0), IsSpendingPoints(kFalse),
+    : cFE3DRiderScreen(module), Player(player), IsChoosing(kFalse), RightArrowUntil(0), LeftArrowUntil(0),
+IsSpendingPoints(kFalse),
         Popup(0),
       BoardName("BOARDNAME", "")
 {
-    Module->RiderLoader.setFileManagers(&Module->ModelFile, &Module->TextureFile);
+    Module->RiderLoader.setArchives(&Module->ModelFile, &Module->TextureFile);
     cFE3DTextWidget* name = &BoardName;
     name->Align = kFalse;
     
@@ -2820,12 +2819,12 @@ int cFE3DBoardObject::func_0017E978()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", clearRiderModelPose__FP15tRiderModelPose);
+INCLUDE_ASM("_Unknown/tu_00177900", clearRiderModelPose__FP12tBlendedPose);
 #ifdef SKIP_ASM
-void clearRiderModelPose(tRiderModelPose* pose)
+void clearRiderModelPose(tBlendedPose* pose)
 {
-    MEM_fill(&pose->Entries[2], 0, 0x84);
-    MEM_fill(pose->Offset, 0, sizeof(pose->Offset));
+    MEM_fill(pose->Joints, 0, sizeof(pose->Joints));
+    MEM_fill(&pose->Position, 0, sizeof(pose->Position));
 }
 #endif
 

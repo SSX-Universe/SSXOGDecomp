@@ -4,6 +4,7 @@
 #include "ui/overlaycolours.h"
 #include "bxassert.h"
 #include "realmem.h"
+#include "_Unknown/tu_001EAE80.h"
 #include "_Unknown/tu_001EC068.h"
 #include "ai/asyncbigfile.h"
 #include "animation/riderload.h"
@@ -11,243 +12,209 @@
 #include "ai/boarder.h"
 #include "ai/boarderhandler.h"
 #include "bx/bxutil.h"
-struct tUnknown1E8970Entry { // an entry of the table at kRiderModelParts
-    int Unknown00;
-    const char* Name; // the model's
-    int Unknown08;
-    int Unknown0C;
+#include "main/gametable.h"
+
+// One of the models in the riders' files.
+struct tRiderModelFile {
+    int PartId; // a tModelPartId
+    const char* Name;
+    int IsBlended; // see cBoarderModelPart
+    int HasPose;   // it counts among the parts with a pose of their own (cBoarderModel's NumParts)
 };
-extern tUnknown1E8970Entry kRiderModelParts[];
-struct tUnknown1E8970Item { // 0x34 bytes
-    char Unknown00[0xC];
-    int Unknown0C;
-    char Unknown10[0x24];
+extern tRiderModelFile kRiderModelFiles[];
+// Lines of that table: the first of the three boards of each kind (tBoardKind), and none.
+enum tRiderModelType {
+    kRiderModel_Board = 20,
+    kRiderModel_BoardGoofy = 23,
+    kRiderModel_BoardShadow = 26,
+    kRiderModel_BoardShadowGoofy = 29,
+    kRiderModel_None = 52
 };
-struct tUnknown1E8970Data {
-    char Unknown00[0x8];
-    int Max;
-    tUnknown1E8970Item* Items;
-};
-// Makes an item of the model's owners findable by its part's id, and the other way round (descriptive name).
-static inline void setSlot(tUnknown1EE3E8* model, int index, int id)
+// The versions of a rider's model in the two tables below: the front end has the first and the shadow's, a race the
+// others.
+enum tModelLod { kLod_FrontEnd = 0, kLod_High = 1, kLod_Medium = 2, kLod_Low = 3, kLod_Shadow = 4, NUM_LODS = 5 };
+
+// Notes which part's id a mesh of the model has, and the other way round (descriptive name).
+static inline void setSlot(cBoarderModel* model, int index, int id)
 {
-    ASSERT(index < 17);
-    ASSERT(id < 17);
-    model->Unknown6588[index] = id;
-    model->Unknown65CC[id] = index;
+    ASSERT(index < NUM_MODEL_PARTS);
+    ASSERT(id < NUM_MODEL_PARTS);
+    model->MeshParts[index] = id;
+    model->PartMeshes[id] = index;
 }
-struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
-    void addFixedTextures();
-};
-struct tUnknown1EBC68; // tu_001EB0E0
-struct tUnknown1EF140 { // tu_001EC068
-    void setFileData(char* data);
-    void loadModel(const char* name, int id, tUnknown1EBC68* model);
-};
-// A buffer freed with REAL.
-struct tUnknown1E9CD8 {
-    tUnknown1E9CD8() { Data = 0; }
-    ~tUnknown1E9CD8();
-    void* Data;
-    char Unknown04[0xC];
-};
-struct tUnknown1EF560Owner { // a model of tu_001EDD50's (one for each level of detail)
-    void createItems(int count);
-};
-struct tUnknown1EB258 { // the texture loader again (tu_001EB0E0)
-    void loadShapes(void* texture);
-    void func_001EB3B8(void* texture);
-};
 extern "C" void initAnimation(cBoarder* rider);
-// What the rider keeps at 0x394: only what is read here.
-// Which model of a part the rider wears. An enum: retail loads these across stores of ints.
-enum tRiderLook { kRiderLook_First };
-struct tUnknownRiderLooks {
-    char Unknown00[0x28];
-    int Unknown28;
-    int Unknown2C;
-    tRiderLook Unknown30;
-    tRiderLook Unknown34;
-    tRiderLook Unknown38;
-    tRiderLook Unknown3C;
-    tRiderLook Unknown40;
-    tRiderLook Unknown44;
-    float Unknown48;
-};
-// The rider's texture loader (cBoarder's Textures) as the two views that have its methods, and the rider's look (a part of the roster entry, main/gamedata.h).
-static inline tUnknown1EB258* textureLoader(cBoarder* rider) { return reinterpret_cast<tUnknown1EB258*>(&rider->Textures); }
-static inline tUnknown1EB0E0* fixedTextureLoader(cBoarder* rider) { return reinterpret_cast<tUnknown1EB0E0*>(&rider->Textures); }
-static inline tUnknownRiderLooks* riderLooks(cBoarder* rider) { return reinterpret_cast<tUnknownRiderLooks*>(rider->Entry); }
-// The parts of each level of detail for each body, and for each head.
-extern int kRiderPartLods[][5][3];
+
+// The parts of each body: the body itself, what the rider wears on it, and the gloves; then those of each head (the
+// hair or none, and the head).
+extern int kBodyModelParts[][NUM_LODS][3];
+extern int kHeadModelParts[36][NUM_LODS][2];
 extern "C" void* FILE_loadpack(const char* name, int flags);
-// The files of each part: the rider's own, then the ones kept for both players.
-extern const char* D_00297850[][2];
-extern const char* D_002978D0[][2];
-extern const char* D_002979F0[][2];
-extern const char* D_00297C00[][4];
-extern const char* D_00297EA0[];
+// The files of each body, head, suit, head's textures and board; of the first two the front end's, then a race's.
+extern const char* kBodyModelFiles[][2];
+extern const char* kHeadModelFiles[][2];
+extern const char* kSuitTextureFiles[][2]; // the suit and the boots
+extern const char* kHeadTextureFiles[][4]; // the face, the hair, the head and the helmet
+extern const char* kBoardTextureFiles[];
 extern const char* kBoardModelFile;
-extern int D_002972B0[36][5][2]; // the head and board models of each look, by level of detail; 0x34 is none
 #endif
 
-INCLUDE_ASM("animation/riderload", initRiderTextures__14tUnknown1E9478P8cBoarderi);
+INCLUDE_ASM("animation/riderload", createTextures__8cBdrLoadP8cBoarderi);
 #ifdef SKIP_ASM
-void tUnknown1E9478::initRiderTextures(cBoarder* rider, int flag)
+// Makes room for the textures of a rider, and for the shadow's.
+void cBdrLoad::createTextures(cBoarder* rider, int hasShadow)
 {
-    fixedTextureLoader(rider)->addFixedTextures();
-    if (flag) {
+    rider->Textures.createTextures();
+    if (hasShadow) {
         rider->Handler->Shadow->LockShadowTexture();
     }
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", loadPartModel__14tUnknown1E8970iP18tUnknown1E8970DataPvP14tUnknown1EE3E8Pi);
+INCLUDE_ASM("animation/riderload", addPart__13cAsyncBdrLoadiP10tCharModelP11cMdfArchiveP13cBoarderModelPi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::loadPartModel(int type, tUnknown1E8970Data* data, void* file, tUnknown1EE3E8* table,
-                                  int* count)
+// Adds a part to one version of the rider's model, if the version has it and its file was loaded.
+void cAsyncBdrLoad::addPart(int type, tCharModel* model, cMdfArchive* archive, cBoarderModel* rider, int* count)
 {
-    if (type != 0x34 && file) {
-        tUnknown1E8970Entry* entry = &kRiderModelParts[type];
-        ASSERT(*count < data->Max);
-        tUnknown1E8970Item* item = &data->Items[*count];
-        static_cast<tUnknown1EF140*>(file)->loadModel(entry->Name, entry->Unknown00,
-                                                  reinterpret_cast<tUnknown1EBC68*>(item));
-        if (entry->Unknown08) {
-            item->Unknown0C = 1;
+    if (type != kRiderModel_None && archive) {
+        tRiderModelFile* file = &kRiderModelFiles[type];
+        ASSERT(*count < model->NumParts);
+        cBoarderModelPart* part = &model->Parts[*count];
+        archive->loadModel(file->Name, file->PartId, part);
+        if (file->IsBlended) {
+            part->IsBlended = reinterpret_cast<void*>(1);
         }
-        setSlot(table, *count, entry->Unknown00);
+        setSlot(rider, *count, file->PartId);
         (*count)++;
     }
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", createRiderModels__14tUnknown1E8970P18tUnknown1E9538Slot);
+INCLUDE_ASM("animation/riderload", buildBoarder__13cAsyncBdrLoadP12tBdrLoadSlot);
 #ifdef SKIP_ASM
-// Makes the rider's models from what the slot has loaded: the parts of each level of detail and their textures.
-void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
+// Makes the rider's models from what the slot has loaded: the parts of each version and their textures.
+void cAsyncBdrLoad::buildBoarder(tBdrLoadSlot* slot)
 {
     cBoarder* rider = slot->Rider;
-    unsigned int kind = *reinterpret_cast<unsigned int*>(&slot->Parts);
-    tUnknownRiderLooks* looks = riderLooks(rider);
-    tUnknown1EB258* loader = textureLoader(rider);
-    int low = kind & 1;
-    int shadow = kind >> 1;
+    unsigned int flags = *reinterpret_cast<unsigned int*>(&slot->Flags);
+    tRosterEntry* entry = rider->Entry;
+    cBoarderTextures* textures = &rider->Textures;
+    int frontEnd = flags & 1;
+    int shadow = flags >> kLoad_Shadow;
     shadow &= 1;
     initAnimation(rider);
-    if (Flags.isSet(3)) {
-        tUnknown1EF140* bodyFile = 0;
-        tUnknown1E9CD8 body;
-        tUnknown1EF140* headFile = 0;
-        tUnknown1E9CD8 board;
-        tUnknown1EF140* boardFile = 0;
-        tUnknown1E9CD8 head;
-        if (slot->Handles[1]) {
-            headFile = reinterpret_cast<tUnknown1EF140*>(&head);
-            headFile->setFileData(slot->Handles[1]);
+    if (Flags.isSet(kLoad_BodyModel)) {
+        cMdfArchive* bodyFile = 0;
+        cMdfArchive body;
+        cMdfArchive* headFile = 0;
+        cMdfArchive board;
+        cMdfArchive* boardFile = 0;
+        cMdfArchive head;
+        if (slot->ModelData[kBdrModel_Head]) {
+            headFile = &head;
+            headFile->linkArchive(slot->ModelData[kBdrModel_Head]);
         }
-        if (slot->Handles[0]) {
-            reinterpret_cast<tUnknown1EF140*>(&body)->setFileData(slot->Handles[0]);
-            bodyFile = reinterpret_cast<tUnknown1EF140*>(&body);
+        if (slot->ModelData[kBdrModel_Body]) {
+            body.linkArchive(slot->ModelData[kBdrModel_Body]);
+            bodyFile = &body;
         }
-        if (slot->Handles[2]) {
-            boardFile = reinterpret_cast<tUnknown1EF140*>(&board);
-            boardFile->setFileData(slot->Handles[2]);
+        if (slot->ModelData[kBdrModel_Board]) {
+            boardFile = &board;
+            boardFile->linkArchive(slot->ModelData[kBdrModel_Board]);
         }
-        int boardPart = looks->Unknown28 ? looks->Unknown2C + 0x17 : looks->Unknown2C + 0x14;
+        int boardPart = entry->Goofy ? entry->BoardKind + kRiderModel_BoardGoofy : entry->BoardKind + kRiderModel_Board;
         int levels;
-        int parts = 1;
-        int textures = 1;
-        int first;
-        if (low) {
+        int numParts = 1;
+        int numPoses = 1;
+        int lod;
+        if (frontEnd) {
             levels = 1;
-            first = 0;
+            lod = kLod_FrontEnd;
         } else {
-            first = 1;
+            lod = kLod_High;
             levels = 3;
         }
         if (shadow) {
             levels++;
         }
         for (int i = 0; i < 2; i++) {
-            int part = D_002972B0[looks->Unknown40][first][i];
-            if (part != 0x34) {
-                parts++;
-                if (kRiderModelParts[part].Unknown0C) {
-                    textures++;
+            int part = kHeadModelParts[entry->HeadModelId][lod][i];
+            if (part != kRiderModel_None) {
+                numParts++;
+                if (kRiderModelFiles[part].HasPose) {
+                    numPoses++;
                 }
             }
         }
         for (int j = 0; j < 3; j++) {
-            int part = kRiderPartLods[looks->Unknown38][first][j];
-            if (part != 0x34) {
-                parts++;
-                if (kRiderModelParts[part].Unknown0C) {
-                    textures++;
+            int part = kBodyModelParts[entry->BodyModelId][lod][j];
+            if (part != kRiderModel_None) {
+                numParts++;
+                if (kRiderModelFiles[part].HasPose) {
+                    numPoses++;
                 }
             }
         }
-        tUnknown1EE3E8* table = &rider->Model;
-        table->createOwners(levels);
+        cBoarderModel* riderModel = &rider->Model;
+        riderModel->allocModels(levels);
         for (int k = 0; k < levels; k++) {
             int count = 0;
-            tUnknown1EF560Owner* model = rider->Model.getOwner(k);
-            model->createItems(parts);
-            tUnknown1E8970Data* data = reinterpret_cast<tUnknown1E8970Data*>(model);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][0], data, bodyFile, &rider->Model, &count);
-            loadPartModel(boardPart, data, boardFile, &rider->Model, &count);
-            loadPartModel(D_002972B0[looks->Unknown40][first][0], data, headFile, &rider->Model, &count);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][1], data, bodyFile, &rider->Model, &count);
-            loadPartModel(D_002972B0[looks->Unknown40][first][1], data, headFile, &rider->Model, &count);
-            loadPartModel(kRiderPartLods[looks->Unknown38][first][2], data, bodyFile, &rider->Model, &count);
-            if (low) {
-                first = 4;
+            tCharModel* model = rider->Model.getModel(k);
+            model->allocParts(numParts);
+            addPart(kBodyModelParts[entry->BodyModelId][lod][0], model, bodyFile, &rider->Model, &count);
+            addPart(boardPart, model, boardFile, &rider->Model, &count);
+            addPart(kHeadModelParts[entry->HeadModelId][lod][0], model, headFile, &rider->Model, &count);
+            addPart(kBodyModelParts[entry->BodyModelId][lod][1], model, bodyFile, &rider->Model, &count);
+            addPart(kHeadModelParts[entry->HeadModelId][lod][1], model, headFile, &rider->Model, &count);
+            addPart(kBodyModelParts[entry->BodyModelId][lod][2], model, bodyFile, &rider->Model, &count);
+            if (frontEnd) {
+                lod = kLod_Shadow;
             } else {
-                first++;
+                lod++;
             }
-            if (first == 4) {
-                boardPart = looks->Unknown28 ? looks->Unknown2C + 0x1D : looks->Unknown2C + 0x1A;
+            if (lod == kLod_Shadow) {
+                boardPart = entry->Goofy ? entry->BoardKind + kRiderModel_BoardShadowGoofy
+                                         : entry->BoardKind + kRiderModel_BoardShadow;
             }
         }
-        rider->Model.Unknown6614 = textures;
+        rider->Model.NumParts = numPoses;
     }
-    if (Flags.isSet(6) || Flags.isSet(3)) {
-        tUnknown1EE3E8* table = &rider->Model;
-        table->tUnknown1EE3E8::addTextureTags(reinterpret_cast<int>(loader));
-        if (!slot->Kind) {
-            for (int i = 0; i < 7; i++) {
-                if (slot->MoreHandles[i]) {
-                    loader->loadShapes(slot->MoreHandles[i]);
+    if (Flags.isSet(kLoad_SuitTextures) || Flags.isSet(kLoad_BodyModel)) {
+        cBoarderModel* model = &rider->Model;
+        model->cBoarderModel::addTextureNames(textures);
+        if (!slot->ReplacesTextures) {
+            for (int i = 0; i < NUM_BDR_TEXTURE_FILES; i++) {
+                if (slot->TextureData[i]) {
+                    textures->loadTextures(slot->TextureData[i]);
                 }
             }
             if (shadow) {
                 rider->Handler->Shadow->LockShadowTexture();
             }
         } else {
-            for (int i = 0; i < 7; i++) {
-                if (slot->MoreHandles[i]) {
-                    loader->func_001EB3B8(slot->MoreHandles[i]);
+            for (int i = 0; i < NUM_BDR_TEXTURE_FILES; i++) {
+                if (slot->TextureData[i]) {
+                    textures->updateTextures(slot->TextureData[i]);
                 }
             }
         }
-        if (Flags.isSet(3)) {
-            rider->Model.tUnknown1EE3E8::resolveTextures(reinterpret_cast<int>(loader));
+        if (Flags.isSet(kLoad_BodyModel)) {
+            rider->Model.cBoarderModel::resolveTextures(textures);
         }
     }
-    tUnknown1EE3E8* table = &rider->Model;
-    table->tUnknown1EE3E8::linkPoses();
+    cBoarderModel* model = &rider->Model;
+    model->cBoarderModel::linkPoses();
     rider->setModelMatrixData(reinterpret_cast<char*>(rider->DefaultBones));
-    if (Flags.isSet(3)) {
-        float size = looks->Unknown48;
-        if (Flags.isSet(8) && looks->Unknown2C == 2) {
-            size = -size;
+    if (Flags.isSet(kLoad_BodyModel)) {
+        float size = entry->Scale;
+        if (Flags.isSet(kLoad_SmallAlpineBoard) && entry->BoardKind == kBoard_Alpine) {
+            size = -size; // cBoarderModelPart::scaleModel makes the board smaller then
         }
         float scale[3];
         scale[2] = scale[1] = scale[0] = size;
-        table->setScale(scale);
+        model->setScale(scale);
     }
-    ASSERT(table->InUse);
-    table->InUse = 1;
+    ASSERT(model->InUse);
+    model->InUse = 1;
 }
 
 #endif
@@ -255,259 +222,282 @@ void tUnknown1E8970::createRiderModels(tUnknown1E9538Slot* slot)
 INCLUDE_ASM("animation/riderload", loadRiderNow);
 #ifdef SKIP_ASM
 // A slot of its own for loading at once: what it loads is freed with it.
-struct tUnknownLoadSlot : tUnknown1E9538Slot {
+struct tUnknownLoadSlot : tBdrLoadSlot {
     void clear()
     {
-        for (int i = 0; i < 3; i++) {
-            Handles[i] = 0;
+        for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
+            ModelData[i] = 0;
         }
-        for (int j = 0; j < 7; j++) {
-            MoreHandles[j] = 0;
+        for (int j = 0; j < NUM_BDR_TEXTURE_FILES; j++) {
+            TextureData[j] = 0;
         }
     }
     void release()
     {
-        for (int i = 0; i < 3; i++) {
-            if (Handles[i]) {
-                REAL__MEM_free(Handles[i]);
+        for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
+            if (ModelData[i]) {
+                REAL__MEM_free(ModelData[i]);
             }
         }
-        for (int j = 0; j < 7; j++) {
-            if (MoreHandles[j]) {
-                REAL__MEM_free(MoreHandles[j]);
+        for (int j = 0; j < NUM_BDR_TEXTURE_FILES; j++) {
+            if (TextureData[j]) {
+                REAL__MEM_free(TextureData[j]);
             }
         }
     }
 };
 // Loads the files of a rider's parts, makes the models from them and frees them again.
-extern "C" void loadRiderNow(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
+extern "C" void loadRiderNow(cAsyncBdrLoad* object, cBoarder* boarder, int replacesTextures, tBoarderLoadFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
     tUnknownLoadSlot local;
     tUnknownLoadSlot* slot = &local;
-    tUnknownRiderLooks* looks = riderLooks(boarder);
+    tRosterEntry* entry = boarder->Entry;
     slot->clear();
-    if (flags.isSet(2)) {
-        slot->Handles[2] = static_cast<char*>(FILE_loadpack(kBoardModelFile, 0x10));
+    if (flags.isSet(kLoad_BoardModel)) {
+        slot->ModelData[kBdrModel_Board] = static_cast<char*>(FILE_loadpack(kBoardModelFile, 0x10));
     }
-    if (flags.isSet(0)) {
-        if (flags.isSet(3)) {
-            slot->Handles[0] = static_cast<char*>(FILE_loadpack(D_00297850[looks->Unknown38][0], 0x10));
+    if (flags.isSet(kLoad_FrontEnd)) {
+        if (flags.isSet(kLoad_BodyModel)) {
+            slot->ModelData[kBdrModel_Body] =
+                static_cast<char*>(FILE_loadpack(kBodyModelFiles[entry->BodyModelId][0], 0x10));
         }
-        if (flags.isSet(4)) {
-            slot->Handles[1] = static_cast<char*>(FILE_loadpack(D_002978D0[looks->Unknown40][0], 0x10));
+        if (flags.isSet(kLoad_HeadModel)) {
+            slot->ModelData[kBdrModel_Head] =
+                static_cast<char*>(FILE_loadpack(kHeadModelFiles[entry->HeadModelId][0], 0x10));
         }
     } else {
-        if (flags.isSet(3)) {
-            slot->Handles[0] = static_cast<char*>(FILE_loadpack(D_00297850[looks->Unknown38][1], 0x10));
+        if (flags.isSet(kLoad_BodyModel)) {
+            slot->ModelData[kBdrModel_Body] =
+                static_cast<char*>(FILE_loadpack(kBodyModelFiles[entry->BodyModelId][1], 0x10));
         }
-        if (flags.isSet(4)) {
-            slot->Handles[1] = static_cast<char*>(FILE_loadpack(D_002978D0[looks->Unknown40][1], 0x10));
+        if (flags.isSet(kLoad_HeadModel)) {
+            slot->ModelData[kBdrModel_Head] =
+                static_cast<char*>(FILE_loadpack(kHeadModelFiles[entry->HeadModelId][1], 0x10));
         }
     }
-    if (flags.isSet(7)) {
-        slot->MoreHandles[0] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][2], 0x10));
-        slot->MoreHandles[1] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][3], 0x10));
-        slot->MoreHandles[5] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][0], 0x10));
-        slot->MoreHandles[6] = static_cast<char*>(FILE_loadpack(D_00297C00[looks->Unknown3C][1], 0x10));
+    if (flags.isSet(kLoad_HeadTextures)) {
+        slot->TextureData[kBdrTexture_Head] =
+            static_cast<char*>(FILE_loadpack(kHeadTextureFiles[entry->HeadTextureId][2], 0x10));
+        slot->TextureData[kBdrTexture_Helmet] =
+            static_cast<char*>(FILE_loadpack(kHeadTextureFiles[entry->HeadTextureId][3], 0x10));
+        slot->TextureData[kBdrTexture_Face] =
+            static_cast<char*>(FILE_loadpack(kHeadTextureFiles[entry->HeadTextureId][0], 0x10));
+        slot->TextureData[kBdrTexture_Hair] =
+            static_cast<char*>(FILE_loadpack(kHeadTextureFiles[entry->HeadTextureId][1], 0x10));
     }
-    if (flags.isSet(6)) {
-        slot->MoreHandles[2] = static_cast<char*>(FILE_loadpack(D_002979F0[looks->Unknown34][0], 0x10));
-        slot->MoreHandles[3] = static_cast<char*>(FILE_loadpack(D_002979F0[looks->Unknown34][1], 0x10));
+    if (flags.isSet(kLoad_SuitTextures)) {
+        slot->TextureData[kBdrTexture_Suit] =
+            static_cast<char*>(FILE_loadpack(kSuitTextureFiles[entry->SuitTextureId][0], 0x10));
+        slot->TextureData[kBdrTexture_Boots] =
+            static_cast<char*>(FILE_loadpack(kSuitTextureFiles[entry->SuitTextureId][1], 0x10));
     }
-    if (flags.isSet(5)) {
-        slot->MoreHandles[4] = static_cast<char*>(FILE_loadpack(D_00297EA0[looks->Unknown30], 0x10));
+    if (flags.isSet(kLoad_BoardTexture)) {
+        slot->TextureData[kBdrTexture_Board] =
+            static_cast<char*>(FILE_loadpack(kBoardTextureFiles[entry->BoardTextureId], 0x10));
     }
     slot->Rider = boarder;
-    slot->State = 2;
-    slot->Kind = kind;
-    slot->Parts = flags;
-    object->createRiderModels(slot);
+    slot->State = kBdrLoad_Loaded;
+    slot->ReplacesTextures = replacesTextures;
+    slot->Flags = flags;
+    object->buildBoarder(slot);
     slot->release();
 }
 
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E93B8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", setForFrontEnd__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-void tPartFlags::func_001E93B8()
+// Everything, the models only in the most detailed version.
+void tBoarderLoadFlags::setForFrontEnd()
 {
-    F0 = 1;
-    F1 = 0;
-    F2 = 1;
-    F3 = 1;
-    F4 = 1;
-    F5 = 1;
-    F6 = 1;
-    F7 = 1;
-    F8 = 1;
+    FrontEnd = 1;
+    Shadow = 0;
+    BoardModel = 1;
+    BodyModel = 1;
+    HeadModel = 1;
+    BoardTexture = 1;
+    SuitTextures = 1;
+    HeadTextures = 1;
+    SmallAlpineBoard = 1;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E93D8__10tPartFlags);
+INCLUDE_ASM("animation/riderload", setForStartSpeech__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-void tPartFlags::func_001E93D8()
+// The same with the shadow, for the player's rider in a race that starts with the speech.
+void tBoarderLoadFlags::setForStartSpeech()
 {
-    F0 = 1;
-    F1 = 1;
-    F2 = 1;
-    F3 = 1;
-    F4 = 1;
-    F5 = 1;
-    F6 = 1;
-    F7 = 1;
-    F8 = 0;
+    FrontEnd = 1;
+    Shadow = 1;
+    BoardModel = 1;
+    BodyModel = 1;
+    HeadModel = 1;
+    BoardTexture = 1;
+    SuitTextures = 1;
+    HeadTextures = 1;
+    SmallAlpineBoard = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E93F0__10tPartFlags);
+INCLUDE_ASM("animation/riderload", setForRaceModels__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-void tPartFlags::func_001E93F0()
+// The models of a race for a rider who has his textures: after that speech.
+void tBoarderLoadFlags::setForRaceModels()
 {
-    F0 = 0;
-    F1 = 1;
-    F2 = 1;
-    F3 = 1;
-    F4 = 1;
-    F5 = 0;
-    F6 = 0;
-    F7 = 0;
-    F8 = 0;
+    FrontEnd = 0;
+    Shadow = 1;
+    BoardModel = 1;
+    BodyModel = 1;
+    HeadModel = 1;
+    BoardTexture = 0;
+    SuitTextures = 0;
+    HeadTextures = 0;
+    SmallAlpineBoard = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9428__10tPartFlags);
+INCLUDE_ASM("animation/riderload", setForRace__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-void tPartFlags::func_001E9428()
+// Everything in the versions of a race.
+void tBoarderLoadFlags::setForRace()
 {
-    F0 = 0;
-    F1 = 1;
-    F2 = 1;
-    F3 = 1;
-    F4 = 1;
-    F5 = 1;
-    F6 = 1;
-    F7 = 1;
-    F8 = 0;
+    FrontEnd = 0;
+    Shadow = 1;
+    BoardModel = 1;
+    BodyModel = 1;
+    HeadModel = 1;
+    BoardTexture = 1;
+    SuitTextures = 1;
+    HeadTextures = 1;
+    SmallAlpineBoard = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9448__10tPartFlags);
+INCLUDE_ASM("animation/riderload", setForEndRace__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-void tPartFlags::func_001E9448()
+// The most detailed models for a rider who has his textures: the scene after the race.
+void tBoarderLoadFlags::setForEndRace()
 {
-    F0 = 1;
-    F1 = 1;
-    F2 = 1;
-    F3 = 1;
-    F4 = 1;
-    F5 = 0;
-    F6 = 0;
-    F7 = 0;
-    F8 = 0;
+    FrontEnd = 1;
+    Shadow = 1;
+    BoardModel = 1;
+    BodyModel = 1;
+    HeadModel = 1;
+    BoardTexture = 0;
+    SuitTextures = 0;
+    HeadTextures = 0;
+    SmallAlpineBoard = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", func_001E9478__14tUnknown1E9478);
+INCLUDE_ASM("animation/riderload", func_001E9478__8cBdrLoad);
 #ifdef SKIP_ASM
-void tUnknown1E9478::func_001E9478()
-{
-}
-#endif
-
-INCLUDE_ASM("animation/riderload", func_001E9480__10tPartFlags);
-#ifdef SKIP_ASM
-void tPartFlags::func_001E9480()
-{
-    F0 = 1;
-    F1 = 0;
-    F2 = 0;
-    F3 = 0;
-    F4 = 0;
-    F5 = 0;
-    F6 = 1;
-    F7 = 0;
-    F8 = 1;
-}
-#endif
-
-INCLUDE_ASM("animation/riderload", func_001E94C8__14tUnknown1E9478);
-#ifdef SKIP_ASM
-void tUnknown1E9478::func_001E94C8()
+// Empty; nothing calls it.
+void cBdrLoad::func_001E9478()
 {
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", __14tUnknown1E8970);
+INCLUDE_ASM("animation/riderload", setForNewSuit__17tBoarderLoadFlags);
 #ifdef SKIP_ASM
-tUnknown1E8970::tUnknown1E8970()
+// Only the suit's textures.
+void tBoarderLoadFlags::setForNewSuit()
 {
-    for (int i = 7; i >= 0; i--) {
-        Slots[i].State = 0;
+    FrontEnd = 1;
+    Shadow = 0;
+    BoardModel = 0;
+    BodyModel = 0;
+    HeadModel = 0;
+    BoardTexture = 0;
+    SuitTextures = 1;
+    HeadTextures = 0;
+    SmallAlpineBoard = 1;
+}
+#endif
+
+INCLUDE_ASM("animation/riderload", func_001E94C8__8cBdrLoad);
+#ifdef SKIP_ASM
+// Empty; nothing calls it.
+void cBdrLoad::func_001E94C8()
+{
+}
+#endif
+
+INCLUDE_ASM("animation/riderload", __13cAsyncBdrLoad);
+#ifdef SKIP_ASM
+// All slots are free.
+cAsyncBdrLoad::cAsyncBdrLoad()
+{
+    for (int i = kNumSlots - 1; i >= 0; i--) {
+        Slots[i].State = kBdrLoad_Free;
     }
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", _$_14tUnknown1E8970);
+INCLUDE_ASM("animation/riderload", _$_13cAsyncBdrLoad);
 #ifdef SKIP_ASM
-tUnknown1E8970::~tUnknown1E8970()
+// Nothing to do: whoever queued a load frees its slot.
+cAsyncBdrLoad::~cAsyncBdrLoad()
 {
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", setFileManagers__14tUnknown1E8970P13cAsyncBigFileT1);
+INCLUDE_ASM("animation/riderload", setArchives__13cAsyncBdrLoadP13cAsyncBigFileT1);
 #ifdef SKIP_ASM
-void tUnknown1E8970::setFileManagers(cAsyncBigFile* mgr, cAsyncBigFile* moreMgr)
+// Sets the archives that the files come from.
+void cAsyncBdrLoad::setArchives(cAsyncBigFile* models, cAsyncBigFile* textures)
 {
-    Mgr = mgr;
-    MoreMgr = moreMgr;
+    ModelArchive = models;
+    TextureArchive = textures;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", freeSlot__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", freeSlot__13cAsyncBdrLoadi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::freeSlot(int index)
+// Gives up the files of a slot and the slot.
+void cAsyncBdrLoad::freeSlot(int index)
 {
-    ASSERT(static_cast<unsigned int>(index) < 8);
-    tUnknown1E9538Slot* slot = &Slots[index];
-    for (int i = 0; i < 3; i++) {
-        if (slot->Ids[i] >= 0) {
-            Mgr->releaseFile(slot->Ids[i]);
+    ASSERT(static_cast<unsigned int>(index) < kNumSlots);
+    tBdrLoadSlot* slot = &Slots[index];
+    for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
+        if (slot->ModelFiles[i] >= 0) {
+            ModelArchive->releaseFile(slot->ModelFiles[i]);
         }
     }
-    for (int j = 0; j < 7; j++) {
-        if (slot->MoreIds[j] >= 0) {
-            MoreMgr->releaseFile(slot->MoreIds[j]);
+    for (int j = 0; j < NUM_BDR_TEXTURE_FILES; j++) {
+        if (slot->TextureFiles[j] >= 0) {
+            TextureArchive->releaseFile(slot->TextureFiles[j]);
         }
     }
-    slot->State = 0;
+    slot->State = kBdrLoad_Free;
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", isSlotLoaded__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", isSlotLoaded__13cAsyncBdrLoadi);
 #ifdef SKIP_ASM
-// Returns 1 once nothing the slot plays is still loading (descriptive reading).
-int tUnknown1E8970::isSlotLoaded(int index)
+// Returns 1 once all files of the slot are loaded.
+int cAsyncBdrLoad::isSlotLoaded(int index)
 {
-    ASSERT(static_cast<unsigned int>(index) < 8);
+    ASSERT(static_cast<unsigned int>(index) < kNumSlots);
     ASSERT(Slots[index].State);
-    tUnknown1E9538Slot* slot = &Slots[index];
-    if (slot->State != 1) {
+    tBdrLoadSlot* slot = &Slots[index];
+    if (slot->State != kBdrLoad_Loading) {
         return 1;
     }
     int done = 1;
-    for (int i = 0; i < 3; i++) {
-        if (slot->Ids[i] >= 0) {
-            done = Mgr->isLoaded(slot->Ids[i]);
+    for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
+        if (slot->ModelFiles[i] >= 0) {
+            done = ModelArchive->isLoaded(slot->ModelFiles[i]);
             if (!done) {
                 break;
             }
         }
     }
     if (done) {
-        for (int j = 0; j < 7; j++) {
-            if (slot->MoreIds[j] >= 0) {
-                done = MoreMgr->isLoaded(slot->MoreIds[j]);
+        for (int j = 0; j < NUM_BDR_TEXTURE_FILES; j++) {
+            if (slot->TextureFiles[j] >= 0) {
+                done = TextureArchive->isLoaded(slot->TextureFiles[j]);
                 if (!done) {
                     break;
                 }
@@ -518,7 +508,7 @@ int tUnknown1E8970::isSlotLoaded(int index)
     if (!done) {
         return 0;
     }
-    slot->State = 2;
+    slot->State = kBdrLoad_Loaded;
     return 1;
 }
 #endif
@@ -526,55 +516,66 @@ int tUnknown1E8970::isSlotLoaded(int index)
 INCLUDE_ASM("animation/riderload", queueRiderLoad);
 #ifdef SKIP_ASM
 // Takes a free slot and queues the files of a rider's parts; returns the slot, or -1 when there is none.
-extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kind, tPartFlags flags)
+extern "C" int queueRiderLoad(cAsyncBdrLoad* object, cBoarder* boarder, int replacesTextures, tBoarderLoadFlags flags)
 {
     MEM_copy(&object->Flags, &flags, sizeof(flags));
-    tUnknownRiderLooks* looks = riderLooks(boarder);
-    for (int i = 0; i < 8; i++) {
-        tUnknown1E9538Slot* slot = &object->Slots[i];
+    tRosterEntry* entry = boarder->Entry;
+    for (int i = 0; i < cAsyncBdrLoad::kNumSlots; i++) {
+        tBdrLoadSlot* slot = &object->Slots[i];
         if (!slot->State) {
-            slot->State = 1;
-            slot->Parts = flags;
+            slot->State = kBdrLoad_Loading;
+            slot->Flags = flags;
             slot->Rider = boarder;
-            slot->Kind = kind;
-            ASSERT(*reinterpret_cast<void**>(object->Mgr));
-            ASSERT(*reinterpret_cast<void**>(object->MoreMgr));
-            for (int j = 0; j < 3; j++) {
-                slot->Ids[j] = -1;
+            slot->ReplacesTextures = replacesTextures;
+            ASSERT(*reinterpret_cast<void**>(object->ModelArchive));
+            ASSERT(*reinterpret_cast<void**>(object->TextureArchive));
+            for (int j = 0; j < NUM_BDR_MODEL_FILES; j++) {
+                slot->ModelFiles[j] = -1;
             }
-            for (int k = 0; k < 7; k++) {
-                slot->MoreIds[k] = -1;
+            for (int k = 0; k < NUM_BDR_TEXTURE_FILES; k++) {
+                slot->TextureFiles[k] = -1;
             }
-            if (flags.isSet(2)) {
-                slot->Ids[2] = object->Mgr->requestFile(kBoardModelFile, 0x10, 0, 0);
+            if (flags.isSet(kLoad_BoardModel)) {
+                slot->ModelFiles[kBdrModel_Board] = object->ModelArchive->requestFile(kBoardModelFile, 0x10, 0, 0);
             }
-            if (flags.isSet(0)) {
-                if (flags.isSet(3)) {
-                    slot->Ids[0] = object->Mgr->requestFile(D_00297850[looks->Unknown38][0], 0x10, 0, 0);
+            if (flags.isSet(kLoad_FrontEnd)) {
+                if (flags.isSet(kLoad_BodyModel)) {
+                    slot->ModelFiles[kBdrModel_Body] =
+                        object->ModelArchive->requestFile(kBodyModelFiles[entry->BodyModelId][0], 0x10, 0, 0);
                 }
-                if (flags.isSet(4)) {
-                    slot->Ids[1] = object->Mgr->requestFile(D_002978D0[looks->Unknown40][0], 0x10, 0, 0);
+                if (flags.isSet(kLoad_HeadModel)) {
+                    slot->ModelFiles[kBdrModel_Head] =
+                        object->ModelArchive->requestFile(kHeadModelFiles[entry->HeadModelId][0], 0x10, 0, 0);
                 }
             } else {
-                if (flags.isSet(3)) {
-                    slot->Ids[0] = object->Mgr->requestFile(D_00297850[looks->Unknown38][1], 0x10, 0, 0);
+                if (flags.isSet(kLoad_BodyModel)) {
+                    slot->ModelFiles[kBdrModel_Body] =
+                        object->ModelArchive->requestFile(kBodyModelFiles[entry->BodyModelId][1], 0x10, 0, 0);
                 }
-                if (flags.isSet(4)) {
-                    slot->Ids[1] = object->Mgr->requestFile(D_002978D0[looks->Unknown40][1], 0x10, 0, 0);
+                if (flags.isSet(kLoad_HeadModel)) {
+                    slot->ModelFiles[kBdrModel_Head] =
+                        object->ModelArchive->requestFile(kHeadModelFiles[entry->HeadModelId][1], 0x10, 0, 0);
                 }
             }
-            if (flags.isSet(7)) {
-                slot->MoreIds[0] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][2], 0x10, 0, 0);
-                slot->MoreIds[1] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][3], 0x10, 0, 0);
-                slot->MoreIds[5] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][0], 0x10, 0, 0);
-                slot->MoreIds[6] = object->MoreMgr->requestFile(D_00297C00[looks->Unknown3C][1], 0x10, 0, 0);
+            if (flags.isSet(kLoad_HeadTextures)) {
+                slot->TextureFiles[kBdrTexture_Head] =
+                    object->TextureArchive->requestFile(kHeadTextureFiles[entry->HeadTextureId][2], 0x10, 0, 0);
+                slot->TextureFiles[kBdrTexture_Helmet] =
+                    object->TextureArchive->requestFile(kHeadTextureFiles[entry->HeadTextureId][3], 0x10, 0, 0);
+                slot->TextureFiles[kBdrTexture_Face] =
+                    object->TextureArchive->requestFile(kHeadTextureFiles[entry->HeadTextureId][0], 0x10, 0, 0);
+                slot->TextureFiles[kBdrTexture_Hair] =
+                    object->TextureArchive->requestFile(kHeadTextureFiles[entry->HeadTextureId][1], 0x10, 0, 0);
             }
-            if (flags.isSet(6)) {
-                slot->MoreIds[2] = object->MoreMgr->requestFile(D_002979F0[looks->Unknown34][0], 0x10, 0, 0);
-                slot->MoreIds[3] = object->MoreMgr->requestFile(D_002979F0[looks->Unknown34][1], 0x10, 0, 0);
+            if (flags.isSet(kLoad_SuitTextures)) {
+                slot->TextureFiles[kBdrTexture_Suit] =
+                    object->TextureArchive->requestFile(kSuitTextureFiles[entry->SuitTextureId][0], 0x10, 0, 0);
+                slot->TextureFiles[kBdrTexture_Boots] =
+                    object->TextureArchive->requestFile(kSuitTextureFiles[entry->SuitTextureId][1], 0x10, 0, 0);
             }
-            if (flags.isSet(5)) {
-                slot->MoreIds[4] = object->MoreMgr->requestFile(D_00297EA0[looks->Unknown30], 0x10, 0, 0);
+            if (flags.isSet(kLoad_BoardTexture)) {
+                slot->TextureFiles[kBdrTexture_Board] =
+                    object->TextureArchive->requestFile(kBoardTextureFiles[entry->BoardTextureId], 0x10, 0, 0);
             }
             return i;
         }
@@ -583,52 +584,54 @@ extern "C" int queueRiderLoad(tUnknown1E8970* object, cBoarder* boarder, int kin
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", finishLoad__14tUnknown1E8970i);
+INCLUDE_ASM("animation/riderload", finishLoad__13cAsyncBdrLoadi);
 #ifdef SKIP_ASM
-void tUnknown1E8970::finishLoad(int index)
+// Gives the rider the files of a slot that are loaded.
+void cAsyncBdrLoad::finishLoad(int index)
 {
-    ASSERT(static_cast<unsigned int>(index) < 8);
-    ASSERT(Slots[index].State == 2);
-    tUnknown1E9538Slot* slot = &Slots[index];
+    ASSERT(static_cast<unsigned int>(index) < kNumSlots);
+    ASSERT(Slots[index].State == kBdrLoad_Loaded);
+    tBdrLoadSlot* slot = &Slots[index];
     cBoarder* rider = slot->Rider;
-    for (int i = 0; i < 3; i++) {
-        if (slot->Ids[i] >= 0) {
-            Mgr->isLoaded(slot->Ids[i]);
-            slot->Handles[i] = Mgr->getFile(slot->Ids[i], 0x10);
+    for (int i = 0; i < NUM_BDR_MODEL_FILES; i++) {
+        if (slot->ModelFiles[i] >= 0) {
+            ModelArchive->isLoaded(slot->ModelFiles[i]);
+            slot->ModelData[i] = ModelArchive->getFile(slot->ModelFiles[i], 0x10);
         } else {
-            slot->Handles[i] = 0;
+            slot->ModelData[i] = 0;
         }
     }
-    tUnknown1EE3E8* table = &rider->Model;
-    for (int j = 0; j < 7; j++) {
-        if (slot->MoreIds[j] >= 0) {
-            MoreMgr->isLoaded(slot->MoreIds[j]);
-            slot->MoreHandles[j] = MoreMgr->getFile(slot->MoreIds[j], 0x10);
+    cBoarderModel* model = &rider->Model;
+    for (int j = 0; j < NUM_BDR_TEXTURE_FILES; j++) {
+        if (slot->TextureFiles[j] >= 0) {
+            TextureArchive->isLoaded(slot->TextureFiles[j]);
+            slot->TextureData[j] = TextureArchive->getFile(slot->TextureFiles[j], 0x10);
         } else {
-            slot->MoreHandles[j] = 0;
+            slot->TextureData[j] = 0;
         }
     }
-    if (Flags.isSet(2)) {
-        if (table->InUse) {
+    if (Flags.isSet(kLoad_BoardModel)) {
+        if (model->InUse) {
             rider->dropModel();
         }
     }
-    createRiderModels(slot);
+    buildBoarder(slot);
 }
 #endif
 
-INCLUDE_ASM("animation/riderload", _GLOBAL_$I$initRiderTextures__14tUnknown1E9478P8cBoarderi);
+INCLUDE_ASM("animation/riderload", _GLOBAL_$I$createTextures__8cBdrLoadP8cBoarderi);
 
 // This file's copy of the inline destructor of the loader's base, whose name another address has.
 INCLUDE_ASM("animation/riderload", func_001E9CB0);
-// compiled as: _$_14tUnknown1E9478
+// compiled as: _$_8cBdrLoad
 
-INCLUDE_ASM("animation/riderload", _$_14tUnknown1E9CD8);
+INCLUDE_ASM("animation/riderload", _$_11cMdfArchive);
 #ifdef SKIP_ASM
-tUnknown1E9CD8::~tUnknown1E9CD8()
+// Frees the file that loadFile loaded.
+cMdfArchive::~cMdfArchive()
 {
-    if (Data) {
-        REAL__MEM_free(Data);
+    if (File) {
+        REAL__MEM_free(File);
     }
 }
 #endif
@@ -650,7 +653,7 @@ void riderLoadFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-tUnknown1E8970Entry kRiderModelParts[52] = {
+tRiderModelFile kRiderModelFiles[52] = {
     { 0, "BodyBasic5000", 0, 1 }, { 0, "BodyBasic2500", 0, 1 },
     { 0, "BodyBasic1200", 0, 1 }, { 0, "BodyBasic750", 0, 1 },
     { 0, "BodyShdw750", 0, 1 }, { 12, "KaoriPack5000", 0, 1 },
@@ -679,7 +682,7 @@ tUnknown1E8970Entry kRiderModelParts[52] = {
     { 2, "HeadBasic750", 0, 0 }, { 2, "HeadShdw750", 0, 0 },
 };
 
-int kRiderPartLods[16][5][3] = {
+int kBodyModelParts[16][5][3] = {
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
     { { 0, 5, 15 }, { 1, 6, 16 }, { 2, 7, 17 }, { 3, 8, 18 }, { 4, 9, 19 } },
     { { 0, 52, 15 }, { 1, 52, 16 }, { 2, 52, 17 }, { 3, 52, 18 }, { 4, 52, 19 } },
@@ -699,7 +702,7 @@ int kRiderPartLods[16][5][3] = {
 };
 
 // The model files of each entry.
-const char* D_00297850[16][2] = {
+const char* kBodyModelFiles[16][2] = {
     { "|data/char/models/hiro_body_hi.mpf", "|data/char/models/hiro_body_lo.mpf" },
     { "|data/char/models/kaori_body_hi.mpf", "|data/char/models/kaori_body_lo.mpf" },
     { "|data/char/models/jurgen_body_hi.mpf", "|data/char/models/jurgen_body_lo.mpf" },
@@ -718,7 +721,7 @@ const char* D_00297850[16][2] = {
     { "|data/char/models/razel_body_lo.mpf", "|data/char/models/razel_body_lo.mpf" },
 };
 
-const char* D_002978D0[36][2] = {
+const char* kHeadModelFiles[36][2] = {
     { "|data/char/models/hiro_head_hi.mpf", "|data/char/models/hiro_head_lo.mpf" },
     { "|data/char/models/kaori_head_hi.mpf", "|data/char/models/kaori_head_lo.mpf" },
     { "|data/char/models/jurgen_head_hi.mpf", "|data/char/models/jurgen_head_lo.mpf" },
@@ -757,7 +760,7 @@ const char* D_002978D0[36][2] = {
     { "|data/char/models/razel_head_lo.mpf", "|data/char/models/razel_head_lo.mpf" },
 };
 
-const char* D_002979F0[66][2] = {
+const char* kSuitTextureFiles[66][2] = {
     { "|data/char/textures/m_rammstein_suit.ssh", "|data/char/textures/rammstein_boot.ssh" },
     { "|data/char/textures/m_volt_suit.ssh", "|data/char/textures/volt_boot.ssh" },
     { "|data/char/textures/m_vite_suit.ssh", "|data/char/textures/vite_boot.ssh" },
@@ -826,53 +829,95 @@ const char* D_002979F0[66][2] = {
     { "|data/char/textures/mike1_suit.ssh", "|data/char/textures/mike1_boot.ssh" },
 };
 
-const char* D_00297C00[42][4] = {
-    { "|data/char/textures/hiro_face.ssh", "|data/char/textures/hiro_hair.ssh", "|data/char/textures/hiro_head.ssh", "|data/char/textures/hiro_helm.ssh" },
-    { "|data/char/textures/kaori_face.ssh", "|data/char/textures/kaori_hair.ssh", "|data/char/textures/kaori_head.ssh", "|data/char/textures/kaori_helm.ssh" },
-    { "|data/char/textures/jurgen_face.ssh", "|data/char/textures/jurgen_hair.ssh", "|data/char/textures/jurgen_head.ssh", "|data/char/textures/jurgen_helm.ssh" },
-    { "|data/char/textures/mac_face.ssh", "|data/char/textures/mac_hair.ssh", "|data/char/textures/mac_head.ssh", "|data/char/textures/mac_helm.ssh" },
-    { "|data/char/textures/moby_face.ssh", "|data/char/textures/moby_hair.ssh", "|data/char/textures/moby_head.ssh", "|data/char/textures/moby_helm.ssh" },
-    { "|data/char/textures/zoe_face.ssh", "|data/char/textures/zoe_hair.ssh", "|data/char/textures/zoe_head.ssh", "|data/char/textures/zoe_helm.ssh" },
-    { "|data/char/textures/jp_face.ssh", "|data/char/textures/jp_hair.ssh", "|data/char/textures/jp_head.ssh", "|data/char/textures/jp_helm.ssh" },
-    { "|data/char/textures/elise_face.ssh", "|data/char/textures/elise_hair.ssh", "|data/char/textures/elise_head.ssh", "|data/char/textures/elise_helm.ssh" },
-    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/rammstein_helm.ssh", "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/rammstein_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh" },
-    { "|data/char/textures/m_mot2_head.ssh", "|data/char/textures/vite_helm.ssh", "|data/char/textures/m_mot2_head.ssh", "|data/char/textures/vite_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh" },
-    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/omatic_helm.ssh", "|data/char/textures/m_knk_head.ssh", "|data/char/textures/omatic_helm.ssh" },
-    { "|data/char/textures/m_mot3_head.ssh", "|data/char/textures/peel_helm.ssh", "|data/char/textures/m_mot3_head.ssh", "|data/char/textures/peel_helm.ssh" },
-    { "|data/char/textures/m_spd_head.ssh", "|data/char/textures/merqury_helm.ssh", "|data/char/textures/m_spd_head.ssh", "|data/char/textures/merqury_helm.ssh" },
-    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/rammstein_helm.ssh", "|data/char/textures/f_mot_head.ssh", "|data/char/textures/rammstein_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh" },
-    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/vite_helm.ssh", "|data/char/textures/f_mot_head.ssh", "|data/char/textures/vite_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh" },
-    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh", "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh" },
-    { "|data/char/textures/f_knk_head.ssh", "|data/char/textures/omatic_helm.ssh", "|data/char/textures/f_knk_head.ssh", "|data/char/textures/omatic_helm.ssh" },
-    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/peel_helm.ssh", "|data/char/textures/f_mot_head.ssh", "|data/char/textures/peel_helm.ssh" },
-    { "|data/char/textures/f_spd_head.ssh", "|data/char/textures/merqury_helm.ssh", "|data/char/textures/f_spd_head.ssh", "|data/char/textures/merqury_helm.ssh" },
-    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc1_helm.ssh", "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc1_helm.ssh" },
-    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc2_helm.ssh", "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc2_helm.ssh" },
-    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc3_helm.ssh", "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc3_helm.ssh" },
-    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc4_helm.ssh", "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc4_helm.ssh" },
-    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc5_helm.ssh", "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc5_helm.ssh" },
-    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc6_helm.ssh", "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc6_helm.ssh" },
-    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc7_helm.ssh", "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc7_helm.ssh" },
-    { "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc8_helm.ssh", "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc8_helm.ssh" },
-    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc9_helm.ssh", "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc9_helm.ssh" },
-    { "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc10_helm.ssh", "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc10_helm.ssh" },
-    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc1_helm.ssh", "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc1_helm.ssh" },
-    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/f_npc2_helm.ssh", "|data/char/textures/f_mot_head.ssh", "|data/char/textures/f_npc2_helm.ssh" },
-    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc3_helm.ssh", "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc3_helm.ssh" },
-    { "|data/char/textures/f_knk_head.ssh", "|data/char/textures/f_npc4_helm.ssh", "|data/char/textures/f_knk_head.ssh", "|data/char/textures/f_npc4_helm.ssh" },
-    { "|data/char/textures/f_ballcap_head.ssh", "|data/char/textures/f_npc5_helm.ssh", "|data/char/textures/f_ballcap_head.ssh", "|data/char/textures/f_npc5_helm.ssh" },
-    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc6_helm.ssh", "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc6_helm.ssh" },
-    { "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh", "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh" },
-    { "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh", "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh" },
+const char* kHeadTextureFiles[42][4] = {
+    { "|data/char/textures/hiro_face.ssh", "|data/char/textures/hiro_hair.ssh", "|data/char/textures/hiro_head.ssh",
+     "|data/char/textures/hiro_helm.ssh" },
+    { "|data/char/textures/kaori_face.ssh", "|data/char/textures/kaori_hair.ssh",
+     "|data/char/textures/kaori_head.ssh", "|data/char/textures/kaori_helm.ssh" },
+    { "|data/char/textures/jurgen_face.ssh", "|data/char/textures/jurgen_hair.ssh",
+     "|data/char/textures/jurgen_head.ssh", "|data/char/textures/jurgen_helm.ssh" },
+    { "|data/char/textures/mac_face.ssh", "|data/char/textures/mac_hair.ssh", "|data/char/textures/mac_head.ssh",
+     "|data/char/textures/mac_helm.ssh" },
+    { "|data/char/textures/moby_face.ssh", "|data/char/textures/moby_hair.ssh", "|data/char/textures/moby_head.ssh",
+     "|data/char/textures/moby_helm.ssh" },
+    { "|data/char/textures/zoe_face.ssh", "|data/char/textures/zoe_hair.ssh", "|data/char/textures/zoe_head.ssh",
+     "|data/char/textures/zoe_helm.ssh" },
+    { "|data/char/textures/jp_face.ssh", "|data/char/textures/jp_hair.ssh", "|data/char/textures/jp_head.ssh",
+     "|data/char/textures/jp_helm.ssh" },
+    { "|data/char/textures/elise_face.ssh", "|data/char/textures/elise_hair.ssh",
+     "|data/char/textures/elise_head.ssh", "|data/char/textures/elise_helm.ssh" },
+    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/rammstein_helm.ssh",
+     "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/rammstein_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/volt_helm.ssh" },
+    { "|data/char/textures/m_mot2_head.ssh", "|data/char/textures/vite_helm.ssh",
+     "|data/char/textures/m_mot2_head.ssh", "|data/char/textures/vite_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/jacked_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/kikomota_helm.ssh" },
+    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/omatic_helm.ssh",
+     "|data/char/textures/m_knk_head.ssh", "|data/char/textures/omatic_helm.ssh" },
+    { "|data/char/textures/m_mot3_head.ssh", "|data/char/textures/peel_helm.ssh",
+     "|data/char/textures/m_mot3_head.ssh", "|data/char/textures/peel_helm.ssh" },
+    { "|data/char/textures/m_spd_head.ssh", "|data/char/textures/merqury_helm.ssh",
+     "|data/char/textures/m_spd_head.ssh", "|data/char/textures/merqury_helm.ssh" },
+    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/rammstein_helm.ssh",
+     "|data/char/textures/f_mot_head.ssh", "|data/char/textures/rammstein_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/volt_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/volt_helm.ssh" },
+    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/vite_helm.ssh", "|data/char/textures/f_mot_head.ssh",
+     "|data/char/textures/vite_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/jacked_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/jacked_helm.ssh" },
+    { "|data/char/textures/ffs_head.ssh", "|data/char/textures/kikomota_helm.ssh", "|data/char/textures/ffs_head.ssh",
+     "|data/char/textures/kikomota_helm.ssh" },
+    { "|data/char/textures/f_knk_head.ssh", "|data/char/textures/omatic_helm.ssh",
+     "|data/char/textures/f_knk_head.ssh", "|data/char/textures/omatic_helm.ssh" },
+    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/peel_helm.ssh", "|data/char/textures/f_mot_head.ssh",
+     "|data/char/textures/peel_helm.ssh" },
+    { "|data/char/textures/f_spd_head.ssh", "|data/char/textures/merqury_helm.ssh",
+     "|data/char/textures/f_spd_head.ssh", "|data/char/textures/merqury_helm.ssh" },
+    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc1_helm.ssh",
+     "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc1_helm.ssh" },
+    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc2_helm.ssh",
+     "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc2_helm.ssh" },
+    { "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc3_helm.ssh",
+     "|data/char/textures/m_knk_head.ssh", "|data/char/textures/m_npc3_helm.ssh" },
+    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc4_helm.ssh",
+     "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc4_helm.ssh" },
+    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc5_helm.ssh",
+     "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc5_helm.ssh" },
+    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc6_helm.ssh",
+     "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc6_helm.ssh" },
+    { "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc7_helm.ssh",
+     "|data/char/textures/m_ballcap_head.ssh", "|data/char/textures/m_npc7_helm.ssh" },
+    { "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc8_helm.ssh",
+     "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc8_helm.ssh" },
+    { "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc9_helm.ssh",
+     "|data/char/textures/m_mot1_head.ssh", "|data/char/textures/m_npc9_helm.ssh" },
+    { "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc10_helm.ssh",
+     "|data/char/textures/m_toque_head.ssh", "|data/char/textures/m_npc10_helm.ssh" },
+    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc1_helm.ssh",
+     "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc1_helm.ssh" },
+    { "|data/char/textures/f_mot_head.ssh", "|data/char/textures/f_npc2_helm.ssh",
+     "|data/char/textures/f_mot_head.ssh", "|data/char/textures/f_npc2_helm.ssh" },
+    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc3_helm.ssh",
+     "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc3_helm.ssh" },
+    { "|data/char/textures/f_knk_head.ssh", "|data/char/textures/f_npc4_helm.ssh",
+     "|data/char/textures/f_knk_head.ssh", "|data/char/textures/f_npc4_helm.ssh" },
+    { "|data/char/textures/f_ballcap_head.ssh", "|data/char/textures/f_npc5_helm.ssh",
+     "|data/char/textures/f_ballcap_head.ssh", "|data/char/textures/f_npc5_helm.ssh" },
+    { "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc6_helm.ssh",
+     "|data/char/textures/f_toque_head.ssh", "|data/char/textures/f_npc6_helm.ssh" },
+    { "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh", "|data/char/textures/mike_head.ssh",
+     "|data/char/textures/mike_helm.ssh" },
+    { "|data/char/textures/mike_head.ssh", "|data/char/textures/mike_helm.ssh", "|data/char/textures/mike_head.ssh",
+     "|data/char/textures/mike_helm.ssh" },
 };
 
 // The boards' texture files.
-const char* D_00297EA0[116] = {
+const char* kBoardTextureFiles[116] = {
     "|data/char/textures/hiro1_bord.ssh", "|data/char/textures/hiro2_bord.ssh",
     "|data/char/textures/hiro3_bord.ssh", "|data/char/textures/hiro4_bord.ssh",
     "|data/char/textures/hiro5_bord.ssh", "|data/char/textures/hiro6_bord.ssh",
@@ -934,7 +979,7 @@ const char* D_00297EA0[116] = {
 // constant of a header the two include.
 extern const int D_002BBD40[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
 
-int D_002972B0[36][5][2] = {
+int kHeadModelParts[36][5][2] = {
     { { 52, 47 }, { 52, 48 }, { 52, 49 }, { 52, 50 }, { 52, 51 } },
     { { 32, 47 }, { 33, 48 }, { 34, 49 }, { 35, 50 }, { 36, 51 } },
     { { 52, 47 }, { 52, 48 }, { 52, 49 }, { 52, 50 }, { 52, 51 } },

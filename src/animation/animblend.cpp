@@ -7,105 +7,46 @@
 #include "animation/animblend.h"
 extern "C" int abs(int);
 // A link in a list that ends in a sentinel held by the list's owner (descriptive names).
-struct tUnknown1EAC20 {
-    void func_001EABD8(tUnknown1EAC20* node);
-    void removeNode(tUnknown1EAC20* node);
+struct tSequenceNode {
+    void resetNode(tSequenceNode* node);
+    void removeNode(tSequenceNode* node);
     void removeAll();
-    void clearBlend();
     void func_001EAAE0();
     void func_001EAAE8();
-    void insertBefore(tUnknown1EAC20* node);
+    void insertBefore(tSequenceNode* node);
     void initList();
-    tUnknown1EAC20* getNode(int index);
+    tSequenceNode* getNode(int index);
     int getCount();
-    void setPrev(tUnknown1EAC20* node);
-    void setNext(tUnknown1EAC20* node);
-    tUnknown1EAC20* getPrev();
-    tUnknown1EAC20* getNext();
+    void setPrev(tSequenceNode* node);
+    void setNext(tSequenceNode* node);
+    tSequenceNode* getPrev();
+    tSequenceNode* getNext();
     void unlink();
-    void linkBefore(tUnknown1EAC20* node);
+    void linkBefore(tSequenceNode* node);
     char Unknown00[0x28];
-    int Unknown28;
+    int IsPlaying;
     int Unknown2C;
-    tUnknown1EAC20* Next; // 0x30
-    tUnknown1EAC20* Prev; // 0x34
+    tSequenceNode* Next; // 0x30
+    tSequenceNode* Prev; // 0x34
     char Unknown38[0x19C];
     char Sentinel[0x38]; // 0x1D4
-    char Unknown20C[0xC];
-    int Unknown218;
-    int Unknown21C;
-    int Unknown220;
-    char Unknown224[0x18];
-    int Unknown23C;
-    tUnknown1EAC20* end() { return reinterpret_cast<tUnknown1EAC20*>(Sentinel); }
-};
-// The list's items have their table pointer at 0x1D0, after the data (descriptive names).
-struct tUnknown1EABD8Data {
-    char Unknown00[0x1D0];
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-};
-struct tUnknown1EA768 {
-    void applyBlend();
-    char Unknown000[0x8];
-    short Items[(0x194 - 0x8) / 6][3];
-    short Targets[22][3]; // the second array
-    char Unknown218[4];
-    int Active;
-    unsigned int Mask;
-    int Unknown224;
-    int Count;
-    float Level;
-};
-struct tUnknown1EAE20Element {
-    tUnknown1EAE20Element() {}
-    char Unknown00[0x14];
+    tSequenceNode* end() { return reinterpret_cast<tSequenceNode*>(Sentinel); }
 };
 extern "C" void blendAngles(short* item, short* target, int level);
-extern void* D_002BBD98[] asm("_vt$14tUnknown1EAAF0");
+extern void* D_002BBD98[] asm("_vt$13cSkelSequence");
 // Three angles (a full turn is 0x10000).
-struct tUnknownAngles {
+struct tAngleSet {
     short V[3];
 };
 // Eight values of one angle, handed over as one quadword.
-union tUnknownAngleRow {
+union tAngleRow {
     short V[8];
     tQuadWord Quad; // as passed in a register
 };
 // Blends eight sets of angles at once with the EE's parallel instructions.
 extern "C" void blendAngles8(tQuadWord* x, tQuadWord* y, tQuadWord* z, tQuadWord targetX, tQuadWord targetY,
                               tQuadWord targetZ, int level);
-extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount);
-// The pose being blended (descriptive names).
-struct tUnknown1EA840Pose {
-    char Unknown000[0x8];
-    tUnknownAngles Angles[22];
-    t3Vector Vectors[22];
-    tUnknownAngles Latest[22]; // 0x194
-    int Count;
-    int LatestCount;
-    int LatestMode;
-    float Weight;
-    int LatestSize;
-    float LatestWeight;
-    t3Vector Position;
-    int HasVectors;
-    t3Vector Scale;
-};
-// What one animation gives to it.
-struct tUnknown1EA840Source {
-    char Unknown00[0x8];
-    float Weight;
-    char Unknown0C[0xC];
-    int Mode;
-    signed char Size;
-    char Unknown1D[0xF];
-    int HasVectors;
-    char Unknown30[0x8];
-    tUnknownAngles Angles[22];
-    t3Vector Vectors[22];
-    t3Vector Position; // 0x1C4
-};
+extern "C" void blendAngleList(tAngleSet* angles, tAngleSet* targets, int count, float amount);
 #endif
 
 // The size of a number, with the EE's own instruction for it.
@@ -124,7 +65,7 @@ INCLUDE_ASM("animation/animblend", blendAngles);
 extern "C" void blendAngles(short* item, short* target, int level)
 {
     unsigned short amount = level;
-    tUnknownAngles from;
+    tAngleSet from;
     short turnX;
     short nearX;
     short farX;
@@ -479,7 +420,7 @@ extern "C" void blendAngles8(tQuadWord* x, tQuadWord* y, tQuadWord* z, tQuadWord
 INCLUDE_ASM("animation/animblend", blendAngleList);
 #ifdef SKIP_ASM
 // Blends a list of angle sets towards another, eight at a time while enough are left.
-extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, int count, float amount)
+extern "C" void blendAngleList(tAngleSet* angles, tAngleSet* targets, int count, float amount)
 {
     int value = static_cast<int>(amount * 32768.0f);
     int most = 0x7FFF;
@@ -497,12 +438,12 @@ extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, 
             if (size > 8) {
                 size = 8;
             }
-            tUnknownAngleRow x;
-            tUnknownAngleRow y;
-            tUnknownAngleRow z;
-            tUnknownAngleRow targetX;
-            tUnknownAngleRow targetY;
-            tUnknownAngleRow targetZ;
+            tAngleRow x;
+            tAngleRow y;
+            tAngleRow z;
+            tAngleRow targetX;
+            tAngleRow targetY;
+            tAngleRow targetZ;
             for (int j = 0; j < size; j++) {
                 x.V[j] = angles[j].V[0];
                 y.V[j] = angles[j].V[1];
@@ -524,30 +465,32 @@ extern "C" void blendAngleList(tUnknownAngles* angles, tUnknownAngles* targets, 
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", clearBlend__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", clearBlend__12tBlendedPose);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::clearBlend()
+// Forgets the sequences that were blended into the pose.
+void tBlendedPose::clearBlend()
 {
-    Unknown23C = 0;
-    Unknown218 = 0;
-    Unknown21C = 0;
-    Unknown220 = 0;
+    HasExtras = 0;
+    NumBlended = 0;
+    NumGrafted = 0;
+    GraftingMask = 0;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", applyBlend__14tUnknown1EA768);
+INCLUDE_ASM("animation/animblend", applyBlend__12tBlendedPose);
 #ifdef SKIP_ASM
-void tUnknown1EA768::applyBlend()
+// Blends the joints that the last grafted sequence moves towards that sequence's.
+void tBlendedPose::applyBlend()
 {
-    int value = static_cast<int>(Level * 32768.0f);
+    int value = static_cast<int>(GraftedWeight * 32768.0f);
     int most = 0x7FFF;
     int level = value < 0 ? 0 : (value > most ? most : value);
     unsigned short volume = level;
-    if (Active) {
-        unsigned int mask = Mask;
-        for (int i = 0; i < Count; i++) {
+    if (NumGrafted) {
+        unsigned int mask = GraftingMask;
+        for (int i = 0; i < NumGraftedJoints; i++) {
             if (mask & 1) {
-                blendAngles(Items[i], Targets[i], volume);
+                blendAngles(&Joints[i].X, &GraftedJoints[i].X, volume);
             }
             mask >>= 1;
         }
@@ -557,25 +500,25 @@ void tUnknown1EA768::applyBlend()
 
 INCLUDE_ASM("animation/animblend", addAnimToPose);
 #ifdef SKIP_ASM
-// Adds one animation to the pose with its weight; a source with a mode other than -1 is only kept for later.
-extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* source)
+// A sequence whose mask has every joint is blended with those before it by their weights.
+extern "C" void addAnimToPose(tBlendedPose* pose, cSkelSequence* sequence)
 {
-    int mode = source->Mode;
-    int size = source->Size;
-    float weight = source->Weight;
-    if (~mode == 0) {
-        if (pose->Count == 0) {
+    int mask = sequence->GraftingMask;
+    int count = sequence->JointCount;
+    float weight = sequence->Weight;
+    if (~mask == 0) {
+        if (pose->NumBlended == 0) {
             pose->Weight = weight;
-            pose->Position = source->Position;
-            if (source->HasVectors) {
-                for (int i = 0; i < size; i++) {
-                    pose->Vectors[i].Vector.X = source->Vectors[i].Vector.X * pose->Scale.Vector.X;
-                    pose->Vectors[i].Vector.Y = source->Vectors[i].Vector.Y * pose->Scale.Vector.Y;
-                    pose->Vectors[i].Vector.Z = source->Vectors[i].Vector.Z * pose->Scale.Vector.Z;
+            pose->Position = sequence->Position;
+            if (sequence->HasExtras) {
+                for (int i = 0; i < count; i++) {
+                    pose->Extras[i].Vector.X = sequence->Extras[i].Vector.X * pose->Scale.Vector.X;
+                    pose->Extras[i].Vector.Y = sequence->Extras[i].Vector.Y * pose->Scale.Vector.Y;
+                    pose->Extras[i].Vector.Z = sequence->Extras[i].Vector.Z * pose->Scale.Vector.Z;
                 }
-                pose->HasVectors = 1;
+                pose->HasExtras = 1;
             }
-            MEM_copy(pose->Angles, source->Angles, size * sizeof(tUnknownAngles));
+            MEM_copy(pose->Joints, sequence->Joints, count * sizeof(tJointAngles));
         } else {
             float old = pose->Weight;
             float total = weight + old;
@@ -583,43 +526,47 @@ extern "C" void addAnimToPose(tUnknown1EA840Pose* pose, tUnknown1EA840Source* so
             pose->Weight = total;
             float share = weight * inverse;
             float oldShare = old * inverse;
-            if (source->HasVectors) {
-                pose->HasVectors = 1;
-                for (int i = 0; i < size; i++) {
-                    pose->Vectors[i] = source->Vectors[i] * share + pose->Vectors[i] * oldShare;
+            if (sequence->HasExtras) {
+                pose->HasExtras = 1;
+                for (int i = 0; i < count; i++) {
+                    pose->Extras[i] = sequence->Extras[i] * share + pose->Extras[i] * oldShare;
                 }
             }
-            blendAngleList(pose->Angles, source->Angles, size, share);
-            pose->Position = source->Position * share + pose->Position * oldShare;
+            blendAngleList(reinterpret_cast<tAngleSet*>(pose->Joints), reinterpret_cast<tAngleSet*>(sequence->Joints),
+                           count, share);
+            pose->Position = sequence->Position * share + pose->Position * oldShare;
         }
-        pose->Count++;
+        pose->NumBlended++;
     } else {
-        pose->LatestMode = mode;
-        pose->LatestWeight = weight;
-        pose->LatestSize = size;
-        MEM_copy(pose->Latest, source->Angles, size * sizeof(tUnknownAngles));
-        pose->LatestCount++;
+        pose->GraftingMask = mask;
+        pose->GraftedWeight = weight;
+        pose->NumGraftedJoints = count;
+        MEM_copy(pose->GraftedJoints, sequence->Joints, count * sizeof(tJointAngles));
+        pose->NumGrafted++;
     }
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EAAE0__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EAAE0__13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAAE0()
+// Empty; nothing calls it.
+void tSequenceNode::func_001EAAE0()
 {
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EAAE8__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", func_001EAAE8__13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EAAE8()
+// Empty; nothing calls it.
+void tSequenceNode::func_001EAAE8()
 {
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", advanceBlend__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", advanceBlend__13cSkelSequence);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::advanceBlend()
+// Fades the sequence in or out by a step; one that has faded out has expired.
+void cSkelSequence::advanceBlend()
 {
     ASSERT(FadeSpeed >= -1.0f);
     Weight += FadeSpeed;
@@ -634,9 +581,10 @@ void tUnknown1EAAF0::advanceBlend()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", writeToReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("animation/animblend", writeToReplayFrame__13cSkelSequenceP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
+// Writes the sequence's first members to a replay, with a marker and their size.
+void cSkelSequence::writeToReplayFrame(cBxReplayFrame* data)
 {
     StateMarker = 0xDEADBF19;
     StateSize = 0x30;
@@ -644,18 +592,20 @@ void tUnknown1EAAF0::writeToReplayFrame(cBxReplayFrame* data)
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", readFromReplayFrame__14tUnknown1EAAF0P14cBxReplayFrame);
+INCLUDE_ASM("animation/animblend", readFromReplayFrame__13cSkelSequenceP14cBxReplayFrame);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::readFromReplayFrame(cBxReplayFrame* data)
+// Reads them back.
+void cSkelSequence::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(this), 0x30);
     ASSERT(StateSize == 0x30);
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", insertBefore__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", insertBefore__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::insertBefore(tUnknown1EAC20* node)
+// Puts a node in front of this one.
+void tSequenceNode::insertBefore(tSequenceNode* node)
 {
     node->Next = this;
     node->Prev = Prev;
@@ -664,21 +614,23 @@ void tUnknown1EAC20::insertBefore(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", func_001EABD8__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", resetNode__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::func_001EABD8(tUnknown1EAC20* node)
+// Takes a node out of the list and resets it.
+void tSequenceNode::resetNode(tSequenceNode* node)
 {
     node->Next->Prev = node->Prev;
     node->Prev->Next = node->Next;
     node->Prev = 0;
     node->Next = 0;
-    reinterpret_cast<tUnknown1EABD8Data*>(node)->unknownSlot2();
+    reinterpret_cast<cSkelSequence*>(node)->reset();
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", initList__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", initList__13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::initList()
+// Empties the list: its two end nodes point at each other.
+void tSequenceNode::initList()
 {
     Next = 0;
     Prev = end();
@@ -687,13 +639,14 @@ void tUnknown1EAC20::initList()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", getNode__14tUnknown1EAC20i);
+INCLUDE_ASM("animation/animblend", getNode__13tSequenceNodei);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::getNode(int index)
+// The node at a place, counted from the list's end; 0 when there are not so many.
+tSequenceNode* tSequenceNode::getNode(int index)
 {
     int i = 0;
-    for (tUnknown1EAC20* node = Prev; node != end(); node = node->Prev) {
-        ASSERT(node->Unknown28 != 0);
+    for (tSequenceNode* node = Prev; node != end(); node = node->Prev) {
+        ASSERT(node->IsPlaying != 0);
         if (i == index) {
             return node;
         }
@@ -703,81 +656,89 @@ tUnknown1EAC20* tUnknown1EAC20::getNode(int index)
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", getCount__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getCount__13tSequenceNode);
 #ifdef SKIP_ASM
-int tUnknown1EAC20::getCount()
+// How many nodes the list has.
+int tSequenceNode::getCount()
 {
     int count = 0;
-    for (tUnknown1EAC20* node = Prev; node != end(); node = node->Prev) {
-        ASSERT(node->Unknown28 != 0);
+    for (tSequenceNode* node = Prev; node != end(); node = node->Prev) {
+        ASSERT(node->IsPlaying != 0);
         count++;
     }
     return count;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", removeNode__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", removeNode__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::removeNode(tUnknown1EAC20* node)
+// Takes a node out of the list and gives it back to its pool.
+void tSequenceNode::removeNode(tSequenceNode* node)
 {
     node->Next->Prev = node->Prev;
     node->Prev->Next = node->Next;
     node->Prev = 0;
     node->Next = 0;
-    reinterpret_cast<tUnknown1EABD8Data*>(node)->unknownSlot1();
+    reinterpret_cast<cSkelSequence*>(node)->release();
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", removeAll__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", removeAll__13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::removeAll()
+// Gives all nodes back to their pool.
+void tSequenceNode::removeAll()
 {
-    tUnknown1EAC20* node = Prev;
+    tSequenceNode* node = Prev;
     while (node != end()) {
-        ASSERT(node->Unknown28 != 0);
-        tUnknown1EAC20* prev = node->Prev;
-        reinterpret_cast<tUnknown1EABD8Data*>(node)->unknownSlot1();
+        ASSERT(node->IsPlaying != 0);
+        tSequenceNode* prev = node->Prev;
+        reinterpret_cast<cSkelSequence*>(node)->release();
         node = prev;
     }
     initList();
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", setPrev__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", setPrev__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::setPrev(tUnknown1EAC20* node)
+// Accessor; nothing calls it.
+void tSequenceNode::setPrev(tSequenceNode* node)
 {
     Prev = node;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", setNext__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", setNext__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::setNext(tUnknown1EAC20* node)
+// Accessor; nothing calls it.
+void tSequenceNode::setNext(tSequenceNode* node)
 {
     Next = node;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", getPrev__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getPrev__13tSequenceNode);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::getPrev()
+// Accessor; nothing calls it.
+tSequenceNode* tSequenceNode::getPrev()
 {
     return Prev;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", getNext__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", getNext__13tSequenceNode);
 #ifdef SKIP_ASM
-tUnknown1EAC20* tUnknown1EAC20::getNext()
+// Accessor; nothing calls it.
+tSequenceNode* tSequenceNode::getNext()
 {
     return Next;
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", unlink__14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", unlink__13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::unlink()
+// Takes this node out of the list.
+void tSequenceNode::unlink()
 {
     Next->Prev = Prev;
     Prev->Next = Next;
@@ -786,9 +747,10 @@ void tUnknown1EAC20::unlink()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", linkBefore__14tUnknown1EAC20P14tUnknown1EAC20);
+INCLUDE_ASM("animation/animblend", linkBefore__13tSequenceNodeP13tSequenceNode);
 #ifdef SKIP_ASM
-void tUnknown1EAC20::linkBefore(tUnknown1EAC20* node)
+// The same as insertBefore.
+void tSequenceNode::linkBefore(tSequenceNode* node)
 {
     node->Next = this;
     node->Prev = Prev;
@@ -797,15 +759,16 @@ void tUnknown1EAC20::linkBefore(tUnknown1EAC20* node)
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", reset__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", reset__13cSkelSequence);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::reset()
+// Sets the sequence to its state before it plays.
+void cSkelSequence::reset()
 {
     IsLooping = 0;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
     HasExpired = 0;
-    Unknown28 = 0;
+    IsPlaying = 0;
     HasExtras = 0;
     FadeSpeed = 0.0f;
     HeadingOffset = 0;
@@ -817,18 +780,20 @@ void tUnknown1EAAF0::reset()
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", release__14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", release__13cSkelSequence);
 #ifdef SKIP_ASM
-void tUnknown1EAAF0::release()
+// Empty here: only the players' sequences come from a pool.
+void cSkelSequence::release()
 {
 }
 #endif
 
-INCLUDE_ASM("animation/animblend", __14tUnknown1EAAF0);
+INCLUDE_ASM("animation/animblend", __13cSkelSequence);
 #ifdef SKIP_ASM
-tUnknown1EAAF0::tUnknown1EAAF0()
+// The out-of-line copy of the constructor.
+cSkelSequence::cSkelSequence()
 {
-    tUnknown1EAAF0::reset();
+    cSkelSequence::reset();
 }
 #endif
 

@@ -748,9 +748,9 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         gGraphicsMan.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
-        tUnknown1E9478 loader;
+        cBdrLoad loader;
         module->Riders[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
-        loader.initRiderTextures(module->Riders[n], 0);
+        loader.createTextures(module->Riders[n], 0);
     }
     module->Objects.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
@@ -1248,7 +1248,7 @@ void cGraphicsMan::ModuleDrawFrame()
 #endif
 
 // The destructor of the riders' loader's base: inline in its class.
-INCLUDE_ASM("fe/fe3dmodule", _$_14tUnknown1E9478);
+INCLUDE_ASM("fe/fe3dmodule", _$_8cBdrLoad);
 
 INCLUDE_ASM("fe/fe3dmodule", moduleFreeBlock__FPv);
 #ifdef SKIP_ASM

@@ -18,7 +18,7 @@ class cBoarder;
 class cBoarderHandler;
 class cFont;
 class cScreenOverlay;
-class tUnknown1E8970;
+class cAsyncBdrLoad;
 
 // A picture animation of the lesson (descriptive name).
 struct tLessonAnim {
@@ -164,7 +164,7 @@ public:
 // The lesson manager: a node that runs the lesson's state handlers. Size 0x2FC.
 class cLessonMan : public cBxObjNode {
 public:
-    cLessonMan(tUnknown1E8970* loader, int bucket);
+    cLessonMan(cAsyncBdrLoad* loader, int bucket);
     virtual ~cLessonMan();
     virtual void update();
     virtual void render(); // draws the rider in his corner of the screen

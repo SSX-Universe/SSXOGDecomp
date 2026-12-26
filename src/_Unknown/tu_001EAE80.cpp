@@ -14,9 +14,10 @@ static char* gBlockPoolNext[6]; // where the next one goes
 #include "_Unknown/tu_001EAE80.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAE80__Fi);
+INCLUDE_ASM("_Unknown/tu_001EAE80", resetMdfPool__Fi);
 #ifdef SKIP_ASM
-void func_001EAE80(int pool)
+// Empties a pool.
+void resetMdfPool(int pool)
 {
     ASSERT(pool < 6);
     gPoolUsed[pool] = 0;
@@ -24,20 +25,22 @@ void func_001EAE80(int pool)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAED8__Fv);
+INCLUDE_ASM("_Unknown/tu_001EAE80", createMdfPools__Fv);
 #ifdef SKIP_ASM
-void func_001EAED8()
+// Takes the memory of the six pools.
+void createMdfPools()
 {
     for (int i = 0; i < 6; i++) {
         gBlockPools[i] = new ("MdfPool", 0) char[kPoolSizes[i]];
-        func_001EAE80(i);
+        resetMdfPool(i);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAF88__Fv);
+INCLUDE_ASM("_Unknown/tu_001EAE80", freeMdfPools__Fv);
 #ifdef SKIP_ASM
-void func_001EAF88()
+// Gives it back.
+void freeMdfPools()
 {
     for (int i = 0; i < 6; i++) {
         delete gBlockPools[i];
@@ -46,9 +49,10 @@ void func_001EAF88()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EAFD8__FUii);
+INCLUDE_ASM("_Unknown/tu_001EAE80", allocFromMdfPool__FUii);
 #ifdef SKIP_ASM
-char* func_001EAFD8(unsigned int pool, int size)
+// Takes a block from a pool.
+char* allocFromMdfPool(unsigned int pool, int size)
 {
     ASSERT(pool < 6);
     int step = size / 0x80 * 0x80 + 0x80;
@@ -60,28 +64,31 @@ char* func_001EAFD8(unsigned int pool, int size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", __14tUnknown1EB0C0);
+INCLUDE_ASM("_Unknown/tu_001EAE80", __16cBoarderTextures);
 #ifdef SKIP_ASM
-tUnknown1EB0C0::tUnknown1EB0C0()
+// A new table is empty.
+cBoarderTextures::cBoarderTextures()
 {
-    func_001EB0C0();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", _$_14tUnknown1EB0C0);
+INCLUDE_ASM("_Unknown/tu_001EAE80", _$_16cBoarderTextures);
 #ifdef SKIP_ASM
-tUnknown1EB0C0::~tUnknown1EB0C0()
+// Empties the table; the textures stay with the graphics manager.
+cBoarderTextures::~cBoarderTextures()
 {
-    func_001EB0C0();
+    reset();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EAE80", func_001EB0C0__14tUnknown1EB0C0);
+INCLUDE_ASM("_Unknown/tu_001EAE80", reset__16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EB0C0::func_001EB0C0()
+// Empties the table.
+void cBoarderTextures::reset()
 {
-    Unknown00 = 0;
-    MEM_fill(Unknown38, -1, sizeof(Unknown38));
+    NumTextures = 0;
+    MEM_fill(TextureIds, -1, sizeof(TextureIds));
 }
 #endif
 

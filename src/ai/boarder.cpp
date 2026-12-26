@@ -264,26 +264,26 @@ INCLUDE_ASM("ai/boarder", __8cBoarder);
 // 98.6%: differing rows checked against the assembly; retail steps the two pointers of the model's loop (the pose's
 // member at 0x24C from 0x3E30, the skeleton from 8) in other registers and spills `this`'s member addresses to
 // other stack slots.
-inline tRiderModelSkeleton::tRiderModelSkeleton()
+inline tPartSequences::tPartSequences()
 {
-    reinterpret_cast<tUnknown1EAC20*>(this)->initList();
+    reinterpret_cast<tSequenceNode*>(this)->initList();
 }
-inline tRiderModelPose::tRiderModelPose()
+inline tBlendedPose::tBlendedPose()
 {
-    Unknown240.set(1.0f, 1.0f, 1.0f);
-    Unknown23C = 0;
-    Unknown24C = 0;
+    Scale.set(1.0f, 1.0f, 1.0f);
+    HasExtras = 0;
+    Sequences = 0;
 }
-inline tUnknown1EE3E8::tUnknown1EE3E8()
+inline cBoarderModel::cBoarderModel()
 {
     InUse = 0;
-    Owners = 0;
-    NumOwners = 0;
+    Models = 0;
+    NumModels = 0;
     for (int i = 0; i < 17; i++) {
-        Unknown3E30[i].setSkeleton(&Unknown0008[i]);
+        Poses[i].setSequences(&Sequences[i]);
     }
-    MEM_fill(Unknown6588, -1, sizeof(Unknown6588));
-    MEM_fill(Unknown65CC, -1, sizeof(Unknown65CC));
+    MEM_fill(MeshParts, -1, sizeof(MeshParts));
+    MEM_fill(PartMeshes, -1, sizeof(PartMeshes));
 }
 
 cBoarder::cBoarder() : RiderAnim(0), HairAnim(0)
@@ -373,15 +373,15 @@ INCLUDE_ASM("ai/boarder", setEntry__8cBoarderiP12tRosterEntry);
 #ifdef SKIP_ASM
 // Descriptive name (an inline of the original: the loop works from the model's address): gives the model's parts the
 // rider's place.
-static inline void setPartsIndex(tUnknown1EE3E8* model, int index)
+static inline void setPartsIndex(cBoarderModel* model, int index)
 {
-    for (int i = 0; i < model->NumOwners; i++) {
-        reinterpret_cast<tRiderModelPart*>(model->Owners)[i].func_2(index);
+    for (int i = 0; i < model->NumModels; i++) {
+        reinterpret_cast<tRiderModelPart*>(model->Models)[i].func_2(index);
     }
 }
 void cBoarder::setEntry(int index, tRosterEntry* entry)
 {
-    Model.Unknown00 = index;
+    Model.Pool = index;
     AIIndex = index;
     Entry = entry;
     BoardKind = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
@@ -643,7 +643,8 @@ void cBoarder::update()
         RideHeight = rateslide(RideHeight, target, 100.0f / 60.0f);
         float angle = 0.0f;
         if (BoardKind != 2 && MotionState != MS_Static) {
-                angle = EA::Math::fATan2(reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Side, reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Forward);
+                angle = EA::Math::fATan2(reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Side,
+                                         reinterpret_cast<const tRiderMatrix&>(BoardMatrix).zAxis() * Forward);
         }
         WalkTurn = rateslide(WalkTurn, angle, 0.05235988f);
         PowderDepth1G = rateslide(PowderDepth1G, surface->PowderDepth1G, 100.0f / 60.0f);
@@ -933,7 +934,8 @@ void cBoarder::checkTrackPathSwitch(int leave)
 
 INCLUDE_ASM("ai/boarder", checkAIPathSwitch__8cBoarderi);
 #ifdef SKIP_ASM
-// Picks the AI path that fits where the rider is and where he is heading. With leave set, he must change paths. A computer
+// Picks the AI path that fits where the rider is and where he is heading. With leave set, he must change paths. A
+// computer
 // rider also looks at the paths' first data word: he wants 0, 50 or 100, by the race and how he is doing.
 void cBoarder::checkAIPathSwitch(int leave)
 {
@@ -1108,7 +1110,8 @@ struct tNearRider {
 };
 
 // 98.4%, see doc/problematic_functions.md
-// Puts the rider at his place on the AI path, height above the ground and in the path's direction. With avoid, beside the
+// Puts the rider at his place on the AI path, height above the ground and in the path's direction. With avoid, beside
+// the
 // riders within 1,000 units: 200 to the side of each one's way.
 void cBoarder::func_00119220(float height, int avoid)
 {
@@ -1317,7 +1320,8 @@ void cBoarder::putAtDistance(float first, float second, int third)
     PathHeading = EA::Math::fATan2(IntersectPos.Vector.Y - PathPos.Vector.Y, IntersectPos.Vector.X - PathPos.Vector.X);
     TrackPathIntersect.NodeID = -1;
     AIPathIntersect.NodeID = -1;
-    DistanceLeft = TrackPath->BaseDistanceLeft - TrackPath->intersectPath(PathPos, &nearest, &distance, &TrackPathIntersect);
+    DistanceLeft = TrackPath->BaseDistanceLeft - TrackPath->intersectPath(PathPos, &nearest, &distance,
+                                                                          &TrackPathIntersect);
     if (LapsLeft > 0) {
         float length = gPaths.getMainPath()->BaseDistanceLeft;
         if ((DistanceLeft - MinDistanceLeft) < 0.0f || (DistanceLeft - MinDistanceLeft) > length * 0.5f) {
@@ -1517,7 +1521,8 @@ void cBoarder::waitAtGate(int flag)
 #if 0 // SSX Tricky's source: does not compile against this game's headers yet
 // SSX Tricky's func_0011A840__8cBoarderi (ai/boarder): no function of this game is paired with it
 #ifdef SKIP_ASM
-// Descriptive name: turns the rider's sequences to an angle. Inlined in retail: written in place, func_0011A840 drops to
+// Descriptive name: turns the rider's sequences to an angle. Inlined in retail: written in place, func_0011A840 drops
+// to
 // 99.8%, because the two stores no longer go through the saved address of the sequences.
 static inline void setDirection(cBoarderAnim* sequences, int fakie, float angle)
 {
@@ -1712,12 +1717,14 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x3EF)
 #endif
 #endif
 
-static inline float ClampUnit(float value, float low, float high) { return value < low ? low : (high < value ? high : value); }
+static inline float ClampUnit(float value, float low,
+                              float high) { return value < low ? low : (high < value ? high : value); }
 INCLUDE_ASM("ai/boarder", flagEventBoostPowerUp__8cBoarderf);
 #ifdef SKIP_ASM
 void cBoarder::flagEventBoostPowerUp(float amount)
 {
-    float gain = amount * (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown1D * 0.35966223f * (1.0f / 255.0f) + 0.9787758f);
+    float gain = amount * (reinterpret_cast<tBoarderEntry*>(Entry)->Unknown1D * 0.35966223f * (1.0f / 255.0f) +
+                           0.9787758f);
     if (gain > 0.0f) {
         setTrickScore(gain);
     }
@@ -2247,7 +2254,8 @@ void cBoarder::setupBoostWarp(bool first, bool second)
                 gpBXAudio->TurboOn(this, second);
             }
             if (second) {
-                limit = BoostPowerBar > 0.66599226f ? 0.7499248f : (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
+                limit = BoostPowerBar > 0.66599226f ? 0.7499248f :
+                    (BoostPowerBar > 0.33362994f ? 0.55031186f : 0.6500709f);
                 AnimLean.RateSlide(limit, 2.1442268f);
                 RailBoardTolScale.set(1.0f);
             }
@@ -2312,7 +2320,8 @@ static inline int clamp(int x, int low, int high)
     return x < low ? low : (high < x ? high : x);
 }
 
-// Descriptive names: the number of the grid cell at a column and row, both kept inside the grid, and the cell at a place.
+// Descriptive names: the number of the grid cell at a column and row, both kept inside the grid, and the cell at a
+// place.
 // cAIWorld::func_001160F8 has the first in line too.
 static inline int getCell(const cCourseRefMan& man, int x, int y)
 {
@@ -2503,7 +2512,8 @@ void cBoarder::doFinishEvent()
 }
 #endif
 
-// Descriptive name: the part of v along n. Written in place the function drops to 99.3% (an address kept in a register);
+// Descriptive name: the part of v along n. Written in place the function drops to 99.3% (an address kept in a
+// register);
 // func_00132648 has the same helper.
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
@@ -2583,14 +2593,16 @@ static inline tquat& identityRotation(tquat& q)
 void cBoarder::getAirTurn(float* first, float* second)
 {
     ASSERT(MotionState == MS_Air);
-    bool usable = AirPredictor.getUnknown40() != 6 && AirPredictor.getUnknown40() != 9 && AirPredictor.getUnknown40() != 10;
+    bool usable = AirPredictor.getUnknown40() != 6 && AirPredictor.getUnknown40() != 9 &&
+AirPredictor.getUnknown40() != 10;
     if (!usable) {
         *second = 0.0f;
         return;
     }
     {
         cAirPredictor* predictor = &AirPredictor;
-        t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
+        t4Vector up = !(predictor->GuessLandNormal +
+                        t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
         identityRotation(rotation);

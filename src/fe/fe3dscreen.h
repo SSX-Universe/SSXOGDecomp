@@ -17,7 +17,7 @@
 #include "object/instanceid.h"
 #include "main/memcard.h"
 #include "render/graphicsman.h" // tDrawMatrix
-#include "animation/riderload.h" // tPartFlags
+#include "animation/riderload.h" // tBoarderLoadFlags
 
 class cFont;
 float getTweenValue(); // fe/fe3dmodule
@@ -350,7 +350,7 @@ enum tBoardChoice { kBoardChoiceNone = -1, kBoardChoice0 };
 class cFE3DBoardObject : public cFE3DObject {
 public:
     /* 0x290 */ int ClipState; // which of three clips
-    /* 0x294 */ tPartFlags PartFlags; // the parts' flags
+    /* 0x294 */ tBoarderLoadFlags PartFlags; // the parts' flags
     /* 0x298 */ char Player; // the player
     /* 0x299 */ char Unknown299[0x3];
     // Descriptive names, to 0x340.
@@ -723,7 +723,8 @@ public:
     void checkIdleTimeout(int frames);
     void setTweenClock(float now);
     int setKeyRepeat(int value);
-    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
+    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c,
+                        int d);
     void closeMessageBox();
     cFE3DObject* findObject(int id);
     void hideNotice();

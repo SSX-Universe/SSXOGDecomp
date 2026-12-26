@@ -2,7 +2,8 @@
 // util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 // Descriptive file name (the real one isn't known).
-// Included by ai/ai.h, after the types that the rider's members need. The rider's type info and inline functions are in ai/boarder
+// Included by ai/ai.h, after the types that the rider's members need. The rider's type info and inline functions are
+// in ai/boarder
 // in the original, so that unit implements this header.
 #ifndef AI_BOARDER_H
 #define AI_BOARDER_H
@@ -26,7 +27,8 @@ public:
     virtual int getInputRecord();
 };
 
-// Descriptive name: a row of a matrix by value. Retail has the copy in line in functions 0x11A098, 0x11D4E8 and 0x136C48.
+// Descriptive name: a row of a matrix by value. Retail has the copy in line in functions 0x11A098, 0x11D4E8 and
+// 0x136C48.
 inline t4Vector getRow(const t4Matrix& matrix, int row)
 {
     t4Vector v = matrix.Rows[row];
@@ -56,7 +58,8 @@ public:
     void doBump(const t4Vector& normal, int flag);
     void checkObjectCollisions();
     void turnFromCollision(const struct tIntersectInfo& info);
-    void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit, const struct tIntersectInfo& info,
+    void doObjectCollision(struct tInstanceRecord* inst, const struct tRiderFrame& hit,
+                           const struct tIntersectInfo& info,
                        float depth);
     void catchRail();
     int checkTerrainCollision();
@@ -88,7 +91,8 @@ public:
     void endRailslide();
     void predictFlight(float time, t4Vector& position, t4Vector& velocity); // moves them on by a time
     void startWipeout(const struct tRiderFrame* frame);
-    // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and 0x118830:
+    // Descriptive name: the point a distance ahead of the rider, the way he moves. In line in functions 0x118610 and
+    // 0x118830:
     // written in place, they drop to 83.9% and 97.6%.
     t4Vector getAhead(float distance) const { return Position + distance * !Velocity; }
 
@@ -266,11 +270,10 @@ public:
     /* 0x6C0 */ int GlideSurface; // unchecked. the surface type the sound last started with
     /* 0x6C4 */ int CarveSurface; // unchecked. the same
     /* 0x6C8 */ float LastLandSpeed; // unchecked. the landing and wipeout sounds take their volume from it
-    /* 0x6CC */ tUnknown1EE3E8 Model; // checked: the model object; descriptive name
-    char UnknownPad6CE8[0x6CF4 - 0x6CC - sizeof(tUnknown1EE3E8)];
+    /* 0x6CC */ cBoarderModel Model; // checked; descriptive name
     /* 0x6CF4 */ cRiderAnim* RiderAnim; // checked. the body's player (writeBoarderAnimStates writes it to the replay)
     /* 0x6CF8 */ cHairAnim* HairAnim;  // checked. the hair's; descriptive name
-    /* 0x6CFC */ tUnknown1EB0C0 Textures; // checked; descriptive name
+    /* 0x6CFC */ cBoarderTextures Textures; // checked; descriptive name
     char UnknownPad6D5C[0x75B0 - 0x6D5C]; // nothing read here so far
     /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
     /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
