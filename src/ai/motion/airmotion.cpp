@@ -62,7 +62,7 @@ void cAirMotion::resolve()
     predictFlight(TimeWarp * (1.0f / 60.0f), Position, Velocity);
     Speed = ~Velocity;
     AirPredictor.updateTimes();
-    int surface = AirPredictor.getUnknown40();
+    int surface = AirPredictor.getGuessLandSurface();
     if (surface != eST_Undefined) {
         ASSERT(static_cast<unsigned int>(surface) < 0x12);
         if (SurfaceType != surface) {

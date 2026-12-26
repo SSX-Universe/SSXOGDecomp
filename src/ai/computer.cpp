@@ -18,12 +18,7 @@ extern cGameData gGameData;
 unsigned int _AIrand(); // a random number
 float fCos(float angle); // cosine
 
-// The part of the game's settings object that the mode is in (gGameData + 0x1278).
-struct tComputerSettings {
-    /* 0x000 */ char Unknown000[0x278];
-    /* 0x278 */ int Mode;
-};
-extern tComputerSettings gRoster;
+extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 
 // Descriptive name: whether a roll of 0 to 99, less 16, comes out below a rider's skill.
 static inline bool rollSkill(int skill)
@@ -68,23 +63,6 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
     return getSkillTime(entry->Stats[kAbility_GrabSpeed]);
 }
 
-// The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
-struct tComputerRace {
-    char Unknown000[0x278];
-    int Mode;
-    char Unknown27C[8];
-    int Round; // the heat in the upper half
-    char Unknown288[4];
-    int Difficulty;
-};
-struct tComputerSettingsView {
-    char Unknown0000[0x1278];
-    tComputerRace Race;
-};
-static inline tComputerRace& computerRace(cGameData& table)
-{
-    return reinterpret_cast<tComputerSettingsView&>(table).Race;
-}
 
 // The byte of a rider's roster entry that is read here.
 #endif
@@ -300,7 +278,7 @@ void cComputer::getNaturalAirCmd(tControlCmd* cmd)
     mIsNaturalAir = 1;
     mIsSpinTrick = 0;
     mIsGonnaMessUp = 0;
-    if (AirPredictor.getUnknown08() < 0.5f) {
+    if (AirPredictor.getAirTimeLeft() < 0.5f) {
         cmd->NaturalAirCmd.CruiseTurn = static_cast<int>(-calcTurn(IntersectPos) * 31.0f);
         mGrabID = kIS_NoGrab;
     }
@@ -349,7 +327,7 @@ INCLUDE_ASM("ai/computer", getAirControlCmd__9cComputerP11tControlCmd);
 // The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
 void cComputer::getAirControlCmd(tControlCmd* cmd)
 {
-    float time = AirPredictor.getUnknown08();
+    float time = AirPredictor.getAirTimeLeft();
     int none = kIS_NoGrab;
     if (mGrabID != none) {
         float needed;
@@ -368,7 +346,7 @@ void cComputer::getAirControlCmd(tControlCmd* cmd)
     }
     if (mIsNaturalAir) {
         float needed = getSkillTime(Entry->Stats[kAbility_GrabSpeed]);
-        if (needed < AirPredictor.getUnknown4C() && needed < time) {
+        if (needed < AirPredictor.getCurAirTime() && needed < time) {
             mGrabID = chooseRandomGrab();
             mIsNaturalAir = 0;
         }
@@ -389,7 +367,7 @@ INCLUDE_ASM("ai/computer", getSpinCmd__9cComputerP11tControlCmd);
 // Holds the spin and the flip until there is just time to finish the turn before landing.
 void cComputer::getSpinCmd(tControlCmd* cmd)
 {
-    float time = AirPredictor.getUnknown08();
+    float time = AirPredictor.getAirTimeLeft();
     if (mIsSpinTrick) {
         if (mFlipAxis != 0.0f) {
             int angle = static_cast<int>(FlipAngle * 57.2957764f);
@@ -643,7 +621,7 @@ bool cComputer::checkForReset()
     } else if (MotionState == MS_Air || MotionState == MS_WipeoutRecover || PathDistXY < 1000.0f) {
         wrong = false;
         mWanderTime = 0;
-        if (MotionState == MS_Air && AirPredictor.getUnknown4C() > 30.0f) {
+        if (MotionState == MS_Air && AirPredictor.getCurAirTime() > 30.0f) {
             return true;
         }
     } else {
@@ -790,10 +768,10 @@ INCLUDE_ASM("ai/computer", initSkill__9cComputer);
 // The rider's two skill factors for the mode, the round and the difficulty.
 void cComputer::initSkill()
 {
-    tComputerRace& race = computerRace(gGameData);
+    tRaceRoster& race = *gGameData.getRoster();
     if (race.Mode == kGameModeCircuitRace) {
-        int round = race.Round & 0xFFFF;
-        unsigned int heat = static_cast<unsigned int>(race.Round) >> 16;
+        int round = race.HeatAndCourse & 0xFFFF;
+        unsigned int heat = static_cast<unsigned int>(race.HeatAndCourse) >> 16;
         if (round < 4) {
             LeadAccuracy = 0.40481392f;
             BaseAccuracy = 0.75485283f;

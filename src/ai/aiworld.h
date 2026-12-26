@@ -42,8 +42,8 @@ public:
 
 void initWorld(cAIWorld* world); // the same as clear
 // Called with a cAIWorld, which it doesn't use.
-void func_00104210(cAIWorld* world);
-// Clears the entries, then calls func_00104210; restartWorld forwards to it.
+void resetCourseObjects(cAIWorld* world);
+// Clears the entries, then calls resetCourseObjects; restartWorld forwards to it.
 void resetWorld(cAIWorld* world);
 void shutdownWorld(cAIWorld* world);
 void restartWorld(cAIWorld* world);

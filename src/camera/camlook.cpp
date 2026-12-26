@@ -96,7 +96,7 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
 
         if (targets[Values->Target].Boarder) {
             int motion = targets[Values->Target].Boarder->MotionState;
-            if (motion == 1 && targets[Values->Target].Boarder->AirPredictor.getUnknown08() < 1.0f / 30.0f) {
+            if (motion == 1 && targets[Values->Target].Boarder->AirPredictor.getAirTimeLeft() < 1.0f / 30.0f) {
                 t3Vector velocity(toThree(getLandVelocity(targets[Values->Target].Boarder->AirPredictor)));
                 t3Vector normal(toThree(!getLandNormal(targets[Values->Target].Boarder->AirPredictor)));
                 if (dot(-velocity, normal) > 1000.0f) {

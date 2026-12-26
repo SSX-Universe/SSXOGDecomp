@@ -863,7 +863,7 @@ void cReplay::update()
         gBucketMan.purgeBucket(0xD);
         gBucketMan.purgeBucket(4);
         gApplication.getGame()->AIWorld->clear();
-        func_00104210(gApplication.getGame()->AIWorld);
+        resetCourseObjects(gApplication.getGame()->AIWorld);
         initCameras();
         State = 12;
         break;

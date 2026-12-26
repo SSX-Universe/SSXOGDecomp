@@ -493,6 +493,9 @@ public:
     void setAutoPop(int value) { IsAutoPop = value; }
     int isAborted() const { return IsAborted; }
     void setAborted(int value) { IsAborted = value; }
+    // The same with 0, as cBoarder::putAt has it: retail reads the rider's Handler again after the store, which our
+    // compiler only does for a store of Handler's own type.
+    void clearAborted() { reinterpret_cast<class cBoarderHandler*&>(IsAborted) = 0; }
 
     void gainFocus(int previous);
     void loseFocus(int next);

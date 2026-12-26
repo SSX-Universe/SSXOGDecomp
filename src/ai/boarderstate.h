@@ -264,7 +264,7 @@ public:
     /* 0x350 */ int ControlState; // checked. the control
     // Descriptive name. An inline, as retail compares MotionState with two numbers one after the other, which GCC
     // makes a range test for the member itself.
-    int getUnknown424() const { return MotionState; }
+    int getMotion() const { return MotionState; }
     /* 0x354 */ tIntHint GroundHint; // checked. the terrain patch under him, for the next test; descriptive name
     /* 0x36C */ int PrevGridCell; // checked (-1 at the reset); descriptive name
     /* 0x370 */ float Opacity; // checked (1 at the reset); descriptive name

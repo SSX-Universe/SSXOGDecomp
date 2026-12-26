@@ -36,7 +36,7 @@ inline t4Vector getRow(const t4Matrix& matrix, int row)
 }
 
 // A matrix of the rider at 0x5760, unnamed: his constructor runs one for each of its rows. Size 0x40.
-struct tAIUnknown5760 {
+struct tBoardCorners {
     /* 0x00 */ t4Vector Rows[4];
 };
 
@@ -207,7 +207,7 @@ public:
     /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
     /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
     /* 0x7630 */ t4Matrix DefaultBones[50]; // checked; descriptive name
-    /* 0x82B0 */ tAIUnknown5760 BoardCorners; // unchecked; descriptive name
+    /* 0x82B0 */ tBoardCorners BoardCorners; // unchecked; descriptive name
     /* 0x82F0 */ cEventPath* TrackPath; // checked
     /* 0x82F4 */ cAIPath* AIPath; // checked
     /* 0x82F8 */ char Unknown57A8[8];

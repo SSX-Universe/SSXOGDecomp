@@ -111,7 +111,7 @@ static inline t4Vector getZAxis(const t4Matrix& matrix)
 }
 
 // Descriptive name: func_00122E48 in line.
-static inline int getUnknown41C(const cBoarder* boarder) { return boarder->Driver; }
+static inline int getDriverOf(const cBoarder* boarder) { return boarder->Driver; }
 
 // The object at 0x3E4 of cBoarderRender (unnamed; its allocation is called "PlayerIndicator").
 class cPlayerIndicator {
@@ -2164,7 +2164,7 @@ void cBoarderRender::update()
             }
         }
     }
-    if (getUnknown41C(this) == kDriver_Player) {
+    if (getDriverOf(this) == kDriver_Player) {
         Indicator->update(this);
     }
 }
@@ -2311,7 +2311,7 @@ void cBoarderHandler::renderEffects()
     }
     Spray->render();
     if (gApplication.getGame()->NumViews >= 2 && gApplication.getGame()->AI->NumberOfPlayersAllocated >= 2 &&
-        getUnknown41C(this) == 1) {
+        getDriverOf(this) == 1) {
         cGame* game = gApplication.getGame(); // never read; retail loads it here
         if (game->parseButtons()->Camera->getRider() != static_cast<cBoarder*>(this)) {
             Indicator->render();
@@ -2401,7 +2401,7 @@ reinterpret_cast<const t4Vector&>(LightColours[2]));
             gGraphicsMan.SetBlendMode(0);
             gGraphicsMan.ShadowClearLockTexture(Shadow->mLockTexture, tARGB(0.0f, 0.0f, 0.0f, 0.0f));
             float height = 0.0f;
-            if (getUnknown424() == MS_Ground) {
+            if (getMotion() == MS_Ground) {
                 height = SnowOffset >= 0.0f ? 0.0f : SnowOffset < -5.0f ? -5.0f : SnowOffset;
             }
             float shade = 0.3f - height / -5.0f * 0.3f;

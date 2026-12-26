@@ -15,24 +15,7 @@
 #include "ui/overlaycolours.h"
 
 unsigned int _AIrand(); // a random number
-// The byte of a rider's roster entry that is read here.
-// What the handler keeps for a spin (at 0x750).
-struct tRiderSpin {
-    char Unknown00[0x2C];
-    float Unknown2C;
-    float Unknown30;
-};
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
-// The byte of a rider's roster entry that sets how fast a grab is played.
-// An entry of the trick list the scoring state holds (0x8370 + 0x100).
-struct tRiderTrick {
-    int Kind;
-    char Unknown04[0xC];
-};
-struct tRiderScoringView {
-    char Unknown000[0x100];
-    tRiderTrick Tricks[10];
-};
 #endif
 
 INCLUDE_ASM("ai/boardercontrol", setupLean__8cBoarderf);
@@ -406,7 +389,7 @@ void cBoarder::playCheer()
         if (RiderAnim->CurrentAnimID == kAID_RL_BASECYCLEFAST) {
             int found = 0;
             for (int i = 0; i < 10; i++) {
-                if ((reinterpret_cast<tRiderScoringView*>(getScoring())->Tricks + i)->Kind == 2) {
+                if ((getScoring()->Messages + i)->Type == 2) {
                     found = 1;
                     break;
                 }

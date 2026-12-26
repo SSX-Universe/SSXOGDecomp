@@ -82,26 +82,6 @@ static inline void setIdentity(t4Matrix& m)
     m.Rows[2].Vector.W = 0.0f;
     m.Rows[3].Vector.W = 1.0f;
 }
-// The parts of the handler the placing clears.
-struct tRiderRing {
-    void clear()
-    {
-        Unknown1C4 = 0;
-        Unknown1C0 = 0;
-    }
-    char Unknown000[0x1C0];
-    int Unknown1C0;
-    int Unknown1C4;
-    char Unknown1C8[0x18];
-};
-struct tRiderHandlerClear {
-    char Unknown000[0x20];
-    tRiderRing Unknown020;
-    tRiderRing Unknown200;
-    char Unknown3E0[0x71C - 0x3E0];
-    // A pointer of Handler's own type: only then is Handler read again after the store, as retail does.
-    cBoarderHandler* Unknown71C;
-};
 
 struct tRiderMatrix {
     t4Vector zAxis() const
@@ -1596,10 +1576,10 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
     } else {
         flagEventBoostPowerUp(getScoring()->evReset());
     }
-    reinterpret_cast<tRiderHandlerClear*>(Handler)->Unknown71C = 0;
-    tRiderHandlerClear* handler = reinterpret_cast<tRiderHandlerClear*>(Handler);
-    handler->Unknown020.clear();
-    handler->Unknown200.clear();
+    Handler->clearAborted();
+    cBoarderHandler* handler = Handler;
+    handler->HandStreamer.clear();
+    handler->BoardStreamer.clear();
     endHighlight();
 }
 #endif
@@ -1867,8 +1847,8 @@ static inline tquat& identityRotation(tquat& q)
 void cBoarder::getAirTurn(float* first, float* second)
 {
     ASSERT(MotionState == MS_Air);
-    bool usable = AirPredictor.getUnknown40() != 6 && AirPredictor.getUnknown40() != eST_Rock_Surface &&
-        AirPredictor.getUnknown40() != eST_Rock_WipeOut;
+    bool usable = AirPredictor.getGuessLandSurface() != 6 && AirPredictor.getGuessLandSurface() != eST_Rock_Surface &&
+        AirPredictor.getGuessLandSurface() != eST_Rock_WipeOut;
     if (!usable) {
         *second = 0.0f;
         return;

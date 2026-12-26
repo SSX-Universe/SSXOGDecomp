@@ -1727,7 +1727,7 @@ INCLUDE_ASM("sound/bxaudio", Lift__8cBXAudioP8cBoarder);
 // The rider takes off: the speech's remark for a long jump, then the surface's sound.
 void cBXAudio::Lift(cBoarder* rider)
 {
-    if (rider->AirPredictor.getUnknown44() > 2.0f) {
+    if (rider->AirPredictor.getTotalAirTime() > 2.0f) {
         SayLift(rider);
     }
     if (rider->Driver != kDriver_Player) {
@@ -2449,7 +2449,7 @@ void cBXAudio::HandleGlide(cBankMonitorInstance* Inst, float Time)
         rider->SoundMotionState = state;
         switch (state) {
         case 1:
-            if (rider->AirPredictor.getUnknown44() > 0.5f && GetFocusRider() == rider) {
+            if (rider->AirPredictor.getTotalAirTime() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
             Lift(rider);
@@ -2493,7 +2493,7 @@ void cBXAudio::HandleAIGlide(cBankMonitorInstance* Inst, float Time)
         rider->SoundMotionState = state;
         switch (state) {
         case 1:
-            if (rider->AirPredictor.getUnknown44() > 0.5f && GetFocusRider() == rider) {
+            if (rider->AirPredictor.getTotalAirTime() > 0.5f && GetFocusRider() == rider) {
                 MUSIC_StartBeatMonitor();
             }
             Lift(rider);
@@ -2551,7 +2551,7 @@ INCLUDE_ASM("sound/bxaudio", UpdateJumpFade__8cBXAudio);
 void cBXAudio::UpdateJumpFade()
 {
     cBoarder* rider = GetFocusRider();
-    float airTime = rider->MotionState == MS_Air ? rider->AirPredictor.getUnknown44() : 0.0f;
+    float airTime = rider->MotionState == MS_Air ? rider->AirPredictor.getTotalAirTime() : 0.0f;
     BeatVolume = 16.0f / 127.0f;
     gWindFadesMusic = 0;
     cReplay* replay = getReplay();

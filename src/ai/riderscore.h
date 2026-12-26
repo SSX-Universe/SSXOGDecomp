@@ -45,15 +45,15 @@ public:
     // object kept in a register: a direct store to the rider's member doesn't give that.
     void setRider(cBoarder* rider) { Rider = rider; }
     // Descriptive name: a copy, as cBxCamera::func_00174010 has in line.
-    t3Vector getUnknown10() const { return asVector3(GuessLandPosition); }
+    t3Vector getGuessLandPosition() const { return asVector3(GuessLandPosition); }
     // In line in resolve__14cWipeOutMotion, which reaches the two through a pointer to this object, and the members
     // after them directly.
-    float getUnknown08() const { return AirTimeLeft; }
-    float getUnknown4C() const { return CurAirTime; }
-    float getUnknown50() const { return ApexTimeLeft; }
+    float getAirTimeLeft() const { return AirTimeLeft; }
+    float getCurAirTime() const { return CurAirTime; }
+    float getApexTimeLeft() const { return ApexTimeLeft; }
     t4Vector getLandNormal() const { return GuessLandNormal; } // descriptive name; by value in line in cComputer's
-    int getUnknown40() const { return GuessLandSurface; }
-    float getUnknown44() const { return TotalAirTime; } // in line in cBXAudio::Lift, through a pointer too
+    int getGuessLandSurface() const { return GuessLandSurface; }
+    float getTotalAirTime() const { return TotalAirTime; } // in line in cBXAudio::Lift, through a pointer too
     void reset();
     void startLaunchIntoAir();
     void updateTimes();

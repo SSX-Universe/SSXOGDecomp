@@ -141,7 +141,7 @@ void cRailSlideMotion::resolve()
         Speed = ~Velocity;
     }
     if (!onRail) {
-        bool fakie = IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28;
+        bool fakie = IsRidingFakie != Entry->Goofy;
         flagEventBoostPowerUp(getScoring()->evTakeoff(fakie, RailslideMode, 0, 0));
         endRailslide();
         AirCycle.set(1.0f - Crouch.X);

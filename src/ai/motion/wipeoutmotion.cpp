@@ -98,9 +98,9 @@ struct tWipeOutHit {
 // The part of the rider's model object that the body's centre is worked out from (descriptive name).
 struct tRiderRootView {
     char Unknown0000[0x472C];
-    t3Vector Unknown472C;
+    t3Vector BodyPos;
     char Unknown4738[4];
-    float Unknown473C;
+    float BodyScale;
 };
 #endif
 
@@ -226,7 +226,7 @@ void cWipeOutMotion::resolve()
                 } else {
                     AirPredictor.updateTimes();
                 }
-                if (AirPredictor.getUnknown08() > 0.1f && isSafeSurface(AirPredictor.getUnknown40())) {
+                if (AirPredictor.getAirTimeLeft() > 0.1f && isSafeSurface(AirPredictor.getGuessLandSurface())) {
                     cAirPredictor& predictor = AirPredictor;
                     const t4Vector& landing = predictor.GuessLandVelocity;
                     const t4Vector& normal = predictor.GuessLandNormal;
@@ -555,7 +555,7 @@ void cWipeOutMotion::playGetUpAnim()
 {
     const float limit = 0.70710677f;
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(root->Unknown473C * root->Unknown472C, 0.0f);
+    t4Vector pivot(root->BodyScale * root->BodyPos, 0.0f);
     t4Vector before = Rotation.xform(pivot);
     t4Vector ahead = !(IntersectPos - Position);
     float side = Up * ahead;
@@ -724,7 +724,7 @@ bool cWipeOutMotion::findGround()
     tIntersectInfo info;
     t4Vector reach = 400.0f * GroundNormal;
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector offset = Rotation.xform(t4Vector(root->Unknown473C * root->Unknown472C, 0.0f));
+    t4Vector offset = Rotation.xform(t4Vector(root->BodyScale * root->BodyPos, 0.0f));
     t4Vector centre = Position + offset - offset * GroundNormal * GroundNormal;
     cWorldLine line(centre - reach, centre + reach, 0.5f, kIntPrecision_Med);
     if (terrainIntersect(&gCourseData, &line, &info, 0) < 0.0f) {

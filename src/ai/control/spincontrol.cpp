@@ -64,9 +64,9 @@ tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, 
 // The part of the rider's model object that his middle is worked out from (descriptive name).
 struct tRiderRootView {
     char Unknown0000[0x472C];
-    t3Vector Unknown472C;
+    t3Vector BodyPos;
     char Unknown4738[4];
-    float Unknown473C;
+    float BodyScale;
 };
 
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
@@ -98,7 +98,7 @@ void cNaturalAirControl::update(const tControlCmd& cmd)
         if (cmd.NaturalAirCmd.getCruiseTurn() != 0.0f || Crouch.X < 0.5f || flag) {
             if (animation != kAID_A_FALLRECOVER) {
                 AirCycle.set(1.0f - Crouch.X);
-                if (AirPredictor.getUnknown44() > 0.35f) {
+                if (AirPredictor.getTotalAirTime() > 0.35f) {
                     RiderAnim->playRailDismount();
                 }
                 setControlState(CS_Air);
@@ -206,11 +206,11 @@ INCLUDE_ASM("ai/control/spincontrol", update__12cSpinControlRC11tControlCmd);
 void cSpinControl::update(const tControlCmd& cmd)
 {
     float time = TimeWarp * (1.0f / 60.0f);
-    if (0.0f < AirPredictor.getUnknown08() && cSpinControlState::LandTurnAngle != 0.0f) {
+    if (0.0f < AirPredictor.getAirTimeLeft() && cSpinControlState::LandTurnAngle != 0.0f) {
         float sine;
         float cosine;
         fSinCos(cSpinControlState::LandTurnAngle *
-                          (time / (AirPredictor.getUnknown08() + AirPredictor.getUnknown4C())) * 0.5f,
+                          (time / (AirPredictor.getAirTimeLeft() + AirPredictor.getCurAirTime())) * 0.5f,
                       &sine, &cosine);
         tquat turn(cosine, sine * LandTurnAxis.Vector.X, sine * LandTurnAxis.Vector.Y, sine * LandTurnAxis.Vector.Z);
         Rotation *= turn;
@@ -378,7 +378,7 @@ void cSpinControl::loseFocus(int next)
     Rotation *= rotation;
     updateOrientationImplicit();
     const tRiderRootView* root = reinterpret_cast<const tRiderRootView*>(static_cast<cBoarder*>(this));
-    t4Vector pivot(0.0f, 0.0f, (root->Unknown473C * root->Unknown472C).Vector.Z, 0.0f);
+    t4Vector pivot(0.0f, 0.0f, (root->BodyScale * root->BodyPos).Vector.Z, 0.0f);
     Position += Rotation.xform(unrotate(rotation, pivot) - pivot);
     SpinAngle = 0.0f;
     FlipAngle = 0.0f;
@@ -449,9 +449,9 @@ void cAirControl::update(const tControlCmd& cmd)
         if (0.0f < Velocity.Vector.Z) {
             AirCycle.RateSlide(0.0f, 2.16666675f);
         } else {
-            float left = AirPredictor.getUnknown08() - 0.25f;
+            float left = AirPredictor.getAirTimeLeft() - 0.25f;
             if (0.0f < left) {
-                AirCycle.RateSlide(1.0f - left / (left + EA::Math::fAbs(AirPredictor.getUnknown50())), 3.33333325f);
+                AirCycle.RateSlide(1.0f - left / (left + EA::Math::fAbs(AirPredictor.getApexTimeLeft())), 3.33333325f);
             } else {
                 AirCycle.RateSlide(1.0f, 3.33333325f);
             }
@@ -550,7 +550,7 @@ void cAirControl::update(const tControlCmd& cmd)
         AirCycle.clear();
     }
     cAirControlState::IsAdjusting = free;
-    if (!moving && AirPredictor.getUnknown08() < 0.25f) {
+    if (!moving && AirPredictor.getAirTimeLeft() < 0.25f) {
         free = false;
     }
     turnBoardBySticks(this, cmd, free);
