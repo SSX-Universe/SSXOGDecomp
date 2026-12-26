@@ -336,6 +336,18 @@ struct tTableSettings {
     /* 0x54 */ int NumPlayers; // cGameData::Unknown0768
 };
 
+// Descriptive names: what cGameData::EventKind has the track screen offer.
+enum tEventKind { kEventKind_Single = 0, kEventKind_Circuit = 1, kEventKind_None = 2 };
+
+// Descriptive names: what runs next (cGameData::NextModule); the front end, except for a race.
+enum tNextModule {
+    kNext_Start = 1, // the front end as the game starts
+    kNext_FrontEnd = 2,
+    kNext_Race = 4,
+    kNext_CharCustom = 8,    // the front end at the rider's screen, between the circuit's races
+    kNext_TrackSelect = 0x10 // the front end at the track screen
+};
+
 class cGameData : public cUnknown1572D0 {
 public:
     cGameData();
@@ -494,8 +506,8 @@ public:
     /* 0x1648 */ cWorldCircuit Circuit;
     /* 0x1664 */ int HasUnsavedChanges; // set when there is something to save; descriptive name
     /* 0x1668 */ int ReplayPad;
-    /* 0x166C */ int EventKind;
-    /* 0x1670 */ int NextModule;
+    /* 0x166C */ int EventKind; // a tEventKind
+    /* 0x1670 */ int NextModule; // a tNextModule
     /* 0x1674 */ tRaceResults Results; // the race's places and times, and each rider's statistics
     /* 0x195C */ char* ReplayBuffer; // the replay's save buffer
     /* 0x1960 */ int Unknown1960[4];

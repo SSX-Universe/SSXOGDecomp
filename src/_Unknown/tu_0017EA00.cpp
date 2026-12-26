@@ -8,6 +8,7 @@
 #include "fe/fe3dmodule.h"
 #include "object/counternode.h"
 #include "main/gametable.h"
+#include "input/padcache.h"
 extern cGameData gGameData;
 #include "bxassert.h"
 #include "realmem.h"
@@ -15,8 +16,8 @@ extern cGameData gGameData;
 #include "render/2drender.h"
 extern cGraphicsMan gGraphicsMan;
 extern c2DRender gShapeRenderer;
-extern int D_00284118[];
-extern int D_00284DF0[];
+extern int gLoadScreenEntries[];
+extern int gTrickMarkObjects[];
 extern int kRiderTrickIndex[];
 extern int gTrickPageTextureIds[];
 #include "sound/bxaudio.h"
@@ -42,14 +43,14 @@ struct tFE3DTrickName { // descriptive name
 class cCourseData;
 extern cCourseData gCourseData;
 extern cBXAudio* gpBXAudio;
-extern tFE3DTrickMark D_00284EA8[13];
-extern tFE3DTrickName D_00284128[];
+extern tFE3DTrickMark gTrickNameSymbols[13];
+extern tFE3DTrickName gTrickBookNames[];
 extern int kRiderTrickTextBase[];
-extern int D_00284DC8[];
-extern int D_00284E38[];
+extern int gTrickPageObjects[];
+extern int gTrickBookObjects[];
 extern const char* kTrickBookPictures[];
-extern int D_00284E78[];
-extern int D_00284E98[];
+extern int gFlipbookHelp[];
+extern int gFlipbookEntries[];
 extern char gTricksCompletedText[];
 int ASYNCFILE_load(const char* name, int flags);
 int ASYNCFILE_release(int handle, void** out, int* size);
@@ -77,7 +78,7 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", __15cFE3DLoadScreenP11tFE3DModule);
 cFE3DLoadScreen::cFE3DLoadScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
-    ScreenId = 8;
+    ScreenId = kFEScreen_Load;
     Module = module;
 }
 #endif
@@ -100,17 +101,17 @@ void cFE3DLoadScreen::addScreenEntries()
 {
     addCommonObjects(0);
     for (int i = 0; i < 2; i++) {
-        hideObject((i << 24) | 0x1B0);
-        hideObject((i << 24) | 0x364);
-        hideObject((i << 24) | 0x1B1);
-        hideObject((i << 24) | 0x365);
+        hideObject((i << 24) | kMenuObject_Backdrop0);
+        hideObject((i << 24) | kMenuObject_Backdrop1);
+        hideObject((i << 24) | kMenuObject_Backdrop2);
+        hideObject((i << 24) | kMenuObject_Backdrop3);
     }
-    hideObject(0x35A);
-    hideObject(0x35B);
-    hideObject(0x358);
-    hideObject(0x359);
-    setEntries(D_00284118, 0, -1);
-    hideObject(0x16C);
+    hideObject(kMenuObject_ButtonCircle);
+    hideObject(kMenuObject_ButtonSquare);
+    hideObject(kMenuObject_ButtonTriangle);
+    hideObject(kMenuObject_ButtonX);
+    setEntries(gLoadScreenEntries, 0, -1);
+    hideObject(kMenuObject_Option_Audio);
 }
 #endif
 
@@ -121,7 +122,7 @@ int cFE3DLoadScreen::process()
     if (gpBXAudio->isNarratorDone()) {
         Module->requestExit();
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -138,9 +139,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreenP5cFont);
 void cFE3DLoadScreen::draw(cFont* font)
 {
     cFE3DScreen::draw(font);
-    if (Module->FadeState == 2) {
+    if (Module->FadeState == kFEFade_Done) {
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         gShapeRenderer.drawRect(-400.0f, -300.0f, 800.0f, 600.0f);
     }
@@ -172,17 +173,17 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
-    ScreenId = 6;
-    UnknownBA0 = kRiderTrickIndex[gGameData.getRiderId(player)];
+    ScreenId = kFEScreen_Flipbook;
+    TrickBook = kRiderTrickIndex[gGameData.getRiderId(player)];
     ASSERT(this);
-    ASSERT(UnknownBA0 < 8);
-    UnknownBA4 = 0;
+    ASSERT(TrickBook < 8);
+    Trick = 0;
     FirstTrick = 0;
-    UnknownBB0 = 0;
+    IsPageOpen = 0;
     TrickBits = reinterpret_cast<tFE3DTrickBits*>(gGameData.getTrickBook(player));
     NumCompleted = 0;
-    UnknownC88 = 0;
-    UnknownC8C = 0;
+    UpArrowFrames = 0;
+    DownArrowFrames = 0;
     for (int i = 0; i < 50; i++) {
         int trick = FirstTrick + i;
         int high = trick >= 31;
@@ -206,7 +207,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
         int size = 0;
         ASSERT(ASYNCFILE_release(FileHandle, &data, &size));
     } else {
-        REAL__MEM_free(UnknownC84);
+        REAL__MEM_free(Pictures);
     }
 }
 #endif
@@ -298,7 +299,7 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 {
     if (!IsFileLoading) {
         for (int i = 0; i < 10; i++) {
-            SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(UnknownC84, FirstTrick + i));
+            SHAPE* shape = static_cast<SHAPE*>(SHAPE_pointer(Pictures, FirstTrick + i));
             ASSERT(shape);
             gGraphicsMan.SetNewTextureData(shape, gTrickPageTextureIds[i]);
         }
@@ -320,7 +321,7 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
         if (!isTrickDone(i) && !isTrickNew(i)) {
-            tShapeLink* shape = reinterpret_cast<tShapeLink*>(SHAPE_pointer(UnknownC84, i));
+            tShapeLink* shape = reinterpret_cast<tShapeLink*>(SHAPE_pointer(Pictures, i));
             ASSERT(shape);
             unsigned char* palette = shape->Next ? reinterpret_cast<unsigned char*>(shape) + shape->Next : 0;
             tShapeColour* colours = reinterpret_cast<tShapeColour*>(palette + 0x10);
@@ -345,9 +346,9 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
         }
         int mask = 1 << bit;
         if (TrickBits->Done[word] & mask) {
-            showObject(D_00284DF0[i]);
+            showObject(gTrickMarkObjects[i]);
         } else {
-            hideObject(D_00284DF0[i]);
+            hideObject(gTrickMarkObjects[i]);
         }
     }
 }
@@ -396,26 +397,26 @@ static inline tFlipbookMaterial* getWorldMaterial(int i)
 void cFE3DCharFlipbookScreen::addScreenEntries()
 {
     addCommonObjects(1);
-    addObject(0x362, 0xE);
-    addObject(0x363, 0xE);
-    setEntries(D_00284E98, Module->Player, -1);
+    addObject(kMenuObject_HelpPart0, 0xE);
+    addObject(kMenuObject_HelpPart1, 0xE);
+    setEntries(gFlipbookEntries, Module->Player, -1);
     hideObject(0x31A);
-    int rider = UnknownBA0;
-    setHelpLists(0, D_00284E78);
-    addObject(D_00284E38[rider], 8);
+    int rider = TrickBook;
+    setHelpLists(0, gFlipbookHelp);
+    addObject(gTrickBookObjects[rider], 8);
     addObject(0x326, 8);
     for (int i = 9; i >= 0; i--) {
-        addObject(D_00284DC8[i], 9);
-        hideObject(D_00284DC8[i]);
-        addObject(D_00284DF0[i], 9);
-        hideObject(D_00284DF0[i]);
+        addObject(gTrickPageObjects[i], 9);
+        hideObject(gTrickPageObjects[i]);
+        addObject(gTrickMarkObjects[i], 9);
+        hideObject(gTrickMarkObjects[i]);
     }
-    UnknownC84 = 0;
-    FileHandle = ASYNCFILE_load(kTrickBookPictures[UnknownBA0], 0);
+    Pictures = 0;
+    FileHandle = ASYNCFILE_load(kTrickBookPictures[TrickBook], 0);
     IsFileLoading = 1;
-    UnknownC98 = 0.0f;
+    LoadSeconds = 0.0f;
     for (int j = 0; j < 10; j++) {
-        cFE3DObject* object = findObject(D_00284DC8[j]);
+        cFE3DObject* object = findObject(gTrickPageObjects[j]);
         ASSERT(object);
         int index = object->Instance->UnknownCC;
         ASSERT(index >= 0);
@@ -536,26 +537,26 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
     const int details[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287};
     int moved = 0;
     int buttons = getInput(-1);
-    if (UnknownBB0) {
-        buttons &= 0xFFE1FFF0;
+    if (IsPageOpen) {
+        buttons &= ~(PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
     }
-    if ((buttons & 0x120) && !UnknownBB0) {
+    if ((buttons & (PAD_TRIANGLE | PAD_SELECT)) && !IsPageOpen) {
         gpBXAudio->PlayFrontEndSelect();
         Module->func_00168030();
-        return 3;
+        return kFEAnswer_Back;
     }
     if (IsFileLoading) {
-        return 0;
+        return kFEAnswer_None;
     }
-    if ((buttons & 0x880) || ((buttons & 0x120) && UnknownBB0)) {
-        UnknownBB0 ^= 1;
-        if (UnknownBB0) {
+    if ((buttons & (PAD_X | PAD_START)) || ((buttons & (PAD_TRIANGLE | PAD_SELECT)) && IsPageOpen)) {
+        IsPageOpen ^= 1;
+        if (IsPageOpen) {
             gpBXAudio->PlayFlipbookOpen();
-            copyObjectTexture(this, D_00284DC8[UnknownBA4 - FirstTrick], 0x156);
+            copyObjectTexture(this, gTrickPageObjects[Trick - FirstTrick], 0x156);
             showObject(0x156);
             for (int i = 0; i < 10; i++) {
-                hideObject(D_00284DC8[i]);
-                hideObject(D_00284DF0[i]);
+                hideObject(gTrickPageObjects[i]);
+                hideObject(gTrickMarkObjects[i]);
             }
             for (int j = 0; j < 4; j++) {
                 hideObject(rows[j]);
@@ -563,10 +564,10 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             for (int k = 0; k < 11; k++) {
                 hideObject(details[k]);
             }
-            int trick = UnknownBA4;
+            int trick = Trick;
             tFE3DTrickBits* bits = TrickBits;
-            UnknownC8C = 0;
-            UnknownC88 = 0;
+            DownArrowFrames = 0;
+            UpArrowFrames = 0;
             int word = trick >= 31;
             if (word) {
                 trick -= 30;
@@ -578,34 +579,34 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
         } else {
             hideObject(0x156);
             for (int i = 0; i < 10; i++) {
-                showObject(D_00284DC8[i]);
+                showObject(gTrickPageObjects[i]);
             }
             updateTrickMarks();
             updatePageArrows();
-            if (UnknownBA4 >= 5) {
+            if (Trick >= 5) {
                 showObject(0x31E);
             }
-            if (UnknownBA4 < 0x2D) {
+            if (Trick < 0x2D) {
                 showObject(0x320);
             }
         }
     }
-    int before = UnknownBA4;
-    if (buttons & 0x80004) {
-        int next = UnknownBA4 + 1;
+    int before = Trick;
+    if (buttons & PAD_RIGHT) {
+        int next = Trick + 1;
         if (next < 50) {
-            UnknownBA4 = next;
-            if (next % 5 != 0 || UnknownBA8 > 0) {
+            Trick = next;
+            if (next % 5 != 0 || CursorRow > 0) {
                 moved = 1;
             } else {
-                UnknownBA8++;
+                CursorRow++;
                 if (next < 0x2D) {
                     showObject(0x320);
-                    if (UnknownBA4 < 0xA) {
+                    if (Trick < 0xA) {
                         showObject(0x31E);
                     }
                 } else {
-                    UnknownC8C = 0;
+                    DownArrowFrames = 0;
                     hideObject(0x320);
                     hideObject(0x321);
                 }
@@ -615,19 +616,19 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
-    if (buttons & 0x100008) {
-        if (UnknownBA4 > 0) {
-            int previous = UnknownBA4 - 1;
-            UnknownBA4 = previous;
-            if (previous % 5 == 4 && UnknownBA8 > 0) {
-                UnknownBA8--;
+    if (buttons & PAD_LEFT) {
+        if (Trick > 0) {
+            int previous = Trick - 1;
+            Trick = previous;
+            if (previous % 5 == 4 && CursorRow > 0) {
+                CursorRow--;
                 if (previous >= 5) {
                     showObject(0x31E);
-                    if (UnknownBA4 >= 0x28) {
+                    if (Trick >= 0x28) {
                         showObject(0x320);
                     }
                 } else {
-                    UnknownC88 = 0;
+                    UpArrowFrames = 0;
                     hideObject(0x31E);
                     hideObject(0x31F);
                 }
@@ -637,22 +638,22 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
-    if (buttons & 0x20001) {
-        if (UnknownBA4 >= 5) {
-            UnknownBA4 -= 5;
-            if (UnknownBA8 > 0) {
-                UnknownBA8--;
+    if (buttons & PAD_UP) {
+        if (Trick >= 5) {
+            Trick -= 5;
+            if (CursorRow > 0) {
+                CursorRow--;
             }
             moved++;
-            if (UnknownBA4 >= 5) {
-                UnknownC88 = 0x1E;
+            if (Trick >= 5) {
+                UpArrowFrames = 0x1E;
                 hideObject(0x31E);
                 showObject(0x31F);
-                if (UnknownBA4 >= 0x28) {
+                if (Trick >= 0x28) {
                     showObject(0x320);
                 }
             } else {
-                UnknownC88 = 0;
+                UpArrowFrames = 0;
                 hideObject(0x31E);
                 hideObject(0x31F);
             }
@@ -660,23 +661,23 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
-    if (buttons & 0x40002) {
-        int next = UnknownBA4 + 5;
+    if (buttons & PAD_DOWN) {
+        int next = Trick + 5;
         if (next < 50) {
-            UnknownBA4 = next;
-            if (UnknownBA8 <= 0) {
-                UnknownBA8++;
+            Trick = next;
+            if (CursorRow <= 0) {
+                CursorRow++;
             }
             moved++;
-            if (UnknownBA4 < 0x2D) {
-                UnknownC8C = 0x1E;
+            if (Trick < 0x2D) {
+                DownArrowFrames = 0x1E;
                 hideObject(0x320);
                 showObject(0x321);
-                if (UnknownBA4 < 0xA) {
+                if (Trick < 0xA) {
                     showObject(0x31E);
                 }
             } else {
-                UnknownC8C = 0;
+                DownArrowFrames = 0;
                 hideObject(0x320);
                 hideObject(0x321);
             }
@@ -684,13 +685,13 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
             gpBXAudio->PlayValueLimit();
         }
     }
-    ASSERT(UnknownBA4 < 50);
-    if (before != UnknownBA4) {
-        resetObjectMatrix(D_00284DC8[before - FirstTrick]);
-        resetObjectMatrix(D_00284DF0[before - FirstTrick]);
+    ASSERT(Trick < 50);
+    if (before != Trick) {
+        resetObjectMatrix(gTrickPageObjects[before - FirstTrick]);
+        resetObjectMatrix(gTrickMarkObjects[before - FirstTrick]);
     }
-    int row = UnknownBA4 / 5 * 5;
-    int top = UnknownBA8 * 5;
+    int row = Trick / 5 * 5;
+    int top = CursorRow * 5;
     FirstTrick = row - top;
     if (moved) {
         gpBXAudio->PlayFrontEndSelect();
@@ -701,7 +702,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
         }
         updatePageArrows();
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -720,28 +721,28 @@ int cFE3DCharFlipbookScreen::process()
         shiftTweenTime(0.0f, 5.0f);
         float wave = fSin(tweenFloat(0.0f, 6.2831855f) * 4.0f);
         float pulse = (wave + 1.0f) / 11.0f + 1.01f;
-        resetObjectMatrix(D_00284DC8[UnknownBA4 - FirstTrick]);
+        resetObjectMatrix(gTrickPageObjects[Trick - FirstTrick]);
         scaleObject(-1, pulse);
-        resetObjectMatrix(D_00284DF0[UnknownBA4 - FirstTrick]);
+        resetObjectMatrix(gTrickMarkObjects[Trick - FirstTrick]);
         scaleObject(-1, pulse);
         restoreTweenTime(value, period);
     }
-    if (--UnknownC88 == 1) {
+    if (--UpArrowFrames == 1) {
         showObject(0x31E);
         hideObject(0x31F);
     }
-    if (--UnknownC8C == 1) {
+    if (--DownArrowFrames == 1) {
         showObject(0x320);
         hideObject(0x321);
     }
     if (IsFileLoading && ASYNCFILE_getstatus(FileHandle) == 1) {
         int size = 0;
-        ASYNCFILE_release(FileHandle, reinterpret_cast<void**>(&UnknownC84), &size);
+        ASYNCFILE_release(FileHandle, reinterpret_cast<void**>(&Pictures), &size);
         IsFileLoading = 0;
         greyUntriedTricks();
         loadPageTextures();
         for (int i = 0; i < 10; i++) {
-            showObject(D_00284DC8[i]);
+            showObject(gTrickPageObjects[i]);
         }
         showObject(0x320);
         showObject(0x11F);
@@ -778,11 +779,11 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     Module->func_001686C0(shown);
     gGraphicsMan.SetDrawLayer(0xF);
     for (int i = 0; i < 13; i++) {
-        hideObject(D_00284EA8[i].Object);
-        if (D_00284EA8[i].Second != -1) {
-            hideObject(D_00284EA8[i].Second);
+        hideObject(gTrickNameSymbols[i].Object);
+        if (gTrickNameSymbols[i].Second != -1) {
+            hideObject(gTrickNameSymbols[i].Second);
         }
-        D_00284EA8[i].Used = 0;
+        gTrickNameSymbols[i].Used = 0;
     }
     if (!IsFileLoading) {
         cFont* font = Module->getFont();
@@ -791,21 +792,21 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         font->ScaleX = fontWidth * 0.8f;
         font->ScaleY = fontHeight * 0.8f;
         float width = 0.0f;
-        for (const char* s = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *s; s++) {
+        for (const char* s = gTrickBookNames[TrickBook * 50 + Trick].Name; *s; s++) {
             for (int mark = 0;; mark++) {
                 if (mark == 13) {
                     width += Module->getFont()->getCharWidth(*s) * 1.6f * 0.8f;
                     break;
                 }
-                if (*s == D_00284EA8[mark].Key) {
-                    width += D_00284EA8[mark].Width * 0.8f;
+                if (*s == gTrickNameSymbols[mark].Key) {
+                    width += gTrickNameSymbols[mark].Width * 0.8f;
                     break;
                 }
             }
         }
         Module->getFont()->setScale(fontWidth, fontHeight);
         float x = -width * 0.5f;
-        for (const char* t = D_00284128[UnknownBA0 * 50 + UnknownBA4].Name; *t; t++) {
+        for (const char* t = gTrickBookNames[TrickBook * 50 + Trick].Name; *t; t++) {
             int mark = 0;
             while (true) {
                 if (mark == 13) {
@@ -827,17 +828,18 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
                     x += advance * 1.6f;
                     break;
                 }
-                if (*t == D_00284EA8[mark].Key) {
-                    ASSERT(static_cast<unsigned int>(D_00284EA8[mark].Used) < 2);
-                    int object = D_00284EA8[mark].Used == 0 ? D_00284EA8[mark].Object : D_00284EA8[mark].Second;
+                if (*t == gTrickNameSymbols[mark].Key) {
+                    ASSERT(static_cast<unsigned int>(gTrickNameSymbols[mark].Used) < 2);
+                    int object =
+                        gTrickNameSymbols[mark].Used == 0 ? gTrickNameSymbols[mark].Object : gTrickNameSymbols[mark].Second;
                     ASSERT(object != -1);
-                    D_00284EA8[mark].Used++;
+                    gTrickNameSymbols[mark].Used++;
                     showObject(object);
                     resetObjectMatrix(object);
-                    scaleObject(object, D_00284EA8[mark].Scale * 0.8f);
-                    setObjectPosition2D(object, static_cast<int>(-x + D_00284EA8[mark].OffsetX * 0.8f),
-                                        static_cast<int>(D_00284EA8[mark].OffsetY * 1.25f + 188.0f));
-                    x += D_00284EA8[mark].Width * 0.8f;
+                    scaleObject(object, gTrickNameSymbols[mark].Scale * 0.8f);
+                    setObjectPosition2D(object, static_cast<int>(-x + gTrickNameSymbols[mark].OffsetX * 0.8f),
+                                        static_cast<int>(gTrickNameSymbols[mark].OffsetY * 1.25f + 188.0f));
+                    x += gTrickNameSymbols[mark].Width * 0.8f;
                     break;
                 }
                 mark++;
@@ -850,8 +852,8 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     title.setRect(-200.0f, -129.0f, 400.0f, 30.0f);
     if (!IsFileLoading) {
         unsigned short text[0x200];
-        ASSERT(UnknownBA0 < 8);
-        USTR_copy(text, getUnquotedString(kRiderTrickTextBase[UnknownBA0] + UnknownBA4));
+        ASSERT(TrickBook < 8);
+        USTR_copy(text, getUnquotedString(kRiderTrickTextBase[TrickBook] + Trick));
         unsigned short* end = text + USTR_length(text);
         while (end > text && end[-1] == ' ') {
             end--;
@@ -869,7 +871,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
         setObjectPosition2D(0x13B, right - 50, bottom);
         setObjectPosition2D(0x12A, right - 30, bottom);
         setObjectPosition2D(0x129, right - 10, bottom);
-        switch (D_00284128[UnknownBA0 * 50 + UnknownBA4].Kind) {
+        switch (gTrickBookNames[TrickBook * 50 + Trick].Kind) {
         case 0:
             showObject(0x13A);
             break;
@@ -897,7 +899,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
     count.addText(gTricksCompletedText);
     count.draw();
     if (IsFileLoading) {
-        UnknownC98 += 1.0f / 60.0f;
+        LoadSeconds += 1.0f / 60.0f;
         drawLoadingNotice(this);
     }
     gGraphicsMan.SetDrawLayer(0xC);
@@ -920,7 +922,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = &screen->Module->LocaleFont;
     textShadowed__5cFontffPCce(font, 560.0f, 367.0f, "Loading...");
-    float turn = fCos(screen->UnknownC98 * 1.5707964f) * 40.5f;
+    float turn = fCos(screen->LoadSeconds * 1.5707964f) * 40.5f;
     float x = 540.0f - turn * 0.5f;
     gGraphicsMan.BoarderRenderSetTexture(screen->Module->HUDTexture, 1);
     gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
@@ -1028,18 +1030,18 @@ void cGraphicsMan::PlayerScreenSetViewportWindow(float x, float y, float w, floa
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00284118[3] = { 364, -1, -1 };
+int gLoadScreenEntries[3] = { 364, -1, -1 };
 
 int kRiderTrickTextBase[8] = { 560, 610, 660, 710, 760, 810, 860, 910 };
 
-int D_00284DC8[10] = { 352, 351, 350, 349, 348, 816, 815, 814, 813, 812 };
+int gTrickPageObjects[10] = { 352, 351, 350, 349, 348, 816, 815, 814, 813, 812 };
 
-int D_00284DF0[10] = { 347, 346, 345, 344, 343, 811, 810, 809, 808, 807 };
+int gTrickMarkObjects[10] = { 347, 346, 345, 344, 343, 811, 810, 809, 808, 807 };
 
-// Per rider: which run of 50 entries of D_00284128 is theirs.
+// Per rider: which run of 50 entries of gTrickBookNames is theirs.
 int kRiderTrickIndex[8] = { 2, 3, 7, 0, 1, 6, 5, 4 };
 
-int D_00284E38[8] = { 341, 340, 334, 339, 336, 338, 337, 335 };
+int gTrickBookObjects[8] = { 341, 340, 334, 339, 336, 338, 337, 335 };
 
 // Each rider's trick book picture.
 const char* kTrickBookPictures[8] = {
@@ -1048,16 +1050,16 @@ const char* kTrickBookPictures[8] = {
     "data/textures/tb_zoe.ssh", "data/textures/tb_jurg.ssh",
 };
 
-int D_00284E78[8] = { -3, 371, -11, 0, 484, 560, -999, -999 };
+int gFlipbookHelp[8] = { -3, 371, -11, 0, 484, 560, -999, -999 };
 
-int D_00284E98[3] = { 794, -1, -1 };
+int gFlipbookEntries[3] = { 794, -1, -1 };
 
 int gTrickPageTextureIds[10] = { 0 };
 
 char gTricksCompletedText[32] = { 0 };
 
 // The characters of a trick's name that are drawn as models.
-tFE3DTrickMark D_00284EA8[13] = {
+tFE3DTrickMark gTrickNameSymbols[13] = {
     { 37, 1.6f, -70, -16, 60, 0, 311, 294 }, { 38, 1.6f, -70, -16, 60, 0, 312, 293 },
     { 42, 1.6f, -70, -16, 60, 0, 316, 295 }, { 39, 1.6f, -70, -16, 60, 0, 317, 296 },
     { 64, 1.5f, -60, -16, 38, 0, 257, 269 }, { 97, 1.0f, -54, -16, 30, 0, 265, -1 },
@@ -1067,7 +1069,7 @@ tFE3DTrickMark D_00284EA8[13] = {
     { 99, 1.0f, -56, -16, 30, 0, 274, -1 },
 };
 
-tFE3DTrickName D_00284128[400] = {
+tFE3DTrickName gTrickBookNames[400] = {
     { "%'", 0 }, { "'&", 0 }, { "'*&", 0 }, { "%&'*", 0 }, { "%&@", 0 }, { "%'*@", 0 }, { "'*", 0 }, { "%*", 0 },
     { "%'*", 0 }, { "&*%@", 0 }, { "(aORd360) &*", 0 }, { "'* TO %'", 0 }, { "%* TO &'", 0 }, { "%&' TO '*", 0 },
     { "'*% TO %&*", 0 }, { "'*& TO %&'*", 0 }, { "(aORd360) %", 0 }, { "(aORd360) %*", 0 }, { "(aORd180) %&", 0 },

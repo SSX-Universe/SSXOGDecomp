@@ -375,12 +375,103 @@ public:
 };
 
 // Descriptive names: the models of the menu's scene, by the numbers that showObject and hideObject take. Only those
-// whose use shows what they are.
+// whose use shows what they are; the high byte of a number is the copy.
 enum tMenuObject {
-    kMenuObject_ButtonTriangle = 0x358,
+    kMenuObject_None = -1, // ends a list, or stands for the last object looked for
+    kMenuObject_Option_MemoryCard = 0x100,
+    kMenuObject_TwoPlayers = 0x12E,
+    kMenuObject_OnePlayer = 0x12F,
+    kMenuObject_MessageTriangle = 0x161, // the message box's two choices, by their button
+    kMenuObject_MessageX = 0x169,
+    kMenuObject_ControllerPage = 0x164, // shown while the controller's settings are open, the credits, and otherwise
+    kMenuObject_CreditsPage = 0x165,
+    kMenuObject_OptionsPage = 0x170,
+    kMenuObject_ControllerPart1 = 0x16A, // the controller's picture
+    kMenuObject_ControllerPart0 = 0x16B,
+    kMenuObject_ControllerPart2 = 0x34C,
+    kMenuObject_ControllerPart3 = 0x34D,
+    kMenuObject_Option_Audio = 0x16C,
+    kMenuObject_Option_Controller = 0x16D,
+    kMenuObject_Option_Game = 0x16E,
+    kMenuObject_Option_Credits = 0x16F,
+    kMenuObject_Rider_Jurgen = 0x179, // the riders to choose from
+    kMenuObject_Rider_Kaori = 0x17A,
+    kMenuObject_Rider_JP = 0x17B,
+    kMenuObject_Rider_Hiro = 0x17C,
+    kMenuObject_Rider_Zoe = 0x17D,
+    kMenuObject_Rider_Elise = 0x17E,
+    kMenuObject_Rider_Moby = 0x17F,
+    kMenuObject_Rider_Mac = 0x180,
+    kMenuObject_Locked_Jurgen = 0x178, // stand in for the riders that aren't open yet
+    kMenuObject_Locked_JP = 0x176,
+    kMenuObject_Locked_Zoe = 0x177,
+    kMenuObject_Locked_Hiro = 0x131,
+    kMenuObject_SingleEvent = 0x19E,
+    kMenuObject_WorldCircuit = 0x19F,
+    kMenuObject_CreditsPart3 = 0x1AE, // behind the credits
+    kMenuObject_CreditsPart2 = 0x1AF,
+    kMenuObject_CreditsPart1 = 0x360,
+    kMenuObject_CreditsPart0 = 0x361,
+    kMenuObject_Backdrop0 = 0x1B0, // the strips that slide past behind everything, two of each
+    kMenuObject_Backdrop1 = 0x364,
+    kMenuObject_Backdrop2 = 0x1B1,
+    kMenuObject_Backdrop3 = 0x365,
+    kMenuObject_MenuPart1 = 0x318, // behind the entries; put away with them
+    kMenuObject_MenuPart0 = 0x319,
+    kMenuObject_WideMessageBox = 0x324, // for texts of four lines or more
+    kMenuObject_MessageBox = 0x348,
+    kMenuObject_NoticeBox = 0x2000348, // another copy of it
+    kMenuObject_ButtonTriangle = 0x358, // the buttons of the legend
     kMenuObject_ButtonX = 0x359,
-    kMenuObject_ButtonCircle = 0x35A
+    kMenuObject_ButtonCircle = 0x35A,
+    kMenuObject_ButtonSquare = 0x35B,
+    kMenuObject_HelpPart0 = 0x362, // behind the help under the menu
+    kMenuObject_HelpPart1 = 0x363,
 };
+
+// Descriptive names, all below. The screens, as changeScreen and tFE3DModule::createScreen number them.
+enum tFEScreenId {
+    kFEScreen_Start = 0,
+    // 1: the mode screen follows it, but nothing makes it
+    kFEScreen_Mode = 2,
+    kFEScreen_TrackSelect = 3,
+    kFEScreen_CharSelect = 4,
+    kFEScreen_CharCustom = 5,
+    kFEScreen_Flipbook = 6,
+    kFEScreen_Options = 7,
+    kFEScreen_Load = 8,
+    kFEScreen_Player = 9
+};
+
+// What a screen's process and a popup's input answer.
+enum tFEAnswer {
+    kFEAnswer_None = 0,
+    // 2: a popup's caller knows it; no popup gives it
+    kFEAnswer_Back = 3,   // to the screen before; for a popup, closed
+    kFEAnswer_Forward = 4 // to the screen that changeScreen set; for a popup, accepted
+};
+
+// The commands in a help list (cFE3DScreen::drawHelpColumn); any other number is a tTextId. A command that depends on
+// the menu leaves out the rest of its group, up to kHelp_End, when it doesn't hold.
+enum tHelpCommand {
+    kHelp_End = -999, // of a group; an empty group ends the list
+    kHelp_IfAnswer = -11, // then a number: getHelpChoice's
+    kHelp_AlignLeft = -10,
+    kHelp_Centre = -9,
+    kHelp_AlignRight = -8,
+    kHelp_IfOpenIndented = -7, // as the next, the text moved in
+    kHelp_IfOpen = -6,         // then an entry: it is chosen and not locked
+    kHelp_IfLockedIndented = -5,
+    kHelp_IfLocked = -4, // then an entry: it is chosen and locked
+    kHelp_IfEntry = -3,  // then an entry: it is chosen
+    kHelp_Scale = -2     // then the text's width and height, 256 for one
+};
+
+// How a text stands to its x: drawTextAligned and what draws with it.
+enum tTextAlign { kTextAlign_Left = 0, kTextAlign_Right = 1, kTextAlign_Centre = 2 };
+
+// The colour of a chosen menu item (cFE3DWidget::HighlightStyle).
+enum tHighlightStyle { kHighlight_None = 0, kHighlight_Pulse = 1, kHighlight_Yellow = 2 };
 
 // The memory card screen's overlay ("FEMCOverlay", vtable 0x2B0358; fe/fe3dmcoverlay).
 class cFE3DMCOverlay : public cMCOverlayManager {
@@ -447,8 +538,7 @@ public:
     /* 0x00C */ float PulseScale;
     /* 0x010 */ int IsMessageBoxOpen;
     /* 0x014 */ int IsHelpHidden;
-    /* 0x018 */ unsigned short MessageText[0x280]; // the message box's text: the message,
-        and the choices at 0x200 and 0x240
+    /* 0x018 */ unsigned short MessageText[0x280]; // the message; the choices at 0x200 and 0x240
     /* 0x518 */ int IsNoticeShown;
     /* 0x51C */ const unsigned short* NoticeText; // the text of the notice
     /* 0x520 */ int KeyStates[3][3];
@@ -458,13 +548,13 @@ public:
     /* 0xB10 */ int Focused;
     /* 0xB14 */ int* EntryLists[2]; // lists of object ids: groups ending in -1
     /* 0xB1C */ tBool SaysScreenName;
-    /* 0xB20 */ int EntryIcons; // a bit for each of D_00280EC8's entries
+    /* 0xB20 */ int EntryIcons; // a bit for each of gEntryIcons's entries
     /* 0xB24 */ int IdleFrames; // frames since the last input
     /* 0xB28 */ const int* HelpBeside; // the help column beside the menu
     /* 0xB2C */ const int* HelpUnder; // the help column under it
     /* 0xB30 */ tBool IsPulseHeld;
     /* 0xB34 */ int IsPulseHeldHigh;
-    /* 0xB38 */ int ScreenId;
+    /* 0xB38 */ int ScreenId; // a tFEScreenId
     /* 0xB3C */ struct tFE3DModule* Module;
     /* 0xB40 */ char UnknownB40[0x8];
     /* 0xB48 */ float TweenStart;
@@ -516,7 +606,7 @@ public:
     }
     int hasFocus();
     void clearFocus();
-    float func_00170AA8();
+    float getPulseScale();
     void setHelpHidden(int value);
     void addScreenObjects(int a, int b);
     void navigate(int buttons, int player, int c);
@@ -615,9 +705,9 @@ public:
     /* 0x04 */ const unsigned short* WideLabel; // drawn when Label is 0
     /* 0x08 */ tBool Selectable; // whether it can be selected
     /* 0x0C */ tBool Selected; // whether it is selected
-    /* 0x10 */ tBool HighlightStyle;
+    /* 0x10 */ tBool HighlightStyle; // a tHighlightStyle
     /* 0x14 */ cFont* Font; // of the shadowed texts
-    /* 0x18 */ tBool Align;
+    /* 0x18 */ tBool Align; // a tTextAlign
     /* 0x1C */ tBool PlaysSounds;
     /* 0x20 */ cFE3DWidget* Next; // the next item
 
@@ -631,7 +721,7 @@ public:
     virtual void init();
     virtual void purge();
     static void drawSelectionBar(int x, int y, int width, int height); // no this: x is in a0
-    void func_00177698(int value);
+    void setSounds(int value);
     cFont* getFont();
     void setFont(cFont* font);
     int getHighlightStyle();
@@ -931,20 +1021,20 @@ struct tFE3DTrickBits {
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
 class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
 public:
-    /* 0xBA0 */ int UnknownBA0;
-    /* 0xBA4 */ int UnknownBA4;
-    /* 0xBA8 */ int UnknownBA8;
+    /* 0xBA0 */ int TrickBook;
+    /* 0xBA4 */ int Trick;
+    /* 0xBA8 */ int CursorRow;
     /* 0xBAC */ int FirstTrick; // the first trick shown
-    /* 0xBB0 */ int UnknownBB0;
+    /* 0xBB0 */ int IsPageOpen;
     /* 0xBB4 */ int NumCompleted; // how many tricks are completed
     /* 0xBB8 */ int PageOfTrick[50]; // descriptive name: which of the ten page textures each trick uses
     /* 0xC80 */ struct tFE3DTrickBits* TrickBits;
-    /* 0xC84 */ struct SHAPE* UnknownC84;
-    /* 0xC88 */ int UnknownC88;
-    /* 0xC8C */ int UnknownC8C;
+    /* 0xC84 */ struct SHAPE* Pictures;
+    /* 0xC88 */ int UpArrowFrames;
+    /* 0xC8C */ int DownArrowFrames;
     /* 0xC90 */ int FileHandle; // a file being read
     /* 0xC94 */ int IsFileLoading; // nonzero while it is
-    /* 0xC98 */ float UnknownC98;
+    /* 0xC98 */ float LoadSeconds;
     /* 0xC9C */ char UnknownC9C[0x4];
 
     // Whether a trick has been completed, and whether that is new (descriptive names).
@@ -1038,8 +1128,8 @@ public:
     void setItemY(int value);
     void setItemSpacing(int value);
     void setBox(int a, int b, int c, int d);
-    void func_00177050();
-    void func_00177058();
+    void disableItemInput();
+    void enableItemInput();
     void addItem(cFE3DWidget* item);
     void countLines();
 //@methods cFE3DPopup

@@ -10,6 +10,14 @@
 #include "fe/fe3dscreen.h"
 #include "render/font.h"
 
+// Descriptive names: how far the change of screens is (tFE3DModule::FadeState).
+enum tFEFadeState {
+    kFEFade_In = 0,
+    kFEFade_Out = 1, // the next screen is made at its end
+    kFEFade_Done = 2,
+    kFEFade_Restart = 3 // starts to fade in
+};
+
 struct tFE3DModule {
     /* 0x000 */ int IsExitRequested; // set when the front end is to be left
     /* 0x004 */ int Result; // what it was left with
@@ -49,9 +57,9 @@ struct tFE3DModule {
     /* 0x4C4 */ char* Unknown4C4;
     /* 0x4C8 */ cFE3DList Objects; // the screen's objects
     /* 0x4E8 */ char Unknown4E8[0x4];
-    /* 0x4EC */ int FadeState; // the state of the change of screens
+    /* 0x4EC */ int FadeState; // a tFEFadeState
     /* 0x4F0 */ float Fade; // the fade
-    /* 0x4F4 */ int FadesToWhite;
+    /* 0x4F4 */ int FadesToWhite; // otherwise the picture darkens
 
     tFE3DModule();
     ~tFE3DModule();

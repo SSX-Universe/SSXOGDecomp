@@ -29,7 +29,7 @@ void drawCardTitle(cFE3DMCOverlay* overlay);
 void drawFileSelectionBar(int x, int y, int width, int height);
 }
 int textLength(const unsigned short* text);
-extern float D_00280F28[];
+extern float gPulseColour[];
 extern "C" int MEM_checksum(const void* data, int size);
 extern char* D_0027BEF4[];
 static inline bool stateIs(int state, int value) { return state == value; }
@@ -197,7 +197,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
     }
     box.wrapText();
     if (highlight) {
-        tARGB colour = *reinterpret_cast<const tARGB*>(D_00280F28);
+        tARGB colour = *reinterpret_cast<const tARGB*>(gPulseColour);
         box.TextColour = colour;
     } else if (dim) {
         box.TextColour = tARGB(0.3f, 1.0f, 1.0f, 1.0f);
@@ -255,14 +255,14 @@ extern "C" void drawButtonLegend(cFE3DMCOverlay* overlay, int flags, const unsig
     }
     flags >>= 1;
     if (c) {
-        overlay->Screen->showObject(0x35B);
+        overlay->Screen->showObject(kMenuObject_ButtonSquare);
         overlay->Screen->resetObjectMatrix(-1);
         overlay->Screen->moveObject(-1, t4Vector(0.0f, -257.0f, 70.0f, 0.0f));
         drawMenuLine(overlay, reinterpret_cast<const unsigned short*>(c), 0.0f, y, 182.0f, 25.0f, 1.0f, 1.0f, 1,
                      flags & 1, 0);
         y += 17.0f;
     } else {
-        overlay->Screen->hideObject(0x35B);
+        overlay->Screen->hideObject(kMenuObject_ButtonSquare);
     }
     flags >>= 1;
     if (a) {

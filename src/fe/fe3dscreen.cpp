@@ -11,8 +11,8 @@
 #include "render/graphicsman.h"
 #include "bxassert.h"
 #include "render/2drender.h"
-extern int D_00280EC8[];
-extern float D_00280F28[];
+extern int gEntryIcons[];
+extern float gPulseColour[];
 float getTweenValue();
 #include "main/memcard.h"
 #include "bx/appman.h"
@@ -23,10 +23,10 @@ static inline const t4Matrix& checkAligned(const t4Matrix* m)
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
     return *m;
 }
-extern int D_002C5B88;
-extern int D_002C5B8C;
-extern int D_002C5B90;
-extern int D_002C5B94;
+extern int gWasCircleShown;
+extern int gWasXShown;
+extern int gWasSquareShown;
+extern int gWasTriangleShown;
 int getPairedObject(int id);
 void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
@@ -49,9 +49,9 @@ float fSin(float angle);
 #include "object/objunknown346488.h"
 extern cPadCache gPadCache;
 extern cCourseData gCourseData;
-extern int D_00280EF8[];
-extern int D_00280F08[];
-extern int D_00280F18[];
+extern int gSelectPrompt[];
+extern int gPreviousPrompt[];
+extern int gOptionsPrompt[];
 struct tInstanceRecord;
 tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
@@ -111,7 +111,7 @@ INCLUDE_ASM("fe/fe3dscreen", findIconObject__Fii);
 int findIconObject(int number, int bits)
 {
     if (bits) {
-        int* entry = D_00280EC8;
+        int* entry = gEntryIcons;
         do {
             if (bits & 1) {
                 if (--number < 0) {
@@ -210,10 +210,10 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
                                 const unsigned short* choice1, int first)
 {
     if (!IsMessageBoxOpen) {
-        D_002C5B94 = isObjectShown(0x358);
-        D_002C5B8C = isObjectShown(0x359);
-        D_002C5B90 = isObjectShown(0x35B);
-        D_002C5B88 = isObjectShown(0x35A);
+        gWasTriangleShown = isObjectShown(0x358);
+        gWasXShown = isObjectShown(0x359);
+        gWasSquareShown = isObjectShown(0x35B);
+        gWasCircleShown = isObjectShown(0x35A);
     }
     hideObject(0x35A);
     hideObject(0x359);
@@ -321,16 +321,16 @@ void cFE3DScreen::closeMessageBox()
         hideObject(0x168);
         hideObject(0x169);
         hideObject(0x161);
-        if (D_002C5B88) {
+        if (gWasCircleShown) {
             showObject(0x35A);
         }
-        if (D_002C5B8C) {
+        if (gWasXShown) {
             showObject(0x359);
         }
-        if (D_002C5B90) {
+        if (gWasSquareShown) {
             showObject(0x35B);
         }
-        if (D_002C5B94) {
+        if (gWasTriangleShown) {
             showObject(0x358);
         }
         IsMessageBoxOpen = 0;
@@ -366,7 +366,7 @@ INCLUDE_ASM("fe/fe3dscreen", showIcons__11cFE3DScreen);
 void cFE3DScreen::showIcons()
 {
     for (int i = 0; i < 11; i++) {
-        int id = D_00280EC8[i];
+        int id = gEntryIcons[i];
         if (findObject(id)) {
             showObject(-1);
         }
@@ -379,7 +379,7 @@ INCLUDE_ASM("fe/fe3dscreen", hideIcons__11cFE3DScreen);
 void cFE3DScreen::hideIcons()
 {
     for (int i = 0; i < 11; i++) {
-        int id = D_00280EC8[i];
+        int id = gEntryIcons[i];
         if (findObject(id)) {
             hideObject(-1);
         }
@@ -664,19 +664,19 @@ void cFE3DScreen::drawHelp()
         gGraphicsMan.SetDrawLayer(0xF);
         if (!IsMessageBoxOpen) if (!IsHelpHidden) {
             if (isChoiceLocked() || isSelectDisabled()) {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 1);
+                drawHelpColumn(gSelectPrompt, 0, 164, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280EF8, 0, 164, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gSelectPrompt, 0, 164, 227, 20, 1.0f, 1.0f, 0);
             }
             if (isSecondPromptEnabled()) {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gPreviousPrompt, 0, 181, 227, 20, 1.0f, 1.0f, 0);
             } else {
-                drawHelpColumn(D_00280F08, 0, 181, 227, 20, 1.0f, 1.0f, 1);
+                drawHelpColumn(gPreviousPrompt, 0, 181, 227, 20, 1.0f, 1.0f, 1);
             }
             if (static_cast<unsigned int>(ScreenId - 6) < 2 || (IsPulseHeld == 1 && IsPulseHeldHigh == 1)) {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 1);
+                drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 1);
             } else {
-                drawHelpColumn(D_00280F18, 0, 198, 227, 20, 1.0f, 1.0f, 0);
+                drawHelpColumn(gOptionsPrompt, 0, 198, 227, 20, 1.0f, 1.0f, 0);
             }
         }
     }
@@ -1553,7 +1553,7 @@ void cFE3DScreen::animate()
         to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
         tFE3DColour colour;
         colour.blend(from, to, glow);
-        *reinterpret_cast<tFE3DColour*>(D_00280F28) = colour;
+        *reinterpret_cast<tFE3DColour*>(gPulseColour) = colour;
         int id = getCursorId(Module->Player);
         float wave;
         if (IsPulseHeld) {
@@ -1639,7 +1639,7 @@ int cFE3DScreen::getIconObject(int number, int bits)
         number -= bits & 1;
         bits >>= 1;
     }
-    return D_00280EC8[index];
+    return gEntryIcons[index];
 }
 #endif
 
@@ -1673,7 +1673,7 @@ void cFE3DScreen::addScreenObjects(int a, int b)
         addObject(0x319, 8);
         addObject(0x318, 8);
         if (b) {
-            int* entry = D_00280EC8;
+            int* entry = gEntryIcons;
             do {
                 if (b & 1) {
                     addObject(*entry, 0xA);
@@ -1893,10 +1893,10 @@ INCLUDE_ASM("fe/fe3dscreen", resetPulseColour__Fv);
 #ifdef SKIP_ASM
 void resetPulseColour()
 {
-    D_00280F28[0] = 1.0f;
-    D_00280F28[1] = 1.0f;
-    D_00280F28[2] = 0.8f;
-    D_00280F28[3] = 0.0f;
+    gPulseColour[0] = 1.0f;
+    gPulseColour[1] = 1.0f;
+    gPulseColour[2] = 0.8f;
+    gPulseColour[3] = 0.0f;
 }
 #endif
 
@@ -2067,9 +2067,9 @@ void cFE3DScreen::deactivate()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", func_00170AA8__11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dscreen", getPulseScale__11cFE3DScreen);
 #ifdef SKIP_ASM
-float cFE3DScreen::func_00170AA8()
+float cFE3DScreen::getPulseScale()
 {
     return PulseScale;
 }
@@ -2139,21 +2139,21 @@ extern "C" void screenFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-int D_00280EC8[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
+int gEntryIcons[11] = { 260, 429, 428, 427, 426, 425, 424, 423, 423, 423, 423 };
 
-int D_00280EF8[4] = { -8, 285, -999, -999 };
+int gSelectPrompt[4] = { -8, 285, -999, -999 };
 
-int D_00280F08[4] = { -8, 286, -999, -999 };
+int gPreviousPrompt[4] = { -8, 286, -999, -999 };
 
-int D_00280F18[4] = { -8, 287, -999, -999 };
+int gOptionsPrompt[4] = { -8, 287, -999, -999 };
 
-float D_00280F28[4] = { 0 };
+float gPulseColour[4] = { 0 };
 #endif
 
 #ifdef SKIP_ASM
 // The unit's uninitialised data.
-int D_002C5B88;
-int D_002C5B8C;
-int D_002C5B90;
-int D_002C5B94;
+int gWasCircleShown;
+int gWasXShown;
+int gWasSquareShown;
+int gWasTriangleShown;
 #endif

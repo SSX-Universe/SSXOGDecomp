@@ -74,7 +74,7 @@ int isMemoryCardOverlayLoaded(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
 extern tRiderDef gRiderRecords[];
 extern tRiderCourseDefs gBoardInfo[];
-extern int D_002C4910;
+extern int gCharSelCursor;
 extern int D_00283E88[];
 extern int D_00283EC0[];
 // A colour set up at its first use; descriptive name.
@@ -1453,7 +1453,7 @@ void cFE3DBoardObject::loadRiderModel()
     boarder->setEntry(0, reinterpret_cast<tRosterEntry*>(entry));
     ASSERT(!Unknown2A0);
     Unknown2A0 = queueRiderLoad(&Screen->Module->RiderLoader, boarder, 1, PartFlags);
-    Unknown29C = D_002C4910;
+    Unknown29C = gCharSelCursor;
 }
 #endif
 

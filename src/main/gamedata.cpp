@@ -1088,12 +1088,12 @@ struct tRiderDoneSet {
     /* 0x0C */ int Unknown0C[2];
 };
 
-extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of D_00284128 is theirs
+extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 struct tUnknown284128 {
     /* 0x0 */ int Unknown0;
     /* 0x4 */ int Unknown4;
 };
-extern tUnknown284128 D_00284128[];
+extern tUnknown284128 gTrickBookNames[];
 
 static inline bool isClear(const int* set, int bit)
 {
@@ -1110,7 +1110,7 @@ extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
     ASSERT(set);
     int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < (group + 1) * 50; i++) {
-        if (D_00284128[i].Unknown4 == id) {
+        if (gTrickBookNames[i].Unknown4 == id) {
             int bit = i % 50;
             if (isClear(set->Unknown0C, bit) && isClear(set->Unknown04, bit)) {
                 return 0;

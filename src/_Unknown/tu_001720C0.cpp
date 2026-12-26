@@ -10,25 +10,27 @@
 #include "render/graphicsman.h"
 #include "render/2drender.h"
 #include "sound/bxaudio.h"
+// The number of the selected item in a chain, -1 for none.
 int getSelectedIndex(cFE3DWidget* item);
 #include "render/bxps2tex.h" // tARGB
 #include "main/gametable.h"
+#include "main/textids.h"
 #include "bx/appman.h"
 extern cGameData gGameData;
 #include "render/font.h"
 struct tFE3DChoice { // descriptive name
-    int Unknown0;
-    int Id;
+    int Mode; // a tGameMode
+    int Id;   // a tMenuObject
 };
-extern tFE3DChoice D_00281118[2];
+extern tFE3DChoice gModeChoices[2];
 extern cBXAudio* gpBXAudio;
 extern c2DRender gShapeRenderer;
 extern cGraphicsMan gGraphicsMan;
-extern int D_002810E8[];
-extern int D_00281128[];
-extern int D_00281148[];
-extern int D_00281170[];
-extern int D_002811B0[];
+extern int gModeScreenEntries[];
+extern int gModeScreenHelpBeside[];
+extern int gModeScreenHelpUnder[];
+extern int gOptionScreenEntries[];
+extern int gOptionScreenHelp[];
 void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align);
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 #include "input/padcache.h"
@@ -37,7 +39,9 @@ void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned 
 #include "stdio.h"
 #include "string.h"
 extern cPadCache gPadCache;
-extern const int D_002B0BA0[][18];
+extern const int kControllerTexts[][18];
+// Descriptive name: where a layout has no text (there is no text of that number).
+enum { kNoControllerText = 0x4AC };
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 #define TEXT(id) LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id)
@@ -108,17 +112,16 @@ static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
     popup->BoxWidth = w;
     popup->BoxHeight = h;
 }
-extern const char* D_002C4990[2];
+extern const char* kControllerLayoutNames[2];
 extern const char* kSoundPresetNames[];
-extern const char* D_002813F0[];
+extern const char* kMaxBoarderNames[];
 extern char gCreditsText[];
-extern int D_0027BC00[];
 int isMemoryCardOverlayLoaded(const int* object);
 extern "C" int checkCheatCodes(int* out);
 void toggleCheat(int arg);
 float getTweenValue();
 extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
-extern float D_00280F28[];
+extern float gPulseColour[];
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
@@ -128,9 +131,9 @@ cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
     OwnModule = module;
-    ScreenId = 2;
+    ScreenId = kFEScreen_Mode;
     gGameData.clearSlot(1);
-    gGameData.EventKind = 2;
+    gGameData.EventKind = kEventKind_None;
 }
 #endif
 
@@ -143,41 +146,43 @@ cFE3DModeScreen::~cFE3DModeScreen()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__15cFE3DModeScreen);
 #ifdef SKIP_ASM
+// Puts the two kinds of event in the scene, with their help.
 void cFE3DModeScreen::addScreenEntries()
 {
     addScreenObjects(1, 6);
     addObject(0x1A1, 8);
     addObject(0x1A0, 8);
-    setEntries(D_002810E8, 0, -1);
-    setHelpLists(D_00281128, D_00281148);
+    setEntries(gModeScreenEntries, 0, -1);
+    setHelpLists(gModeScreenHelpBeside, gModeScreenHelpUnder);
     addHiddenObject(0x19B, 0xC);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__15cFE3DModeScreen);
 #ifdef SKIP_ASM
+// Takes the kind of event chosen and goes on; square opens the options.
 int cFE3DModeScreen::process()
 {
     cFE3DScreen::process();
     int input = inputMenu(-1);
-    if (input & 0x880) {
+    if (input & (PAD_X | PAD_START)) {
         gpBXAudio->PlayFrontEndSelect();
         for (unsigned int i = 0; i < 2; i++) {
-            if (getCursorId(0) == D_00281118[i].Id) {
+            if (getCursorId(0) == gModeChoices[i].Id) {
                 sayEntry(OwnModule->Player);
                 int mode;
                 int flag;
                 switch (getCursorId(0)) {
-                case 0x19E:
-                    mode = 2;
+                case kMenuObject_SingleEvent:
+                    mode = kGameModePracticeRace;
                     flag = 0;
                     break;
-                case 0x19F:
-                    mode = 4;
+                case kMenuObject_WorldCircuit:
+                    mode = kGameModeCircuitRace;
                     flag = 1;
                     break;
                 default:
-                    mode = 1;
+                    mode = kGameModePracticeFreeride;
                     flag = 0;
                     break;
                 }
@@ -190,20 +195,20 @@ int cFE3DModeScreen::process()
                 module->getNextScreen(&screen, &value);
                 changeScreen(screen, -1);
                 OwnModule->FadesToWhite = 1;
-                return 4;
+                return kFEAnswer_Forward;
             }
         }
-        return 0;
-    } else if (input & 0x120) {
+        return kFEAnswer_None;
+    } else if (input & (PAD_TRIANGLE | PAD_SELECT)) {
         gpBXAudio->PlayFrontEndSelect();
-        return 3;
-    } else if (input & 0x10) {
+        return kFEAnswer_Back;
+    } else if (input & PAD_SQUARE) {
         gpBXAudio->PlayFrontEndSelect();
-        changeScreen(7, -1);
+        changeScreen(kFEScreen_Options, -1);
         OwnModule->FadesToWhite = 1;
-        return 4;
+        return kFEAnswer_Forward;
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -220,7 +225,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     : cFE3DScreen(module)
 {
     OwnModule = module;
-    ScreenId = 7;
+    ScreenId = kFEScreen_Options;
     InPopup = kFalse;
     Popup = 0;
     ReplayLoaded = 0;
@@ -238,32 +243,34 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
+// Puts the options in the scene, with the pages of the popups hidden, and shows the first one's popup.
 void cFE3DOptionScreen::addScreenEntries()
 {
     addScreenObjects(1, 0x1F);
-    setEntries(D_00281170, 0, -1);
-    setHelpLists(0, D_002811B0);
-    addObject(0x170, 8);
-    addHiddenObject(0x164, 8);
-    addHiddenObject(0x165, 8);
-    addHiddenObject(0x16B, 4);
-    addHiddenObject(0x16A, 4);
-    addHiddenObject(0x34C, 4);
-    addHiddenObject(0x34D, 4);
-    addHiddenObject(0x361, 7);
-    addHiddenObject(0x360, 7);
-    addHiddenObject(0x1AF, 7);
-    addHiddenObject(0x1AE, 7);
+    setEntries(gOptionScreenEntries, 0, -1);
+    setHelpLists(0, gOptionScreenHelp);
+    addObject(kMenuObject_OptionsPage, 8);
+    addHiddenObject(kMenuObject_ControllerPage, 8);
+    addHiddenObject(kMenuObject_CreditsPage, 8);
+    addHiddenObject(kMenuObject_ControllerPart0, 4);
+    addHiddenObject(kMenuObject_ControllerPart1, 4);
+    addHiddenObject(kMenuObject_ControllerPart2, 4);
+    addHiddenObject(kMenuObject_ControllerPart3, 4);
+    addHiddenObject(kMenuObject_CreditsPart0, 7);
+    addHiddenObject(kMenuObject_CreditsPart1, 7);
+    addHiddenObject(kMenuObject_CreditsPart2, 7);
+    addHiddenObject(kMenuObject_CreditsPart3, 7);
     openOptionPopup();
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
+// Makes the popup of the option under the cursor. Each is shown beside the menu before it is entered.
 void cFE3DOptionScreen::openOptionPopup()
 {
     switch (getCursorId(0)) {
-    case 0x16C: {
+    case kMenuObject_Option_Audio: {
         cFE3DAudioPopup* popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
@@ -271,7 +278,7 @@ void cFE3DOptionScreen::openOptionPopup()
         setTitleY(popup, -0x46);
         break;
     }
-    case 0x16D: {
+    case kMenuObject_Option_Controller: {
         cFE3DControllerPopup* popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, "");
         Popup = popup;
         setFont(popup, &OwnModule->LocaleFont);
@@ -279,7 +286,7 @@ void cFE3DOptionScreen::openOptionPopup()
         setTitleY(popup, -0x46);
         break;
     }
-    case 0x16E: {
+    case kMenuObject_Option_Game: {
         cFE3DGamePopup* popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, "");
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
@@ -287,7 +294,7 @@ void cFE3DOptionScreen::openOptionPopup()
         setTitleY(popup, -0x46);
         break;
     }
-    case 0x100: {
+    case kMenuObject_Option_MemoryCard: {
         cFE3DSavePopup* popup = new ("GamePopup", 0x10) cFE3DSavePopup(OwnModule, this, "", &ReplayLoaded);
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
@@ -296,7 +303,7 @@ void cFE3DOptionScreen::openOptionPopup()
         setTitleY(popup, -0x36);
         break;
     }
-    case 0x16F: {
+    case kMenuObject_Option_Credits: {
         cFE3DCreditsPopup* popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, "", -160.0f, 160.0f);
         Popup = popup;
         setFont(popup, &OwnModule->MenuFont);
@@ -310,41 +317,44 @@ void cFE3DOptionScreen::openOptionPopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", showMenuCursor__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
+// Brings the menu back after a popup.
 void cFE3DOptionScreen::showMenuCursor()
 {
     highlightEntry(getCursorId(0), 0);
-    showObject(0x319);
-    showObject(0x318);
+    showObject(kMenuObject_MenuPart0);
+    showObject(kMenuObject_MenuPart1);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
+// The popup has the input while it is entered; otherwise left and right change the option, whose popup is made anew,
+// and X enters it.
 int cFE3DOptionScreen::process()
 {
     cFE3DScreen::process();
     int arg;
     if (checkCheatCodes(&arg)) {
         toggleCheat(arg);
-        return 0;
+        return kFEAnswer_None;
     }
     if (InPopup) {
         int buttons = getInput(-1);
         if (Popup) {
             switch (Popup->input(buttons)) {
-            case 4:
+            case kFEAnswer_Forward:
                 delete Popup;
                 Popup = 0;
                 if (ReplayLoaded) {
                     releasePulse();
                     showEntries(0);
                     OwnModule->requestExit();
-                    changeScreen(0, -1);
+                    changeScreen(kFEScreen_Start, -1);
                     OwnModule->FadesToWhite = 1;
-                    return 4;
+                    return kFEAnswer_Forward;
                 }
                 break;
-            case 3:
+            case kFEAnswer_Back:
                 delete Popup;
                 Popup = 0;
                 break;
@@ -357,12 +367,12 @@ int cFE3DOptionScreen::process()
                 releasePulse();
                 showEntries(0);
                 switch (getCursorId(OwnModule->Player)) {
-                case 0x100:
-                case 0x16C:
-                case 0x16E:
+                case kMenuObject_Option_MemoryCard:
+                case kMenuObject_Option_Audio:
+                case kMenuObject_Option_Game:
                     goto open;
-                case 0x16D:
-                    OwnModule->FadeState = 3;
+                case kMenuObject_Option_Controller:
+                    OwnModule->FadeState = kFEFade_Restart;
                     OwnModule->CurrentScreen->restartTween();
                 open:
                     openOptionPopup();
@@ -370,42 +380,42 @@ int cFE3DOptionScreen::process()
                 }
             }
         }
-        return 0;
+        return kFEAnswer_None;
     }
     int buttons = inputMenu(-1);
-    if (buttons & 0x18000C) {
+    if (buttons & (PAD_RIGHT | PAD_LEFT)) {
         if (Popup) {
             delete Popup;
             Popup = 0;
         }
         switch (getCursorId(OwnModule->Player)) {
-        case 0x100:
-        case 0x16C:
-        case 0x16D:
-        case 0x16E:
+        case kMenuObject_Option_MemoryCard:
+        case kMenuObject_Option_Audio:
+        case kMenuObject_Option_Controller:
+        case kMenuObject_Option_Game:
             openOptionPopup();
             break;
         default:
             break;
         }
     }
-    if (buttons & 0x880) {
+    if (buttons & (PAD_X | PAD_START)) {
         gpBXAudio->PlayFrontEndSelect();
         tFE3DModule* module = OwnModule;
         InPopup = kTrue;
         switch (getCursorId(module->Player)) {
-        case 0x100:
-        case 0x16C:
-        case 0x16E:
+        case kMenuObject_Option_MemoryCard:
+        case kMenuObject_Option_Audio:
+        case kMenuObject_Option_Game:
             holdPulseHigh();
             break;
-        case 0x16D: {
+        case kMenuObject_Option_Controller: {
             Popup->open();
-            OwnModule->FadeState = 3;
+            OwnModule->FadeState = kFEFade_Restart;
             OwnModule->CurrentScreen->restartTween();
             break;
         }
-        case 0x16F:
+        case kMenuObject_Option_Credits:
             openOptionPopup();
             Popup->open();
             break;
@@ -417,16 +427,16 @@ int cFE3DOptionScreen::process()
             break;
         }
         sayEntry(OwnModule->Player);
-        return 0;
+        return kFEAnswer_None;
     }
-    if (buttons & 0x120) {
+    if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
         gpBXAudio->PlayFrontEndSelect();
         if (gGameData.takeSoundOptions() && !HadUnsavedChanges) {
             gGameData.applyOptions();
         }
-        return 3;
+        return kFEAnswer_Back;
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -465,6 +475,7 @@ int cFE3DOptionScreen::getPopupChoice()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", getHelpChoice__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
+// The help list's kHelp_IfAnswer: the item of the popup that is chosen, once in it.
 int cFE3DOptionScreen::getHelpChoice()
 {
     if (InPopup && Popup) {
@@ -525,7 +536,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", drawColourRect);
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
 {
     gGraphicsMan.SetDrawLayer(0xC);
-    gGraphicsMan.SetBlendMode(3);
+    gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gShapeRenderer.setColour(colour);
     gShapeRenderer.drawRect(x, y, w, h);
@@ -534,6 +545,7 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 
 INCLUDE_ASM("_Unknown/tu_001720C0", selectItem__11cFE3DWidgeti);
 #ifdef SKIP_ASM
+// Selects one item of the chain that starts here, counting those that can be selected.
 void cFE3DWidget::selectItem(int index)
 {
     cFE3DWidget* item = this;
@@ -580,6 +592,7 @@ void cFE3DWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawSelectionBar__11cFE3DWidgetiiii);
 #ifdef SKIP_ASM
+// A blue bar that brightens downwards.
 void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {
@@ -592,18 +605,19 @@ void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__11cFE3DWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// The label, in the colour of its style when it is selected.
 void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
 {
     tARGB colour;
     if (Selected) {
         switch (HighlightStyle) {
-        case 0:
+        case kHighlight_None:
             colour = tARGB(1.0f, 0.8f, 0.8f, 1.0f);
             break;
-        case 1:
-            colour = *reinterpret_cast<const tARGB*>(D_00280F28);
+        case kHighlight_Pulse:
+            colour = *reinterpret_cast<const tARGB*>(gPulseColour);
             break;
-        case 2:
+        case kHighlight_Yellow:
             colour = tARGB(1.0f, 1.0f, 0.8f, 0.0f);
             break;
         }
@@ -619,7 +633,7 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
     if (Selected && Font) {
         gGraphicsMan.SetDrawLayer(0xB);
         gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-        gGraphicsMan.SetBlendMode(3);
+        gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
         drawSelectionBar(x - 100, y - 1, 200, 19);
     }
 }
@@ -629,7 +643,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DToggleWidgeti);
 #ifdef SKIP_ASM
 void cFE3DToggleWidget::input(int buttons)
 {
-    if (Value && (buttons & 0x18000C)) {
+    if (Value && (buttons & (PAD_RIGHT | PAD_LEFT))) {
         *Value = !*Value;
         gpBXAudio->PlayValueChange();
     }
@@ -638,6 +652,7 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// The label and the value, between arrows when it is selected.
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::draw(font, x, y, scale);
@@ -653,14 +668,14 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
         }
         int textX = x + leftWidth;
         if (*Value) {
-            drawText(font, scale, textX, y, OnLabel, 0);
+            drawText(font, scale, textX, y, OnLabel, kTextAlign_Left);
         } else {
-            drawText(font, scale, textX, y, OffLabel, 0);
+            drawText(font, scale, textX, y, OffLabel, kTextAlign_Left);
         }
         textX += width;
         if (Selected) {
-            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
-            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
+            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, kTextAlign_Left);
+            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, kTextAlign_Left);
         }
     }
 }
@@ -668,6 +683,7 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DTextWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// The label and the text after it.
 void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFont* valueFont = ValueFont ? ValueFont : font;
@@ -676,11 +692,11 @@ void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
     cFE3DWidget::draw(font, x, y, scale);
     if (Text) {
         drawText(valueFont, scale, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
-            Text, 0);
+            Text, kTextAlign_Left);
     }
     if (WideText) {
         drawWideText(valueFont, scale, static_cast<int>(x + extentFont->textExtent("<", 0, 1.0f) * scale), y + drop,
-            WideText, 0);
+            WideText, kTextAlign_Left);
     }
 }
 #endif
@@ -712,11 +728,12 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DSliderWidgeti);
 #ifdef SKIP_ASM
+// A step is an eleventh of the range.
 void cFE3DSliderWidget::input(int buttons)
 {
     if (Value) {
         float* value = Value;
-        if (buttons & 0x100008) {
+        if (buttons & PAD_LEFT) {
             if (*value == 0.0f) {
                 gpBXAudio->PlayValueLimit();
             } else if (PlaysSounds) {
@@ -727,7 +744,7 @@ void cFE3DSliderWidget::input(int buttons)
                 *Value = 0.0f;
             }
         }
-        if (buttons & 0x80004) {
+        if (buttons & PAD_RIGHT) {
             if (*Value == 1.0f) {
                 gpBXAudio->PlayValueLimit();
             } else if (PlaysSounds) {
@@ -779,8 +796,8 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
         int span = static_cast<int>(width) + leftWidth;
         int start = x + 0xC;
         int after = start + span;
-        drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
-        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
+        drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, kTextAlign_Left);
+        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, kTextAlign_Left);
     }
     if (ShowsValue) {
         int span = static_cast<int>(height) + leftWidth;
@@ -798,7 +815,7 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
         }
         char text[0x10];
         sprintf(text, "%d/%d", shown, static_cast<int>(Maximum));
-        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), text, 0);
+        drawText(font, scale, after, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), text, kTextAlign_Left);
     }
     x += 6 + leftWidth;
     drawColourRect(this, x, y + 1, static_cast<int>(width + 1.0f), static_cast<int>(tall),
@@ -845,15 +862,15 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
 void cFE3DNumberWidget::input(int buttons)
 {
     if (Value) {
-        if (PlaysSounds && (buttons & 0x18000C)) {
+        if (PlaysSounds && (buttons & (PAD_RIGHT | PAD_LEFT))) {
             gpBXAudio->PlayValueChange();
         }
         const char* const* allowed = Names;
         do {
-            if ((buttons & 0x100008) && --*Value < 0) {
+            if ((buttons & PAD_LEFT) && --*Value < 0) {
                 *Value = Count - 1;
             }
-            if ((buttons & 0x80004) && ++*Value >= Count) {
+            if ((buttons & PAD_RIGHT) && ++*Value >= Count) {
                 *Value = 0;
             }
         } while (!allowed[*Value]);
@@ -863,6 +880,7 @@ void cFE3DNumberWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DNumberWidgetP5cFontiif);
 #ifdef SKIP_ASM
+// The label and the value's name, between arrows when it is selected.
 void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::draw(font, x, y, scale);
@@ -873,11 +891,11 @@ void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
         int width = static_cast<int>(
             font->textExtent(Names[*Value], 0, 1.0f) * scale);
         int textX = x + leftWidth;
-        drawText(font, scale, textX, y, Names[*Value], 0);
+        drawText(font, scale, textX, y, Names[*Value], kTextAlign_Left);
         textX += width;
         if (Selected && Names[*Value][0]) {
-            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
-            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
+            drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, kTextAlign_Left);
+            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, kTextAlign_Left);
         }
     }
 }
@@ -938,7 +956,7 @@ void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
                 colour.G = green;
                 colour.B = blue;
                 if (Top < top && top < Bottom) {
-                    drawText(font, scale, x, static_cast<int>(top), colour, line, 0);
+                    drawText(font, scale, x, static_cast<int>(top), colour, line, kTextAlign_Left);
                 }
                 red = 1.0f;
                 green = 1.0f;
@@ -971,33 +989,35 @@ int cFE3DPopup::getSelectedItem()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__10cFE3DPopupi);
 #ifdef SKIP_ASM
+// Up and down choose the item, which gets the input; a button that confirms or cancels closes the popup, and
+// cancelling gives the items their old values.
 int cFE3DPopup::input(int buttons)
 {
-    if (NumItems >= 2 && (buttons & 0x60003)) {
+    if (NumItems >= 2 && (buttons & (PAD_UP | PAD_DOWN))) {
         gpBXAudio->PlayListMove();
     }
-    if (buttons & 0x20001) {
+    if (buttons & PAD_UP) {
         if (--Selected < 0) {
             Selected = NumItems - 1;
         }
-    } else if (buttons & 0x40002) {
+    } else if (buttons & PAD_DOWN) {
         if (++Selected >= NumItems) {
             Selected = 0;
         }
     }
     if (Unknown4) {
-        if (buttons & 0x120) {
+        if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
             gpBXAudio->PlayFrontEndSelect();
             if (FirstItem) {
                 FirstItem->restore();
             }
-            return 3;
+            return kFEAnswer_Back;
         }
-        if (buttons & 0x880) {
+        if (buttons & (PAD_X | PAD_START)) {
             gpBXAudio->PlayFrontEndSelect();
-            return 4;
+            return kFEAnswer_Forward;
         }
-        return 0;
+        return kFEAnswer_None;
     }
     if (FirstItem) {
         FirstItem->selectItem(Selected);
@@ -1007,21 +1027,21 @@ int cFE3DPopup::input(int buttons)
                 item = item->Next;
             }
             item->input(buttons);
-            if (buttons & 0x9A0) {
+            if (buttons & (PAD_X | PAD_START | PAD_TRIANGLE | PAD_SELECT)) {
                 gpBXAudio->PlayFrontEndSelect();
-                if ((buttons & 0x120) && FirstItem) {
+                if ((buttons & (PAD_TRIANGLE | PAD_SELECT)) && FirstItem) {
                     FirstItem->restore();
                 }
-                return 3;
+                return kFEAnswer_Back;
             }
         }
-        return 0;
+        return kFEAnswer_None;
     }
-    if (buttons & 0x9A0) {
+    if (buttons & (PAD_X | PAD_START | PAD_TRIANGLE | PAD_SELECT)) {
         gpBXAudio->PlayFrontEndSelect();
-        return 3;
+        return kFEAnswer_Back;
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -1034,6 +1054,7 @@ void cFE3DPopup::update()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
+// Draws the items one under the other.
 void cFE3DPopup::draw(cFont* font)
 {
     ASSERT(gGraphicsMan.mViewportStackIdx < 3);
@@ -1124,6 +1145,7 @@ void func_00174C60()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", addItem__10cFE3DPopupP11cFE3DWidget);
 #ifdef SKIP_ASM
+// Adds an item at the end.
 void cFE3DPopup::addItem(cFE3DWidget* item)
 {
     cFE3DWidget** slot = &FirstItem;
@@ -1186,7 +1208,7 @@ int cFE3DAudioPopup::input(int buttons)
     int item = Selected;
     float volume = gpBXAudio->GetCurrSetVolume(item);
     int result = cFE3DPopup::input(buttons);
-    if (buttons & 0x18000C) {
+    if (buttons & (PAD_RIGHT | PAD_LEFT)) {
         if (Selected == item) {
             if (Selected == 0 || volume != gpBXAudio->GetCurrSetVolume(Selected + 1)) {
                 gpBXAudio->PlayVolumeSample(Selected + 1);
@@ -1262,6 +1284,8 @@ cFE3DSavePopup::~cFE3DSavePopup()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DSavePopupi);
 #ifdef SKIP_ASM
+// Runs the memory card screen while there is one; otherwise X opens it for the item chosen. Loading a replay from
+// the second pad gives that pad the replay's controls.
 int cFE3DSavePopup::input(int buttons)
 {
     if (MemoryCard) {
@@ -1293,20 +1317,20 @@ int cFE3DSavePopup::input(int buttons)
             break;
         }
         if (!MemoryCard) {
-            Screen->resetObjectMatrix(0x35A);
-            Screen->hideObject(0x35A);
-            Screen->resetObjectMatrix(0x359);
-            Screen->resetObjectMatrix(0x358);
-            Screen->resetObjectMatrix(0x35B);
-            Screen->showObject(0x35B);
+            Screen->resetObjectMatrix(kMenuObject_ButtonCircle);
+            Screen->hideObject(kMenuObject_ButtonCircle);
+            Screen->resetObjectMatrix(kMenuObject_ButtonX);
+            Screen->resetObjectMatrix(kMenuObject_ButtonTriangle);
+            Screen->resetObjectMatrix(kMenuObject_ButtonSquare);
+            Screen->showObject(kMenuObject_ButtonSquare);
             Screen->IsHelpHidden = 0;
             if (ReplayLoaded && *ReplayLoaded) {
-                return 4;
+                return kFEAnswer_Forward;
             }
         }
     } else {
     int result = cFE3DPopup::input(buttons);
-    if (buttons & 0x880) {
+    if (buttons & (PAD_X | PAD_START)) {
         switch (Selected) {
         case 0:
             MemoryCard = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Module, Screen, 1, 1);
@@ -1315,20 +1339,20 @@ int cFE3DSavePopup::input(int buttons)
             MemoryCard = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Module, Screen, 1, 0);
             break;
         case 2:
-            if (Screen->getInput(1) & 0x880) {
-                D_0027BC00[0] = 1;
+            if (Screen->getInput(1) & (PAD_X | PAD_START)) {
+                gGameData.ReplayPad = 1;
             } else {
-                D_0027BC00[0] = 0;
+                gGameData.ReplayPad = 0;
             }
             MemoryCard = new ("FEMCOverlay", 0x10) cFE3DMCOverlay(Module, Screen, 0, 0);
             break;
         }
         Screen->IsHelpHidden = 1;
-        return 0;
+        return kFEAnswer_None;
     }
     return result;
     }
-    return 0;
+    return kFEAnswer_None;
 }
 #endif
 
@@ -1373,8 +1397,8 @@ cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const char* titl
     : cFE3DPopup(screen, title),
       Vibration1("Vibration 1P", gGameData.getVibration1(), "ON", "OFF"),
       Vibration2("Vibration 2P", gGameData.getVibration2(), "ON", "OFF"),
-      Controller1("Controller 1P", gGameData.getPadConfig(0), 2, D_002C4990),
-      Controller2("Controller 2P", gGameData.getPadConfig(1), 2, D_002C4990)
+      Controller1("Controller 1P", gGameData.getPadConfig(0), 2, kControllerLayoutNames),
+      Controller2("Controller 2P", gGameData.getPadConfig(1), 2, kControllerLayoutNames)
 {
     addItem(&Vibration1);
     addItem(&Vibration2);
@@ -1388,15 +1412,15 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_20cFE3DControllerPopup);
 // The items are destroyed after the screen has its own entries back.
 cFE3DControllerPopup::~cFE3DControllerPopup()
 {
-    Screen->hideObject(0x16B);
-    Screen->hideObject(0x16A);
-    Screen->hideObject(0x34C);
-    Screen->hideObject(0x34D);
+    Screen->hideObject(kMenuObject_ControllerPart0);
+    Screen->hideObject(kMenuObject_ControllerPart1);
+    Screen->hideObject(kMenuObject_ControllerPart2);
+    Screen->hideObject(kMenuObject_ControllerPart3);
     Screen->showEntries(0);
-    Screen->showObject(0x319);
-    Screen->showObject(0x318);
-    Screen->showObject(0x170);
-    Screen->hideObject(0x164);
+    Screen->showObject(kMenuObject_MenuPart0);
+    Screen->showObject(kMenuObject_MenuPart1);
+    Screen->showObject(kMenuObject_OptionsPage);
+    Screen->hideObject(kMenuObject_ControllerPage);
 }
 #endif
 
@@ -1407,21 +1431,22 @@ void cFE3DControllerPopup::open()
 {
     ItemX = -0x8A;
     ItemY = -0xC0;
-    Screen->showObject(0x16B);
-    Screen->showObject(0x16A);
-    Screen->showObject(0x34C);
-    Screen->showObject(0x34D);
+    Screen->showObject(kMenuObject_ControllerPart0);
+    Screen->showObject(kMenuObject_ControllerPart1);
+    Screen->showObject(kMenuObject_ControllerPart2);
+    Screen->showObject(kMenuObject_ControllerPart3);
     Screen->hideEntries(0);
-    Screen->hideObject(0x319);
-    Screen->hideObject(0x318);
+    Screen->hideObject(kMenuObject_MenuPart0);
+    Screen->hideObject(kMenuObject_MenuPart1);
     Screen->unhighlightEntry(Screen->getCursorId(0), 0);
-    Screen->hideObject(0x170);
-    Screen->showObject(0x164);
+    Screen->hideObject(kMenuObject_OptionsPage);
+    Screen->showObject(kMenuObject_ControllerPage);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
+// Shakes a pad for a moment when its vibration is switched on.
 int cFE3DControllerPopup::input(int buttons)
 {
     // Retail holds the first option's address in a register across the calls.
@@ -1460,55 +1485,55 @@ void cFE3DControllerPopup::draw(cFont* font)
     if (selected < 0) {
         return;
     }
-    const int* texts = D_002B0BA0[gGameData.PadConfigs[Controller1.Selected || Vibration1.Selected ? 0 : 1]];
+    const int* texts = kControllerTexts[gGameData.PadConfigs[Controller1.Selected || Vibration1.Selected ? 0 : 1]];
     if (selected & 1) {
         tARGB colour;
         colour.A = 1.0f;
         colour.R = 0.8f;
         colour.G = 0.8f;
         colour.B = 1.0f;
-        drawShadowedText(this, 10, -207, colour, "Controller 2P", 2, 1.25f);
+        drawShadowedText(this, 10, -207, colour, "Controller 2P", kTextAlign_Centre, 1.25f);
     } else {
         tARGB colour;
         colour.A = 1.0f;
         colour.R = 0.8f;
         colour.G = 0.8f;
         colour.B = 1.0f;
-        drawShadowedText(this, 10, -207, colour, "Controller 1P", 2, 1.25f);
+        drawShadowedText(this, 10, -207, colour, "Controller 1P", kTextAlign_Centre, 1.25f);
     }
     tARGB colour;
     colour.A = 1.0f;
     colour.R = 0.8f;
     colour.G = 0.8f;
     colour.B = 1.0f;
-    drawShadowedWideText(this, 10, -186, colour, TEXT(texts[0]), 2, 1.0f);
-    drawWhiteShadowedWideText(this, -120, -50, TEXT(texts[1]), 1, 0.8f);
-    drawWhiteShadowedWideText(this, -120, 13, TEXT(texts[2]), 1, 0.8f);
-    drawWhiteShadowedWideText(this, 11, -123, TEXT(texts[3]), 1, 0.8f);
-    drawWhiteShadowedWideText(this, 28, -153, TEXT(texts[4]), 2, 0.8f);
-    drawWhiteShadowedWideText(this, 122, -98, TEXT(texts[5]), 0, 0.8f);
-    drawWhiteShadowedWideText(this, 122, -29, TEXT(texts[6]), 0, 0.8f);
-    drawWhiteShadowedWideText(this, 122, -12, TEXT(texts[7]), 0, 0.8f);
-    drawWhiteShadowedWideText(this, 122, 43, TEXT(texts[8]), 0, 0.8f);
-    drawWhiteShadowedWideText(this, -60, -94, TEXT(texts[9]), 2, 0.8f);
-    drawWhiteShadowedWideText(this, 113, -71, TEXT(texts[9]), 0, 0.8f);
-    drawWhiteShadowedWideText(this, -87, 118, TEXT(texts[10]), 1, 0.8f);
-    drawWhiteShadowedWideText(this, -139, 80, TEXT(texts[11]), 1, 0.8f);
-    drawWhiteShadowedWideText(this, 90, 118, TEXT(texts[12]), 0, 0.8f);
-    if (texts[13] != 0x4AC) {
-        drawWhiteShadowedWideText(this, -120, -36, TEXT(texts[13]), 1, 0.8f);
+    drawShadowedWideText(this, 10, -186, colour, TEXT(texts[0]), kTextAlign_Centre, 1.0f);
+    drawWhiteShadowedWideText(this, -120, -50, TEXT(texts[1]), kTextAlign_Right, 0.8f);
+    drawWhiteShadowedWideText(this, -120, 13, TEXT(texts[2]), kTextAlign_Right, 0.8f);
+    drawWhiteShadowedWideText(this, 11, -123, TEXT(texts[3]), kTextAlign_Right, 0.8f);
+    drawWhiteShadowedWideText(this, 28, -153, TEXT(texts[4]), kTextAlign_Centre, 0.8f);
+    drawWhiteShadowedWideText(this, 122, -98, TEXT(texts[5]), kTextAlign_Left, 0.8f);
+    drawWhiteShadowedWideText(this, 122, -29, TEXT(texts[6]), kTextAlign_Left, 0.8f);
+    drawWhiteShadowedWideText(this, 122, -12, TEXT(texts[7]), kTextAlign_Left, 0.8f);
+    drawWhiteShadowedWideText(this, 122, 43, TEXT(texts[8]), kTextAlign_Left, 0.8f);
+    drawWhiteShadowedWideText(this, -60, -94, TEXT(texts[9]), kTextAlign_Centre, 0.8f);
+    drawWhiteShadowedWideText(this, 113, -71, TEXT(texts[9]), kTextAlign_Left, 0.8f);
+    drawWhiteShadowedWideText(this, -87, 118, TEXT(texts[10]), kTextAlign_Right, 0.8f);
+    drawWhiteShadowedWideText(this, -139, 80, TEXT(texts[11]), kTextAlign_Right, 0.8f);
+    drawWhiteShadowedWideText(this, 90, 118, TEXT(texts[12]), kTextAlign_Left, 0.8f);
+    if (texts[13] != kNoControllerText) {
+        drawWhiteShadowedWideText(this, -120, -36, TEXT(texts[13]), kTextAlign_Right, 0.8f);
     }
-    if (texts[14] != 0x4AC) {
-        drawWhiteShadowedWideText(this, -120, 27, TEXT(texts[14]), 1, 0.8f);
+    if (texts[14] != kNoControllerText) {
+        drawWhiteShadowedWideText(this, -120, 27, TEXT(texts[14]), kTextAlign_Right, 0.8f);
     }
-    if (texts[15] != 0x4AC) {
-        drawWhiteShadowedWideText(this, -87, 132, TEXT(texts[15]), 1, 0.8f);
+    if (texts[15] != kNoControllerText) {
+        drawWhiteShadowedWideText(this, -87, 132, TEXT(texts[15]), kTextAlign_Right, 0.8f);
     }
-    if (texts[16] != 0x4AC) {
-        drawWhiteShadowedWideText(this, -139, 94, TEXT(texts[16]), 1, 0.8f);
+    if (texts[16] != kNoControllerText) {
+        drawWhiteShadowedWideText(this, -139, 94, TEXT(texts[16]), kTextAlign_Right, 0.8f);
     }
-    if (texts[17] != 0x4AC) {
-        drawWhiteShadowedWideText(this, 122, -112, TEXT(texts[17]), 0, 0.8f);
+    if (texts[17] != kNoControllerText) {
+        drawWhiteShadowedWideText(this, 122, -112, TEXT(texts[17]), kTextAlign_Left, 0.8f);
     }
 }
 #endif
@@ -1525,7 +1550,7 @@ cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const char* title)
                 "OFF"),
       ReplayMode("Replay Mode", gGameData.getAdvancedReplay(), "ADVANCED",
                  "NORMAL"),
-      MaxBoarders("Max Boarders", gGameData.getMaxBoarders(), 7, D_002813F0),
+      MaxBoarders("Max Boarders", gGameData.getMaxBoarders(), 7, kMaxBoarderNames),
       Brightness("Brightness", gGameData.getBrightness(), 0, 0, 0)
 {
     addItem(&SpeedUnits);
@@ -1580,12 +1605,12 @@ cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, flo
     : cFE3DPopup(screen, title), Credits("Credits", gCreditsText, a, b)
 {
     addItem(&Credits);
-    Screen->hideObject(0x170);
-    Screen->showObject(0x165);
-    Screen->hideObject(0x319);
-    Screen->hideObject(0x318);
-    Screen->hideObject(0x362);
-    Screen->hideObject(0x363);
+    Screen->hideObject(kMenuObject_OptionsPage);
+    Screen->showObject(kMenuObject_CreditsPage);
+    Screen->hideObject(kMenuObject_MenuPart0);
+    Screen->hideObject(kMenuObject_MenuPart1);
+    Screen->hideObject(kMenuObject_HelpPart0);
+    Screen->hideObject(kMenuObject_HelpPart1);
 }
 #endif
 
@@ -1593,15 +1618,15 @@ INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 cFE3DCreditsPopup::~cFE3DCreditsPopup()
 {
-    Screen->hideObject(0x361);
-    Screen->hideObject(0x360);
-    Screen->hideObject(0x1AF);
-    Screen->hideObject(0x1AE);
-    Screen->showObject(0x362);
-    Screen->showObject(0x363);
-    Screen->showObject(0x170);
-    Screen->hideObject(0x165);
-    Screen->Module->FadeState = 3;
+    Screen->hideObject(kMenuObject_CreditsPart0);
+    Screen->hideObject(kMenuObject_CreditsPart1);
+    Screen->hideObject(kMenuObject_CreditsPart2);
+    Screen->hideObject(kMenuObject_CreditsPart3);
+    Screen->showObject(kMenuObject_HelpPart0);
+    Screen->showObject(kMenuObject_HelpPart1);
+    Screen->showObject(kMenuObject_OptionsPage);
+    Screen->hideObject(kMenuObject_CreditsPage);
+    Screen->Module->FadeState = kFEFade_Restart;
     Screen->Module->CurrentScreen->restartTween();
 }
 #endif
@@ -1611,17 +1636,17 @@ INCLUDE_ASM("_Unknown/tu_001720C0", open__17cFE3DCreditsPopup);
 // Puts the screen's entries away for the credits.
 void cFE3DCreditsPopup::open()
 {
-    Screen->showObject(0x361);
-    Screen->showObject(0x360);
-    Screen->showObject(0x1AF);
-    Screen->showObject(0x1AE);
-    Screen->hideObject(0x362);
-    Screen->hideObject(0x363);
-    Screen->hideObject(0x170);
-    Screen->showObject(0x165);
+    Screen->showObject(kMenuObject_CreditsPart0);
+    Screen->showObject(kMenuObject_CreditsPart1);
+    Screen->showObject(kMenuObject_CreditsPart2);
+    Screen->showObject(kMenuObject_CreditsPart3);
+    Screen->hideObject(kMenuObject_HelpPart0);
+    Screen->hideObject(kMenuObject_HelpPart1);
+    Screen->hideObject(kMenuObject_OptionsPage);
+    Screen->showObject(kMenuObject_CreditsPage);
     Screen->hideEntries(0);
     Screen->unhighlightEntry(Screen->getCursorId(0), 0);
-    Screen->Module->FadeState = 3;
+    Screen->Module->FadeState = kFEFade_Restart;
     Screen->Module->CurrentScreen->restartTween();
 }
 #endif
@@ -1630,12 +1655,12 @@ INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DCreditsPopupi);
 #ifdef SKIP_ASM
 int cFE3DCreditsPopup::input(int buttons)
 {
-    if (buttons & 0x120) {
+    if (buttons & (PAD_TRIANGLE | PAD_SELECT)) {
         gpBXAudio->PlayFrontEndSelect();
-        return 3;
+        return kFEAnswer_Back;
     }
-    if (buttons & 0x880) {
-        return 0;
+    if (buttons & (PAD_X | PAD_START)) {
+        return kFEAnswer_None;
     }
     return cFE3DPopup::input(buttons);
 }
@@ -1741,7 +1766,7 @@ INCLUDE_ASM("_Unknown/tu_001720C0", isSelectDisabled__17cFE3DOptionScreen);
 
 int cFE3DOptionScreen::isSelectDisabled()
 {
-    if (InPopup && getCursorId(OwnModule->Player) == 0x16F) {
+    if (InPopup && getCursorId(OwnModule->Player) == kMenuObject_Option_Credits) {
         return 1;
     }
     return 0;
@@ -1849,17 +1874,17 @@ void cFE3DOptionScreen::deactivate()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177050__10cFE3DPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", disableItemInput__10cFE3DPopup);
 #ifdef SKIP_ASM
-void cFE3DPopup::func_00177050()
+void cFE3DPopup::disableItemInput()
 {
     ItemsTakeInput = kFalse;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177058__10cFE3DPopup);
+INCLUDE_ASM("_Unknown/tu_001720C0", enableItemInput__10cFE3DPopup);
 #ifdef SKIP_ASM
-void cFE3DPopup::func_00177058()
+void cFE3DPopup::enableItemInput()
 {
     ItemsTakeInput = kTrue;
 }
@@ -2137,9 +2162,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DToggleWidgetPCcPiT1T1);
 
 INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DToggleWidget);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00177698__11cFE3DWidgeti);
+INCLUDE_ASM("_Unknown/tu_001720C0", setSounds__11cFE3DWidgeti);
 #ifdef SKIP_ASM
-void cFE3DWidget::func_00177698(int value)
+void cFE3DWidget::setSounds(int value)
 {
     PlaysSounds = static_cast<tBool>(value);
 }
@@ -2319,24 +2344,66 @@ void modeScreenFreeBlock(void* block)
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 // The mode screen's objects, ending with -1.
-int D_002810E8[11] = { 414, 834, 779, 778, -1, 415, 833, 777, 776, -1, -1 };
+int gModeScreenEntries[11] = {
+    kMenuObject_SingleEvent, 834, 779, 778, kMenuObject_None,
+    kMenuObject_WorldCircuit, 833, 777, 776, kMenuObject_None,
+    kMenuObject_None,
+};
 
-tFE3DChoice D_00281118[2] = { { 2, 414 }, { 4, 415 } };
+tFE3DChoice gModeChoices[2] = {
+    { kGameModePracticeRace, kMenuObject_SingleEvent },
+    { kGameModeCircuitRace, kMenuObject_WorldCircuit },
+};
 
-int D_00281128[7] = { -3, 414, -999, -3, 415, -999, -999 };
+int gModeScreenHelpBeside[7] = {
+    kHelp_IfEntry, kMenuObject_SingleEvent, kHelp_End,
+    kHelp_IfEntry, kMenuObject_WorldCircuit, kHelp_End,
+    kHelp_End,
+};
 
-int D_00281148[9] = { -3, 414, 282, -999, -3, 415, 283, -999, -999 };
+int gModeScreenHelpUnder[9] = {
+    kHelp_IfEntry, kMenuObject_SingleEvent, kFEHelp_SingleEvent, kHelp_End,
+    kHelp_IfEntry, kMenuObject_WorldCircuit, kFEHelp_WorldCircuit, kHelp_End,
+    kHelp_End,
+};
 
 // The option screen's objects.
-int D_00281170[16] = { 364, 826, -1, 365, 846, -1, 366, 828, -1, 256, 775, -1, 367, 830, -1, -1 };
+int gOptionScreenEntries[16] = {
+    kMenuObject_Option_Audio, 826, kMenuObject_None,
+    kMenuObject_Option_Controller, 846, kMenuObject_None,
+    kMenuObject_Option_Game, 828, kMenuObject_None,
+    kMenuObject_Option_MemoryCard, 775, kMenuObject_None,
+    kMenuObject_Option_Credits, 830, kMenuObject_None,
+    kMenuObject_None,
+};
 
-int D_002811B0[138] = {
-    -2, 224, 192, -3, 364, -11, 0, 381, -999, -3, 364, -11, 1, 382, -999, -3, 364, -11, 2, 383, -999, -3, 364, -11,
-    3, 384, -999, -3, 364, -11, 4, 385, -999, -3, 364, 372, -999, -3, 365, -11, 0, 386, -999, -3, 365, -11, 1, 386,
-    -999, -3, 365, -11, 2, 373, -999, -3, 365, -11, 3, 373, -999, -3, 365, 373, -999, -3, 366, -11, 0, 387, -999,
-    -3, 366, -11, 1, 388, -999, -3, 366, -11, 2, 391, -999, -3, 366, -11, 3, 390, -999, -3, 366, -11, 4, 392, -999,
-    -3, 366, -11, 5, 393, -999, -3, 366, 374, -999, -3, 256, -11, 0, 375, -999, -3, 256, -11, 1, 376, -999, -3,
-    256, -11, 2, 377, -999, -3, 256, -11, 3, -999, -3, 256, 394, -999, -3, 367, 378, -999, -999, 0,
+int gOptionScreenHelp[138] = {
+    kHelp_Scale, 224, 192, kHelp_IfEntry, kMenuObject_Option_Audio, kHelp_IfAnswer, 0, kFEHelp_SoundPreset, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Audio, kHelp_IfAnswer, 1, kFEHelp_SoundMaster, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Audio, kHelp_IfAnswer, 2, kFEHelp_SoundSpeech, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Audio, kHelp_IfAnswer, 3, kFEHelp_SoundSFX, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Audio, kHelp_IfAnswer, 4, kFEHelp_SoundMusic, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Audio, kFEHelp_OptionSound, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Controller, kHelp_IfAnswer, 0, kFEHelp_Vibration, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Controller, kHelp_IfAnswer, 1, kFEHelp_Vibration, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Controller, kHelp_IfAnswer, 2, kFEHelp_OptionController, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Controller, kHelp_IfAnswer, 3, kFEHelp_OptionController, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Controller, kFEHelp_OptionController, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 0, kFEHelp_Speed, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 1, kFEHelp_WideScreen, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 2, kFEHelp_AutoLoad, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 3, kFEHelp_ReplayMode, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 4, kFEHelp_MaxBoarders, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kHelp_IfAnswer, 5, kFEHelp_Brightness, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Game, kFEHelp_OptionGame, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_MemoryCard, kHelp_IfAnswer, 0, kFEHelp_SaveOptions, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_MemoryCard, kHelp_IfAnswer, 1, kFEHelp_LoadOptions, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_MemoryCard, kHelp_IfAnswer, 2, kFEHelp_LoadReplay, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_MemoryCard, kHelp_IfAnswer, 3, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_MemoryCard, kFEHelp_OptionMemoryCard, kHelp_End,
+    kHelp_IfEntry, kMenuObject_Option_Credits, kFEHelp_OptionCredits, kHelp_End,
+    kHelp_End,
+    0,
 };
 
 // The names of the sound presets.
@@ -2346,7 +2413,7 @@ const char* kSoundPresetNames[6] = {
 };
 
 // The choices of the most boarders in a race.
-const char* D_002813F0[7] = {
+const char* kMaxBoarderNames[7] = {
     0, 0, "2", "3", "4",
     "5", "6",
 };
@@ -2792,10 +2859,20 @@ char gCreditsText[] =
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char* D_002C4990[2] = {"(Default)", "(Pro)"};
-// Text numbers.
-extern const int D_002B0BA0[2][18] = {
-    { 226, 241, 242, 243, 244, 245, 247, 248, 249, 252, 250, 268, 251, 227, 228, 228, 227, 232 },
-    { 240, 227, 228, 229, 230, 231, 233, 234, 235, 238, 236, 267, 237, 1196, 1196, 1196, 1196, 246 },
+const char* kControllerLayoutNames[2] = {"(Default)", "(Pro)"};
+// What each button does in the two layouts, as tTextIds in the order that cFE3DControllerPopup::draw takes them.
+extern const int kControllerTexts[2][18] = {
+    {
+        kControl_Default, kControl_Crouch, kControl_LateSpin, kControl_Reset, kControl_Start, kControl_Boost,
+        kControl_Camera, kControl_ReverseCamera, kControl_Jump, kControl_GrabBoard, kControl_Turn,
+        kControl_StickCrouch, kControl_Shove, kControl_PrewindFlips, kControl_PrewindSpins, kControl_PrewindSpins,
+        kControl_PrewindFlips, kControl_Tweak,
+    },
+    {
+        kControl_Pro, kControl_PrewindFlips, kControl_PrewindSpins, kControl_ProReset, kControl_ProStart,
+        kControl_ProBoost, kControl_ProCamera, kControl_ProReverseCamera, kControl_ProJump, kControl_ProGrabBoard,
+        kControl_ProTurn, kControl_ProStickCrouch, kControl_ProShove, kNoControllerText, kNoControllerText,
+        kNoControllerText, kNoControllerText, kControl_ProTweak,
+    },
 };
 #endif
