@@ -694,35 +694,42 @@ void cUnknownClip::setChild(int index, cUnknownClip* child)
 
 INCLUDE_ASM("animation/animbank", sampleClipFrame);
 #ifdef SKIP_ASM
-// 75%: differing rows checked against the assembly; the behaviour is the same; 96.9% with three assertions and FrameSize read
-// through state->Unknown08, which leaves retail's copy of the info pointer and the reload of z
+// Descriptive name.
+static inline void copyVector(t3Vector* to, const t3Vector* from)
+{
+    to->Vector.X = from->Vector.X;
+    to->Vector.Y = from->Vector.Y;
+    to->Vector.Z = from->Vector.Z;
+}
+
 extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut)
 {
-    tUnknownClipInfo* info = state->Unknown08;
+    ASSERT(state);
+    ASSERT(state->UnknownBC);
+    ASSERT(frameOut && rootOut && extraOut);
     int frame = static_cast<int>(time);
     char* data = state->UnknownBC;
-    *frameOut = data + info->FrameSize * frame;
+    *frameOut = data + state->Unknown08->FrameSize * frame;
     char* root = *frameOut + 0xC;
-    if (info->Unknown0C5) {
+    if (state->Unknown08->Unknown0C5) {
         *extraOut = root;
         root += (state->Unknown08->JointCount) * 12;
     } else {
         *extraOut = 0;
     }
     *rootOut = root;
-    if (time != static_cast<float>(frame) && !info->Unknown0C5) {
-        int count = info->JointCount;
-        char* next = data + info->FrameSize * (frame + 1);
+    if (time != static_cast<float>(frame) && !state->Unknown08->Unknown0C5) {
+        int count = state->Unknown08->JointCount;
+        char* next = data + state->Unknown08->FrameSize * (frame + 1);
         float t = time - static_cast<float>(frame);
         MEM_copy(state->Unknown2C, root, count * 6);
         blendAngleList(state->Unknown2C, next + 0xC, state->Unknown08->JointCount, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
         t3Vector* to = reinterpret_cast<t3Vector*>(next);
         t3Vector position = (*to - *from) * t + *from;
-        t3Vector* out = reinterpret_cast<t3Vector*>(state->UnknownB0);
+        copyVector(reinterpret_cast<t3Vector*>(state->UnknownB0), &position);
         *rootOut = state->Unknown2C;
         *frameOut = state->UnknownB0;
-        *out = position;
     }
 }
 #endif

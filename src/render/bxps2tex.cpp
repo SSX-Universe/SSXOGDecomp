@@ -1202,7 +1202,6 @@ static inline unsigned long& scratchpad(int offset)
 INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
 // 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
-// 85.55%: checked against the assembly; the behaviour is the same; register allocation and instruction order
 void cPS2TexMan::UploadImage(int textureId, int address)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1225,19 +1224,20 @@ void cPS2TexMan::UploadImage(int textureId, int address)
     }
     int width = texture->Width;
     int height = texture->Height;
-    unsigned long format = texture->TexelFormat;
-    int rowBlocks = (width >> 6) > 0 ? (width >> 6) : 1;
+    char* data = texture->Data;
     ASSERT(height <= 0x7FFF0 / (width * bytes));
+    unsigned long format = texture->TexelFormat;
+    int rowBlocks = width >> 6;
+    if (rowBlocks <= 0) {
+        rowBlocks = 1;
+    }
     int quadwords = (width * bytes * height) >> 4;
-    unsigned long bitblt = (format << 24) | ((format << 56) | ((static_cast<unsigned long>(rowBlocks) << 48) |
-            (static_cast<unsigned long>(address) << 32)));
-    unsigned long ref = (quadwords | 0x30000000) |
-            (static_cast<unsigned long>(reinterpret_cast<int>(texture->Data)) << 32);
     scratchpad(0x0) = 0x10000006;
     scratchpad(0x8) = 0;
     scratchpad(0x10) = 0x1000000000000004;
     scratchpad(0x18) = 0xE;
-    scratchpad(0x20) = bitblt;
+    scratchpad(0x20) = (format << 24) | (static_cast<unsigned long>(address) << 32) |
+                       (static_cast<unsigned long>(rowBlocks) << 48) | (format << 56);
     scratchpad(0x28) = 0x50;
     scratchpad(0x30) = 0;
     scratchpad(0x38) = 0x51;
@@ -1247,7 +1247,7 @@ void cPS2TexMan::UploadImage(int textureId, int address)
     scratchpad(0x58) = 0x53;
     scratchpad(0x60) = quadwords | 0x800000000000000;
     scratchpad(0x68) = 0;
-    scratchpad(0x70) = ref;
+    scratchpad(0x70) = (quadwords | 0x30000000) | (static_cast<unsigned long>(reinterpret_cast<int>(data)) << 32);
     scratchpad(0x78) = 0;
     scratchpad(0x80) = 0x70000002;
     scratchpad(0x88) = 0;
@@ -1263,7 +1263,6 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
 // 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
-// 75.1%: checked against the assembly; the behaviour is the same; registers and the order the packet words are formed.
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {
     tPS2TexEntry* texture = &Textures[textureId];
@@ -1285,45 +1284,45 @@ void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int valu
     }
     int width = texture->Width;
     int height = texture->Height;
-    unsigned long format = texture->TexelFormat;
     char* data = texture->Data;
-    ASSERT(height <= 0x7FFF0 / (width * bytes));
-    int quadwords = (width * bytes * height) >> 4;
+    int row = width * bytes;
+    int size = ((row * height) >> 4) + 6;
+    ASSERT(height <= 0x7FFF0 / row);
+    ASSERT(data && size);
+    *packet++ = 0x10000001;
+    unsigned long format = texture->TexelFormat;
     int rowBlocks = width >> 6;
     if (rowBlocks <= 0) {
         rowBlocks = 1;
     }
-    unsigned long* p = packet;
-    *p++ = 0x10000001;
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = static_cast<unsigned long>(static_cast<unsigned int>(quadwords + 6) | 0x50000000) << 32;
-    p[3] = 0x10000006;
-    p[4] = 0;
-    p[5] = 0x1000000000000004;
-    p[6] = 0xE;
-    p[7] = (static_cast<unsigned long>(format) << 24) | ((static_cast<unsigned long>(format) << 56) |
-            ((static_cast<unsigned long>(rowBlocks) << 48) | (static_cast<unsigned long>(value) << 32)));
-    p[8] = 0x50;
-    p[9] = 0;
-    p[10] = 0x51;
-    p[11] = width | (static_cast<unsigned long>(height) << 32);
-    p[12] = 0x52;
-    p[13] = 0;
-    p[14] = 0x53;
-    p[15] = quadwords | 0x800000000000000;
-    p[16] = 0;
-    p[17] = (quadwords | 0x30000000) | (static_cast<unsigned long>(reinterpret_cast<int>(texture->Data)) << 32);
-    p[18] = 0;
-    p[19] = 0x10000003;
-    p[20] = 0;
-    p[21] = 0;
-    p[22] = 0x5000000200000000;
-    p[23] = 0x1000000000008001;
-    p[24] = 0xE;
-    p[25] = 0;
-    p[26] = 0x3F;
-    packet = p + 27;
+    int quadwords = (row * height) >> 4;
+    *packet++ = 0;
+    *packet++ = 0;
+    *packet++ = static_cast<unsigned long>(static_cast<unsigned int>(size) | 0x50000000) << 32;
+    *packet++ = 0x10000006;
+    *packet++ = 0;
+    *packet++ = 0x1000000000000004;
+    *packet++ = 0xE;
+    *packet++ = (format << 24) | (static_cast<unsigned long>(value) << 32) | (static_cast<unsigned long>(rowBlocks) << 48) | (format << 56);
+    *packet++ = 0x50;
+    *packet++ = 0;
+    *packet++ = 0x51;
+    *packet++ = width | (static_cast<unsigned long>(height) << 32);
+    *packet++ = 0x52;
+    *packet++ = 0;
+    *packet++ = 0x53;
+    *packet++ = quadwords | 0x800000000000000;
+    *packet++ = 0;
+    *packet++ = (quadwords | 0x30000000) | (static_cast<unsigned long>(reinterpret_cast<int>(data)) << 32);
+    *packet++ = 0;
+    *packet++ = 0x10000003;
+    *packet++ = 0;
+    *packet++ = 0;
+    *packet++ = 0x5000000200000000;
+    *packet++ = 0x1000000000008001;
+    *packet++ = 0xE;
+    *packet++ = 0;
+    *packet++ = 0x3F;
 }
 #endif
 
