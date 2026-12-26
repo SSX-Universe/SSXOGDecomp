@@ -114,6 +114,20 @@ public:
 //@methods cFE3DList
 };
 
+// Descriptive names: the layers that the front end draws in, from the back to the front.
+enum tFEDrawLayer {
+    kFELayer_Scene = 8,
+    kFELayer_Icons = 0xA, // what belongs to the entry under the cursor
+    kFELayer_Entries = 0xB,
+    kFELayer_Text = 0xC,
+    kFELayer_HelpPanel = 0xE, // behind the help under the menu
+    kFELayer_Help = 0xF, // it and the legend of the buttons
+    kFELayer_MessageShade = 0x10, // darkens all behind a message
+    kFELayer_MessageBox = 0x11,
+    kFELayer_MessageText = 0x12,
+    kFELayer_Fade = 0x13 // the change of screens, and a notice's text
+};
+
 // Descriptive names, all below: cFE3DObject::Flags.
 enum tObjectFlags {
     kObject_Shown = 0x1,
@@ -145,7 +159,7 @@ enum tQueueAnim {
 };
 
 // A 3D thing a screen shows (vtable 0x2B02F0, 10 slots, vtable pointer at 0x284, size 0x290; constructor
-// func_00168A98). Descriptive name.
+// 0x168A98). Descriptive name.
 class cFE3DObject {
 public:
     // Three callbacks, each a value and a function (set together, called when both are set).
@@ -163,12 +177,12 @@ public:
     };
     /* 0x000 */ tCallback GainFocusCallback;
     /* 0x008 */ tCallback LoseFocusCallback;
-    /* 0x010 */ tCallback UnknownCallback10;
+    /* 0x010 */ tCallback ThirdCallback; // set and called by functions that nothing uses
     /* 0x018 */ int Focused; // descriptive name
     /* 0x01C */ char Unknown1C[0x4];
-    /* 0x020 */ t4Vector BoundsMax; // position
-    /* 0x030 */ t4Vector BoundsMin; // rotation
-    /* 0x040 */ int Unknown40;
+    /* 0x020 */ t4Vector BoundsMax; // the box around it
+    /* 0x030 */ t4Vector BoundsMin;
+    /* 0x040 */ int Unknown40; // set and cleared; nothing reads it
     /* 0x044 */ int DrawEnabled; // nonzero while it is to be drawn
     /* 0x048 */ int Id; // descriptive name
     /* 0x04C */ tInstanceRecord* Instance; // the world instance it was made from (its matrix is where it starts)
@@ -188,18 +202,18 @@ public:
     /* 0x0C8 */ int Right;
     /* 0x0CC */ int Up;
     /* 0x0D0 */ int Down;
-    /* 0x0D4 */ int UnknownD4;
+    /* 0x0D4 */ int UnknownD4; // these six: set with the neighbours, nothing reads them
     /* 0x0D8 */ int UnknownD8;
     /* 0x0DC */ int UnknownDC;
     /* 0x0E0 */ int UnknownE0;
     /* 0x0E4 */ int UnknownE4;
     /* 0x0E8 */ int UnknownE8;
-    /* 0x0EC */ int UnknownEC;
+    /* 0x0EC */ int UnknownEC; // cleared, never read
     /* 0x0F0 */ float ScaleX;
     /* 0x0F4 */ float ScaleY;
     /* 0x0F8 */ float ScaleZ;
-    /* 0x0FC */ char UnknownFC[0xC];
-    /* 0x108 */ int Unknown108;
+    /* 0x0FC */ char ViewAngles[0xC]; // a t3Vector: for the node the camera is on, the angles it was drawn with
+    /* 0x108 */ int Unknown108; // these three: set together, nothing reads them
     /* 0x10C */ int Unknown10C;
     /* 0x110 */ float Unknown110;
     /* 0x114 */ cFE3DList* List; // the list it was added to
@@ -287,7 +301,7 @@ public:
     void getBoundsMax(t4vect& value);
     int hasFocus();
     void clearFocus();
-    void func_0016AB88(int value, tCallbackFunc func);
+    void setThirdCallback(int value, tCallbackFunc func);
     void setLoseFocusCallback(int value, tCallbackFunc func);
     void setGainFocusCallback(int value, tCallbackFunc func);
     void setDrawLayer(int layer);
@@ -307,7 +321,7 @@ public:
     t3Vector getPosition();
     int isAnimFinished();
     void nextSwapInstance();
-    void func_0016AB98();
+    void callThirdCallback();
     void callLoseFocusCallback();
     void callGainFocusCallback();
     int queueAnim(int id, int speed, int type);
@@ -413,6 +427,7 @@ enum tMenuObject {
     kMenuObject_Option_MemoryCard = 0x100,
     kMenuObject_TwoPlayers = 0x12E,
     kMenuObject_OnePlayer = 0x12F,
+    kMenuObject_PlayerBackdrop = 0x12B, // behind those two
     kMenuObject_MessageTriangle = 0x161, // the message box's two choices, by their button
     kMenuObject_MessageX = 0x169,
     kMenuObject_ControllerPage = 0x164, // shown while the controller's settings are open, the credits, and otherwise
@@ -629,7 +644,7 @@ public:
     virtual void onCursorMove();
     virtual void onDeviceMove();
     virtual void onCursorBlocked();
-    virtual void func_001DC3E8();
+    virtual void onCardIdle();
     virtual void closeMessageBox();
     virtual void drawLoadScreen();
     virtual void drawLoading();
@@ -776,7 +791,7 @@ public:
     void getObjectTranslation(int id, t4vect& out);
     void setObjectPosition2D(int id, int x, int y);
     void setObjectPosition(int id, int x, int y, int z);
-    void func_0016E0B8(int id, const t4vect& v);
+    void placeObject(int id, const t4vect& v);
     void setObjectTranslation(int id, const t4vect& v);
     void resetObjectMatrix(int id);
     void setObjectIdentity(int id);
@@ -855,7 +870,7 @@ public:
 
 // The other kinds of menu item: names describe what the members show (vtables 0x2B0F10, 0x2B0F48, 0x2B0F80,
 // 0x2B0FB8 and 0x2B0FF0).
-// (also a cFE3DListBase at 0x28: its secondary vtable is D_002B0F00)
+// (also a cFE3DListBase at 0x28: its secondary vtable is at 0x2B0F00)
 class cFE3DListWidget : public cFE3DWidget, public cFE3DListBase {
 public:
     /* 0x30 */ int NumLines; // the number of line breaks in the text
@@ -1174,7 +1189,7 @@ public:
 //@methods cFE3DLoadScreen
 };
 
-// The player screen (vtable D_002B2E08; constructor 0x180DF0, fe/fe3dplayerscreen). Its name is one of the
+// The player screen (vtable _vt$17cFE3DPlayerScreen; constructor 0x180DF0, fe/fe3dplayerscreen). Its name is one of the
 // allocation names, FE3DPlayerScreen.
 class cFE3DPlayerScreen : public cFE3DScreen {
 public:

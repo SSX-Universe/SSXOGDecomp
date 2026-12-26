@@ -18,23 +18,33 @@ enum tFEFadeState {
     kFEFade_Restart = 3 // starts to fade in
 };
 
+// Descriptive names: what playScreenMusic tells the music, by the screen that comes next.
+enum tFEMusicEvent {
+    kFEMusic_Start = 0,
+    kFEMusic_Mode = 1,
+    kFEMusic_TrackSelect = 2,
+    kFEMusic_CharSelect = 3,
+    kFEMusic_Options = 4,
+    kFEMusic_Other = 5
+};
+
 struct tFE3DModule {
     /* 0x000 */ int IsExitRequested; // set when the front end is to be left
     /* 0x004 */ int Result; // what it was left with
-    /* 0x008 */ int LastFrame; // the frame last drawn
+    /* 0x008 */ int LastFrame; // TimerTick when the last frame was drawn
     /* 0x00C */ float FrameRate; // the frame rate
     /* 0x010 */ cMemoryBigFile ModelFile; // the riders' models
     /* 0x028 */ cMemoryBigFile TextureFile; // their textures
     /* 0x040 */ cAsyncBdrLoad RiderLoader; // the riders' loader
-    /* 0x350 */ char Unknown350;
+    /* 0x350 */ char Unknown350; // these two are only cleared
     /* 0x351 */ char Unknown351;
-    /* 0x354 */ int MusicEvent;
+    /* 0x354 */ int MusicEvent; // a tFEMusicEvent, -1 before the first
     /* 0x358 */ int Unknown358;
     /* 0x35C */ char Unknown35C[0x4];
     /* 0x360 */ int EventSound; // a sound handle, -1 for none
     /* 0x364 */ cBoarder* Riders[2]; // the two players' riders
     /* 0x36C */ float FieldOfView; // the camera's field of view
-    /* 0x370 */ int Unknown370;
+    /* 0x370 */ int Unknown370; // set to 1, never read
     /* 0x374 */ tCamShot Camera; // where the view stands and looks
     /* 0x3CC */ cFont SmallFont; // smlfont
     /* 0x400 */ cFont LocaleFont; // locale
@@ -42,19 +52,19 @@ struct tFE3DModule {
     cFont* getFont() { return &MenuFont; } // descriptive name
     /* 0x468 */ int HUDTexture; // the HUD's texture
     /* 0x46C */ int Player; // the player
-    /* 0x470 */ int HasSecondPlayer;
-    /* 0x474 */ int Unknown474[2];
+    /* 0x470 */ int HasSecondPlayer; // 1 with two players
+    /* 0x474 */ int Unknown474[2]; // by player; only cleared
     /* 0x47C */ int HasChosenRider[2]; // set when the player chooses a rider, cleared on the way back; nothing reads it
     /* 0x484 */ int DrawEnabled; // whether to draw
     /* 0x488 */ cFE3DScreen* CurrentScreen; // the screen being shown
     /* 0x48C */ cFE3DScreen* NextScreen; // the next one
-    /* 0x490 */ int RestoredEntry;
-    /* 0x494 */ int NextPlayer;
+    /* 0x490 */ int RestoredEntry; // the entry that the cursor goes to on the way back, else -1
+    /* 0x494 */ int NextPlayer; // the player that the next screen is for
     /* 0x498 */ cFE3DList CameraNodes; // the camera's nodes
     /* 0x4B8 */ char Unknown4B8[0x4];
     /* 0x4BC */ int Unknown4BC;
     /* 0x4C0 */ char Unknown4C0[0x4];
-    /* 0x4C4 */ char* Unknown4C4;
+    /* 0x4C4 */ char* Unknown4C4; // freed with the front end; nothing sets it
     /* 0x4C8 */ cFE3DList Objects; // the screen's objects
     /* 0x4E8 */ char Unknown4E8[0x4];
     /* 0x4EC */ int FadeState; // a tFEFadeState
@@ -74,7 +84,7 @@ struct tFE3DModule {
     void goForward();
     void activateNextScreen();
     cFE3DScreen* createScreen(int screen);
-    void setNextScreen(int screen, int unknown494);
+    void setNextScreen(int screen, int player);
     void resetHistory();
     void initCamera();
     void playBackSound();

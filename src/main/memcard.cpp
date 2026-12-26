@@ -486,7 +486,7 @@ INCLUDE_ASM("main/memcard", update__17cMCOverlayManager);
 void cMCOverlayManager::update()
 {
     if (mState == kMCOverlay_Done) {
-        func_001DC3E8();
+        onCardIdle();
         closeMessageBox();
         return;
     }
@@ -636,7 +636,7 @@ void cMCOverlayManager::update()
     case kMCOverlay_SaveClosing:
     case kMCOverlay_Load:
     case kMCOverlay_LoadClosing:
-        func_001DC3E8();
+        onCardIdle();
         closeMessageBox();
         break;
     case kMCOverlay_DeviceWait:
@@ -665,7 +665,7 @@ void cMCOverlayManager::update()
     case kMCOverlay_DeleteFailed:
     case kMCOverlay_LoadDone:
     case kMCOverlay_LoadFailed:
-        func_001DC3E8();
+        onCardIdle();
         break;
     default:
         ASSERT(0);
@@ -1753,9 +1753,10 @@ void cMCOverlayManager::closeMessageBox()
 }
 #endif
 
-INCLUDE_ASM("main/memcard", func_001DC3E8__17cMCOverlayManager);
+INCLUDE_ASM("main/memcard", onCardIdle__17cMCOverlayManager);
 #ifdef SKIP_ASM
-void cMCOverlayManager::func_001DC3E8()
+// Called for as long as the card isn't being used; empty here and in all the overlays.
+void cMCOverlayManager::onCardIdle()
 {
 }
 #endif
