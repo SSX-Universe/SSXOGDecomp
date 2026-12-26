@@ -70,21 +70,21 @@ static inline float arcTangent(float y, float x)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", OnUpdate__21cReplayEndRaceHandlerR3cAI);
+INCLUDE_ASM("ai/aistate", OnUpdate__21cReplayEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cReplayEndRaceHandler::OnUpdate(cAI& ai)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", OnGainState__21cReplayEndRaceHandlerR3cAI);
+INCLUDE_ASM("ai/aistate", OnGainState__21cReplayEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cReplayEndRaceHandler::OnGainState(cAI& ai)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", UpdateRankingPlacement);
+INCLUDE_ASM("ai/aistate", UpdateRankingPlacement);
 #ifdef SKIP_ASM
 // Every sixth tick: ranks the riders by the race's mode, and tells each computer rider whom to race and how far from
 // him to stay.
@@ -206,7 +206,7 @@ extern "C" void UpdateRankingPlacement(cRaceHandler* handler, cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", clearTargets__15cEndRaceHandlerR3cAI);
+INCLUDE_ASM("ai/aistate", clearTargets__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
 void cEndRaceHandler::clearTargets(cAI& ai)
 {
@@ -216,7 +216,7 @@ void cEndRaceHandler::clearTargets(cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", UpdateGroupAI);
+INCLUDE_ASM("ai/aistate", UpdateGroupAI);
 #ifdef SKIP_ASM
 // Works out, for each pair of riders, how far apart they are on the ground and the direction from each to the other.
 extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai)
@@ -242,4 +242,4 @@ extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001037E0", _GLOBAL_$I$OnUpdate__21cReplayEndRaceHandlerR3cAI);
+INCLUDE_ASM("ai/aistate", _GLOBAL_$I$OnUpdate__21cReplayEndRaceHandlerR3cAI);

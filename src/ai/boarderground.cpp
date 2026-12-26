@@ -13,7 +13,7 @@
 #include "ui/overlaycolours.h"
 #include "ai/riderscore.h"
 #include "math/eamath.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "object/objunknown346488.h"
 

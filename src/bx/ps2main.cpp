@@ -1,7 +1,7 @@
 #include "common.h"
 #include "asyncfile.h"
 #ifdef SKIP_ASM
-#include "_Unknown/tu_00256188.h"
+#include "render/vu0patch.h"
 #include "bx/appman.h"
 #include "render/graphicsman.h"
 #include "eeasm.h"

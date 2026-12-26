@@ -418,7 +418,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from particles, the replay overlay and spline nodes (0x1E0468-0x1EF838; 2026-12-24)
 
-113. **Units**: eleven, from `_Unknown/tu_001E0468` to `_Unknown/tu_001EC068` (`config/ssx_us.yaml`). The cuts at
+113. **Units**: eleven, from `render/ps2particle` to `_Unknown/tu_001EC068` (`config/ssx_us.yaml`). The cuts at
      0x1EAE80, 0x1EB0E0 and 0x1EC068 rest on class grouping and Tricky's order alone, so 0x1E9D98-0x1EF838 may be
      fewer files; 0x1E65C0/0x1E6B68 rests on a tail of inline accessors.
 114. **Particles**: the pool is 500 particles (Tricky 250). **`cSplinePathNode`** is 0xB0 bytes, type 0x18
@@ -520,7 +520,7 @@ own, or names of files and functions that had not been named at the time.
 140. **All of the game's own code is split now** (0x100130-0x224638). Units here: `_Unknown/tu_00145CC8` (animation
      banks, pools and clip list, object `gAnimBankMan`), `ai/boarderanim` (the animation player,
      `cAnimPlayer`), `main/gamedata` (0x152380, the table of settings and records at `gGameData`),
-     `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `_Unknown/tu_00208778` (sound
+     `_Unknown/tu_00157290` (its defaults), `main/raceprogress` (race set-up) and `sound/speechcallbacks` (sound
      callbacks).
 141. **The game-data table** is `cGameData` in `src/main/gametable.h` (this game's layout). The Tricky leftovers that
      stood in `main/gamedata.h` are gone, and the file with them (2026-12-27).
@@ -688,7 +688,7 @@ own, or names of files and functions that had not been named at the time.
 ## Added from the graphics manager and cameras (2026-12-25)
 
 183. **`RenderPointStrip` takes `(int count, const tClipVertex*)`**, but its forwarders in `ai/boarderrender` and
-     `_Unknown/tu_001E65C0` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
+     `render/boardtrail` declare it without arguments; its C++ is under `#if 0` until they are corrected together.
 184. **Tricky's `ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread` and `cLineBuilder`** carry over almost
      unchanged (`ApplyDisplayMode`, `UploadImageRows`, `RunDmaKickThread`, 0x1CF1A0). Reaching an array member straight
      from `this`, not through a local pointer, gives retail's addressing.
@@ -739,7 +739,7 @@ own, or names of files and functions that had not been named at the time.
      the source isn't. `restoreObject` in `replay/replay.cpp` is written with `new (...) cXNode(bucket, data)` and
      matches.
 198. **`cReplaySaveInfo`** (replay): 128 frame ticks, the slot count at 0x208, 16 slots, the last pointer at 0x24C.
-     `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `_Unknown/tu_00257DC0.h` still says a pointer. The controller
+     `tIntersectInfo::Inst` (0x38) is a `tInstanceId`; `intersect/intersect.h` still says a pointer. The controller
      node's slot `getBounds` takes a matrix to fill. `MEM_copy` stays `void`: declaring it `void*`
      loses about fifteen matches and three wrappers tail-jump to it; `loadReplayRoster` is the open case.
 
@@ -786,7 +786,7 @@ own, or names of files and functions that had not been named at the time.
 
 ## Added from game start-up, the memory card and the camera (2026-12-25)
 
-209. **`tCourseGrid` and `tSoundBoxGrid`** (`_Unknown/tu_001650F8.cpp`): the course data has its corner at 0xC, the cell
+209. **`tCourseGrid` and `tSoundBoxGrid`** (`sound/soundbox.cpp`): the course data has its corner at 0xC, the cell
      size at 0x24, width and height at 0x28; the grid keeps width, height, cells, items and end from 0x1C on.
      `courseWidth()`/`courseHeight()` are inlines that give 0 without a course. `initBoxGrid` reads both and compares
      the product with 10000 without using it: an assertion.

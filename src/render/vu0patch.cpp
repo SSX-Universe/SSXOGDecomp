@@ -1,6 +1,6 @@
 #include "common.h"
 #include "bxassert.h"
-#include "_Unknown/tu_00256188.h"
+#include "render/vu0patch.h"
 #include "eekernel.h"
 #include "realmem.h"
 

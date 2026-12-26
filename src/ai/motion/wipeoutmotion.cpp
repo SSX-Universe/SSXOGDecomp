@@ -13,7 +13,7 @@
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #include "intersect/bxtree.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "math/matrix3.h"
 #include "object/broadphasebox.h"
 #include "world/coursedata.h"

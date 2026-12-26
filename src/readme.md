@@ -1,11 +1,21 @@
 # Source files
 
 One `.cpp` per original translation unit goes here, in the original directory layout, named on evidence (see
-`docs/name_sources.md`). Split so far:
+`docs/name_sources.md`). `config/ssx_us.yaml` lists them all; a path marked `# descriptive` there is ours. The evidence for
+some of the names ("real" where a later game's decomp has the file under that name, else descriptive):
 
 | Unit | Address | Evidence for the name and bounds |
 |---|---|---|
 | `util/menu.cpp` | 0x18DBD0-0x193428 | SSX Tricky's `util/menu` (72 functions pair by code); it starts at `cMenuItem`'s constructor and ends before the function Tricky has as `cReplay`'s constructor |
+| `ai/aistate` | 0x1037E0-0x104018 | real: SSX 3 and Tricky have `cRaceHandler::UpdateRankingPlacement`, `UpdateGroupAI` and `cEndRaceHandler::clearTargets` in it, between `ai/ai` and `ai/aiworld` as here |
+| `ai/boardersound` | 0x104978-0x104C08 | descriptive, Tricky's name: one function there too, which starts the sounds near the first rider's view, between `ai/aiworld` and `ai/boarder` |
+| `camera/camempty1`, `camera/camempty4` | 0x160180, 0x160D40 | descriptive, Tricky's names: files without code (a static initialiser only), behind `camera/camcontrol` and between `camera/camdirector` and `camera/camdata` in both games |
+| `sound/activeaudio`, `sound/soundbox` | 0x164BD0-0x1659B8 | descriptive: after the allocations "ActiveAudio" and "SoundBoxes". They are linked between the camera's and the front end's files, so the folder is a guess |
+| `fe/fe3dcharselscreen`, `fe/fe3doptionscreen`, `fe/fe3dtrackselectscreen`, `fe/fe3dflipbookscreen` | 0x170B68-0x180DF0 | descriptive: after the main one of the screens in each, as `fe/fe3dplayerscreen` |
+| `render/ps2particle` | 0x1E0468-0x1E07A0 | descriptive: the two functions of `cPS2GraphicsMan` that send particles to VU1 |
+| `render/boardtrail` | 0x1E65C0-0x1E6B68 | descriptive: it draws the trail of a rider's board; SSX 3 has a `render/boardtrail.h` |
+| `main/gamerender` | 0x1E8018-0x1E8970 | real: SSX 3 and Tricky have the drawing of the course's models, of one instance and of the lights' halos in it, in this order and in front of the riders' loader |
+| `sound/speechcallbacks` | 0x208778-0x208850 | descriptive: the file and memory functions that the speech library is given |
 
 The headers beside it came from the SSX Tricky decomp and say so at the top; their layouts are Tricky's until checked.
 

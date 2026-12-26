@@ -6,11 +6,11 @@
 #include "bx/bxobjnode.h"
 #include "main/game.h"
 #include "realmem.h"
-#include "_Unknown/tu_00164BD0.h"
-#include "_Unknown/tu_001650F8.h"
+#include "sound/activeaudio.h"
+#include "sound/soundbox.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00104978", startNearbyEmitters);
+INCLUDE_ASM("ai/boardersound", startNearbyEmitters);
 #ifdef SKIP_ASM
 // For the first rider: starts the sounds of the sound boxes that the current view's camera is in.
 extern "C" void startNearbyEmitters(cBoarder* rider)
@@ -51,7 +51,7 @@ extern "C" void startNearbyEmitters(cBoarder* rider)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00104978", _GLOBAL_$I$startNearbyEmitters);
+INCLUDE_ASM("ai/boardersound", _GLOBAL_$I$startNearbyEmitters);
 
 #ifdef SKIP_ASM
 #endif

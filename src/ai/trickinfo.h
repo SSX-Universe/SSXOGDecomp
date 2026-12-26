@@ -1,8 +1,8 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
 // ai/boarderrender compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-#ifndef UNKNOWN_TU_00154688_H
-#define UNKNOWN_TU_00154688_H
+#ifndef AI_TRICKINFO_H
+#define AI_TRICKINFO_H
 
 #pragma interface
 
@@ -45,4 +45,4 @@ public:
     virtual void func_00154B18(cInput* input, float arg0, float arg1);
 };
 
-#endif /* UNKNOWN_TU_00154688_H */
+#endif /* AI_TRICKINFO_H */

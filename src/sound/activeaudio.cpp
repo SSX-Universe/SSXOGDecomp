@@ -1,12 +1,12 @@
-// The nodes that play the sounds of the sound boxes (tu_001650F8.h).
+// The nodes that play the sounds of the sound boxes (sound/soundbox.h).
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
 #include "bx/bxobjnode.h"
 #include "bx/appman.h"
 #include "main/game.h"
-#include "_Unknown/tu_00164BD0.h"
-#include "_Unknown/tu_001650F8.h"
+#include "sound/activeaudio.h"
+#include "sound/soundbox.h"
 #include "sound/bxaudio.h"
 extern cBXAudio* gpBXAudio;
 // The rider as startTargetSound reads it.
@@ -16,7 +16,7 @@ struct tSoundRiderView {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", __12cActiveAudioi);
+INCLUDE_ASM("sound/activeaudio", __12cActiveAudioi);
 #ifdef SKIP_ASM
 // Without a sound box yet.
 cActiveAudio::cActiveAudio(int bucket)
@@ -26,7 +26,7 @@ cActiveAudio::cActiveAudio(int bucket)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", _$_12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", _$_12cActiveAudio);
 #ifdef SKIP_ASM
 // Fades the sound out, if it goes on by itself.
 cActiveAudio::~cActiveAudio()
@@ -35,7 +35,7 @@ cActiveAudio::~cActiveAudio()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", setTarget__12cActiveAudioP9tSoundBox);
+INCLUDE_ASM("sound/activeaudio", setTarget__12cActiveAudioP9tSoundBox);
 #ifdef SKIP_ASM
 // Takes a sound box over; the count for after the rider has left it is the box's, or 100.
 int cActiveAudio::setTarget(tSoundBox* target)
@@ -54,7 +54,7 @@ int cActiveAudio::setTarget(tSoundBox* target)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", releaseTarget__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", releaseTarget__12cActiveAudio);
 #ifdef SKIP_ASM
 // Lets the target go, fading its sound out.
 void cActiveAudio::releaseTarget()
@@ -73,7 +73,7 @@ void cActiveAudio::releaseTarget()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", update__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", update__12cActiveAudio);
 #ifdef SKIP_ASM
 // A frame: the node goes away when it has no target, or its countdown ends.
 void cActiveAudio::update()
@@ -86,7 +86,7 @@ void cActiveAudio::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", render__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", render__12cActiveAudio);
 #ifdef SKIP_ASM
 // Nothing to draw.
 void cActiveAudio::render()
@@ -94,7 +94,7 @@ void cActiveAudio::render()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", countDown__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", countDown__12cActiveAudio);
 #ifdef SKIP_ASM
 // One tick less; whether any are left.
 int cActiveAudio::countDown()
@@ -107,7 +107,7 @@ int cActiveAudio::countDown()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", startTargetSound__12cActiveAudioP9tSoundBox);
+INCLUDE_ASM("sound/activeaudio", startTargetSound__12cActiveAudioP9tSoundBox);
 #ifdef SKIP_ASM
 // Descriptive name (inferred): retail tests the kinds 1 and 2 as values, as an inline function's result.
 static inline int hasKind(const tSoundBox* target, int kind)
@@ -135,7 +135,7 @@ int cActiveAudio::startTargetSound(tSoundBox* target)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", __14cUnknown164E60i);
+INCLUDE_ASM("sound/activeaudio", __14cUnknown164E60i);
 #ifdef SKIP_ASM
 // The same as its base.
 cUnknown164E60::cUnknown164E60(int bucket)
@@ -144,7 +144,7 @@ cUnknown164E60::cUnknown164E60(int bucket)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164E60);
+INCLUDE_ASM("sound/activeaudio", _$_14cUnknown164E60);
 #ifdef SKIP_ASM
 // The same as its base.
 cUnknown164E60::~cUnknown164E60()
@@ -153,7 +153,7 @@ cUnknown164E60::~cUnknown164E60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", update__14cUnknown164E60);
+INCLUDE_ASM("sound/activeaudio", update__14cUnknown164E60);
 #ifdef SKIP_ASM
 // A frame: the count goes down even while the rider is in the box.
 void cUnknown164E60::update()
@@ -166,7 +166,7 @@ void cUnknown164E60::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", __14cUnknown164F60i);
+INCLUDE_ASM("sound/activeaudio", __14cUnknown164F60i);
 #ifdef SKIP_ASM
 // The same as its base.
 cUnknown164F60::cUnknown164F60(int bucket)
@@ -175,7 +175,7 @@ cUnknown164F60::cUnknown164F60(int bucket)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", _$_14cUnknown164F60);
+INCLUDE_ASM("sound/activeaudio", _$_14cUnknown164F60);
 #ifdef SKIP_ASM
 // The same as its base.
 cUnknown164F60::~cUnknown164F60()
@@ -184,7 +184,7 @@ cUnknown164F60::~cUnknown164F60()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", update__14cUnknown164F60);
+INCLUDE_ASM("sound/activeaudio", update__14cUnknown164F60);
 #ifdef SKIP_ASM
 // The same as in cUnknown164E60.
 void cUnknown164F60::update()
@@ -197,9 +197,9 @@ void cUnknown164F60::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", _GLOBAL_$I$__12cActiveAudioi);
+INCLUDE_ASM("sound/activeaudio", _GLOBAL_$I$__12cActiveAudioi);
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", getUnknown18__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", getUnknown18__12cActiveAudio);
 #ifdef SKIP_ASM
 // Accessor.
 int cActiveAudio::getUnknown18()
@@ -208,7 +208,7 @@ int cActiveAudio::getUnknown18()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", setUnknown18__12cActiveAudioi);
+INCLUDE_ASM("sound/activeaudio", setUnknown18__12cActiveAudioi);
 #ifdef SKIP_ASM
 // Accessor.
 void cActiveAudio::setUnknown18(int value)
@@ -217,7 +217,7 @@ void cActiveAudio::setUnknown18(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", getSound__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", getSound__12cActiveAudio);
 #ifdef SKIP_ASM
 // Accessor.
 int cActiveAudio::getSound()
@@ -226,7 +226,7 @@ int cActiveAudio::getSound()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", setSound__12cActiveAudioi);
+INCLUDE_ASM("sound/activeaudio", setSound__12cActiveAudioi);
 #ifdef SKIP_ASM
 // Accessor.
 void cActiveAudio::setSound(int sound)
@@ -235,7 +235,7 @@ void cActiveAudio::setSound(int sound)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", getTicksLeft__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", getTicksLeft__12cActiveAudio);
 #ifdef SKIP_ASM
 // Accessor.
 int cActiveAudio::getTicksLeft()
@@ -244,7 +244,7 @@ int cActiveAudio::getTicksLeft()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", setTicksLeft__12cActiveAudioi);
+INCLUDE_ASM("sound/activeaudio", setTicksLeft__12cActiveAudioi);
 #ifdef SKIP_ASM
 // Accessor.
 void cActiveAudio::setTicksLeft(int ticks)
@@ -253,7 +253,7 @@ void cActiveAudio::setTicksLeft(int ticks)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", getTarget__12cActiveAudio);
+INCLUDE_ASM("sound/activeaudio", getTarget__12cActiveAudio);
 #ifdef SKIP_ASM
 // Accessor.
 tSoundBox* cActiveAudio::getTarget()
@@ -262,7 +262,7 @@ tSoundBox* cActiveAudio::getTarget()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00164BD0", putTarget__12cActiveAudioP9tSoundBox);
+INCLUDE_ASM("sound/activeaudio", putTarget__12cActiveAudioP9tSoundBox);
 #ifdef SKIP_ASM
 // Accessor.
 void cActiveAudio::putTarget(tSoundBox* target)

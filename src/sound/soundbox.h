@@ -1,5 +1,5 @@
-#ifndef _UNKNOWN_TU_001650F8_H
-#define _UNKNOWN_TU_001650F8_H
+#ifndef SOUND_SOUNDBOX_H
+#define SOUND_SOUNDBOX_H
 
 // The sound boxes of a course: volumes that make a sound while the first rider is in them. The class is named after its
 // allocation "SoundBoxes"; the other names are descriptive.

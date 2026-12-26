@@ -9,7 +9,7 @@
 #include "bxassert.h"
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "sound/asyncsys.h"
 
 #ifdef SKIP_ASM

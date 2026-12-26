@@ -16,7 +16,7 @@ int TIMER_gettick(int a);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchFileExists);
+INCLUDE_ASM("sound/speechcallbacks", spchFileExists);
 #ifdef SKIP_ASM
 extern "C" int spchFileExists(const char* name)
 {
@@ -24,7 +24,7 @@ extern "C" int spchFileExists(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchFileOpen);
+INCLUDE_ASM("sound/speechcallbacks", spchFileOpen);
 #ifdef SKIP_ASM
 extern "C" int spchFileOpen(const char* name, int unknown)
 {
@@ -32,7 +32,7 @@ extern "C" int spchFileOpen(const char* name, int unknown)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchFileWrite);
+INCLUDE_ASM("sound/speechcallbacks", spchFileWrite);
 #ifdef SKIP_ASM
 extern "C" int spchFileWrite(int a, int b, int c, int d)
 {
@@ -40,7 +40,7 @@ extern "C" int spchFileWrite(int a, int b, int c, int d)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchFileClose);
+INCLUDE_ASM("sound/speechcallbacks", spchFileClose);
 #ifdef SKIP_ASM
 extern "C" int spchFileClose(int a)
 {
@@ -48,7 +48,7 @@ extern "C" int spchFileClose(int a)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchGetTick);
+INCLUDE_ASM("sound/speechcallbacks", spchGetTick);
 #ifdef SKIP_ASM
 extern "C" int spchGetTick(int a)
 {
@@ -56,7 +56,7 @@ extern "C" int spchGetTick(int a)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchAlloc);
+INCLUDE_ASM("sound/speechcallbacks", spchAlloc);
 #ifdef SKIP_ASM
 extern "C" void* spchAlloc(const char* name, long size)
 {
@@ -64,7 +64,7 @@ extern "C" void* spchAlloc(const char* name, long size)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00208778", spchFree);
+INCLUDE_ASM("sound/speechcallbacks", spchFree);
 #ifdef SKIP_ASM
 extern "C" void spchFree(void* block)
 {

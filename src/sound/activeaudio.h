@@ -1,5 +1,5 @@
-#ifndef _UNKNOWN_TU_00164BD0_H
-#define _UNKNOWN_TU_00164BD0_H
+#ifndef SOUND_ACTIVEAUDIO_H
+#define SOUND_ACTIVEAUDIO_H
 
 #include "bx/bxobjnode.h"
 

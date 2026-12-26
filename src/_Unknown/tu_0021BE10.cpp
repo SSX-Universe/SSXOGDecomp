@@ -9,7 +9,7 @@
 
 #ifdef SKIP_ASM
 #include "world/coursedata.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"
 #include "math/matrix.h"

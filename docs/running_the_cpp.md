@@ -103,5 +103,5 @@ match against retail's, and `MATCHING.md` lists them.
 - Code that depends on its own speed or size (timing loops, interrupt handlers, DMA from code memory) has not been
   examined beyond what the check covers.
 - The constructors run in retail's order, but those of a unit taken from C++ are only as good as their C++. Two of
-  them don't match (in `ai/boarder` and `_Unknown/tu_00177900`, both constant colours and vectors); their comments in
+  them don't match (in `ai/boarder` and `fe/fe3dtrackselectscreen`, both constant colours and vectors); their comments in
   the source say the stored values are retail's.

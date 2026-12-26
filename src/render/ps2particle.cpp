@@ -7,7 +7,7 @@ extern "C" char Vu1DrawSnowBox[];
 #include "realmem.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter);
+INCLUDE_ASM("render/ps2particle", RenderParticleEmitter__15cPS2GraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
 static inline void copyQuadwords(unsigned long*& dst, const unsigned long* src, int count)
 {
@@ -42,7 +42,7 @@ void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData);
+INCLUDE_ASM("render/ps2particle", RenderSnowBoxFlakes__15cPS2GraphicsManRC12tSnowBoxData);
 #ifdef SKIP_ASM
 // Tricky's cPS2GraphicsMan::RenderSnowBoxFlakes.
 void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
@@ -69,7 +69,7 @@ void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("render/ps2particle", particleSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
 void particleSetTexture(cGraphicsMan*, int textureId, int context)
@@ -82,7 +82,7 @@ void particleSetTexture(cGraphicsMan*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleSetAlphaSort__FP12cGraphicsManii);
+INCLUDE_ASM("render/ps2particle", particleSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void particleSetAlphaSort(cGraphicsMan*, int value, int value2)
 {
@@ -90,7 +90,7 @@ void particleSetAlphaSort(cGraphicsMan*, int value, int value2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleSetPixelTest__FP12cGraphicsManiif);
+INCLUDE_ASM("render/ps2particle", particleSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
 void particleSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
@@ -98,7 +98,7 @@ void particleSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleSetDepthMask__FP12cGraphicsMani);
+INCLUDE_ASM("render/ps2particle", particleSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void particleSetDepthMask(cGraphicsMan*, int value)
 {
@@ -106,7 +106,7 @@ void particleSetDepthMask(cGraphicsMan*, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleSetBlendMode__FP12cGraphicsMani);
+INCLUDE_ASM("render/ps2particle", particleSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void particleSetBlendMode(cGraphicsMan*, int value)
 {
@@ -114,7 +114,7 @@ void particleSetBlendMode(cGraphicsMan*, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleRenderEmitter__FP12cGraphicsManRC16tParticleEmitter);
+INCLUDE_ASM("render/ps2particle", particleRenderEmitter__FP12cGraphicsManRC16tParticleEmitter);
 #ifdef SKIP_ASM
 void particleRenderEmitter(cGraphicsMan*, const tParticleEmitter& emitter)
 {
@@ -122,7 +122,7 @@ void particleRenderEmitter(cGraphicsMan*, const tParticleEmitter& emitter)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E0468", particleFreeBlock__FPv);
+INCLUDE_ASM("render/ps2particle", particleFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void particleFreeBlock(void* block)

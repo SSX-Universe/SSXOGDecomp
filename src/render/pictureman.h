@@ -1,8 +1,8 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
 // util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-#ifndef UNKNOWN_TU_001F8C98_H
-#define UNKNOWN_TU_001F8C98_H
+#ifndef RENDER_PICTUREMAN_H
+#define RENDER_PICTUREMAN_H
 
 #include "common.h"
 #include "ui/overlayrecord.h"
@@ -28,4 +28,4 @@ public:
     /* 0x1610 */ tOverlayRecord* Unknown1610;
 };
 
-#endif /* UNKNOWN_TU_001F8C98_H */
+#endif /* RENDER_PICTUREMAN_H */

@@ -1,8 +1,8 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
 // util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-#ifndef UNKNOWN_TU_00257DC0_H
-#define UNKNOWN_TU_00257DC0_H
+#ifndef INTERSECT_INTERSECT_H
+#define INTERSECT_INTERSECT_H
 
 #include "common.h"
 #include "math/vector.h"
@@ -49,4 +49,4 @@ float terrainIntersect(cCourseData* table, cWorldIntersectType* test, tIntersect
 // The first hit on an instance without a surface type, or -1.
 float staticObjectIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info);
 
-#endif /* UNKNOWN_TU_00257DC0_H */
+#endif /* INTERSECT_INTERSECT_H */

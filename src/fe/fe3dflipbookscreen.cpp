@@ -71,7 +71,7 @@ void PopViewport(cGraphicsMan* manager);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", __15cFE3DLoadScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dflipbookscreen", __15cFE3DLoadScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DLoadScreen::cFE3DLoadScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -81,7 +81,7 @@ cFE3DLoadScreen::cFE3DLoadScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", _$_15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
@@ -93,7 +93,7 @@ cFE3DLoadScreen::~cFE3DLoadScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__15cFE3DLoadScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", addScreenEntries__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 void cFE3DLoadScreen::addScreenEntries()
 {
@@ -113,7 +113,7 @@ void cFE3DLoadScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", process__15cFE3DLoadScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", process__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 int cFE3DLoadScreen::process()
 {
@@ -124,7 +124,7 @@ int cFE3DLoadScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", update__15cFE3DLoadScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", update__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
 void cFE3DLoadScreen::update()
 {
@@ -132,7 +132,7 @@ void cFE3DLoadScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", draw__15cFE3DLoadScreenP5cFont);
+INCLUDE_ASM("fe/fe3dflipbookscreen", draw__15cFE3DLoadScreenP5cFont);
 #ifdef SKIP_ASM
 void cFE3DLoadScreen::draw(cFont* font)
 {
@@ -146,7 +146,7 @@ void cFE3DLoadScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("fe/fe3dflipbookscreen", flipbookSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void flipbookSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
@@ -158,7 +158,7 @@ void flipbookSetTexture(cGraphicsMan* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", flipbookSetBlendMode__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3dflipbookscreen", flipbookSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void flipbookSetBlendMode(cGraphicsMan* graphics, int value)
 {
@@ -166,7 +166,7 @@ void flipbookSetBlendMode(cGraphicsMan* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dflipbookscreen", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
@@ -195,7 +195,7 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", _$_23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", _$_23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 {
@@ -210,7 +210,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
+INCLUDE_ASM("fe/fe3dflipbookscreen", copyObjectTexture);
 #ifdef SKIP_ASM
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
 // constructors are there for that: without them the compiler keeps a pair in one register. That an address is a union
@@ -291,7 +291,7 @@ extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", loadPageTextures__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", loadPageTextures__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::loadPageTextures()
 {
@@ -305,7 +305,7 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // A shape's first word: its kind, and the distance to the shape that belongs to it, here the palette (descriptive names).
 struct tShapeLink {
@@ -332,7 +332,7 @@ void cFE3DCharFlipbookScreen::greyUntriedTricks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", updateTrickMarks__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", updateTrickMarks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::updateTrickMarks()
 {
@@ -352,7 +352,7 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // Descriptive names: a model of the course, its materials, and the parts of the course the flipbook reads.
 struct tFlipbookModel {
@@ -492,7 +492,7 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", updatePageArrows__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", updatePageArrows__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::updatePageArrows()
 {
@@ -525,7 +525,7 @@ void cFE3DCharFlipbookScreen::updatePageArrows()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", onInput__23cFE3DCharFlipbookScreeni);
+INCLUDE_ASM("fe/fe3dflipbookscreen", onInput__23cFE3DCharFlipbookScreeni);
 #ifdef SKIP_ASM
 // The flipbook's input: opening and closing a trick's page, and moving the cursor over the fifty tricks, which are
 // shown five to a row, two rows at a time.
@@ -704,7 +704,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", process__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", process__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 // 99.3%: register choice
 // The flipbook's frame: the pulse of the chosen trick, the blinking of the arrows, and the pages' pictures once
@@ -751,21 +751,21 @@ int cFE3DCharFlipbookScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dflipbookscreen", drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi);
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::drawPreview(cBoarder* rider, int shadow)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", update__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", update__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 void cFE3DCharFlipbookScreen::update()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreenP5cFont);
+INCLUDE_ASM("fe/fe3dflipbookscreen", draw__23cFE3DCharFlipbookScreenP5cFont);
 #ifdef SKIP_ASM
 // Draws the flipbook: the chosen trick's name with its buttons as models, its description, and how many tricks
 // are completed.
@@ -904,7 +904,7 @@ void cFE3DCharFlipbookScreen::draw(cFont* shown)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", drawLoadingNotice);
+INCLUDE_ASM("fe/fe3dflipbookscreen", drawLoadingNotice);
 #ifdef SKIP_ASM
 // Draws the loading notice with its turning disc while the pages' pictures are read.
 extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
@@ -931,7 +931,7 @@ extern "C" void drawLoadingNotice(cFE3DCharFlipbookScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", getHelpChoice__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", getHelpChoice__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 int cFE3DCharFlipbookScreen::getHelpChoice()
 {
@@ -939,7 +939,7 @@ int cFE3DCharFlipbookScreen::getHelpChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", isChoiceLocked__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", isChoiceLocked__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
 int cFE3DCharFlipbookScreen::isChoiceLocked()
 {
@@ -947,9 +947,9 @@ int cFE3DCharFlipbookScreen::isChoiceLocked()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", _GLOBAL_$I$__15cFE3DLoadScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dflipbookscreen", _GLOBAL_$I$__15cFE3DLoadScreenP11tFE3DModule);
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("fe/fe3dflipbookscreen", playerScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void playerScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
@@ -961,7 +961,7 @@ void playerScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", playerScreenSetDrawLayer__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3dflipbookscreen", playerScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void playerScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
@@ -969,7 +969,7 @@ void playerScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", PopViewport__12cGraphicsMan);
+INCLUDE_ASM("fe/fe3dflipbookscreen", PopViewport__12cGraphicsMan);
 #ifdef SKIP_ASM
 void cGraphicsMan::PopViewport()
 {
@@ -1001,7 +1001,7 @@ void cGraphicsMan::PopViewport()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", SetViewportPerspective__12cGraphicsManfff);
+INCLUDE_ASM("fe/fe3dflipbookscreen", SetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
 void cGraphicsMan::SetViewportPerspective(float fov, float zNear, float zFar)
 {
@@ -1014,7 +1014,7 @@ void cGraphicsMan::SetViewportPerspective(float fov, float zNear, float zFar)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_0017EA00", PlayerScreenSetViewportWindow__12cGraphicsManffff);
+INCLUDE_ASM("fe/fe3dflipbookscreen", PlayerScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
 void cGraphicsMan::PlayerScreenSetViewportWindow(float x, float y, float w, float h)
 {

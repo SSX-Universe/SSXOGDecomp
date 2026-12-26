@@ -18,7 +18,7 @@ struct tTrailColour {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", setARGB__12tTrailColourffff);
+INCLUDE_ASM("render/boardtrail", setARGB__12tTrailColourffff);
 #ifdef SKIP_ASM
 void tTrailColour::setARGB(float a, float r, float g, float b)
 {
@@ -30,35 +30,35 @@ void tTrailColour::setARGB(float a, float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6600__12tTrailColour);
+INCLUDE_ASM("render/boardtrail", func_001E6600__12tTrailColour);
 #ifdef SKIP_ASM
 void tTrailColour::func_001E6600()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6608__12tTrailColour);
+INCLUDE_ASM("render/boardtrail", func_001E6608__12tTrailColour);
 #ifdef SKIP_ASM
 void tTrailColour::func_001E6608()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6610__12tTrailColour);
+INCLUDE_ASM("render/boardtrail", func_001E6610__12tTrailColour);
 #ifdef SKIP_ASM
 void tTrailColour::func_001E6610()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", func_001E6618__12tTrailColour);
+INCLUDE_ASM("render/boardtrail", func_001E6618__12tTrailColour);
 #ifdef SKIP_ASM
 void tTrailColour::func_001E6618()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", drawRiderTrail__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
+INCLUDE_ASM("render/boardtrail", drawRiderTrail__FP20tBoarderRenderRecordP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
 // Descriptive name: a vertex's colour from one with alpha first.
 static inline void setVertexColour(tBxVertex& vertex, const tBoarderRenderVector& colour)
@@ -141,7 +141,7 @@ void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("render/boardtrail", trailSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 // This file's copy of the inline that passes SetTexture on.
 void trailSetTexture(cGraphicsMan*, int textureId, int context)
@@ -154,7 +154,7 @@ void trailSetTexture(cGraphicsMan*, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetAlphaSort__FP12cGraphicsManii);
+INCLUDE_ASM("render/boardtrail", trailSetAlphaSort__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void trailSetAlphaSort(cGraphicsMan*, int value, int value2)
 {
@@ -162,7 +162,7 @@ void trailSetAlphaSort(cGraphicsMan*, int value, int value2)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetPixelTest__FP12cGraphicsManiif);
+INCLUDE_ASM("render/boardtrail", trailSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
 void trailSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {
@@ -170,7 +170,7 @@ void trailSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetDepthMask__FP12cGraphicsMani);
+INCLUDE_ASM("render/boardtrail", trailSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void trailSetDepthMask(cGraphicsMan*, int value)
 {
@@ -178,7 +178,7 @@ void trailSetDepthMask(cGraphicsMan*, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailSetBlendMode__FP12cGraphicsMani);
+INCLUDE_ASM("render/boardtrail", trailSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void trailSetBlendMode(cGraphicsMan*, int value)
 {
@@ -186,7 +186,7 @@ void trailSetBlendMode(cGraphicsMan*, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E65C0", trailRenderPointStrip__FP12cGraphicsManiPC9tBxVertex);
+INCLUDE_ASM("render/boardtrail", trailRenderPointStrip__FP12cGraphicsManiPC9tBxVertex);
 #ifdef SKIP_ASM
 void trailRenderPointStrip(cGraphicsMan*, int count, const tBxVertex* vertices)
 {

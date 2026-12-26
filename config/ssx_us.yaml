@@ -66,9 +66,9 @@ segments:
       # stay assembly. See docs/manager_brief.md.
       - [0x1000, asm]
       - [0x1130, cpp, ai/ai]
-      - [0x47e0, cpp, _Unknown/tu_001037E0]
+      - [0x47e0, cpp, ai/aistate]
       - [0x5018, cpp, ai/aiworld] # descriptive
-      - [0x5978, cpp, _Unknown/tu_00104978]
+      - [0x5978, cpp, ai/boardersound] # descriptive
       - [0x5c08, cpp, ai/boarder] # descriptive
       - [0xf1d8, cpp, ai/airpredictor]
       - [0xf6d8, cpp, ai/boardercollide] # descriptive
@@ -105,28 +105,28 @@ segments:
       - [0x5a268, cpp, main/raceprogress] # descriptive
       - [0x5ba48, cpp, camera/bxcamera] # descriptive
       - [0x60448, cpp, camera/camcontrol]
-      - [0x61180, cpp, _Unknown/tu_00160180]
+      - [0x61180, cpp, camera/camempty1] # descriptive
       - [0x611e0, cpp, camera/camanimation] # descriptive
       - [0x61530, cpp, camera/camcamera] # descriptive
       - [0x61688, cpp, camera/camfile] # descriptive
       - [0x61c10, cpp, camera/camdirector] # descriptive
-      - [0x61d40, cpp, _Unknown/tu_00160D40]
+      - [0x61d40, cpp, camera/camempty4] # descriptive
       - [0x61d98, cpp, camera/camdata] # descriptive
       - [0x634b8, cpp, camera/campath] # descriptive
       - [0x64428, cpp, camera/camregion] # descriptive
       - [0x64e38, cpp, camera/camscene] # descriptive
       - [0x64f68, cpp, camera/camlook] # descriptive
-      - [0x65bd0, cpp, _Unknown/tu_00164BD0]
-      - [0x660f8, cpp, _Unknown/tu_001650F8]
+      - [0x65bd0, cpp, sound/activeaudio] # descriptive
+      - [0x660f8, cpp, sound/soundbox] # descriptive
       - [0x669b8, cpp, _Unknown/tu_001659B8]
       - [0x66a10, cpp, fe/fe3dmodule] # descriptive
       - [0x69a48, cpp, fe/fe3dobject] # descriptive
       - [0x6bd28, cpp, fe/fe3dmcoverlay] # descriptive
       - [0x6d090, cpp, fe/fe3dscreen] # descriptive
-      - [0x71b68, cpp, _Unknown/tu_00170B68]
-      - [0x730c0, cpp, _Unknown/tu_001720C0]
-      - [0x78900, cpp, _Unknown/tu_00177900]
-      - [0x7fa00, cpp, _Unknown/tu_0017EA00]
+      - [0x71b68, cpp, fe/fe3dcharselscreen] # descriptive
+      - [0x730c0, cpp, fe/fe3doptionscreen] # descriptive
+      - [0x78900, cpp, fe/fe3dtrackselectscreen] # descriptive
+      - [0x7fa00, cpp, fe/fe3dflipbookscreen] # descriptive
       - [0x81df0, cpp, fe/fe3dplayerscreen] # descriptive
       - [0x820b0, cpp, input/input]
       - [0x83220, cpp, input/padcache]
@@ -171,12 +171,12 @@ segments:
       - [0xd8da0, cpp, object/keyframeanim]
       - [0xd96c8, cpp, main/memcard]
       - [0xdd530, cpp, render/particle]
-      - [0xe1468, cpp, _Unknown/tu_001E0468]
+      - [0xe1468, cpp, render/ps2particle] # descriptive
       - [0xe17a0, cpp, render/particleman] # descriptive
       - [0xe24c0, cpp, ui/replayoverlay] # descriptive
-      - [0xe75c0, cpp, _Unknown/tu_001E65C0]
+      - [0xe75c0, cpp, render/boardtrail] # descriptive
       - [0xe7b68, cpp, object/splinepathnode] # descriptive
-      - [0xe9018, cpp, _Unknown/tu_001E8018]
+      - [0xe9018, cpp, main/gamerender]
       - [0xe9970, cpp, animation/riderload] # descriptive
       - [0xead98, cpp, animation/animblend] # descriptive
       - [0xebe80, cpp, _Unknown/tu_001EAE80]
@@ -197,7 +197,7 @@ segments:
       - [0x106a18, cpp, sound/musicsys]
       - [0x108840, cpp, sound/sndplayopts]
       - [0x109620, cpp, sound/soundsys]
-      - [0x109778, cpp, _Unknown/tu_00208778]
+      - [0x109778, cpp, sound/speechcallbacks] # descriptive
       - [0x109850, cpp, sound/speechsys]
       - [0x10a7f0, cpp, sound/streamsys]
       - [0x10bac0, cpp, intersect/riderspheretree]

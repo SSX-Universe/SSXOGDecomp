@@ -104,7 +104,7 @@ void hideRanking(cFE3DRiderScreen* screen);
 void showRanking(cFE3DRiderScreen* screen);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", setColourValues__9c2DRenderffff);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", setColourValues__9c2DRenderffff);
 #ifdef SKIP_ASM
 void c2DRender::setColourValues(float a, float r, float g, float b)
 {
@@ -116,7 +116,7 @@ void c2DRender::setColourValues(float a, float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DStartScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __16cFE3DStartScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DStartScreen::cFE3DStartScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -127,7 +127,7 @@ cFE3DStartScreen::cFE3DStartScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_16cFE3DStartScreen);
 #ifdef SKIP_ASM
 cFE3DStartScreen::~cFE3DStartScreen()
 {
@@ -135,7 +135,7 @@ cFE3DStartScreen::~cFE3DStartScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 void cFE3DStartScreen::addScreenEntries()
 {
@@ -152,7 +152,7 @@ void cFE3DStartScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", animate__16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", animate__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 // The start screen's update: two of its objects slide in during the first second, and a six second cycle runs.
 void cFE3DStartScreen::animate()
@@ -197,7 +197,7 @@ void cFE3DStartScreen::animate()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", process__16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", process__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 int cFE3DStartScreen::process()
 {
@@ -232,7 +232,7 @@ int cFE3DStartScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", update__16cFE3DStartScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", update__16cFE3DStartScreen);
 #ifdef SKIP_ASM
 void cFE3DStartScreen::update()
 {
@@ -242,7 +242,7 @@ void cFE3DStartScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DStartScreenP5cFont);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__16cFE3DStartScreenP5cFont);
 #ifdef SKIP_ASM
 void cFE3DStartScreen::draw(cFont* font)
 {
@@ -253,7 +253,7 @@ void cFE3DStartScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrackSelectScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __22cFE3DTrackSelectScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -308,7 +308,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 cFE3DTrackSelectScreen::~cFE3DTrackSelectScreen()
 {
@@ -319,7 +319,7 @@ cFE3DTrackSelectScreen::~cFE3DTrackSelectScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", updateCourseMarks__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", updateCourseMarks__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // Shows each course as the mode has it: hidden, locked (its stand-in, dimmed) or open.
 void cFE3DTrackSelectScreen::updateCourseMarks()
@@ -383,7 +383,7 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", setTrackSelectMode__FP11cFE3DScreeni);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", setTrackSelectMode__FP11cFE3DScreeni);
 #ifdef SKIP_ASM
 // Changes the track screen's list, and the narrator says its heading.
 void setTrackSelectMode(cFE3DScreen* screen, int mode)
@@ -403,7 +403,7 @@ void setTrackSelectMode(cFE3DScreen* screen, int mode)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", fillList__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", fillList__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // Fills the list's texts and shows the heading that goes with it.
 void cFE3DTrackSelectScreen::fillList()
@@ -456,7 +456,7 @@ void cFE3DTrackSelectScreen::fillList()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // Highlights the item under the cursor.
 void cFE3DTrackSelectScreen::updateModeItems()
@@ -483,7 +483,7 @@ void cFE3DTrackSelectScreen::updateModeItems()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", moveRankObjects__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", moveRankObjects__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // In the two race modes, moves the three rank objects out of the way of the item under the cursor.
 void cFE3DTrackSelectScreen::moveRankObjects()
@@ -510,7 +510,7 @@ void cFE3DTrackSelectScreen::moveRankObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 void cFE3DTrackSelectScreen::addScreenEntries()
 {
@@ -555,7 +555,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", inputChoice__22cFE3DTrackSelectScreeni);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", inputChoice__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
 // Moves the cursor in the list of difficulties; returns whether it moved. Shows the mode's picture.
 int cFE3DTrackSelectScreen::inputChoice(int buttons)
@@ -589,7 +589,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", inputList__22cFE3DTrackSelectScreeni);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", inputList__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
 // Moves the cursor in the list of modes; returns whether it moved. Shows the mode's picture.
 int cFE3DTrackSelectScreen::inputList(int buttons)
@@ -626,7 +626,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // Descriptive name.
 static inline void setRosterMode(cGameData* data, int mode)
@@ -835,7 +835,7 @@ int cFE3DTrackSelectScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", animate__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", animate__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 void cFE3DTrackSelectScreen::animate()
 {
@@ -844,7 +844,7 @@ void cFE3DTrackSelectScreen::animate()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__22cFE3DTrackSelectScreenP5cFont);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__22cFE3DTrackSelectScreenP5cFont);
 #ifdef SKIP_ASM
 // Draws the track screen: the list's items, or the notice for a course that is still locked.
 void cFE3DTrackSelectScreen::draw(cFont* font)
@@ -887,7 +887,7 @@ void cFE3DTrackSelectScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", getHelpChoice__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", getHelpChoice__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 // Which help to show: 0 to 3 for the modes and 4 to 6 for the difficulties, as the help lists number them.
 int cFE3DTrackSelectScreen::getHelpChoice()
@@ -923,7 +923,7 @@ int cFE3DTrackSelectScreen::getHelpChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isChoiceLocked__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isChoiceLocked__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 int cFE3DTrackSelectScreen::isChoiceLocked()
 {
@@ -934,14 +934,14 @@ int cFE3DTrackSelectScreen::isChoiceLocked()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", deactivate__22cFE3DTrackSelectScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", deactivate__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
 void cFE3DTrackSelectScreen::deactivate()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DRiderDetailsPopupP11tFE3DModuleP11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __22cFE3DRiderDetailsPopupP11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
 // The rider's details: four lines of a label and a text.
 cFE3DRiderDetailsPopup::cFE3DRiderDetailsPopup(tFE3DModule* module, cFE3DScreen* screen)
@@ -958,7 +958,7 @@ cFE3DRiderDetailsPopup::cFE3DRiderDetailsPopup(tFE3DModule* module, cFE3DScreen*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__22cFE3DRiderDetailsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", fillDetails__22cFE3DRiderDetailsPopup);
 #ifdef SKIP_ASM
 // Fills the rider's details for the module's player.
 static inline tBoardInfo& courseOf(int rider, int board) { return gBoardInfo[rider].Boards[board]; }
@@ -975,7 +975,7 @@ void cFE3DRiderDetailsPopup::fillDetails()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __22cFE3DTrickDetailsPopupP11tFE3DModuleP11cFE3DScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __22cFE3DTrickDetailsPopupP11tFE3DModuleP11cFE3DScreen);
 #ifdef SKIP_ASM
 // The rider's details with how many of the 50 tricks are done, for the character customise screen.
 cFE3DTrickDetailsPopup::cFE3DTrickDetailsPopup(tFE3DModule* module, cFE3DScreen* screen)
@@ -1002,7 +1002,7 @@ cFE3DTrickDetailsPopup::cFE3DTrickDetailsPopup(tFE3DModule* module, cFE3DScreen*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", fillDetails__22cFE3DTrickDetailsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", fillDetails__22cFE3DTrickDetailsPopup);
 #ifdef SKIP_ASM
 // Fills the details for the module's player.
 void cFE3DTrickDetailsPopup::fillDetails()
@@ -1019,7 +1019,7 @@ void cFE3DTrickDetailsPopup::fillDetails()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __15cFE3DStatsPopupP11tFE3DModuleP11cFE3DScreeniiiii);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __15cFE3DStatsPopupP11tFE3DModuleP11cFE3DScreeniiiii);
 #ifdef SKIP_ASM
 // The rider's stats as four bars and the points to spend.
 cFE3DStatsPopup::cFE3DStatsPopup(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
@@ -1091,7 +1091,7 @@ cFE3DStatsPopup::cFE3DStatsPopup(tFE3DModule* module, cFE3DScreen* screen, int a
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_15cFE3DStatsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_15cFE3DStatsPopup);
 #ifdef SKIP_ASM
 cFE3DStatsPopup::~cFE3DStatsPopup()
 {
@@ -1108,7 +1108,7 @@ cFE3DStatsPopup::~cFE3DStatsPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__15cFE3DStatsPopupP5cFont);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__15cFE3DStatsPopupP5cFont);
 #ifdef SKIP_ASM
 // Draws the popup: its four stat bars are refreshed for the player, then the points slider.
 void cFE3DStatsPopup::draw(cFont* font)
@@ -1144,7 +1144,7 @@ void cFE3DStatsPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", refreshPoints__15cFE3DStatsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", refreshPoints__15cFE3DStatsPopup);
 #ifdef SKIP_ASM
 // Reads the points left again, and makes them the bar's length.
 void cFE3DStatsPopup::refreshPoints()
@@ -1155,7 +1155,7 @@ void cFE3DStatsPopup::refreshPoints()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DBoardObjectP11cFE3DScreenc);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __16cFE3DBoardObjectP11cFE3DScreenc);
 #ifdef SKIP_ASM
 // The board shown beside the rider of one player.
 cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
@@ -1190,7 +1190,7 @@ cFE3DBoardObject::cFE3DBoardObject(cFE3DScreen* screen, char player)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_16cFE3DBoardObject);
 #ifdef SKIP_ASM
 cFE3DBoardObject::~cFE3DBoardObject()
 {
@@ -1198,7 +1198,7 @@ cFE3DBoardObject::~cFE3DBoardObject()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isClipFinished__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isClipFinished__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Whether the rider's clip has ended.
 int cFE3DBoardObject::isClipFinished()
@@ -1207,7 +1207,7 @@ int cFE3DBoardObject::isClipFinished()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isRiderModelLoaded__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isRiderModelLoaded__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Whether the rider can be drawn.
 int cFE3DBoardObject::isRiderModelLoaded()
@@ -1216,7 +1216,7 @@ int cFE3DBoardObject::isRiderModelLoaded()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", playStateClip__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", playStateClip__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Plays the rider's clip for the board object's state, by the module's choice for the player.
 void cFE3DBoardObject::playStateClip()
@@ -1337,7 +1337,7 @@ void cFE3DBoardObject::playStateClip()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", playRandomStateClip__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", playRandomStateClip__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // The same with one of three clips picked at random (the first one unless the screen's state is 5).
 void cFE3DBoardObject::playRandomStateClip()
@@ -1433,7 +1433,7 @@ void cFE3DBoardObject::playRandomStateClip()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", loadRiderModel__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", loadRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // 96.2%: checked against the assembly; the same calls and stores; registers
 void cFE3DBoardObject::loadRiderModel()
@@ -1470,7 +1470,7 @@ void cFE3DBoardObject::loadRiderModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", releaseRiderModel__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", releaseRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Lets the rider's model go, and what was still being loaded.
 void cFE3DBoardObject::releaseRiderModel()
@@ -1499,7 +1499,7 @@ extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Descriptive name (an inline of the original).
 static inline bool differs(const t4Vector& a, const t4Vector& b)
@@ -1579,7 +1579,7 @@ void cFE3DBoardObject::draw()
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", updateBoardClip__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", updateBoardClip__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Ends the player's board clip: stops the part while it is shown, else loads the requested one once it is ready.
 void cFE3DBoardObject::updateBoardClip()
@@ -1609,7 +1609,7 @@ void cFE3DBoardObject::updateBoardClip()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", storeChoice__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", storeChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Gives the player's rider the board and the outfit shown.
 void cFE3DBoardObject::storeChoice()
@@ -1619,7 +1619,7 @@ void cFE3DBoardObject::storeChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", loadChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 // Takes them from the player's rider: those the rider doesn't have give way to the first one had, and the second
 // player with the same rider gets another outfit than the first.
@@ -1668,7 +1668,7 @@ void cFE3DBoardObject::loadChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DRiderScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __16cFE3DRiderScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 // The value's font is the module's, read through the screen after the label's widget is set up.
 inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFE3DScreen* screen)
@@ -1688,7 +1688,7 @@ cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", addRankingObjects__16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", addRankingObjects__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 // Adds the row of the ten ranks.
 void cFE3DRiderScreen::addRankingObjects()
@@ -1700,7 +1700,7 @@ void cFE3DRiderScreen::addRankingObjects()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DRiderScreenP5cFont);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__16cFE3DRiderScreenP5cFont);
 #ifdef SKIP_ASM
 // The rider screen's draw: the heading and a marker under it.
 void cFE3DRiderScreen::draw(cFont* font)
@@ -1723,7 +1723,7 @@ void cFE3DRiderScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", hideRanking__FP16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", hideRanking__FP16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 void hideRanking(cFE3DRiderScreen* screen)
 {
@@ -1734,7 +1734,7 @@ void hideRanking(cFE3DRiderScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", showRanking__FP16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", showRanking__FP16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 void showRanking(cFE3DRiderScreen* screen)
 {
@@ -1745,7 +1745,7 @@ void showRanking(cFE3DRiderScreen* screen)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", updateRanking__16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", updateRanking__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 // Makes the player's rank stand out in the row: larger and yellow.
 void cFE3DRiderScreen::updateRanking()
@@ -1772,7 +1772,7 @@ void cFE3DRiderScreen::updateRanking()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawRider__16cFE3DRiderScreenP8cBoarderii);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawRider__16cFE3DRiderScreenP8cBoarderii);
 #ifdef SKIP_ASM
 // Draws the rider (or with `board` its board) lit by one light: dimmed when what is chosen is locked, and not at
 // all then in the pass that `shadow` asks for.
@@ -1842,7 +1842,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), Player(player), IsChoosing(kFalse), RightArrowUntil(0), LeftArrowUntil(0),
@@ -1860,7 +1860,7 @@ IsSpendingPoints(kFalse),
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 cFE3DCharCustScreen::~cFE3DCharCustScreen()
 {
@@ -1870,7 +1870,7 @@ cFE3DCharCustScreen::~cFE3DCharCustScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", addScreenEntries__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", addScreenEntries__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // 95.5%: checked against the assembly; the same calls and stores; the order of some and the registers
 void cFE3DCharCustScreen::addScreenEntries()
@@ -1911,7 +1911,7 @@ void cFE3DCharCustScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", onInput__19cFE3DCharCustScreeni);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", onInput__19cFE3DCharCustScreeni);
 #ifdef SKIP_ASM
 // Gives a text widget its label (an inline here; the descriptive name is setLabel's, which is the same).
 static inline void setText(cFE3DTextWidget* widget, const char* label)
@@ -2165,7 +2165,7 @@ int cFE3DCharCustScreen::onInput(int arg)
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", openItemPopup__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", openItemPopup__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // Descriptive name (an inline of the original, inferred from the order of the loads and stores).
 static inline void placePopup(cFE3DPopup* popup, int x, int y)
@@ -2210,7 +2210,7 @@ void cFE3DCharCustScreen::openItemPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", process__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", process__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // The customising screen's input, by its state: the lists and the points popup, the save question, the save itself
 // and the return from it.
@@ -2383,7 +2383,7 @@ int cFE3DCharCustScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawPreview__19cFE3DCharCustScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawPreview__19cFE3DCharCustScreenP8cBoarderi);
 #ifdef SKIP_ASM
 void cFE3DCharCustScreen::drawPreview(cBoarder* rider, int shadow)
 {
@@ -2391,7 +2391,7 @@ void cFE3DCharCustScreen::drawPreview(cBoarder* rider, int shadow)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", update__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", update__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 void cFE3DCharCustScreen::update()
 {
@@ -2430,7 +2430,7 @@ void cFE3DCharCustScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawWrappedText__19cFE3DCharCustScreenPCcffffii);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawWrappedText__19cFE3DCharCustScreenPCcffffii);
 #ifdef SKIP_ASM
 // Draws a wrapped text in a box: right aligned if asked, red until the given frame, else pulsing.
 void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, float width, float height, int right,
@@ -2456,7 +2456,7 @@ void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, fl
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", draw__19cFE3DCharCustScreenP5cFont);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", draw__19cFE3DCharCustScreenP5cFont);
 #ifdef SKIP_ASM
 // Draws the character screen: the two hints over the board or item, the title, the buttons and the popup.
 void cFE3DCharCustScreen::draw(cFont* font)
@@ -2511,7 +2511,7 @@ void cFE3DCharCustScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", getHelpChoice__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", getHelpChoice__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 int cFE3DCharCustScreen::getHelpChoice()
 {
@@ -2532,7 +2532,7 @@ int cFE3DCharCustScreen::getHelpChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isChoiceLocked__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isChoiceLocked__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 // Whether what the screen shows cannot be taken (the start menu, or an item not owned or worn by the other player).
 int cFE3DCharCustScreen::isChoiceLocked()
@@ -2558,7 +2558,7 @@ int cFE3DCharCustScreen::isChoiceLocked()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", initBoardObjectValues__Fv);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", initBoardObjectValues__Fv);
 #ifdef SKIP_ASM
 // Sets up the three colours the board object is lit with and its five positions, last first.
 void initBoardObjectValues()
@@ -2595,21 +2595,21 @@ void initBoardObjectValues()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_22cFE3DTrickDetailsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_22cFE3DTrickDetailsPopup);
 #ifdef SKIP_ASM
 cFE3DTrickDetailsPopup::~cFE3DTrickDetailsPopup()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_22cFE3DRiderDetailsPopup);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_22cFE3DRiderDetailsPopup);
 #ifdef SKIP_ASM
 cFE3DRiderDetailsPopup::~cFE3DRiderDetailsPopup()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void custScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
@@ -2621,7 +2621,7 @@ void custScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDrawLayer__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void custScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
@@ -2629,7 +2629,7 @@ void custScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetPixelTest__FP12cGraphicsManiif);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
 void custScreenSetPixelTest(cGraphicsMan* graphics, int value, int value2, float f)
 {
@@ -2637,7 +2637,7 @@ void custScreenSetPixelTest(cGraphicsMan* graphics, int value, int value2, float
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetDepthMask__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetDepthMask__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void custScreenSetDepthMask(cGraphicsMan* graphics, int value)
 {
@@ -2645,7 +2645,7 @@ void custScreenSetDepthMask(cGraphicsMan* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetBlendMode__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void custScreenSetBlendMode(cGraphicsMan* graphics, int value)
 {
@@ -2653,7 +2653,7 @@ void custScreenSetBlendMode(cGraphicsMan* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenApplyView__FP12cGraphicsMan);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenApplyView__FP12cGraphicsMan);
 #ifdef SKIP_ASM
 void custScreenApplyView(cGraphicsMan* graphics)
 {
@@ -2661,7 +2661,7 @@ void custScreenApplyView(cGraphicsMan* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", CustScreenSetViewportPerspective__12cGraphicsManfff);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", CustScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
 void cGraphicsMan::CustScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
@@ -2674,7 +2674,7 @@ void cGraphicsMan::CustScreenSetViewportPerspective(float fov, float zNear, floa
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetColour__9c2DRenderRC5tARGB);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 void c2DRender::custScreenSetColour(const tARGB& colour)
 {
@@ -2682,7 +2682,7 @@ void c2DRender::custScreenSetColour(const tARGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", flashLeftArrow__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", flashLeftArrow__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 void cFE3DCharCustScreen::flashLeftArrow()
 {
@@ -2691,7 +2691,7 @@ void cFE3DCharCustScreen::flashLeftArrow()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", flashRightArrow__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", flashRightArrow__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 void cFE3DCharCustScreen::flashRightArrow()
 {
@@ -2700,7 +2700,7 @@ void cFE3DCharCustScreen::flashRightArrow()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isSecondPromptEnabled__19cFE3DCharCustScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isSecondPromptEnabled__19cFE3DCharCustScreen);
 #ifdef SKIP_ASM
 int cFE3DCharCustScreen::isSecondPromptEnabled()
 {
@@ -2708,7 +2708,7 @@ int cFE3DCharCustScreen::isSecondPromptEnabled()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", isRankingHidden__16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", isRankingHidden__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 int cFE3DRiderScreen::isRankingHidden()
 {
@@ -2716,7 +2716,7 @@ int cFE3DRiderScreen::isRankingHidden()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", drawPreview__16cFE3DRiderScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", drawPreview__16cFE3DRiderScreenP8cBoarderi);
 #ifdef SKIP_ASM
 // The rider screen's slot 22, empty.
 void cFE3DRiderScreen::drawPreview(cBoarder* rider, int shadow)
@@ -2724,7 +2724,7 @@ void cFE3DRiderScreen::drawPreview(cBoarder* rider, int shadow)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", getBoardObject__16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", getBoardObject__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 cFE3DBoardObject* cFE3DRiderScreen::getBoardObject()
 {
@@ -2732,14 +2732,14 @@ cFE3DBoardObject* cFE3DRiderScreen::getBoardObject()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", _$_16cFE3DRiderScreen);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", _$_16cFE3DRiderScreen);
 #ifdef SKIP_ASM
 cFE3DRiderScreen::~cFE3DRiderScreen()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", keepsModel__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", keepsModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::keepsModel()
 {
@@ -2747,7 +2747,7 @@ int cFE3DBoardObject::keepsModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", keepModel__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", keepModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::keepModel()
 {
@@ -2755,7 +2755,7 @@ void cFE3DBoardObject::keepModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", dontKeepModel__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", dontKeepModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::dontKeepModel()
 {
@@ -2763,7 +2763,7 @@ void cFE3DBoardObject::dontKeepModel()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", setOutfit__16cFE3DBoardObjecti);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", setOutfit__16cFE3DBoardObjecti);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::setOutfit(int value)
 {
@@ -2771,7 +2771,7 @@ void cFE3DBoardObject::setOutfit(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", setBoard__16cFE3DBoardObjecti);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", setBoard__16cFE3DBoardObjecti);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::setBoard(int value)
 {
@@ -2779,7 +2779,7 @@ void cFE3DBoardObject::setBoard(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", getOutfit__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", getOutfit__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::getOutfit()
 {
@@ -2787,7 +2787,7 @@ int cFE3DBoardObject::getOutfit()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", getBoard__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", getBoard__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::getBoard()
 {
@@ -2795,7 +2795,7 @@ int cFE3DBoardObject::getBoard()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E960__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", func_0017E960__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E960()
 {
@@ -2803,7 +2803,7 @@ void cFE3DBoardObject::func_0017E960()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E970__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", func_0017E970__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DBoardObject::func_0017E970()
 {
@@ -2811,7 +2811,7 @@ void cFE3DBoardObject::func_0017E970()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", func_0017E978__16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", func_0017E978__16cFE3DBoardObject);
 #ifdef SKIP_ASM
 int cFE3DBoardObject::func_0017E978()
 {
@@ -2819,7 +2819,7 @@ int cFE3DBoardObject::func_0017E978()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", clearRiderModelPose__FP12tBlendedPose);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", clearRiderModelPose__FP12tBlendedPose);
 #ifdef SKIP_ASM
 void clearRiderModelPose(tBlendedPose* pose)
 {
@@ -2828,7 +2828,7 @@ void clearRiderModelPose(tBlendedPose* pose)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00177900", custScreenSetColour__9c2DRenderffff);
+INCLUDE_ASM("fe/fe3dtrackselectscreen", custScreenSetColour__9c2DRenderffff);
 #ifdef SKIP_ASM
 void c2DRender::custScreenSetColour(float a, float r, float g, float b)
 {

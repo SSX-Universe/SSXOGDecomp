@@ -1,7 +1,7 @@
 #include "common.h"
 #include "intersect/surfpropcache.h"
 #include "world/coursedata.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldinttypes.h"
 #include "math/matrix.h"
 #include "math/eamath.h"

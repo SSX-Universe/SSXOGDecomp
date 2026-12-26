@@ -1,8 +1,8 @@
 // From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
 // util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
 // Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
-#ifndef UNKNOWN_TU_00256188_H
-#define UNKNOWN_TU_00256188_H
+#ifndef RENDER_VU0PATCH_H
+#define RENDER_VU0PATCH_H
 
 #include "math/matrix.h"
 #include "math/vector.h"
@@ -27,4 +27,4 @@ public:
 extern cPatchTessellator D_00346480;
 extern cPatchTessellator gPatchTessellator; // this game's (SSX 2000) object, in small data
 
-#endif /* UNKNOWN_TU_00256188_H */
+#endif /* RENDER_VU0PATCH_H */

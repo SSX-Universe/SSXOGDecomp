@@ -18,7 +18,7 @@ inline void* operator new(unsigned int, void* place) { return place; }
 #include "camera/camera.h"
 #include "path/pathsys.h"
 #include "main/lessonman.h"
-#include "_Unknown/tu_00257DC0.h"
+#include "intersect/intersect.h"
 #include "intersect/worldline.h"
 
 #ifdef SKIP_ASM

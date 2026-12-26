@@ -125,7 +125,7 @@ extern float gPulseColour[];
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DModeScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -137,14 +137,14 @@ cFE3DModeScreen::cFE3DModeScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DModeScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_15cFE3DModeScreen);
 #ifdef SKIP_ASM
 cFE3DModeScreen::~cFE3DModeScreen()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__15cFE3DModeScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", addScreenEntries__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 // Puts the two kinds of event in the scene, with their help.
 void cFE3DModeScreen::addScreenEntries()
@@ -158,7 +158,7 @@ void cFE3DModeScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", process__15cFE3DModeScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", process__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 // Takes the kind of event chosen and goes on; square opens the options.
 int cFE3DModeScreen::process()
@@ -212,14 +212,14 @@ int cFE3DModeScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", deactivate__15cFE3DModeScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", deactivate__15cFE3DModeScreen);
 #ifdef SKIP_ASM
 void cFE3DModeScreen::deactivate()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DOptionScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DOptionScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
     : cFE3DScreen(module)
@@ -233,7 +233,7 @@ cFE3DOptionScreen::cFE3DOptionScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 cFE3DOptionScreen::~cFE3DOptionScreen()
 {
@@ -241,7 +241,7 @@ cFE3DOptionScreen::~cFE3DOptionScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", addScreenEntries__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", addScreenEntries__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // Puts the options in the scene, with the pages of the popups hidden, and shows the first one's popup.
 void cFE3DOptionScreen::addScreenEntries()
@@ -264,7 +264,7 @@ void cFE3DOptionScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // Makes the popup of the option under the cursor. Each is shown beside the menu before it is entered.
 void cFE3DOptionScreen::openOptionPopup()
@@ -315,7 +315,7 @@ void cFE3DOptionScreen::openOptionPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", showMenuCursor__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", showMenuCursor__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // Brings the menu back after a popup.
 void cFE3DOptionScreen::showMenuCursor()
@@ -326,7 +326,7 @@ void cFE3DOptionScreen::showMenuCursor()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", process__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", process__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // The popup has the input while it is entered; otherwise left and right change the option, whose popup is made anew,
 // and X enters it.
@@ -440,7 +440,7 @@ int cFE3DOptionScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", update__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::update()
 {
@@ -451,7 +451,7 @@ void cFE3DOptionScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DOptionScreenP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__17cFE3DOptionScreenP5cFont);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::draw(cFont* font)
 {
@@ -462,7 +462,7 @@ void cFE3DOptionScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getPopupChoice__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", getPopupChoice__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 int cFE3DOptionScreen::getPopupChoice()
 {
@@ -473,7 +473,7 @@ int cFE3DOptionScreen::getPopupChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getHelpChoice__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", getHelpChoice__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 // The help list's kHelp_IfAnswer: the item of the popup that is chosen, once in it.
 int cFE3DOptionScreen::getHelpChoice()
@@ -485,7 +485,7 @@ int cFE3DOptionScreen::getHelpChoice()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiPCci);
+INCLUDE_ASM("fe/fe3doptionscreen", drawText__11cFE3DWidgetP5cFontfiiPCci);
 #ifdef SKIP_ASM
 void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const char* text, int align)
 {
@@ -494,7 +494,7 @@ void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const char* t
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCci);
+INCLUDE_ASM("fe/fe3doptionscreen", drawText__11cFE3DWidgetP5cFontfiiRC5tARGBPCci);
 #ifdef SKIP_ASM
 void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& colour, const char* text, int align)
 {
@@ -507,7 +507,7 @@ void cFE3DWidget::drawText(cFont* font, float scale, int x, int y, const tARGB& 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontfiiPCUsi);
+INCLUDE_ASM("fe/fe3doptionscreen", drawWideText__11cFE3DWidgetP5cFontfiiPCUsi);
 #ifdef SKIP_ASM
 void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
@@ -516,7 +516,7 @@ void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const uns
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWideText__11cFE3DWidgetP5cFontfiiRC5tARGBPCUsi);
+INCLUDE_ASM("fe/fe3doptionscreen", drawWideText__11cFE3DWidgetP5cFontfiiRC5tARGBPCUsi);
 #ifdef SKIP_ASM
 void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tARGB& colour,
     const unsigned short* text, int align)
@@ -530,7 +530,7 @@ void cFE3DWidget::drawWideText(cFont* font, float scale, int x, int y, const tAR
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawColourRect);
+INCLUDE_ASM("fe/fe3doptionscreen", drawColourRect);
 #ifdef SKIP_ASM
 // Fills a rectangle in the colour given.
 extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tARGB& colour)
@@ -543,7 +543,7 @@ extern "C" void drawColourRect(void* self, int x, int y, int w, int h, const tAR
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", selectItem__11cFE3DWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", selectItem__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 // Selects one item of the chain that starts here, counting those that can be selected.
 void cFE3DWidget::selectItem(int index)
@@ -563,7 +563,7 @@ next:
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getSelectedIndex__FP11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getSelectedIndex__FP11cFE3DWidget);
 #ifdef SKIP_ASM
 int getSelectedIndex(cFE3DWidget* item)
 {
@@ -583,14 +583,14 @@ int getSelectedIndex(cFE3DWidget* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__11cFE3DWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", input__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::input(int buttons)
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawSelectionBar__11cFE3DWidgetiiii);
+INCLUDE_ASM("fe/fe3doptionscreen", drawSelectionBar__11cFE3DWidgetiiii);
 #ifdef SKIP_ASM
 // A blue bar that brightens downwards.
 void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
@@ -603,7 +603,7 @@ void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__11cFE3DWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__11cFE3DWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // The label, in the colour of its style when it is selected.
 void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
@@ -639,7 +639,7 @@ void cFE3DWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DToggleWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", input__17cFE3DToggleWidgeti);
 #ifdef SKIP_ASM
 void cFE3DToggleWidget::input(int buttons)
 {
@@ -650,7 +650,7 @@ void cFE3DToggleWidget::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // The label and the value, between arrows when it is selected.
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
@@ -681,7 +681,7 @@ void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DTextWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__15cFE3DTextWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // The label and the text after it.
 void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
@@ -701,7 +701,7 @@ void cFE3DTextWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DSliderWidgetPCcPfiii);
+INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DSliderWidgetPCcPfiii);
 #ifdef SKIP_ASM
 cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int b, int c)
     : cFE3DWidget(label)
@@ -726,7 +726,7 @@ cFE3DSliderWidget::cFE3DSliderWidget(const char* label, float* value, int a, int
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DSliderWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", input__17cFE3DSliderWidgeti);
 #ifdef SKIP_ASM
 // A step is an eleventh of the range.
 void cFE3DSliderWidget::input(int buttons)
@@ -759,7 +759,7 @@ void cFE3DSliderWidget::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setColours__17cFE3DSliderWidgetPC11tFE3DColourT1T1T1);
+INCLUDE_ASM("fe/fe3doptionscreen", setColours__17cFE3DSliderWidgetPC11tFE3DColourT1T1T1);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, const tFE3DColour* c,
                                       const tFE3DColour* d)
@@ -779,7 +779,7 @@ void cFE3DSliderWidget::setColours(const tFE3DColour* a, const tFE3DColour* b, c
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DSliderWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__17cFE3DSliderWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // Draws the slider: its arrows, the value as text where asked for, and the bar with its ends, steps and two fills.
 void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
@@ -856,7 +856,7 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", input__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
 // Steps the number to the one before or after it that its table allows.
 void cFE3DNumberWidget::input(int buttons)
@@ -878,7 +878,7 @@ void cFE3DNumberWidget::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DNumberWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__17cFE3DNumberWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // The label and the value's name, between arrows when it is selected.
 void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
@@ -901,7 +901,7 @@ void cFE3DNumberWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", countLines__15cFE3DListWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", countLines__15cFE3DListWidget);
 #ifdef SKIP_ASM
 void cFE3DListWidget::countLines()
 {
@@ -914,7 +914,7 @@ void cFE3DListWidget::countLines()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__15cFE3DListWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", input__15cFE3DListWidgeti);
 #ifdef SKIP_ASM
 void cFE3DListWidget::input(int buttons)
 {
@@ -922,7 +922,7 @@ void cFE3DListWidget::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DListWidgetP5cFontiif);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__15cFE3DListWidgetP5cFontiif);
 #ifdef SKIP_ASM
 // Draws the list's text scrolling upwards, faded at its top and bottom; a '~' highlights its line.
 void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
@@ -976,7 +976,7 @@ void cFE3DListWidget::draw(cFont* font, int x, int y, float scale)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getSelectedItem__10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", getSelectedItem__10cFE3DPopup);
 #ifdef SKIP_ASM
 int cFE3DPopup::getSelectedItem()
 {
@@ -987,7 +987,7 @@ int cFE3DPopup::getSelectedItem()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__10cFE3DPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__10cFE3DPopupi);
 #ifdef SKIP_ASM
 // Up and down choose the item, which gets the input; a button that confirms or cancels closes the popup, and
 // cancelling gives the items their old values.
@@ -1045,14 +1045,14 @@ int cFE3DPopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::update()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__10cFE3DPopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
 // Draws the items one under the other.
 void cFE3DPopup::draw(cFont* font)
@@ -1076,7 +1076,7 @@ void cFE3DPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWhiteShadowedText);
+INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedText);
 #ifdef SKIP_ASM
 // drawShadowedText with white.
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
@@ -1091,7 +1091,7 @@ extern "C" void drawWhiteShadowedText(void* self, int x, int y, const char* text
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedText);
+INCLUDE_ASM("fe/fe3doptionscreen", drawShadowedText);
 #ifdef SKIP_ASM
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align,
@@ -1106,7 +1106,7 @@ extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawShadowedWideText);
+INCLUDE_ASM("fe/fe3doptionscreen", drawShadowedWideText);
 #ifdef SKIP_ASM
 // Draws the text with a black shadow two pixels down and to the right.
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align,
@@ -1121,7 +1121,7 @@ extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& co
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", drawWhiteShadowedWideText);
+INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedWideText);
 #ifdef SKIP_ASM
 // drawShadowedWideText with white.
 extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align, float scale);
@@ -1136,14 +1136,14 @@ extern "C" void drawWhiteShadowedWideText(void* self, int x, int y, const unsign
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", func_00174C60__Fv);
+INCLUDE_ASM("fe/fe3doptionscreen", func_00174C60__Fv);
 #ifdef SKIP_ASM
 void func_00174C60()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", addItem__10cFE3DPopupP11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", addItem__10cFE3DPopupP11cFE3DWidget);
 #ifdef SKIP_ASM
 // Adds an item at the end.
 void cFE3DPopup::addItem(cFE3DWidget* item)
@@ -1157,7 +1157,7 @@ void cFE3DPopup::addItem(cFE3DWidget* item)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
@@ -1181,14 +1181,14 @@ cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DAudioPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_15cFE3DAudioPopup);
 #ifdef SKIP_ASM
 cFE3DAudioPopup::~cFE3DAudioPopup()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__15cFE3DAudioPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__15cFE3DAudioPopupi);
 #ifdef SKIP_ASM
 // The sound object, as far as this popup reads it (a descriptive name).
 struct tAudioLevels {
@@ -1227,7 +1227,7 @@ int cFE3DAudioPopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__15cFE3DAudioPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__15cFE3DAudioPopup);
 #ifdef SKIP_ASM
 void cFE3DAudioPopup::update()
 {
@@ -1235,7 +1235,7 @@ void cFE3DAudioPopup::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__15cFE3DAudioPopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__15cFE3DAudioPopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DAudioPopup::draw(cFont* font)
 {
@@ -1243,7 +1243,7 @@ void cFE3DAudioPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCcPi);
+INCLUDE_ASM("fe/fe3doptionscreen", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScreenPCcPi);
 #ifdef SKIP_ASM
 cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const char* title, int* loaded)
     : cFE3DPopup(screen, title),
@@ -1270,7 +1270,7 @@ cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const c
 
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DSavePopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_14cFE3DSavePopup);
 #ifdef SKIP_ASM
 
 cFE3DSavePopup::~cFE3DSavePopup()
@@ -1282,7 +1282,7 @@ cFE3DSavePopup::~cFE3DSavePopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DSavePopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__14cFE3DSavePopupi);
 #ifdef SKIP_ASM
 // Runs the memory card screen while there is one; otherwise X opens it for the item chosen. Loading a replay from
 // the second pad gives that pad the replay's controls.
@@ -1356,7 +1356,7 @@ int cFE3DSavePopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__14cFE3DSavePopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__14cFE3DSavePopup);
 #ifdef SKIP_ASM
 void cFE3DSavePopup::update()
 {
@@ -1368,7 +1368,7 @@ void cFE3DSavePopup::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__14cFE3DSavePopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__14cFE3DSavePopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DSavePopup::draw(cFont* font)
 {
@@ -1380,7 +1380,7 @@ void cFE3DSavePopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getSelectedItem__14cFE3DSavePopup);
+INCLUDE_ASM("fe/fe3doptionscreen", getSelectedItem__14cFE3DSavePopup);
 #ifdef SKIP_ASM
 int cFE3DSavePopup::getSelectedItem()
 {
@@ -1391,7 +1391,7 @@ int cFE3DSavePopup::getSelectedItem()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __20cFE3DControllerPopupP11cFE3DScreenPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __20cFE3DControllerPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
 cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
@@ -1407,7 +1407,7 @@ cFE3DControllerPopup::cFE3DControllerPopup(cFE3DScreen* screen, const char* titl
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_20cFE3DControllerPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_20cFE3DControllerPopup);
 #ifdef SKIP_ASM
 // The items are destroyed after the screen has its own entries back.
 cFE3DControllerPopup::~cFE3DControllerPopup()
@@ -1424,7 +1424,7 @@ cFE3DControllerPopup::~cFE3DControllerPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", open__20cFE3DControllerPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", open__20cFE3DControllerPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away and takes the popup's place.
 void cFE3DControllerPopup::open()
@@ -1444,7 +1444,7 @@ void cFE3DControllerPopup::open()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__20cFE3DControllerPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__20cFE3DControllerPopupi);
 #ifdef SKIP_ASM
 // Shakes a pad for a moment when its vibration is switched on.
 int cFE3DControllerPopup::input(int buttons)
@@ -1466,7 +1466,7 @@ int cFE3DControllerPopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__20cFE3DControllerPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__20cFE3DControllerPopup);
 #ifdef SKIP_ASM
 void cFE3DControllerPopup::update()
 {
@@ -1474,7 +1474,7 @@ void cFE3DControllerPopup::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__20cFE3DControllerPopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__20cFE3DControllerPopupP5cFont);
 #ifdef SKIP_ASM
 // Draws the controller layout of the selected player: the pad's title and what each button does.
 void cFE3DControllerPopup::draw(cFont* font)
@@ -1538,7 +1538,7 @@ void cFE3DControllerPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DGamePopupP11cFE3DScreenPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __14cFE3DGamePopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
 cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
@@ -1562,14 +1562,14 @@ cFE3DGamePopup::cFE3DGamePopup(cFE3DScreen* screen, const char* title)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_14cFE3DGamePopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_14cFE3DGamePopup);
 #ifdef SKIP_ASM
 cFE3DGamePopup::~cFE3DGamePopup()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__14cFE3DGamePopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__14cFE3DGamePopupi);
 #ifdef SKIP_ASM
 // The game options popup's input: applies the brightness slider. The screen's colour is read before and put back.
 int cFE3DGamePopup::input(int buttons)
@@ -1582,7 +1582,7 @@ int cFE3DGamePopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__14cFE3DGamePopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__14cFE3DGamePopup);
 #ifdef SKIP_ASM
 void cFE3DGamePopup::update()
 {
@@ -1590,7 +1590,7 @@ void cFE3DGamePopup::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__14cFE3DGamePopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__14cFE3DGamePopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DGamePopup::draw(cFont* font)
 {
@@ -1599,7 +1599,7 @@ void cFE3DGamePopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DCreditsPopupP11cFE3DScreenPCcff);
+INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DCreditsPopupP11cFE3DScreenPCcff);
 #ifdef SKIP_ASM
 cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, float a, float b)
     : cFE3DPopup(screen, title), Credits("Credits", gCreditsText, a, b)
@@ -1614,7 +1614,7 @@ cFE3DCreditsPopup::cFE3DCreditsPopup(cFE3DScreen* screen, const char* title, flo
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DCreditsPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 cFE3DCreditsPopup::~cFE3DCreditsPopup()
 {
@@ -1631,7 +1631,7 @@ cFE3DCreditsPopup::~cFE3DCreditsPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", open__17cFE3DCreditsPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", open__17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 // Puts the screen's entries away for the credits.
 void cFE3DCreditsPopup::open()
@@ -1651,7 +1651,7 @@ void cFE3DCreditsPopup::open()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DCreditsPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", input__17cFE3DCreditsPopupi);
 #ifdef SKIP_ASM
 int cFE3DCreditsPopup::input(int buttons)
 {
@@ -1666,7 +1666,7 @@ int cFE3DCreditsPopup::input(int buttons)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", update__17cFE3DCreditsPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", update__17cFE3DCreditsPopup);
 #ifdef SKIP_ASM
 void cFE3DCreditsPopup::update()
 {
@@ -1674,7 +1674,7 @@ void cFE3DCreditsPopup::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DCreditsPopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", draw__17cFE3DCreditsPopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DCreditsPopup::draw(cFont* font)
 {
@@ -1682,7 +1682,7 @@ void cFE3DCreditsPopup::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", autoLoadOptions);
+INCLUDE_ASM("fe/fe3doptionscreen", autoLoadOptions);
 #ifdef SKIP_ASM
 // Loads the options from the memory card at start-up, without asking.
 extern "C" void autoLoadOptions()
@@ -1761,7 +1761,7 @@ extern "C" void autoLoadOptions()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", isSelectDisabled__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", isSelectDisabled__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 
 int cFE3DOptionScreen::isSelectDisabled()
@@ -1773,7 +1773,7 @@ int cFE3DOptionScreen::isSelectDisabled()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setColour__9c2DRenderRC5tARGB);
+INCLUDE_ASM("fe/fe3doptionscreen", setColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM
 void c2DRender::setColour(const tARGB& colour)
 {
@@ -1781,7 +1781,7 @@ void c2DRender::setColour(const tARGB& colour)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetTexture__FP12cGraphicsManii);
+INCLUDE_ASM("fe/fe3doptionscreen", modeScreenSetTexture__FP12cGraphicsManii);
 #ifdef SKIP_ASM
 void modeScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 {
@@ -1793,7 +1793,7 @@ void modeScreenSetTexture(cGraphicsMan* graphics, int textureId, int context)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetDrawLayer__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3doptionscreen", modeScreenSetDrawLayer__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void modeScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 {
@@ -1801,7 +1801,7 @@ void modeScreenSetDrawLayer(cGraphicsMan* graphics, int layer)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenSetBlendMode__FP12cGraphicsMani);
+INCLUDE_ASM("fe/fe3doptionscreen", modeScreenSetBlendMode__FP12cGraphicsMani);
 #ifdef SKIP_ASM
 void modeScreenSetBlendMode(cGraphicsMan* graphics, int value)
 {
@@ -1809,7 +1809,7 @@ void modeScreenSetBlendMode(cGraphicsMan* graphics, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenPopViewport);
+INCLUDE_ASM("fe/fe3doptionscreen", modeScreenPopViewport);
 #ifdef SKIP_ASM
 // Goes back to the view before (a copy of tu_0012F290's PopViewport).
 extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
@@ -1842,7 +1842,7 @@ extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportPerspective__12cGraphicsManfff);
+INCLUDE_ASM("fe/fe3doptionscreen", ModeScreenSetViewportPerspective__12cGraphicsManfff);
 #ifdef SKIP_ASM
 void cGraphicsMan::ModeScreenSetViewportPerspective(float fov, float zNear, float zFar)
 {
@@ -1855,7 +1855,7 @@ void cGraphicsMan::ModeScreenSetViewportPerspective(float fov, float zNear, floa
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", ModeScreenSetViewportWindow__12cGraphicsManffff);
+INCLUDE_ASM("fe/fe3doptionscreen", ModeScreenSetViewportWindow__12cGraphicsManffff);
 #ifdef SKIP_ASM
 void cGraphicsMan::ModeScreenSetViewportWindow(float x, float y, float w, float h)
 {
@@ -1867,14 +1867,14 @@ void cGraphicsMan::ModeScreenSetViewportWindow(float x, float y, float w, float 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", deactivate__17cFE3DOptionScreen);
+INCLUDE_ASM("fe/fe3doptionscreen", deactivate__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
 void cFE3DOptionScreen::deactivate()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", disableItemInput__10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", disableItemInput__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::disableItemInput()
 {
@@ -1882,7 +1882,7 @@ void cFE3DPopup::disableItemInput()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", enableItemInput__10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", enableItemInput__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::enableItemInput()
 {
@@ -1890,7 +1890,7 @@ void cFE3DPopup::enableItemInput()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setBox__10cFE3DPopupiiii);
+INCLUDE_ASM("fe/fe3doptionscreen", setBox__10cFE3DPopupiiii);
 #ifdef SKIP_ASM
 void cFE3DPopup::setBox(int a, int b, int c, int d)
 {
@@ -1901,7 +1901,7 @@ void cFE3DPopup::setBox(int a, int b, int c, int d)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setItemSpacing__10cFE3DPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", setItemSpacing__10cFE3DPopupi);
 #ifdef SKIP_ASM
 void cFE3DPopup::setItemSpacing(int value)
 {
@@ -1909,7 +1909,7 @@ void cFE3DPopup::setItemSpacing(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setItemY__10cFE3DPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", setItemY__10cFE3DPopupi);
 #ifdef SKIP_ASM
 void cFE3DPopup::setItemY(int value)
 {
@@ -1917,7 +1917,7 @@ void cFE3DPopup::setItemY(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setItemX__10cFE3DPopupi);
+INCLUDE_ASM("fe/fe3doptionscreen", setItemX__10cFE3DPopupi);
 #ifdef SKIP_ASM
 void cFE3DPopup::setItemX(int value)
 {
@@ -1925,7 +1925,7 @@ void cFE3DPopup::setItemX(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setFont__10cFE3DPopupP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", setFont__10cFE3DPopupP5cFont);
 #ifdef SKIP_ASM
 void cFE3DPopup::setFont(cFont* font)
 {
@@ -1933,14 +1933,14 @@ void cFE3DPopup::setFont(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", open__10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", open__10cFE3DPopup);
 #ifdef SKIP_ASM
 void cFE3DPopup::open()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_10cFE3DPopup);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_10cFE3DPopup);
 #ifdef SKIP_ASM
 cFE3DPopup::~cFE3DPopup()
 {
@@ -1948,21 +1948,21 @@ cFE3DPopup::~cFE3DPopup()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __10cFE3DPopupP11cFE3DScreenPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __10cFE3DPopupP11cFE3DScreenPCc);
 #ifdef SKIP_ASM
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DListWidgetPCcT1ff);
+INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DListWidgetPCcT1ff);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DListWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_15cFE3DListWidget);
 #ifdef SKIP_ASM
 cFE3DListWidget::~cFE3DListWidget()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setCount__17cFE3DNumberWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setCount__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
 void cFE3DNumberWidget::setCount(int value)
 {
@@ -1970,7 +1970,7 @@ void cFE3DNumberWidget::setCount(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getValue__17cFE3DNumberWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getValue__17cFE3DNumberWidget);
 #ifdef SKIP_ASM
 int cFE3DNumberWidget::getValue()
 {
@@ -1978,7 +1978,7 @@ int cFE3DNumberWidget::getValue()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setValue__17cFE3DNumberWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setValue__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
 void cFE3DNumberWidget::setValue(int value)
 {
@@ -1986,7 +1986,7 @@ void cFE3DNumberWidget::setValue(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", restore__17cFE3DNumberWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", restore__17cFE3DNumberWidget);
 #ifdef SKIP_ASM
 void cFE3DNumberWidget::restore()
 {
@@ -1997,14 +1997,14 @@ void cFE3DNumberWidget::restore()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DNumberWidgetPCcPiiPCPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DNumberWidgetPCcPiiPCPCc);
 #ifdef SKIP_ASM
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DNumberWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DNumberWidget);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getValue__17cFE3DSliderWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getValue__17cFE3DSliderWidget);
 #ifdef SKIP_ASM
 float cFE3DSliderWidget::getValue()
 {
@@ -2012,7 +2012,7 @@ float cFE3DSliderWidget::getValue()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setSegmentWidth__17cFE3DSliderWidgetf);
+INCLUDE_ASM("fe/fe3doptionscreen", setSegmentWidth__17cFE3DSliderWidgetf);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::setSegmentWidth(float value)
 {
@@ -2020,7 +2020,7 @@ void cFE3DSliderWidget::setSegmentWidth(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setBase__17cFE3DSliderWidgetPf);
+INCLUDE_ASM("fe/fe3doptionscreen", setBase__17cFE3DSliderWidgetPf);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::setBase(float* base)
 {
@@ -2028,7 +2028,7 @@ void cFE3DSliderWidget::setBase(float* base)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setMaximum__17cFE3DSliderWidgetf);
+INCLUDE_ASM("fe/fe3doptionscreen", setMaximum__17cFE3DSliderWidgetf);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::setMaximum(float value)
 {
@@ -2036,7 +2036,7 @@ void cFE3DSliderWidget::setMaximum(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setFullScale__17cFE3DSliderWidgetf);
+INCLUDE_ASM("fe/fe3doptionscreen", setFullScale__17cFE3DSliderWidgetf);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::setFullScale(float value)
 {
@@ -2044,21 +2044,21 @@ void cFE3DSliderWidget::setFullScale(float value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", purge__17cFE3DSliderWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", purge__17cFE3DSliderWidget);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::purge()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", init__17cFE3DSliderWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", init__17cFE3DSliderWidget);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::init()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", restore__17cFE3DSliderWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", restore__17cFE3DSliderWidget);
 #ifdef SKIP_ASM
 void cFE3DSliderWidget::restore()
 {
@@ -2069,7 +2069,7 @@ void cFE3DSliderWidget::restore()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DSliderWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DSliderWidget);
 #ifdef SKIP_ASM
 cFE3DSliderWidget::~cFE3DSliderWidget()
 {
@@ -2077,7 +2077,7 @@ cFE3DSliderWidget::~cFE3DSliderWidget()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setValueFont__15cFE3DTextWidgetP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", setValueFont__15cFE3DTextWidgetP5cFont);
 #ifdef SKIP_ASM
 void cFE3DTextWidget::setValueFont(cFont* font)
 {
@@ -2085,7 +2085,7 @@ void cFE3DTextWidget::setValueFont(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setExtentFont__15cFE3DTextWidgetP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", setExtentFont__15cFE3DTextWidgetP5cFont);
 #ifdef SKIP_ASM
 void cFE3DTextWidget::setExtentFont(cFont* font)
 {
@@ -2093,7 +2093,7 @@ void cFE3DTextWidget::setExtentFont(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setWideText__15cFE3DTextWidgetPCUs);
+INCLUDE_ASM("fe/fe3doptionscreen", setWideText__15cFE3DTextWidgetPCUs);
 #ifdef SKIP_ASM
 void cFE3DTextWidget::setWideText(const unsigned short* text)
 {
@@ -2101,7 +2101,7 @@ void cFE3DTextWidget::setWideText(const unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setText__15cFE3DTextWidgetPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", setText__15cFE3DTextWidgetPCc);
 #ifdef SKIP_ASM
 void cFE3DTextWidget::setText(const char* text)
 {
@@ -2109,7 +2109,7 @@ void cFE3DTextWidget::setText(const char* text)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DTextWidgetPCcPCUs);
+INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DTextWidgetPCcPCUs);
 #ifdef SKIP_ASM
 cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* wideText)
     : cFE3DWidget(label)
@@ -2121,14 +2121,14 @@ cFE3DTextWidget::cFE3DTextWidget(const char* label, const unsigned short* wideTe
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DTextWidgetPCcT1);
+INCLUDE_ASM("fe/fe3doptionscreen", __15cFE3DTextWidgetPCcT1);
 #ifdef SKIP_ASM
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_15cFE3DTextWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_15cFE3DTextWidget);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getValue__17cFE3DToggleWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getValue__17cFE3DToggleWidget);
 #ifdef SKIP_ASM
 int cFE3DToggleWidget::getValue()
 {
@@ -2136,7 +2136,7 @@ int cFE3DToggleWidget::getValue()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setValue__17cFE3DToggleWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setValue__17cFE3DToggleWidgeti);
 #ifdef SKIP_ASM
 void cFE3DToggleWidget::setValue(int value)
 {
@@ -2144,7 +2144,7 @@ void cFE3DToggleWidget::setValue(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", restore__17cFE3DToggleWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", restore__17cFE3DToggleWidget);
 #ifdef SKIP_ASM
 void cFE3DToggleWidget::restore()
 {
@@ -2155,14 +2155,14 @@ void cFE3DToggleWidget::restore()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __17cFE3DToggleWidgetPCcPiT1T1);
+INCLUDE_ASM("fe/fe3doptionscreen", __17cFE3DToggleWidgetPCcPiT1T1);
 #ifdef SKIP_ASM
 // The inline constructor above.
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_17cFE3DToggleWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_17cFE3DToggleWidget);
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setSounds__11cFE3DWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setSounds__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::setSounds(int value)
 {
@@ -2170,7 +2170,7 @@ void cFE3DWidget::setSounds(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getFont__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getFont__11cFE3DWidget);
 #ifdef SKIP_ASM
 cFont* cFE3DWidget::getFont()
 {
@@ -2178,7 +2178,7 @@ cFont* cFE3DWidget::getFont()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setFont__11cFE3DWidgetP5cFont);
+INCLUDE_ASM("fe/fe3doptionscreen", setFont__11cFE3DWidgetP5cFont);
 #ifdef SKIP_ASM
 void cFE3DWidget::setFont(cFont* font)
 {
@@ -2186,7 +2186,7 @@ void cFE3DWidget::setFont(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", getHighlightStyle__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", getHighlightStyle__11cFE3DWidget);
 #ifdef SKIP_ASM
 int cFE3DWidget::getHighlightStyle()
 {
@@ -2194,7 +2194,7 @@ int cFE3DWidget::getHighlightStyle()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setHighlightStyle__11cFE3DWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setHighlightStyle__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::setHighlightStyle(int value)
 {
@@ -2202,7 +2202,7 @@ void cFE3DWidget::setHighlightStyle(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", isSelected__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", isSelected__11cFE3DWidget);
 #ifdef SKIP_ASM
 int cFE3DWidget::isSelected()
 {
@@ -2210,7 +2210,7 @@ int cFE3DWidget::isSelected()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", isSelectable__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", isSelectable__11cFE3DWidget);
 #ifdef SKIP_ASM
 int cFE3DWidget::isSelectable()
 {
@@ -2218,7 +2218,7 @@ int cFE3DWidget::isSelectable()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", enableSelect__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", enableSelect__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::enableSelect()
 {
@@ -2226,7 +2226,7 @@ void cFE3DWidget::enableSelect()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", disableSelect__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", disableSelect__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::disableSelect()
 {
@@ -2234,7 +2234,7 @@ void cFE3DWidget::disableSelect()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setLabelId__11cFE3DWidgetPCUs);
+INCLUDE_ASM("fe/fe3doptionscreen", setLabelId__11cFE3DWidgetPCUs);
 #ifdef SKIP_ASM
 void cFE3DWidget::setLabelId(const unsigned short* label)
 {
@@ -2243,7 +2243,7 @@ void cFE3DWidget::setLabelId(const unsigned short* label)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setLabel__11cFE3DWidgetPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", setLabel__11cFE3DWidgetPCc);
 #ifdef SKIP_ASM
 void cFE3DWidget::setLabel(const char* value)
 {
@@ -2252,7 +2252,7 @@ void cFE3DWidget::setLabel(const char* value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", setAlign__11cFE3DWidgeti);
+INCLUDE_ASM("fe/fe3doptionscreen", setAlign__11cFE3DWidgeti);
 #ifdef SKIP_ASM
 void cFE3DWidget::setAlign(int value)
 {
@@ -2260,21 +2260,21 @@ void cFE3DWidget::setAlign(int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", purge__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", purge__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::purge()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", init__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", init__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::init()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", restore__11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", restore__11cFE3DWidget);
 #ifdef SKIP_ASM
 void cFE3DWidget::restore()
 {
@@ -2284,7 +2284,7 @@ void cFE3DWidget::restore()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", _$_11cFE3DWidget);
+INCLUDE_ASM("fe/fe3doptionscreen", _$_11cFE3DWidget);
 #ifdef SKIP_ASM
 cFE3DWidget::~cFE3DWidget()
 {
@@ -2292,7 +2292,7 @@ cFE3DWidget::~cFE3DWidget()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCUs);
+INCLUDE_ASM("fe/fe3doptionscreen", __11cFE3DWidgetPCUs);
 #ifdef SKIP_ASM
 cFE3DWidget::cFE3DWidget(const unsigned short* label)
 {
@@ -2309,12 +2309,12 @@ cFE3DWidget::cFE3DWidget(const unsigned short* label)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", __11cFE3DWidgetPCc);
+INCLUDE_ASM("fe/fe3doptionscreen", __11cFE3DWidgetPCc);
 #ifdef SKIP_ASM
 // The inline constructor above (emitted at the file\'s tail).
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", destroyListBase);
+INCLUDE_ASM("fe/fe3doptionscreen", destroyListBase);
 #ifdef SKIP_ASM
 // This unit's copy of cFE3DListBase's destructor, under another name as there is already one.
 extern char cFE3DListBaseVtable[] asm("_vt$13cFE3DListBase");
@@ -2327,7 +2327,7 @@ extern "C" void destroyListBase(cFE3DListBase* list, int flags)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001720C0", modeScreenFreeBlock__FPv);
+INCLUDE_ASM("fe/fe3doptionscreen", modeScreenFreeBlock__FPv);
 #ifdef SKIP_ASM
 void modeScreenFreeBlock(void* block)
 {

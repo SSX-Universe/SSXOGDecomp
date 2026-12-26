@@ -40,7 +40,7 @@ tMdrMeshData* getMeshData(tMdrModelFile* file, int index);
 extern tRaceRoster gRoster;
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
+INCLUDE_ASM("main/gamerender", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 static inline int nodeBit(tPS2TGroup* group, int n)
@@ -119,7 +119,7 @@ void drawCourseModels(cCourseData* course)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", drawRecordInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
+INCLUDE_ASM("main/gamerender", drawRecordInstance__FP11cCourseDataP15tInstanceRecordPC8t4MatrixP10tLightMats);
 #ifdef SKIP_ASM
 // Draws the model of the instance the record names, unless it is hidden.
 void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Matrix* matrix, tLightMats* lights)
@@ -137,7 +137,7 @@ void drawRecordInstance(cCourseData* course, tInstanceRecord* record, const t4Ma
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseFlares__FP11cCourseData);
+INCLUDE_ASM("main/gamerender", drawCourseFlares__FP11cCourseData);
 #ifdef SKIP_ASM
 // Queues the lights of the nodes in view that are on the screen, then has the queue drawn.
 void drawCourseFlares(cCourseData* course)
@@ -186,9 +186,9 @@ void drawCourseFlares(cCourseData* course)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001E8018", _GLOBAL_$I$drawCourseModels__FP11cCourseData);
+INCLUDE_ASM("main/gamerender", _GLOBAL_$I$drawCourseModels__FP11cCourseData);
 
-INCLUDE_ASM("_Unknown/tu_001E8018", flareSetPixelTest__FP12cGraphicsManiif);
+INCLUDE_ASM("main/gamerender", flareSetPixelTest__FP12cGraphicsManiif);
 #ifdef SKIP_ASM
 void flareSetPixelTest(cGraphicsMan*, int value, int value2, float f)
 {

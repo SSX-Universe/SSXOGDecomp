@@ -7,7 +7,7 @@
 #include "math/eamath.h"
 #include "math/vector.h"
 #include "sound/asyncsys.h"
-#include "_Unknown/tu_001650F8.h"
+#include "sound/soundbox.h"
 
 unsigned int libc__strlen(const char* string);
 struct tUnknown1650F8 {
@@ -39,7 +39,7 @@ extern "C" int FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown1650F8);
+INCLUDE_ASM("sound/soundbox", __14tUnknown1650F8);
 #ifdef SKIP_ASM
 // A class whose constructor only calls an empty function; copySoundBox comes next, so it may be tSoundBox.
 tUnknown1650F8::tUnknown1650F8()
@@ -48,7 +48,7 @@ tUnknown1650F8::tUnknown1650F8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _$_14cUnknown165120);
+INCLUDE_ASM("sound/soundbox", _$_14cUnknown165120);
 #ifdef SKIP_ASM
 // A class with an empty destructor (unnamed).
 class cUnknown165120 {
@@ -60,7 +60,7 @@ cUnknown165120::~cUnknown165120()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_00165140__14tUnknown1650F8);
+INCLUDE_ASM("sound/soundbox", func_00165140__14tUnknown1650F8);
 #ifdef SKIP_ASM
 // Empty.
 void tUnknown1650F8::func_00165140()
@@ -68,7 +68,7 @@ void tUnknown1650F8::func_00165140()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", copySoundBox__FPvPCv);
+INCLUDE_ASM("sound/soundbox", copySoundBox__FPvPCv);
 #ifdef SKIP_ASM
 void copySoundBox(void* dest, const void* source)
 {
@@ -76,7 +76,7 @@ void copySoundBox(void* dest, const void* source)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", isPointInVolume);
+INCLUDE_ASM("sound/soundbox", isPointInVolume);
 #ifdef SKIP_ASM
 // Whether the point is inside the volume.
 extern "C" int isPointInVolume(const tBoxVolume* volume, const float* point)
@@ -93,7 +93,7 @@ extern "C" int isPointInVolume(const tBoxVolume* volume, const float* point)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", isPointInBox);
+INCLUDE_ASM("sound/soundbox", isPointInBox);
 #ifdef SKIP_ASM
 // The three shapes.
 extern "C" int isPointInBox(const tBoxVolume* volume, const float* point)
@@ -113,7 +113,7 @@ extern "C" int isPointInBox(const tBoxVolume* volume, const float* point)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", isPointInCylinder);
+INCLUDE_ASM("sound/soundbox", isPointInCylinder);
 #ifdef SKIP_ASM
 // The cylinder stands upright.
 extern "C" int isPointInCylinder(const tBoxVolume* volume, const float* point)
@@ -134,7 +134,7 @@ extern "C" int isPointInCylinder(const tBoxVolume* volume, const float* point)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", isPointInSphere);
+INCLUDE_ASM("sound/soundbox", isPointInSphere);
 #ifdef SKIP_ASM
 // By the distance to the centre.
 extern "C" int isPointInSphere(const tBoxVolume* volume, const float* point)
@@ -146,7 +146,7 @@ extern "C" int isPointInSphere(const tBoxVolume* volume, const float* point)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getDistanceToCentre);
+INCLUDE_ASM("sound/soundbox", getDistanceToCentre);
 #ifdef SKIP_ASM
 // How far the point is from the centre.
 extern "C" float getDistanceToCentre(const tBoxVolume* volume, const float* point)
@@ -159,7 +159,7 @@ extern "C" float getDistanceToCentre(const tBoxVolume* volume, const float* poin
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_00165390__FPv);
+INCLUDE_ASM("sound/soundbox", func_00165390__FPv);
 #ifdef SKIP_ASM
 // Nothing calls it: a constructor without members, perhaps.
 void* func_00165390(void* object)
@@ -168,7 +168,7 @@ void* func_00165390(void* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _$_14cUnknown165398);
+INCLUDE_ASM("sound/soundbox", _$_14cUnknown165398);
 #ifdef SKIP_ASM
 // A class with an empty destructor (unnamed).
 class cUnknown165398 {
@@ -180,7 +180,7 @@ cUnknown165398::~cUnknown165398()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_001653B8__14tUnknown1653B8);
+INCLUDE_ASM("sound/soundbox", func_001653B8__14tUnknown1653B8);
 #ifdef SKIP_ASM
 // Clears three numbers: a tSoundBoxCell, perhaps.
 void tUnknown1653B8::func_001653B8()
@@ -191,7 +191,7 @@ void tUnknown1653B8::func_001653B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", __13tSoundBoxGrid);
+INCLUDE_ASM("sound/soundbox", __13tSoundBoxGrid);
 #ifdef SKIP_ASM
 // Without a file.
 tSoundBoxGrid::tSoundBoxGrid()
@@ -204,7 +204,7 @@ tSoundBoxGrid::tSoundBoxGrid()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _$_13tSoundBoxGrid);
+INCLUDE_ASM("sound/soundbox", _$_13tSoundBoxGrid);
 #ifdef SKIP_ASM
 // The file is given up before purge looks at it, so the destructor doesn't free it.
 tSoundBoxGrid::~tSoundBoxGrid()
@@ -216,7 +216,7 @@ tSoundBoxGrid::~tSoundBoxGrid()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getCells__13tSoundBoxGridii);
+INCLUDE_ASM("sound/soundbox", getCells__13tSoundBoxGridii);
 #ifdef SKIP_ASM
 // The cells; the course's size is passed and not read.
 int tSoundBoxGrid::getCells(int width, int height)
@@ -225,7 +225,7 @@ int tSoundBoxGrid::getCells(int width, int height)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", loadBoxGrid);
+INCLUDE_ASM("sound/soundbox", loadBoxGrid);
 #ifdef SKIP_ASM
 // Loads the boxes' file when there is one and takes it over.
 extern "C" int loadBoxGrid(tSoundBoxGrid* boxes, const char* name)
@@ -240,7 +240,7 @@ extern "C" int loadBoxGrid(tSoundBoxGrid* boxes, const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", purge__13tSoundBoxGrid);
+INCLUDE_ASM("sound/soundbox", purge__13tSoundBoxGrid);
 #ifdef SKIP_ASM
 // Frees the file.
 void tSoundBoxGrid::purge()
@@ -255,7 +255,7 @@ void tSoundBoxGrid::purge()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", initBoxGrid);
+INCLUDE_ASM("sound/soundbox", initBoxGrid);
 #ifdef SKIP_ASM
 // The three assertions on the course's size are read from the dead loads retail keeps.
 // Takes a grid from its file's data, turning the cells' offsets into pointers; without data, an empty one of the set
@@ -303,7 +303,7 @@ extern "C" int initBoxGrid(tSoundBoxGrid* grid, tSoundBoxFile* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", setName__14tUnknown1656F8PCc);
+INCLUDE_ASM("sound/soundbox", setName__14tUnknown1656F8PCc);
 #ifdef SKIP_ASM
 // Sets the name, if it is short enough; whether it was.
 int tUnknown1656F8::setName(const char* name)
@@ -316,7 +316,7 @@ int tUnknown1656F8::setName(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getName__14tUnknown1656F8);
+INCLUDE_ASM("sound/soundbox", getName__14tUnknown1656F8);
 #ifdef SKIP_ASM
 // The name, or 0 for an empty one.
 const char* tUnknown1656F8::getName()
@@ -329,7 +329,7 @@ const char* tUnknown1656F8::getName()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", findBoxCell);
+INCLUDE_ASM("sound/soundbox", findBoxCell);
 #ifdef SKIP_ASM
 // The cell of the course's grid under the position.
 extern "C" int findBoxCell(tSoundBoxGrid* boxes, const float* position)
@@ -345,7 +345,7 @@ extern "C" int findBoxCell(tSoundBoxGrid* boxes, const float* position)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getCell__13tSoundBoxGridii);
+INCLUDE_ASM("sound/soundbox", getCell__13tSoundBoxGridii);
 #ifdef SKIP_ASM
 // The address of a cell.
 int tSoundBoxGrid::getCell(int x, int y)
@@ -354,9 +354,9 @@ int tSoundBoxGrid::getCell(int x, int y)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _GLOBAL_$I$__14tUnknown1650F8);
+INCLUDE_ASM("sound/soundbox", _GLOBAL_$I$__14tUnknown1650F8);
 
-INCLUDE_ASM("_Unknown/tu_001650F8", dotProduct3__FPCfT0);
+INCLUDE_ASM("sound/soundbox", dotProduct3__FPCfT0);
 #ifdef SKIP_ASM
 // The dot product.
 float dotProduct3(const float* a, const float* b)
@@ -365,7 +365,7 @@ float dotProduct3(const float* a, const float* b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", soundBoxFreeBlock__FPv);
+INCLUDE_ASM("sound/soundbox", soundBoxFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void soundBoxFreeBlock(void* block)
@@ -380,7 +380,7 @@ void soundBoxFreeBlock(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", soundBoxFreeArray__FPv);
+INCLUDE_ASM("sound/soundbox", soundBoxFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
 void soundBoxFreeArray(void* block)

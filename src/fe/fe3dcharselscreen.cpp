@@ -94,7 +94,7 @@ void shiftTweenTime(float delta, float period);
 bool isInTweenWindow(float x, float length, float rate);
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", setRGB__11tFE3DColourfff);
+INCLUDE_ASM("fe/fe3dcharselscreen", setRGB__11tFE3DColourfff);
 #ifdef SKIP_ASM
 void tFE3DColour::setRGB(float r, float g, float b)
 {
@@ -106,7 +106,7 @@ void tFE3DColour::setRGB(float r, float g, float b)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", blankForMovie__Fv);
+INCLUDE_ASM("fe/fe3dcharselscreen", blankForMovie__Fv);
 #ifdef SKIP_ASM
 // Clears to black with the filter off, keeping the display mode the movie replaces.
 void blankForMovie()
@@ -119,7 +119,7 @@ void blankForMovie()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", restoreAfterMovie__Fv);
+INCLUDE_ASM("fe/fe3dcharselscreen", restoreAfterMovie__Fv);
 #ifdef SKIP_ASM
 // The other way: black, the filter back on and the display mode restored.
 void restoreAfterMovie()
@@ -131,7 +131,7 @@ void restoreAfterMovie()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", checkMovieSkip__Fv);
+INCLUDE_ASM("fe/fe3dcharselscreen", checkMovieSkip__Fv);
 #ifdef SKIP_ASM
 void checkMovieSkip()
 {
@@ -146,7 +146,7 @@ void checkMovieSkip()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", drainMovieStream__FPv);
+INCLUDE_ASM("fe/fe3dcharselscreen", drainMovieStream__FPv);
 #ifdef SKIP_ASM
 void drainMovieStream(void* movie)
 {
@@ -160,7 +160,7 @@ void drainMovieStream(void* movie)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", uploadMovieFrame__FPCii);
+INCLUDE_ASM("fe/fe3dcharselscreen", uploadMovieFrame__FPCii);
 #ifdef SKIP_ASM
 void uploadMovieFrame(const int* size, int address)
 {
@@ -181,7 +181,7 @@ void uploadMovieFrame(const int* size, int address)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", feedMovieData);
+INCLUDE_ASM("fe/fe3dcharselscreen", feedMovieData);
 #ifdef SKIP_ASM
 // The decoder's callback for the next piece of picture data: copies it behind the uncached address, padded to 16
 // bytes, or MPEG's sequence end code when there is none left.
@@ -222,7 +222,7 @@ extern "C" int feedMovieData(void* stream)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", playMovie__FPCc);
+INCLUDE_ASM("fe/fe3dcharselscreen", playMovie__FPCc);
 #ifdef SKIP_ASM
 // Plays a movie with its sound until it ends or a button is pressed.
 int playMovie(const char* name)
@@ -295,7 +295,7 @@ int playMovie(const char* name)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", movieFlipDisplayBuffers__FP15cPS2GraphicsMani);
+INCLUDE_ASM("fe/fe3dcharselscreen", movieFlipDisplayBuffers__FP15cPS2GraphicsMani);
 #ifdef SKIP_ASM
 void movieFlipDisplayBuffers(cPS2GraphicsMan* state, int value)
 {
@@ -303,7 +303,7 @@ void movieFlipDisplayBuffers(cPS2GraphicsMan* state, int value)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", resetCheatProgress__Fv);
+INCLUDE_ASM("fe/fe3dcharselscreen", resetCheatProgress__Fv);
 #ifdef SKIP_ASM
 void resetCheatProgress()
 {
@@ -313,7 +313,7 @@ void resetCheatProgress()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", checkCheatCodes);
+INCLUDE_ASM("fe/fe3dcharselscreen", checkCheatCodes);
 #ifdef SKIP_ASM
 // Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
 // completed, 11 for none. Returns false without a controller.
@@ -367,7 +367,7 @@ extern "C" int checkCheatCodes(int* code)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", toggleCheat__Fi);
+INCLUDE_ASM("fe/fe3dcharselscreen", toggleCheat__Fi);
 #ifdef SKIP_ASM
 void toggleCheat(int which)
 {
@@ -400,7 +400,7 @@ void toggleCheat(int which)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", __18cFE3DCharSelScreenP11tFE3DModule);
+INCLUDE_ASM("fe/fe3dcharselscreen", __18cFE3DCharSelScreenP11tFE3DModule);
 #ifdef SKIP_ASM
 cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
     : cFE3DRiderScreen(module)
@@ -416,7 +416,7 @@ cFE3DCharSelScreen::cFE3DCharSelScreen(tFE3DModule* module)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", _$_18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", _$_18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 cFE3DCharSelScreen::~cFE3DCharSelScreen()
 {
@@ -425,7 +425,7 @@ cFE3DCharSelScreen::~cFE3DCharSelScreen()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
+INCLUDE_ASM("fe/fe3dcharselscreen", setPlayerRider__18cFE3DCharSelScreeniP16cFE3DBoardObject);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 {
@@ -441,7 +441,7 @@ void cFE3DCharSelScreen::setPlayerRider(int player, cFE3DBoardObject* board)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", getRiderForObject__18cFE3DCharSelScreeni);
+INCLUDE_ASM("fe/fe3dcharselscreen", getRiderForObject__18cFE3DCharSelScreeni);
 #ifdef SKIP_ASM
 int cFE3DCharSelScreen::getRiderForObject(int id)
 {
@@ -476,7 +476,7 @@ int cFE3DCharSelScreen::getRiderForObject(int id)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", addScreenEntries__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", addScreenEntries__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // Sets the screen up: the board object with the chosen rider, the locked riders hidden and the items of the
 // riders' unlocks shown.
@@ -541,7 +541,7 @@ void cFE3DCharSelScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", process__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", process__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // The screen's input: choosing a rider waits for the board object's animations, then leaves; returns the menu's
 // answer.
@@ -622,7 +622,7 @@ int cFE3DCharSelScreen::process()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", update__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", update__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 // Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
 void cFE3DCharSelScreen::update()
@@ -647,7 +647,7 @@ void cFE3DCharSelScreen::update()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", draw__18cFE3DCharSelScreenP5cFont);
+INCLUDE_ASM("fe/fe3dcharselscreen", draw__18cFE3DCharSelScreenP5cFont);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::draw(cFont* font)
 {
@@ -657,7 +657,7 @@ void cFE3DCharSelScreen::draw(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", isChoiceLocked__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", isChoiceLocked__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 int cFE3DCharSelScreen::isChoiceLocked()
 {
@@ -666,7 +666,7 @@ int cFE3DCharSelScreen::isChoiceLocked()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", animate__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", animate__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 void cFE3DCharSelScreen::animate()
 {
@@ -693,9 +693,9 @@ void cFE3DCharSelScreen::animate()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00170B68", _GLOBAL_$I$setRGB__11tFE3DColourfff);
+INCLUDE_ASM("fe/fe3dcharselscreen", _GLOBAL_$I$setRGB__11tFE3DColourfff);
 
-INCLUDE_ASM("_Unknown/tu_00170B68", isSecondPromptEnabled__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", isSecondPromptEnabled__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
 int cFE3DCharSelScreen::isSecondPromptEnabled()
 {
