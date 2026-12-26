@@ -38,11 +38,28 @@ struct tUnknown1EC448 {
     tUnknown1EC448Normal* Normals;
 };
 struct tUnknown1EDF00Data;
+// A bone of an item's skeleton.
+struct tUnknownBone {
+    char Unknown00[0x10];
+    short Model;  // which of the owner's items the parent bone is in
+    short Parent; // -1 for the first
+    t3Vector Position;
+};
+struct tUnknownPoseAngles { // in units of a 16384th of a turn
+    short X, Y, Z;
+};
+// What an item's Pose points to: the angles follow an 8-byte header, and a skeleton with its own positions has them after
+// those (descriptive names).
+struct tUnknownPose {
+    char Unknown00[8];
+    tUnknownPoseAngles Angles[22];
+    t3Vector Positions[22];
+};
 // An item of tUnknown1EF560Owner (D_002BBE78 is its vtable).
 struct tUnknown1EF6C0 : tUnknown1EF740 {
     tUnknown1EF6C0();
     // The constructor again, in line, for createItems: retail has it both in line there and out of line.
-    tUnknown1EF6C0(int) { Unknown08 = 0; Unknown0C = 0; Unknown14 = 0; }
+    tUnknown1EF6C0(int) { Pose = 0; Unknown0C = 0; Unknown14 = 0; }
     virtual ~tUnknown1EF6C0();
     virtual void addTextureTags(int arg);
     virtual void resolveTextures(int arg);
@@ -51,12 +68,14 @@ struct tUnknown1EF6C0 : tUnknown1EF740 {
     virtual void drawUntextured(tUnknown1EF560Owner* owner);
     virtual void drawBlendedModel(tUnknown1EF560Owner* owner, int arg);
     virtual void poseBones(tUnknown1EF560Owner* owner);
-    int Unknown08;
+    const tUnknownPose* Pose; // the pose it is in (descriptive names, like the two below)
     int Unknown0C;
-    char* Unknown10;
+    tDrawMatrix* Matrices; // a bone each
     char* Unknown14;
     tUnknown1EDF00Data* Data; // 0x18
-    char Unknown1C[0x18];
+    char Unknown1C[8];
+    tUnknownBone* Bones; // 0x24
+    char Unknown28[0xC];
 };
 struct tUnknown1EF560Owner : tUnknown1EF740 {
     tUnknown1EF560Owner();
@@ -210,82 +229,40 @@ struct tUnknown1EDBA8Entry {
     unsigned long* Unknown18;
 };
 extern "C" int func_0025BE30(const char* a, const char* b, int length);
-// The skeleton an item points to: its bones (at 0x24), their matrices (at 0x10) and the pose it is in (at 0x8).
-struct tUnknownBone {
-    char Unknown00[0x10];
-    short Model;  // which of the owner's items the parent bone is in
-    short Parent; // -1 for the first
-    float Position[3];
-};
-struct tUnknownPoseAngles { // in units of a 16384th of a turn
-    short X, Y, Z;
-};
-inline tUnknownBone* bonesOf(const tUnknown1EF6C0* item)
+// A matrix of the list for the VU0 operators (descriptive name).
+static inline t4Matrix& matrixAt(tDrawMatrix* matrices, int index)
 {
-    return *reinterpret_cast<tUnknownBone* const*>(reinterpret_cast<const char*>(item) + 0x24);
+    return reinterpret_cast<t4Matrix&>(matrices[index]);
 }
-inline tDrawMatrix* matricesOf(const tUnknown1EF6C0* item)
+static inline float getX(const t3Vector& v) { return v.Vector.X; }
+// Descriptive name: the vector without its w.
+static inline const t3Vector& asT3(const t4Vector& v) { return reinterpret_cast<const t3Vector&>(v); }
+
+// A pose's angles in radians (descriptive name).
+static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
 {
-    return reinterpret_cast<tDrawMatrix*>(item->Unknown10);
-}
-// The angles follow an 8-byte header, six bytes a bone.
-inline const tUnknownPoseAngles& poseAngles(const tUnknown1EF6C0* item, int bone)
-{
-    return reinterpret_cast<const tUnknownPoseAngles*>(reinterpret_cast<const char*>(item->Unknown08) + 8)[bone];
-}
-// And for a skeleton with its own positions, twelve bytes a bone at 0x8C.
-inline const float* posePosition(const tUnknown1EF6C0* item, int bone)
-{
-    return reinterpret_cast<const float*>(reinterpret_cast<const char*>(item->Unknown08) + 0x8C + bone * 0xC);
+    return t3Vector(pose->X * (6.2831855f / 16384.0f), pose->Y * (6.2831855f / 16384.0f),
+                    pose->Z * (6.2831855f / 16384.0f));
 }
 
-inline void getAngles(tUnknown1EE3E8Vector& angles, const tUnknownPoseAngles& pose)
+// Descriptive name: poses a bone: its parent's matrix, then its own position and angles.
+static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, const t3Vector& position,
+                            const t3Vector& angles)
 {
-    angles.x = pose.X * (6.2831855f / 16384.0f);
-    angles.y = pose.Y * (6.2831855f / 16384.0f);
-    angles.z = pose.Z * (6.2831855f / 16384.0f);
-}
-
-// A bone's matrix from its three angles (x, then y, then z) and its place.
-inline void setBoneMatrix(t4Matrix& m, const tUnknown1EE3E8Vector& angles, const float* position)
-{
-    float sx;
-    float cx;
-    float sy;
-    float cy;
-    float sz;
-    float cz;
-    fSinCos(angles.x, &sx, &cx);
-    fSinCos(angles.y, &sy, &cy);
-    fSinCos(angles.z, &sz, &cz);
-    m.Rows[0].Vector.X = cy * cz;
-    m.Rows[0].Vector.Y = -cy * sz;
-    m.Rows[0].Vector.Z = sy;
-    m.Rows[0].Vector.W = 0.0f;
-    m.Rows[1].Vector.X = sx * sy * cz + cx * sz;
-    m.Rows[1].Vector.Y = cx * cz - sx * sy * sz;
-    m.Rows[1].Vector.Z = -sx * cy;
-    m.Rows[1].Vector.W = 0.0f;
-    m.Rows[2].Vector.X = sx * sz - cx * sy * cz;
-    m.Rows[2].Vector.Y = cx * sy * sz + sx * cz;
-    m.Rows[2].Vector.Z = cx * cy;
-    m.Rows[2].Vector.W = 0.0f;
-    m.Rows[3].Vector.X = position[0];
-    m.Rows[3].Vector.Y = position[1];
-    m.Rows[3].Vector.Z = position[2];
-    m.Rows[3].Vector.W = 1.0f;
-}
-
-// A bone's matrix: its parent's with its own in front.
-inline void poseBone(tDrawMatrix* matrix, const tDrawMatrix* parent, const tUnknownPoseAngles& pose,
-                     const float* position)
-{
-    tUnknown1EE3E8Vector angles;
-    getAngles(angles, pose);
-    *matrix = *parent;
+    matrix = parent;
     t4Matrix local;
-    setBoneMatrix(local, angles, position);
-    *reinterpret_cast<t4Matrix*>(matrix) *= local;
+    setFrameMatrix(local, position, angles);
+    reinterpret_cast<t4Matrix&>(matrix) *= local;
+}
+
+static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, const t3Vector& position,
+                            const tUnknownPoseAngles& pose)
+{
+    t3Vector angles = anglesOf(&pose);
+    matrix = parent;
+    t4Matrix local;
+    setFrameMatrix(local, position, angles);
+    reinterpret_cast<t4Matrix&>(matrix) *= local;
 }
 
 extern "C" {
@@ -343,14 +320,16 @@ void tUnknown1EF6C0::resolveTextures(int arg)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", poseChildBones);
 #ifdef SKIP_ASM
-// 55.0%: checked against the assembly; registers and stack layout
 // Poses the bones below one, each from its parent's matrix.
 extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatrix* parentMatrix)
 {
     for (int i = 0; i < item->Data->Unknown2A; i++) {
-        if (bonesOf(item)[i].Parent == parent) {
-            poseBone(&matricesOf(item)[i], parentMatrix, poseAngles(item, i), bonesOf(item)[i].Position);
-            poseChildBones(item, i, &matricesOf(item)[i]);
+        if (item->Bones[i].Parent == parent) {
+            item->Matrices[i] = *parentMatrix;
+            t4Matrix local;
+            setFrameMatrix(local, item->Bones[i].Position, anglesOf(&item->Pose->Angles[i]));
+            reinterpret_cast<t4Matrix&>(item->Matrices[i]) *= local;
+            poseChildBones(item, i, &item->Matrices[i]);
         }
     }
 }
@@ -374,136 +353,110 @@ t4Vector tUnknown1EC448::getNormal(int index, const t4Matrix* matrices)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", poseRiderBones);
 #ifdef SKIP_ASM
-// 79.2%: checked against the assembly; registers and stack layout
-// Poses the first thirteen bones, then puts the two legs (bones 16 to 18 and 13 to 15) on their targets.
 extern "C" void poseRiderBones(tUnknown1EF6C0* item, const t4Matrix* matrix, const t4Vector* first,
-                              const t4Vector* second)
+                               const t4Vector* second)
 {
-    tUnknownBone* bones = bonesOf(item);
-    ASSERT(bones[0].Parent == -1);
-    poseBone(&matricesOf(item)[0], reinterpret_cast<const tDrawMatrix*>(matrix), poseAngles(item, 0),
-             bones[0].Position);
+    ASSERT(item->Bones[0].Parent == -1);
+    poseBone(item->Matrices[0], reinterpret_cast<const tDrawMatrix&>(*matrix), item->Bones[0].Position,
+             item->Pose->Angles[0]);
     for (int i = 1; i < 13; i++) {
-        tUnknownBone* bone = &bonesOf(item)[i];
-        ASSERT(bone->Parent < i);
-        poseBone(&matricesOf(item)[i], &matricesOf(item)[bone->Parent], poseAngles(item, i), bone->Position);
+        int parent = item->Bones[i].Parent;
+        ASSERT(parent < i && parent >= 0);
+        poseBone(item->Matrices[i], item->Matrices[parent], item->Bones[i].Position,
+                 item->Pose->Angles[i]);
     }
-    solveTwoBoneIK(item, 0x10, 0x11, 0x12, first, matricesOf(item));
-    solveTwoBoneIK(item, 0xD, 0xE, 0xF, second, matricesOf(item));
+    solveTwoBoneIK(item, 0x10, 0x11, 0x12, first, item->Matrices);
+    solveTwoBoneIK(item, 0xD, 0xE, 0xF, second, item->Matrices);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", solveTwoBoneIK);
 #ifdef SKIP_ASM
-// 70.50%: checked against the assembly; registers and stack layout; t4Matrix::preRotate copies the fourth row as a quadword, retail by floats
-// Two-bone inverse kinematics: bends the chain upper-lower-end so that the end reaches for the target.
-extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int upper, int lower, int end, const t4Vector* target,
-                              tDrawMatrix* matrices)
+// Descriptive name.
+static inline float clamp(float value, float min, float max)
 {
-    tUnknownBone* bones = bonesOf(item);
-    poseBone(&matrices[upper], &matrices[bones[upper].Parent], poseAngles(item, upper), bones[upper].Position);
-    bones = bonesOf(item);
-    ASSERT(bones[lower].Parent == upper);
-    ASSERT(bones[end].Parent == lower);
-    poseBone(&matrices[upper], &matrices[bones[upper].Parent], poseAngles(item, upper), bones[upper].Position);
+    return value < min ? min : value > max ? max : value;
+}
 
-    t4Matrix* upperMatrix = reinterpret_cast<t4Matrix*>(&matrices[upper]);
-    t4Vector origin;
-    origin.Vector.X = upperMatrix->Rows[3].Vector.X;
-    origin.Vector.Y = upperMatrix->Rows[3].Vector.Y;
-    origin.Vector.Z = upperMatrix->Rows[3].Vector.Z;
-    origin.Vector.W = upperMatrix->Rows[3].Vector.W;
+// Descriptive name: the angle at which two bones, their lengths given as parts of the distance, meet over that
+// distance.
+static inline float getBend(float first, float second)
+{
+    if (first + second <= 1.0f) {
+        return 0.0f;
+    }
+    float firstSquared = first * first;
+    float secondSquared = second * second;
+    float difference = firstSquared - secondSquared;
+    float sum = firstSquared + secondSquared;
+    // How far the joint between them is from the straight line.
+    float height = EA::Math::fSqrt(sum + sum - difference * difference - 1.0f) * 0.5f;
+    float firstSine = height / first;
+    float secondSine = height / second;
+    firstSine = clamp(firstSine, -0.99999f, 0.99999f);
+    secondSine = clamp(secondSine, -0.99999f, 0.99999f);
+    return EA::Math::fASin(firstSine) + EA::Math::fASin(secondSine);
+}
+
+// Bends a limb of two bones so that its end, last, reaches the target: the second bone turns about z, then the first
+// one so that the end lies in the target's direction.
+extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int first, int middle, int last, const t4Vector* target,
+                               tDrawMatrix* matrices)
+{
+    poseBone(matrices[first], matrices[item->Bones[first].Parent], item->Bones[first].Position,
+             item->Pose->Angles[first]);
+    ASSERT(item->Bones[middle].Parent == first);
+    ASSERT(item->Bones[last].Parent == middle);
+    poseBone(matrices[first], matrices[item->Bones[first].Parent], item->Bones[first].Position,
+             item->Pose->Angles[first]);
+    t4Vector origin = getMatrixPosition(reinterpret_cast<t4Matrix*>(matrices)[first]);
     t4Vector direction = *target - origin;
     float distance = ~direction;
+    const tUnknownBone* bones = item->Bones;
     direction /= distance;
-
-    // The triangle's angles, with the distance as the base of length 1.
-    float a = bones[lower].Position[0] / distance;
-    float b = bones[end].Position[0] / distance;
-    float bend;
-    if (a + b <= 1.0f) {
-        bend = 0.0f;
-    } else {
-        float aa = a * a;
-        float bb = b * b;
-        float difference = aa - bb;
-        float height = EA::Math::fSqrt((aa + bb) + (aa + bb) - difference * difference - 1.0f) * 0.5f;
-        float sine = height / a;
-        if (sine < -0.99999f) {
-            sine = -0.99999f;
-        } else if (0.99999f < sine) {
-            sine = 0.99999f;
-        }
-        float otherSine = height / b;
-        if (otherSine < -0.99999f) {
-            otherSine = -0.99999f;
-        } else if (0.99999f < otherSine) {
-            otherSine = 0.99999f;
-        }
-        bend = EA::Math::fASin(sine) + EA::Math::fASin(otherSine);
-    }
-    if (bend < 0.2f) {
+    float bend = getBend(bones[middle].Position.Vector.X / distance, bones[last].Position.Vector.X / distance);
+    if (bend < 0.2f) { // the limb is never quite straight
         bend = 0.2f;
     }
-
     float sine;
     float cosine;
     fSinCos(bend, &sine, &cosine);
-    // Where the end is with the lower bone bent that far, and the turn of the upper bone that brings it in line.
-    t4Vector reach(bones[lower].Position[0] + cosine * bones[end].Position[0], sine * bones[end].Position[0], 0.0f,
-                   1.0f);
-    t4Vector reached = *upperMatrix * reach;
-    t4Vector toReached = reached - origin;
-    t4Vector normal = !toReached;
-    t4Vector axis = direction % normal;
+    // Where the end is with the second bone turned, relative to the first joint, then in the model.
+    t4Vector reach(item->Bones[middle].Position.Vector.X + cosine * item->Bones[last].Position.Vector.X,
+                   sine * item->Bones[last].Position.Vector.X, 0.0f, 1.0f);
+    t4Vector end = reinterpret_cast<t4Matrix*>(matrices)[first] * reach;
+    // Turns the first bone from where the end is now towards the target.
+    t4Vector current = !(end - origin);
+    t4Vector axis = direction % current;
     float length = ~axis;
-    if (0.001f < length) {
+    if (length > 0.001f) {
         axis /= length;
-        if (0.99999f < length) {
-            length = 0.99999f;
-        }
-        float angle = EA::Math::fASin(length);
-        t4Vector turnAxis(axis.Vector.X, axis.Vector.Y, axis.Vector.Z, 0.0f);
-        ASSERT(turnAxis.Vector.W == 0.0f);
-        upperMatrix->preRotate(turnAxis, angle);
+        length = EA::Math::fASin(length < 0.99999f ? length : 0.99999f);
+        reinterpret_cast<t4Matrix*>(matrices)[first].preRotate(t4Vector(asT3(axis), 0.0f), length);
     }
-
-    // The lower bone: bent about its z axis, without the pose's angles.
-    tUnknown1EE3E8Vector angles;
-    angles.x = 0.0f;
-    angles.y = 0.0f;
-    angles.z = -bend;
-    matrices[lower] = matrices[upper];
-    t4Matrix local;
-    setBoneMatrix(local, angles, bonesOf(item)[lower].Position);
-    *reinterpret_cast<t4Matrix*>(&matrices[lower]) *= local;
-
-    poseBone(&matrices[end], &matrices[lower], poseAngles(item, end), bonesOf(item)[end].Position);
+    poseBone(matrices[middle], matrices[first], item->Bones[middle].Position, t3Vector(0.0f, 0.0f, -bend));
+    poseBone(matrices[last], matrices[middle], item->Bones[last].Position, item->Pose->Angles[last]);
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", poseBones__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-// 70.9%: checked against the assembly; register use and stack layout
 // Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
 void tUnknown1EF6C0::poseBones(tUnknown1EF560Owner* owner)
 {
-    tUnknown1EF6C0* item = this;
-    for (int i = 0; i < item->Data->Unknown2A; i++) {
-        tUnknownBone* bone = &bonesOf(item)[i];
-        ASSERT(bone->Model < 17);
-        const tUnknown1EF6C0* other = &owner->Items[owner->Unknown10[bone->Model]];
-        matricesOf(item)[i] = matricesOf(other)[bone->Parent];
-        tUnknown1EE3E8Vector angles;
-        t4Matrix local;
-        if (item->Unknown0C == 0) {
-            getAngles(angles, poseAngles(item, i));
-            setBoneMatrix(local, angles, bonesOf(item)[i].Position);
+    for (int i = 0; i < Data->Unknown2A; i++) {
+        ASSERT(Bones[i].Model < 17);
+        const tUnknown1EF6C0* item = &owner->Items[owner->Unknown10[Bones[i].Model]];
+        Matrices[i] = item->Matrices[Bones[i].Parent];
+        if (!Unknown0C) {
+            t4Matrix local;
+            setFrameMatrix(local, Bones[i].Position, anglesOf(&Pose->Angles[i]));
+            reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         } else {
-            getAngles(angles, poseAngles(item, i));
-            setBoneMatrix(local, angles, posePosition(item, i));
+            t4Matrix local;
+            setFrameMatrix(local, Pose->Positions[i], anglesOf(&Pose->Angles[i]));
+            reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         }
-        *reinterpret_cast<t4Matrix*>(&matricesOf(item)[i]) *= local;
     }
 }
 #endif
@@ -573,7 +526,7 @@ void tUnknown1EF6C0::drawBlendedModel(tUnknown1EF560Owner* owner, int arg)
     if (item->Unknown0C != 0) {
         t4Matrix matrices[25];
         MEM_fill(matrices, 0, sizeof(matrices));
-        MEM_copy(matrices, item->Unknown10, item->Data->Unknown2A << 6);
+        MEM_copy(matrices, item->Matrices, item->Data->Unknown2A << 6);
         t4Matrix* blended = &matrices[item->Data->Unknown2A];
         for (int i = 0; i < item->Data->Unknown30; i++) {
             model->copyMatrix(blended++, item->Data->Pairs[i][0], item->Data->Pairs[i][1]);
@@ -608,7 +561,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixBuffers__19tUnknown1EF560OwnerPc);
 void tUnknown1EF560Owner::setMatrixBuffers(char* data)
 {
     for (int i = 0; i < Count; i++) {
-        Items[i].Unknown10 = data;
+        Items[i].Matrices = reinterpret_cast<tDrawMatrix*>(data);
         data += (Items[i].Data->Unknown2A + Items[i].Data->Unknown30) << 6;
     }
 }
@@ -1433,7 +1386,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", setCount__14tUnknown1EF6C0i);
 #ifdef SKIP_ASM
 void tUnknown1EF6C0::setCount(int value)
 {
-    Unknown08 = value;
+    Pose = reinterpret_cast<const tUnknownPose*>(value);
 }
 #endif
 
@@ -1457,7 +1410,7 @@ INCLUDE_ASM("_Unknown/tu_001EC068", __14tUnknown1EF6C0);
 #ifdef SKIP_ASM
 tUnknown1EF6C0::tUnknown1EF6C0()
 {
-    Unknown08 = 0;
+    Pose = 0;
     Unknown0C = 0;
     Unknown14 = 0;
 }

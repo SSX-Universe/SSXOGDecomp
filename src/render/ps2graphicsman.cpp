@@ -631,8 +631,7 @@ int cPS2GraphicsMan::RunDmaKickThread()
 
 INCLUDE_ASM("render/ps2graphicsman", FlipDisplayBuffers__15cPS2GraphicsManii);
 #ifdef SKIP_ASM
-// 88.4%: checked against the assembly; the registers and the packet fields are the same; the order in which the
-// fields are combined differs.
+// 95.7%: the order in which the packets' fields are combined
 // SSX Tricky's FlipDisplayBuffers, without its TV format bars.
 void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
 {
@@ -777,9 +776,6 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0x22;
     *p++ = 0;
     *p++ = 0x3F;
-    int x0 = (0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4;
-    int x1 = (0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4;
-    int y1 = (0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4;
     *p++ = 0x1000000000008006;
     *p++ = 0xE;
     *p++ = 0x30000;
@@ -788,9 +784,9 @@ void cPS2GraphicsMan::FlipDisplayBuffers(int enable1, int waitVsync)
     *p++ = 0;
     *p++ = static_cast<unsigned long>(ScreenClearColour | 0x80000000) | (0x3F800000UL << 32);
     *p++ = 1;
-    *p++ = static_cast<unsigned long>(x0) | (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 - (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>((0x800 - (static_cast<unsigned int>(FrameHeight) >> 1)) << 4) << 16);
     *p++ = 5;
-    *p++ = static_cast<unsigned long>(x1) | (static_cast<unsigned long>(y1) << 16);
+    *p++ = static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameWidth)) >> 1)) << 4)) | (static_cast<unsigned long>(((0x800 + (static_cast<unsigned int>(static_cast<unsigned int>(FrameHeight)) >> 1)) << 4)) << 16);
     *p++ = 5;
     *p++ = 0x500AD;
     *p++ = 0x47;

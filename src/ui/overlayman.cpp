@@ -2585,7 +2585,7 @@ void cPopFinishOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-// 96.3%: the register of the rider's counts
+// 98.3%: the register of the rider's counts
 extern tPopLine D_002B63B8[]; // the medals' lines
 extern tPopLine D_002B63E8[];
 extern const tPopLine* kPlacePopLines[];
@@ -2612,11 +2612,11 @@ if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
                     USTR_asciisprintf(gViewPopText[i], "%d", score);
                     tRaceRoster* roster = gGameData.getRoster();
                     if (roster->NumPlayers < 2) {
-                        int place = getShowoffMedal(score, roster->Track);
-                        if (place != 3) {
+                        score = getShowoffMedal(score, roster->Track);
+                        if (score != 3) {
                             Unknown3C[i] = kTrue;
-                            addPopLine(&D_002B63B8[place], i);
-                            addPopLines(kPlacePopLines[place], i);
+                            addPopLine(&D_002B63B8[score], i);
+                            addPopLines(kPlacePopLines[score], i);
                             addPopLines(D_002B63E8, i);
                         }
                     }
@@ -2998,22 +2998,22 @@ int cRaceResultsOverlay::addStatRows(tResultsRider* record, int row)
 
 INCLUDE_ASM("ui/overlayman", setupRaceResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 84.5%: checked against the assembly; merges the branches differently; registers
 struct tTrickName;
 extern "C" void gGenTrickName(char* text, const tTrickName* trick);
 // Sets up the race results: the prompts, the riders' table, the winners' highlight and the column positions.
 void cRaceResultsOverlay::setupRaceResults()
 {
+    int i;
     tRaceRoster* roster = gGameData.getRoster();
     tRaceResults* results = gGameData.getResults();
 
-    ShowsRiderNames = 1;
     MessageY = 400.0f;
     MessageX = 325.0f;
-    for (int i = 15; i >= 0; i--) {
+    ShowsRiderNames = 1;
+    for (i = 0; i < 16; i++) {
         gResultsRowColours[i] = kResultsColourNone;
     }
-    for (int i = 7; i >= 0; i--) {
+    for (i = 0; i < 8; i++) {
         gResultsColumnColours[i] = kResultsColourNone;
     }
 
@@ -3033,7 +3033,7 @@ void cRaceResultsOverlay::setupRaceResults()
         ADD_PROMPT(4, text(0x29));
     }
 
-    for (int i = 0; i < roster->NumPlayers; i++) {
+    for (i = 0; i < roster->NumPlayers; i++) {
         gGenTrickName(gResultsRiders[i].TrickName,
                       reinterpret_cast<const tTrickName*>(results->Records[i].TrickName));
     }
@@ -3049,6 +3049,7 @@ void cRaceResultsOverlay::setupRaceResults()
         setColumns(95.0f);
         setColumnX(0, 160.0f);
         widenText(gResultsCells[2][0], roster->Players[0].Name);
+        ASSERT(this);
     } else {
         setColumns(130.0f);
         setColumnX(0, 60.0f);
@@ -3056,39 +3057,41 @@ void cRaceResultsOverlay::setupRaceResults()
         widenText(gResultsCells[7][0], roster->Players[1].Name);
 
         // The riders with the best score are highlighted, unless they all have it.
-        int* winners = Winners;
-        int& count = NumWinners;
         int best = -1;
-        for (int i = 0; i < roster->NumPlayers; i++) {
+        for (i = 0; i < roster->NumPlayers; i++) {
             const int* score = &results->Records[i].Score;
             if (best < *score) {
-                winners[0] = i;
-                count = 1;
+                Winners[0] = i;
+                NumWinners = 1;
                 best = *score;
             } else if (*score == best) {
-                winners[count] = i;
-                count++;
+                Winners[NumWinners] = i;
+                NumWinners++;
             }
         }
-        if (count == roster->NumPlayers) {
-            count = 0;
-        } else {
-            for (int i = 0; i < count; i++) {
-                if (winners[i] == 0) {
+        ASSERT(NumWinners);
+        if (NumWinners != roster->NumPlayers) {
+            for (i = 0; i < NumWinners; i++) {
+                switch (Winners[i]) {
+                case 0:
                     gResultsColumnColours[3] = kResultsColourYellow;
-                } else if (winners[i] == 1) {
+                    break;
+                case 1:
                     gResultsColumnColours[6] = kResultsColourYellow;
+                    break;
                 }
             }
+        } else {
+            NumWinners = 0;
         }
     }
 
     gResultsRiders[1].Column = 4;
-    gResultsRiders[0].Column = 1;
-    cResultsOverlay::NumRows = 2;
     gResultsRowColours[0] = kResultsColourYellow;
     gResultsRowColours[2] = kResultsColourOrange;
-    for (int i = 0; i < roster->NumPlayers; i++) {
+    gResultsRiders[0].Column = 1;
+    cResultsOverlay::NumRows = 2;
+    for (i = 0; i < roster->NumPlayers; i++) {
         int rows = addStatRows(&gResultsRiders[i], 2);
         if (cResultsOverlay::NumRows < rows) {
             cResultsOverlay::NumRows = rows;
@@ -3103,7 +3106,6 @@ void cRaceResultsOverlay::setupRaceResults()
     setColumnWidth(5, 10.0f);
     setColumnWidth(6, 90.0f);
     setColumnWidth(7, 10.0f);
-    setColumnAlign(7, kResultsAlignRight);
     setColumnAlign(0, kResultsAlignLeft);
     setColumnAlign(1, kResultsAlignRight);
     setColumnAlign(2, kResultsAlignCentre);
@@ -3111,10 +3113,11 @@ void cRaceResultsOverlay::setupRaceResults()
     setColumnAlign(4, kResultsAlignRight);
     setColumnAlign(5, kResultsAlignCentre);
     setColumnAlign(6, kResultsAlignLeft);
-    gResultsText[6] = kTrue;
+    setColumnAlign(7, kResultsAlignRight);
     gResultsText[1] = kTrue;
     gResultsText[3] = kTrue;
     gResultsText[4] = kTrue;
+    gResultsText[6] = kTrue;
 
     if (Medal != 3) {
         int width = D_002852F8.getGame()->MenuFont->textExtent(gResultsCells[2][0], 0, 1.0f);
@@ -3177,7 +3180,6 @@ int cRaceResultsOverlay::addResultRows(tResultsRider* rider, int row)
 
 INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; the column places are stored in another order
 // Sets the results up: the lines offered, the riders' columns and the table's places.
 void cRaceResultsOverlay::func_001B0688()
 {
@@ -3214,8 +3216,6 @@ void cRaceResultsOverlay::func_001B0688()
         }
     }
     gResultsRowColours[0] = kResultsColourYellow;
-    setColumnAlign(6, kResultsAlignRight);
-    setColumnAlign(0, kResultsAlignLeft);
     setColumnWidth(0, 0.0f);
     setColumnWidth(1, 160.0f);
     setColumnWidth(2, 90.0f);
@@ -3223,15 +3223,17 @@ void cRaceResultsOverlay::func_001B0688()
     setColumnWidth(4, 0.0f);
     setColumnWidth(5, 160.0f);
     setColumnWidth(6, 90.0f);
+    setColumnAlign(0, kResultsAlignLeft);
     setColumnAlign(1, kResultsAlignLeft);
     setColumnAlign(2, kResultsAlignRight);
     setColumnAlign(3, kResultsAlignCentre);
     setColumnAlign(4, kResultsAlignLeft);
     setColumnAlign(5, kResultsAlignLeft);
+    setColumnAlign(6, kResultsAlignRight);
     gResultsText[1] = kTrue;
-    gResultsText[6] = kTrue;
     gResultsText[2] = kTrue;
     gResultsText[5] = kTrue;
+    gResultsText[6] = kTrue;
 }
 #endif
 
@@ -3723,7 +3725,6 @@ void cNextRaceOverlay::setupNextRace()
 
 INCLUDE_ASM("ui/overlayman", setupNextShowoff__16cNextRaceOverlay);
 #ifdef SKIP_ASM
-// 90.8%: checked against the assembly; 4 bytes shorter; retail keeps the settings' addresses in saved registers
 // Sets the screen up: the heading, the event's description and its three goals.
 void cNextRaceOverlay::setupNextShowoff()
 {
@@ -3731,31 +3732,28 @@ void cNextRaceOverlay::setupNextShowoff()
     setColumnWidth(0, 300.0f);
     NumColumns = 1;
     NumRows = 0;
-    tRaceRoster* roster = gGameData.getRoster();
-    const tCoursePart* row = gGameData.getRecords(1, roster->Track);
+    const tCoursePart* row = gGameData.getRecords(1, gGameData.getRoster()->Track);
     unsigned short* heading = Heading;
     formatText(heading, text(0x4F), row->Entries[0].Value);
     int width = D_002852F8.getGame()->MenuFont->textExtent(heading, 0, 1.1f);
     IconX = 100.0f;
     ShowsMedals = 1;
     HeadingX = 320.0f - width * 0.5f;
-    const unsigned short* description;
-    if (roster->Mode == 3) {
+    if (gGameData.getRoster()->Mode == 3) {
         copyText(gResultsTitle, text(0x5C));
-        if (roster->NumPlayers == 1) {
-            description = text(0x54);
+        if (gGameData.getRoster()->NumPlayers == 1) {
+            Description = text(0x54);
         } else {
-            description = text(0x53);
+            Description = text(0x53);
             IconX = 190.0f;
             ShowsMedals = 0;
         }
     } else {
         copyText(gResultsTitle, text(0x5B));
-        description = text(0x58);
+        Description = text(0x58);
     }
-    Description = description;
+    int event = gGameData.getRoster()->Track;
     const unsigned short* format = text(0x59);
-    int event = roster->Track;
     const char* goals[3];
     if (event == 0) {
         goals[0] = D_002C51A0;
@@ -3787,10 +3785,8 @@ void cNextRaceOverlay::setupNextShowoff()
         goals[1] = D_002C51A0;
         goals[2] = D_002C51F0;
     }
-    unsigned short* out = Goals[0];
     for (int i = 0; i < 3; i++) {
-        formatText(out, format, goals[i]);
-        out += 0x20;
+        formatText(Goals[i], format, goals[i]);
     }
 }
 #endif
@@ -4361,7 +4357,7 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 84.7%: 20 bytes shorter; the addresses of the loop are kept in other registers
+// 89.0%: the registers of the cells' addresses
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4394,9 +4390,9 @@ int cHiScoreRecordOverlay::showNextRecordTable()
             gResultsRowColours[i] = kResultsColourYellow;
             RecordY = gResultsRowPositions[i];
             if (changed) {
-                libc__strcpy_newlib_(typed, record->Name);
+                libc__strcpy_newlib_(Name, record->Name);
                 const unsigned short* title = text(0x4D);
-                unsigned int length = textLength(title) + libc__strlen(typed) + 1;
+                unsigned int length = textLength(title) + libc__strlen(Name) + 1;
                 ASSERT(length < 0x50);
                 formatText(Prompt, title, typed);
             }
@@ -4418,9 +4414,8 @@ int cHiScoreRecordOverlay::showNextRecordTable()
         copyText(gResultsHeadings[3], text(0x15));
     }
     CursorRow = 2;
-    int length = libc__strlen(typed);
     CursorColumn = 0xD;
-    NameLength = length;
+    NameLength = libc__strlen(typed);
     Table++;
     return 1;
 }

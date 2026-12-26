@@ -1633,20 +1633,38 @@ void cGameData::setSpecialBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// 89.6%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
 // The new best-list entries of the race just run, noted for the overlay.
+enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
-    /* 0x4 */ int Unknown4; // set for the lists of the second kind
+    /* 0x4 */ tRecordListKind Unknown4; // set for the lists of the second kind
     /* 0x8 */ tCoursePart* Records;
     /* 0xC */ tCourseEntry* New;
 };
 extern tNewRecord gNewRecords[5];
 
 // 82.9%: registers and the frame; 8 bytes longer
+// Descriptive name: enters a player's result in a record table, and in the list of new records if it is one.
+#define ENTER_RECORD(rider, stat, table, kind, value, entry, count) \
+    {                                                               \
+        int slot = findSlot(rider);                                 \
+        libc__strcpy_newlib_((entry).Name, getPlayerName(rider));   \
+        (entry).Unknown0C = (stat);                                 \
+        (entry).Unknown10 = Slots[slot].Record->Rider;              \
+        tCourseEntry* added = addEntry(table, value, &(entry));     \
+        if (added) {                                                \
+            gNewRecords[count].Index = (rider);                     \
+            gNewRecords[count].Unknown4 = static_cast<tRecordListKind>(kind);                   \
+            gNewRecords[count].Records = (table);                   \
+            gNewRecords[count].New = added;                         \
+            (count)++;                                              \
+        }                                                           \
+    }
+
 void cGameData::endRace()
 {
     int i;
+    tRacePlayer* player;
     if (getMode() == 3 || getMode() == 5) {
         for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
@@ -1657,42 +1675,28 @@ void cGameData::endRace()
         }
     }
     Circuit.endRace();
-    for (int slot = 0; slot < 4; slot++) {
+    for (i = 0; i < 4; i++) {
         for (int j = 0; j < 2; j++) {
-            if (Slots[slot].Unknown10[j]) {
+            if (Slots[i].Unknown10[j]) {
                 HasUnsavedChanges = 1;
             }
-            Slots[slot].Unknown10[j] = 0;
+            Slots[i].Unknown10[j] = 0;
         }
     }
-    int track = Roster.Track;
-    int mode = Roster.Mode;
-    for (int k = 0; k < 5; k++) {
-        gNewRecords[k].Index = -1;
+    for (i = 0; i < 5; i++) {
+        gNewRecords[i].Index = -1;
     }
-    tCourseRecords* records = &Courses[track];
     int count = 0;
-    switch (mode) {
+    tCourseRecords* records = &Courses[Roster.Track];
+    switch (Roster.Mode) {
     case 3:
     case 5:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
-            tRacePlayer* player = &Roster.Players[place];
+            player = &Roster.Players[place];
             if (player->Rider >= 0) {
-                int index = findSlot(player->Rider);
-                tCoursePart* part = &records->B;
                 tCourseEntry entry;
-                libc__strcpy_newlib_(entry.Name, getPlayerName(player->Rider));
-                entry.Unknown0C = player->Unknown50;
-                entry.Unknown10 = Slots[index].Record->Rider;
-                tCourseEntry* added = addEntry(part, Results.Records[place].Score, &entry);
-                if (added) {
-                    gNewRecords[count].Index = player->Rider;
-                    gNewRecords[count].New = added;
-                    gNewRecords[count].Records = part;
-                    gNewRecords[count].Unknown4 = 1;
-                    count++;
-                }
+                ENTER_RECORD(player->Rider, player->Unknown50, &records->B, 1, Results.Records[place].Score, entry, count);
             }
         }
         break;
@@ -1700,21 +1704,10 @@ void cGameData::endRace()
     case 4:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
-            tRacePlayer* player = &Roster.Players[place];
+            player = &Roster.Players[place];
             if (player->Rider >= 0) {
-                int index = findSlot(player->Rider);
                 tCourseEntry entry;
-                libc__strcpy_newlib_(entry.Name, getPlayerName(player->Rider));
-                entry.Unknown0C = player->Unknown50;
-                entry.Unknown10 = Slots[index].Record->Rider;
-                tCourseEntry* added = addEntry(&records->A, Results.Times[place], &entry);
-                if (added) {
-                    gNewRecords[count].Index = player->Rider;
-                    gNewRecords[count].New = added;
-                    gNewRecords[count].Unknown4 = 0;
-                    gNewRecords[count].Records = &records->A;
-                    count++;
-                }
+                ENTER_RECORD(player->Rider, player->Unknown50, &records->A, 0, Results.Times[place], entry, count);
             }
         }
         break;

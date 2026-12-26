@@ -49,30 +49,35 @@ static inline t4Vector getPosition(const t4Matrix& matrix)
     const float* f = reinterpret_cast<const float*>(&matrix);
     return t4Vector(f[12], f[13], f[14], f[15]);
 }
+// Descriptive names: retail keeps the predictor's address for these.
+static inline const t4Vector& getLandVelocity(const cAirPredictor& p) { return p.GuessLandVelocity; }
+static inline const t4Vector& getLandNormal(const cAirPredictor& p) { return p.GuessLandNormal; }
 #endif
 
 // SSX Tricky's tCamLook (the half of a camera that says where it looks). Descriptive file name.
 INCLUDE_ASM("camera/camlook", aimShot__8tCamLookP8tCamShotP10tCamTargetiPfii);
 #ifdef SKIP_ASM
-// 76.7%: checked against the assembly; the behaviour is the same; registers, the stack layout and the order of some
-// arithmetic differ.
+static inline t3Vector projectedOnto(const t3vect& v, const t3vect& onto)
+{
+    return (v.Vector.X * onto.Vector.X + v.Vector.Y * onto.Vector.Y + v.Vector.Z * onto.Vector.Z) *
+           static_cast<const t3Vector&>(onto);
+}
 // Turns the shot to what the camera looks at.
 void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg3, int arg4, int arg5)
 {
-    t3Vector target;
-    t3Vector position(shot->Position);
-    target = t3Vector(0.0f, 0.0f, 0.0f);
+    t3Vector target(0.0f, 0.0f, 0.0f);
+    t3Vector position = shot->Position;
+    ASSERT(Values);
     target += t3Vector(Values->Offset.Vector.X, Values->Offset.Vector.Y, Values->Offset.Vector.Z);
     if (Values->LooksAtTarget) {
         target += targets[Values->Target].Position;
         if (Values->LooksAtBone && targets[Values->Target].Boarder) {
-            if (Values->Bone == -1) {
-                t4Vector root = getPosition(targets[Values->Target].Boarder->BoardMatrix);
-                target += toThree(root) - targets[Values->Target].Position;
-            } else {
+            if (Values->Bone != -1) {
                 t4Vector bone = getPosition(targets[Values->Target].Boarder->DefaultBones[Values->Bone]);
                 target += toThree(bone);
                 target -= targets[Values->Target].Position;
+            } else {
+                target += toThree(getPosition(targets[Values->Target].Boarder->BoardMatrix)) - targets[Values->Target].Position;
             }
         }
 
@@ -89,16 +94,16 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
         shot->Yaw += Values->Yaw;
 
         if (targets[Values->Target].Boarder) {
-            if (targets[Values->Target].Boarder->MotionState == 1
-                && targets[Values->Target].Boarder->AirPredictor.getUnknown08() < 1.0f / 30.0f) {
-                t3Vector velocity(toThree(targets[Values->Target].Boarder->AirPredictor.GuessLandVelocity));
-                t3Vector normal(toThree(!targets[Values->Target].Boarder->AirPredictor.GuessLandNormal));
+            int motion = targets[Values->Target].Boarder->MotionState;
+            if (motion == 1 && targets[Values->Target].Boarder->AirPredictor.getUnknown08() < 1.0f / 30.0f) {
+                t3Vector velocity(toThree(getLandVelocity(targets[Values->Target].Boarder->AirPredictor)));
+                t3Vector normal(toThree(!getLandNormal(targets[Values->Target].Boarder->AirPredictor)));
                 if (dot(-velocity, normal) > 1000.0f) {
                     *arg3 = 0.0f;
                 }
-            } else if (arg5 == 1 && targets[Values->Target].Boarder->MotionState == 2 && *arg3 < 1.0f / 12.0f) {
-                t3Vector velocity(toThree(targets[Values->Target].Boarder->AirPredictor.GuessLandVelocity));
-                t3Vector normal(toThree(!targets[Values->Target].Boarder->AirPredictor.GuessLandNormal));
+            } else if (arg5 == 1 && motion == 2 && *arg3 < 1.0f / 12.0f) {
+                t3Vector velocity(toThree(getLandVelocity(targets[Values->Target].Boarder->AirPredictor)));
+                t3Vector normal(toThree(!getLandNormal(targets[Values->Target].Boarder->AirPredictor)));
                 float amount = dot(-velocity, normal);
                 amount = (amount - 1000.0f) / 3000.0f;
                 if (amount > 1.0f) {
@@ -126,15 +131,16 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
         shot->Pitch += Values->Pitch;
         shot->Roll = 0.0f;
 
-        if (targets[Values->Target].Boarder) {
-            int motion = targets[Values->Target].Boarder->MotionState;
+        cBoarder* rider = targets[Values->Target].Boarder;
+        if (rider) {
+            int motion = rider->MotionState;
             if ((Values->LeansWithRider == 1 || arg4 == 1) && motion != 1 && motion != 3 && motion != 5 &&
                 motion != 6) {
-                t3Vector up(toThree(targets[Values->Target].Boarder->GroundNormal));
+                t3Vector up = toThree(rider->GroundNormal);
                 t3vect direction = !(target - position);
-                t3vect tipped = !(up - dot(up, direction) * direction);
-                t3vect level = t3Vector(0.0f, 0.0f, 1.0f);
-                level = !(level - dot(level, direction) * direction);
+                t3vect tipped = !(up - projectedOnto(up, direction));
+                t3Vector level(0.0f, 0.0f, 1.0f);
+                level = !(level - projectedOnto(level, direction));
                 float cosine = dot(level, tipped);
                 if (cosine < -1.0f || cosine > 1.0f) {
                     cosine = 1.0f;
@@ -144,15 +150,15 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
                     angle = -angle;
                 }
                 // Never used, but retail computes it, too.
-                const t4Vector& spin = targets[Values->Target].Boarder->Up;
-                float lean = dot(up, toThree(spin)) / (~up * ~spin);
+                float lean = dot(up, toThree(targets[Values->Target].Boarder->Up)) / (~up * ~targets[Values->Target].Boarder->Up);
                 if (lean > 1.0f) {
                     lean = 1.0f;
                 }
                 if (lean < -1.0f) {
                     lean = -1.0f;
                 }
-                shot->Roll = angle / (arg4 ? 1.0f : Values->LeanDivisor);
+                float divisor = arg4 ? 1.0f : Values->LeanDivisor;
+                shot->Roll = angle / divisor;
             }
         }
         shot->Roll += Values->Roll;
@@ -163,8 +169,8 @@ void tCamLook::aimShot(tCamShot* shot, tCamTarget* targets, int arg2, float* arg
     }
 
     if (Values->LooksBack) {
-        shot->Pitch = -shot->Pitch;
         shot->Yaw += 3.1415927f;
+        shot->Pitch = -shot->Pitch;
     }
     if (Values->LooksAtTarget && Values->ZoomsWithDistance) {
         float value = Values->ZoomDistance / (~(target - position) * Values->FieldOfView);
