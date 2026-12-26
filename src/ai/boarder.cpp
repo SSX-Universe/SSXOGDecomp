@@ -734,14 +734,13 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
-// 91.5%: differing rows checked against the assembly; retail stores the size and marker in another order and loads
-// the two animation-player flags in the other order.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
-    static_cast<cBoarderState&>(*this).StateSize = 0x380;
     cBoarderState& state = *this;
+    static_cast<cBoarderState&>(*this).StateSize = 0x380;
     state.StateMarker = 0xDEADBEF8;
     data->write(reinterpret_cast<const char*>(&state), 0x380);
+    ASSERT(Unknown6CF4);
     int players[2];
     players[0] = Unknown6CF4 != 0;
     players[1] = Unknown6CF8 != 0;
