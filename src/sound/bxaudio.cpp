@@ -2258,8 +2258,15 @@ tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const cha
 
 INCLUDE_ASM("sound/bxaudio", RunBoardProgram__FP10tBoardProgP8cBoarderPiT2);
 #ifdef SKIP_ASM
-// 99.00%: checked against the assembly; the behaviour is the same; one extra register copy of the program's code
-// pointer, and the two result pointers sit in each other's registers; agrees with retail when run (500 trials, 100% covered).
+// Descriptive name: reads the program's next byte.
+static inline int nextByte(tBoardProg* program)
+{
+    ASSERT(program);
+    ASSERT(program->Code);
+    int op = program->Code[program->CodePos++];
+    return op;
+}
+
 // Descriptive name: reads the int emitInt wrote.
 static inline int readInt(tBoardProg* program)
 {
@@ -2290,9 +2297,9 @@ void RunBoardProgram(tBoardProg* program, cBoarder* rider, int* vol, int* bend)
     program->CodePos = 0;
     program->StackDepth = 0;
     while (!done) {
-        switch (program->Code[program->CodePos++]) {
+        switch (nextByte(program)) {
         case BOARD_OP_LOAD:
-            switch (program->Code[program->CodePos++]) {
+            switch (nextByte(program)) {
             case 0:
                 program->Value = GetSlipSpeed(rider);
                 break;
