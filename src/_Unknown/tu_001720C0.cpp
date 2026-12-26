@@ -585,8 +585,6 @@ void cFE3DWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", drawSelectionBar__11cFE3DWidgetiiii);
 #ifdef SKIP_ASM
-// 87.96%: checked against the assembly; the behaviour is the same; registers, and which constants stay in saved
-// registers
 void cFE3DWidget::drawSelectionBar(int x, int y, int width, int height)
 {
     for (int i = 0; i <= height; i++) {

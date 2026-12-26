@@ -4,6 +4,7 @@
 #ifndef RENDER_UNKNOWN337FE8_H
 #define RENDER_UNKNOWN337FE8_H
 
+#include "bxassert.h"
 #include "render/bxps2tex.h"
 #include "util/menu.h"
 
@@ -24,6 +25,7 @@ public:
         Colour.R = r;
         Colour.G = g;
         Colour.B = b;
+        ASSERT(b <= 1.0f); // compiled out; retail keeps constant colours in registers across it
     }
     // Descriptive name: fades the colour. Retail reads the factor before the alpha it multiplies
     // (func_001AA630__16cBackdropOverlayiffPCUsfPPCUsiiiiiPb).
