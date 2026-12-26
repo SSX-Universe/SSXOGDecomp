@@ -1632,7 +1632,7 @@ void cGameData::setSpecialBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// 89.6%: checked against the assembly; the behaviour is the same; registers and the frame; 8 bytes longer
+// 91.3%: registers and the frame
 // The new best-list entries of the race just run, noted for the overlay.
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
@@ -1645,12 +1645,14 @@ extern tNewRecord gNewRecords[5];
 // 82.9%: registers and the frame; 8 bytes longer
 void cGameData::endRace()
 {
+    tRacePlayer* player;
     int i;
     if (getMode() == 3 || getMode() == 5) {
         for (i = 0; i < Roster.NumPlayers; i++) {
-            if (Roster.Players[i].Rider >= 0) {
+            int rider = Roster.Players[i].Rider;
+            if (rider >= 0) {
                 if (*reinterpret_cast<int*>(reinterpret_cast<char*>(D_002852F8.getGame()->getRider(i)) + 0x348) <= 0) {
-                    clearNew(Roster.Players[i].Rider);
+                    clearNew(rider);
                 }
             }
         }
@@ -1676,7 +1678,7 @@ void cGameData::endRace()
     case 5:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
-            tRacePlayer* player = &Roster.Players[place];
+            player = &Roster.Players[place];
             if (player->Rider >= 0) {
                 int index = findSlot(player->Rider);
                 tCoursePart* part = &records->B;
@@ -1699,7 +1701,7 @@ void cGameData::endRace()
     case 4:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
-            tRacePlayer* player = &Roster.Players[place];
+            player = &Roster.Players[place];
             if (player->Rider >= 0) {
                 int index = findSlot(player->Rider);
                 tCourseEntry entry;

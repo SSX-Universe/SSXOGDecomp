@@ -5,6 +5,9 @@
 #include "ui/overlaycolours.h"
 #include "_Unknown/tu_00257DC0.h"
 #include "camera/camera.h"
+#include "ai/boarderanim.h"
+#include "ai/ai.h"
+#include "ai/boarder.h"
 #include "intersect/worldline.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
@@ -62,8 +65,13 @@ static inline t3Vector xyz(const t4Vector& v)
 
 INCLUDE_ASM("camera/camdata", placeShot__8tCamDataP8tCamShotP10tCamTargeti);
 #ifdef SKIP_ASM
-// 76.8%: checked against the assembly; the behaviour is the same; registers and the order of the matrix and vector
-// arithmetic differ.
+// 99.6%: one load and one store the other way round
+static inline t4Vector getPosition(const t4Matrix& matrix)
+{
+    const float* f = reinterpret_cast<const float*>(&matrix);
+    return t4Vector(f[12], f[13], f[14], f[15]);
+}
+static inline const t3Vector& toThree(const t4Vector& v) { return reinterpret_cast<const t3Vector&>(v); }
 // Places the shot's camera: behind the target it follows, or where the file says. snap: at once, not smoothly. Whether
 // the course was in the way.
 int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
@@ -74,10 +82,11 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         int follows = 0;
         float distance = Values->Distance;
         if (Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
-            distance += Values->BoostDistance * boarderSize(targets[Values->Target].Boarder);
+            distance += Values->BoostDistance * targets[Values->Target].Boarder->BoostWarp;
         }
         offset += t3Vector(0.0f, -distance, 0.0f);
-        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        t3Matrix rotation;
+        rotation.setIdentity();
         float pitch = Values->Pitch;
         if (Values->TipsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
             shot->HasTargetDirection = CAMSHOTVALUE_1;
@@ -103,12 +112,12 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         if (Values->TipsWithBone == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder &&
             Values->Bone != -1) {
             t4Vector direction(0.0f, 100.0f, 0.0f, 0.0f);
-            direction = boarderBone(targets[Values->Target].Boarder, Values->Bone) * direction;
+            direction = targets[Values->Target].Boarder->DefaultBones[Values->Bone] * direction;
             pitch += EA::Math::fATan2(direction.z(),
                                       EA::Math::fSqrt(direction.x() * direction.x() + direction.y() * direction.y()));
             follows = 1;
         }
-        if (follows && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
+        if (follows == 1 && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
             pitch = shot->PlacePitch + (pitch - shot->PlacePitch) / Values->SmoothFrames;
         }
         shot->PlacePitch = pitch;
@@ -116,14 +125,15 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         offset = rotation * offset;
 
         follows = 0;
-        rotation = t3Matrix(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        rotation.setIdentity();
         float yaw = Values->Yaw;
         if (Values->MirrorsForGoofy == 1 && boarderReversed(targets[Values->Target].Boarder)) {
             yaw = angleFromCentre(3.1415927f, yaw) + 3.1415927f;
         }
         if (Values->TurnsWithTarget == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder) {
             const tCamTarget& target = targets[Values->Target];
-            yaw += -EA::Math::fATan2(target.Direction.Vector.X, target.Direction.Vector.Y);
+            float turn = -EA::Math::fATan2(target.Direction.Vector.X, target.Direction.Vector.Y);
+            yaw += turn;
             if (yaw < 0.0f) {
                 yaw += 6.2831855f;
             }
@@ -132,11 +142,11 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         if (Values->TurnsWithBone == 1 && Values->FollowsTarget == 1 && targets[Values->Target].Boarder &&
             Values->Bone != -1) {
             t4Vector direction(0.0f, 100.0f, 0.0f, 0.0f);
-            direction = boarderBone(targets[Values->Target].Boarder, Values->Bone) * direction;
+            direction = targets[Values->Target].Boarder->DefaultBones[Values->Bone] * direction;
             yaw -= EA::Math::fATan2(direction.x(), direction.y());
             follows = 1;
         }
-        if (follows && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
+        if (follows == 1 && !snap && Values->IsSmooth == 1 && Values->SmoothFrames != 0.0f) {
             yaw = shot->PlaceYaw + angleFromCentre(yaw, shot->PlaceYaw) / Values->SmoothFrames;
         }
         shot->PlaceYaw = yaw;
@@ -151,11 +161,11 @@ int tCamData::placeShot(tCamShot* shot, tCamTarget* targets, int snap)
         offset += centre;
         if (Values->FollowsBone && targets[Values->Target].Boarder) {
             cBoarder* boarder = targets[Values->Target].Boarder;
-            if (Values->Bone == -1) {
-                offset += xyz(boarderRoot(boarder)) - targets[Values->Target].Position;
-            } else {
-                offset += xyz(boarderBone(boarder, Values->Bone).Rows[3]);
+            if (Values->Bone != -1) {
+                offset += toThree(getPosition(boarder->DefaultBones[Values->Bone]));
                 offset -= targets[Values->Target].Position;
+            } else {
+                offset += toThree(getPosition(boarder->BoardMatrix)) - targets[Values->Target].Position;
             }
         }
     }
