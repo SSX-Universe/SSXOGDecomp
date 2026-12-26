@@ -140,21 +140,21 @@ INCLUDE_ASM("sound/speechintros", getTrackSpeechBit__Fi);
 int getTrackSpeechBit(int value)
 {
     switch (value) {
-    case 0:
+    case kVenueSnowdream:
         return 0x40;
-    case 5:
+    case kVenueElysiumAlps:
         return 0x80;
-    case 4:
+    case kVenueTokyoMegaplex:
         return 0x100;
-    case 1:
+    case kVenueMesablanca:
         return 1;
-    case 3:
-    case 6:
-    case 7:
-    case 9:
-    case 10:
+    case kVenuePipedream:
+    case kVenueAlohaIceJam:
+    case kVenueBigAirDome:
+    case kVenueUntracked:
+    case kVenueWarmUp:
         return 0x10;
-    case 8:
+    case kVenueMerquryCity:
         return 4;
     }
     return 0;
@@ -319,25 +319,25 @@ void cBXAudio::SayPathRemark(int kind)
             const int& ranking = rider->RaceRanking;
             switch (ranking) {
             case 0:
-                places |= 1;
+                places |= kSpeechPlace_First;
                 break;
             case 1:
-                places |= 2;
+                places |= kSpeechPlace_Second;
                 break;
             case 2:
-                places |= 4;
+                places |= kSpeechPlace_Third;
                 break;
             case 3:
-                places |= 8;
+                places |= kSpeechPlace_Fourth;
                 break;
             case 4:
-                places |= 0x2000;
+                places |= kSpeechPlace_Fifth;
                 break;
             case 5:
-                places |= 0x4000;
+                places |= kSpeechPlace_Sixth;
                 break;
             case 7:
-                places |= 0x10;
+                places |= kSpeechPlace_Last;
                 break;
             }
             addPathRemarkEvent(&tracks, &kinds, character, &events, &places);

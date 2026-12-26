@@ -302,13 +302,13 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
     }
     if (!hasBounds()) {
         gPS2GraphicsMan.SetVu1Program(5, 0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.01f);
         gGraphicsMan.RenderModel(model, getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform),
                                  reinterpret_cast<const t4Matrix*>(&Instance->LightMats),
                                  reinterpret_cast<int>(matrices), 0);
         gPS2GraphicsMan.SetVu1Program(0, 0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     } else {
         tLightMats lights;
         t4Vector colours[3];
@@ -322,12 +322,12 @@ void cAnimObjectNode::drawInstance(const t4Matrix* transform, int flag)
                       colours[2]);
         turnLightMats(&lights, transform);
         gPS2GraphicsMan.SetVu1Program(5, 0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.01f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.01f);
         gGraphicsMan.RenderModel(model, getWorldMaterials(),
                                  reinterpret_cast<const tInstanceRecord*>(transform), &lights.Matrix0,
                                  reinterpret_cast<int>(matrices), 0);
         gPS2GraphicsMan.SetVu1Program(0, 0);
-        gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+        gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     }
 }
 #endif

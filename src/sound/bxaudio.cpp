@@ -93,8 +93,8 @@ static inline const t4Matrix& checkAligned(const t4Matrix& m)
 struct tAudioUnknown2044C8 {
     ~tAudioUnknown2044C8();
 
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ char* Unknown04;
+    /* 0x0 */ int Unknown00; // its destructor, all there is of it, leaves this alone
+    /* 0x4 */ char* Data; // descriptive name
 };
 
 // Descriptive names: a sound box's bank from the first of these on is one of the course's SWAP banks, by its number in
@@ -478,30 +478,30 @@ int cBXAudio::Surface(cBoarder* rider)
         surface = rider->SurfaceType;
     }
     switch (surface) {
-    case 0:
-    case 3:
+    case eST_Reset:
+    case eST_Snow_Powder:
         return SOUND_SURFACE_POWDER;
-    case -1:
-    case 1:
+    case eST_Undefined:
+    case eST_Snow_Packed:
     case 7:
     case 8:
     case 18:
         return SOUND_SURFACE_PACK;
-    case 2:
+    case eST_Snow_Loose:
         return SOUND_SURFACE_LOOSE;
-    case 5:
+    case eST_Ice_Surface:
     case 6:
         return SOUND_SURFACE_ICE;
-    case 9:
-    case 10:
+    case eST_Rock_Surface:
+    case eST_Rock_WipeOut:
     case 11:
         return SOUND_SURFACE_ROCK;
-    case 12:
+    case eST_Wood_Surface:
         return SOUND_SURFACE_WOOD;
-    case 13:
+    case eST_Metal_Surface:
         return SOUND_SURFACE_METAL;
-    case 14:
-        return 8;
+    case eST_Glass_Surface:
+        return SOUND_SURFACE_GLASS;
     }
     return SOUND_SURFACE_PACK;
 }
@@ -2895,7 +2895,7 @@ INCLUDE_ASM("sound/bxaudio", _$_19tAudioUnknown2044C8);
 // Frees what the object at 0x4 holds: a destructor of a class this file's headers don't have.
 tAudioUnknown2044C8::~tAudioUnknown2044C8()
 {
-    delete[] Unknown04;
+    delete[] Data;
 }
 #endif
 

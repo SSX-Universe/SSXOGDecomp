@@ -127,7 +127,7 @@ void cSplineCursor::draw(const tARGB* colour)
     cSplineSegment* segment = getFirstSegment();
     int numSegments = getSpline(&gCourseData, Index)->NumSegments;
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
-    gGraphicsMan.SetBlendMode(0);
+    gGraphicsMan.SetBlendMode(GM_BLEND_OPAQUE);
     for (int i = 0; i < numSegments; i++) {
         if (segment->isVisible()) {
             t4Vector position;

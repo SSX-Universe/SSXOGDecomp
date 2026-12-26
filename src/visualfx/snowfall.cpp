@@ -269,12 +269,12 @@ void cSnowFallMan::render()
     int y = static_cast<int>(EA::Math::fFloor(position.Vector.Y / CellSize + 0.5f));
     int z = static_cast<int>(EA::Math::fFloor(position.Vector.Z / CellSize + 0.5f));
     gGraphicsMan.SetDepthMask(1);
-    gGraphicsMan.SetPixelTest(0, 0, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_NONE, 0.08f);
     gGraphicsMan.SetBlendMode(GM_BLEND_ADD);
     gGraphicsMan.BoarderRenderSetTexture(gApplication.getGame()->EffectsLoader->Textures[19], 1);
     t4Vector centre = Offset + CellSize * t4Vector(x, y, z, 0.0f);
     drawBoxes(centre, x, y, z, 0, 0);
-    gGraphicsMan.SetPixelTest(0, 2, 0.08f);
+    gGraphicsMan.SetPixelTest(GM_DEPTHTEST_GREATER, GM_ALPHATEST_GREATER, 0.08f);
     gGraphicsMan.SetDepthMask(0);
 }
 #endif
