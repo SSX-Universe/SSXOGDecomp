@@ -64,7 +64,7 @@ struct tBoarderEntry {
     /* 0x1E */ char Unknown1E[2];
     /* 0x20 */ unsigned char Unknown20;
     /* 0x21 */ char Unknown21[7];
-    /* 0x28 */ int Unknown28;
+    /* 0x28 */ tBool Unknown28;
     /* 0x2C */ int Unknown2C;
     /* 0x30 */ char Unknown30[0x14];
     /* 0x44 */ int Unknown44;
@@ -121,7 +121,8 @@ struct tRiderEntryView {
 // The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
 struct tRiderRace {
     int Count;
-    char Unknown004[0x274];
+    char Unknown004[0x270];
+    int Track;
     int Mode;
 };
 struct tRiderSettingsView {
@@ -163,13 +164,13 @@ struct tRiderCell {
     void clear()
     {
         Unknown00 = 0;
-        Unknown0C = 0xFFFF;
-        Unknown14 = 0;
         Unknown04 = 0;
         Unknown06 = 0;
         Unknown08 = 0xFFFF;
         Unknown0A = 0xFFFF;
         Unknown10 = 0;
+        Unknown0C = 0xFFFF;
+        Unknown14 = 0;
     }
     void* Unknown00;
     short Unknown04;
@@ -408,8 +409,6 @@ void cBoarder::setEntry(int index, tRosterEntry* entry)
 
 INCLUDE_ASM("ai/boarder", initAlways__8cBoarder);
 #ifdef SKIP_ASM
-// 93.5%: differing rows checked against the assembly; the order of the copies of the position and of the zeroed
-// members after the surface look-up differs.
 // Puts the rider at the start of his AI path and resets him.
 void cBoarder::initAlways()
 {
@@ -437,6 +436,7 @@ void cBoarder::initAlways()
     putAt(position, t4Vector(0.0f, 0.0f, 0.0f, 0.0f), 0, angle, 0.0f);
     this->updateSkeleton();
 
+    ASSERT(D_002852F8.Game);
     SnowDensity = D_002852F8.getGame()->SnowDensity;
     CurGrab = kIS_NoGrab;
     TweakState = 0;
@@ -456,24 +456,28 @@ void cBoarder::initAlways()
     ChatterMag = 0.0f;
     GridCell = -1;
     PrevGridCell = -1;
-    PowderDepth1G = (&D_002852F8.getGame()->SnowCache->Unknown000[1])->PowderDepth1G;
-    PowderDepth3G = (&D_002852F8.getGame()->SnowCache->Unknown000[1])->PowderDepth3G;
-    tBoarderSettings& settings = *reinterpret_cast<tBoarderSettings*>(reinterpret_cast<char*>(&gGameData) + 0x1278);
+    cGame* game = D_002852F8.getGame();
+    const tSurfData* surface = &game->SnowCache->Unknown000[1];
+    ASSERT(game);
+    PowderDepth1G = surface->PowderDepth1G;
+    ASSERT(game);
+    PowderDepth3G = surface->PowderDepth3G;
+    tRiderRace& settings = riderRace(gGameData);
     SurfacePos = Position;
-    StartPos = t3Vector(Position.Vector.X, Position.Vector.Y, Position.Vector.Z);
     TimeWarp = 1.0f;
     BoostWarp = 0.0f;
+    StartPos = t3Vector(Position.Vector.X, Position.Vector.Y, Position.Vector.Z);
+    IsRidingFakie = entryOf(Entry)->Unknown28;
     SpeedBoostSec = 0.0f;
     TrickBoostSec = 0.0f;
     RideHeight = 0.0f;
     GroundAmount = 0.0f;
     ForwardDistance = 0.0f;
     WalkTurn = 0.0f;
-    IsRidingFakie = entryOf(Entry)->Unknown28;
-    FinishTime = -1;
     PrevRanking = -1;
     RaceRanking = 0;
     CheckID = -1;
+    FinishTime = -1;
     HasTrickBoost = 0;
     DistanceLeft = MinDistanceLeft = TrackPath->BaseDistanceLeft;
     PathPos = t4Vector(0.0f, 0.0f, 0.0f, 1.0f);
@@ -504,8 +508,8 @@ void cBoarder::initAlways()
     scoring->evReset();
     scoring->reset();
     reinterpret_cast<tRiderScoring*>(scoring)->Rider = this;
-    RailslideMode = kRSM_None;
     Unknown1E0 = kRiderUnknown170_0;
+    RailslideMode = kRSM_None;
 }
 #endif
 
@@ -1645,7 +1649,7 @@ INCLUDE_ASM("ai/boarder", storeStance__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::storeStance()
 {
-    reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28 = IsGoofyStance;
+    reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28 = static_cast<tBool>(IsGoofyStance);
     Opacity = 1.0f;
 }
 #endif
