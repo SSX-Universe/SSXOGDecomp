@@ -386,8 +386,9 @@ extern "C" void poseRiderBones(tUnknown1EF6C0* item, const t4Matrix* matrix, con
     poseBone(item->Matrices[0], reinterpret_cast<const tDrawMatrix&>(*matrix), item->Bones[0].Position,
              item->Pose->Angles[0]);
     for (int i = 1; i < 13; i++) {
-        ASSERT(item->Bones[i].Parent < i);
-        poseBone(item->Matrices[i], item->Matrices[item->Bones[i].Parent], item->Bones[i].Position,
+        int parent = item->Bones[i].Parent;
+        ASSERT(parent < i && parent >= 0);
+        poseBone(item->Matrices[i], item->Matrices[parent], item->Bones[i].Position,
                  item->Pose->Angles[i]);
     }
     solveTwoBoneIK(item, 0x10, 0x11, 0x12, first, item->Matrices);
@@ -456,8 +457,8 @@ extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int first, int middle, int 
     float length = ~axis;
     if (length > 0.001f) {
         axis /= length;
-        float angle = EA::Math::fASin(length < 0.99999f ? length : 0.99999f);
-        reinterpret_cast<t4Matrix*>(matrices)[first].preRotate(t4Vector(asT3(axis), 0.0f), angle);
+        length = EA::Math::fASin(length < 0.99999f ? length : 0.99999f);
+        reinterpret_cast<t4Matrix*>(matrices)[first].preRotate(t4Vector(asT3(axis), 0.0f), length);
     }
     poseBone(matrices[middle], matrices[first], item->Bones[middle].Position, t3Vector(0.0f, 0.0f, -bend));
     poseBone(matrices[last], matrices[middle], item->Bones[last].Position, item->Pose->Angles[last]);
@@ -471,15 +472,17 @@ void tUnknown1EF6C0::poseBones(tUnknown1EF560Owner* owner)
 {
     for (int i = 0; i < Data->Unknown2A; i++) {
         ASSERT(Bones[i].Model < 17);
-        Matrices[i] =
-            owner->Items[owner->Unknown10[Bones[i].Model]].Matrices[Bones[i].Parent];
-        t4Matrix local;
+        const tUnknown1EF6C0* item = &owner->Items[owner->Unknown10[Bones[i].Model]];
+        Matrices[i] = item->Matrices[Bones[i].Parent];
         if (!Unknown0C) {
+            t4Matrix local;
             setBoneMatrix(local, Bones[i].Position, anglesOf(&Pose->Angles[i]));
+            reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         } else {
+            t4Matrix local;
             setBoneMatrix(local, Pose->Positions[i], anglesOf(&Pose->Angles[i]));
+            reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         }
-        reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
     }
 }
 #endif
