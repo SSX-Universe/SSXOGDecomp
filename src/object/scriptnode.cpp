@@ -190,6 +190,7 @@ int cScriptNode::runCommand()
                         return kScriptResult_End;
                     }
                 } else if (command->Args[1].Integer == kScriptLimit_AtLeast) {
+                    // In km/h; the upper limit above isn't converted, as in retail.
                     if (Rider->Speed < command->Args[2].Real * 27.777777f) {
                         return kScriptResult_End;
                     }

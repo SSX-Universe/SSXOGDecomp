@@ -340,7 +340,6 @@ void cMusicStream::ApplyDelay(cMusicSys* sys)
 
 INCLUDE_ASM("sound/musicsys", __9cMusicSysii);
 #ifdef SKIP_ASM
-// 98.6%: the parser's first rewind keeps its pointer in $v1 where retail has $v0 (two instructions).
 // Reads the music directory and the song names from music.inf.
 cMusicSys::cMusicSys(int MaxBanks, int numStreams)
     : cStreamSys(MaxBanks, numStreams), mParser("data/config/music.inf", 0x10)

@@ -40,7 +40,6 @@ int* fixupModel(tMdrModelFile* file);
 extern "C" int sprintf(char* out, const char* format, ...);
 void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
-// 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
 extern cPS2GraphicsMan gPS2GraphicsMan;
 
@@ -264,7 +263,6 @@ extern "C" void loadCourse(cCourseData* table, int course)
 INCLUDE_ASM("world/coursedata", freeCourse);
 #ifdef SKIP_ASM
 // Frees the course.
-// 97.7%: the end of the loop that clears Unknown2DC
 extern "C" void freeCourse(cCourseData* table)
 {
     reinterpret_cast<cPS2BezierMan*>(gApplication.BezierMan)->PurgeTables();
@@ -301,7 +299,7 @@ INCLUDE_ASM("world/coursedata", loadCourseScripts);
 #ifdef SKIP_ASM
 inline tWorldShapeEntry* getTreeList(const tWorldScripts* scripts, int index) { return &scripts->TreeLists[index]; }
 inline tWorldShapeEntry* getMeshList(const tWorldScripts* scripts, int index) { return &scripts->MeshLists[index]; }
-// Loads the collision shapes of the course's models (the .wfx file): sphere trees and polygon meshes.
+// Loads the course's scripts and the collision shapes of its models, sphere trees and polygon meshes (the .wfx file).
 extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 {
     if (FILE_exists(name)) {
@@ -475,8 +473,8 @@ INCLUDE_ASM("world/coursedata", startGroupInstances__FP11cCourseDataP10tPS2TGrou
 // Retail reads the mode through the object's address here (an inline accessor), and directly in markGroupInstances.
 inline int getMode(const tRaceRoster* object) { return object->Mode; }
 
-// Marks the group's instances and starts them: an instance with a node is told, one without runs its script 0
-//.
+// Marks the group's instances and starts them: a node that is idle is woken up, and an instance without a node runs
+// its script for this (kInstanceScript_OnGainFocus).
 void startGroupInstances(cCourseData* table, tPS2TGroup* group)
 {
     ASSERT(group != 0);
@@ -533,7 +531,8 @@ void markGroupInstances(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", deactivateGroup__FP11cCourseDataP10tPS2TGroup);
 #ifdef SKIP_ASM
-// Unmarks the group's instances and stops them: script 2, or the node loses its focus.
+// Unmarks the group's instances and stops them: each runs its kInstanceScript_OnLoseFocus script or, without one, its
+// node loses the focus.
 void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 {
     ASSERT(group != 0);
@@ -701,7 +700,7 @@ void func_00223348(cCourseData* table)
 
 INCLUDE_ASM("world/coursedata", getTexFlip__FP11cCourseDatai);
 #ifdef SKIP_ASM
-// The state of an animated material.
+// The textures of an animated material.
 tTexFlipRecord* getTexFlip(cCourseData* table, int id)
 {
     ASSERT(id != -1);

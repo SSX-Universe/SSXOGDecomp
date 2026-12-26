@@ -124,8 +124,8 @@ void cGateAnticipateControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/gatecontrol", loseFocus__22cGateAnticipateControli);
 #ifdef SKIP_ASM
-// The speed he starts with: more the further he swung, less the longer he held it at the end; a fixed one if he did
-// not pull.
+// The speed he starts with: more the further he swung, if the gate opens while he still swings; a fixed one if he is
+// holding still by then.
 void cGateAnticipateControl::loseFocus(int next)
 {
     LaunchAmount = 555.55554f;

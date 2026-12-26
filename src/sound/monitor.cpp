@@ -96,7 +96,6 @@ void MONITOR_Callback()
 
 INCLUDE_ASM("sound/monitor", __8cMonitor);
 #ifdef SKIP_ASM
-// 96.1%: $v0 and $v1 are swapped between the address of the members past 0x30000 and the address of the slots.
 cMonitor::cMonitor()
     : cSndPlayOpts(), mCounter(0), mLastCounter(0), mReEntryCheck(0)
 {

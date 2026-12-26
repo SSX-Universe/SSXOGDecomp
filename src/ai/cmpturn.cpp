@@ -94,9 +94,9 @@ void cComputer::followPathCruise(tControlCmd* input)
         setupCrouch(input);
     }
     int passed;
-    int left;
-    int right;
-    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+    int wantsSpin;
+    int wantsFlip;
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &wantsSpin, &wantsFlip)) {
         mTargetID = -1;
         setCruiseLogic(kCruise_JumpSetup);
     } else {
@@ -114,13 +114,13 @@ void cComputer::followPathCruise(tControlCmd* input)
 
 INCLUDE_ASM("ai/cmpturn", jumpSetupCruise__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// Follows the path at the speed its next marker gives (a descriptive reading).
+// Makes for the jump ahead at the speed it asks for, and starts the prewind when he is there and faces along the path.
 void cComputer::jumpSetupCruise(tControlCmd* input)
 {
     int passed;
-    int left;
-    int right;
-    if (!checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+    int wantsSpin;
+    int wantsFlip;
+    if (!checkForJumpEvent(&mDesiredSpeed, &passed, &wantsSpin, &wantsFlip)) {
         setCruiseLogic(kCruise_FollowPath);
         followPathCruise(input);
         return;
@@ -128,7 +128,7 @@ void cComputer::jumpSetupCruise(tControlCmd* input)
     float turn = calcTurn(IntersectPos);
     input->CruiseCmd.CruiseTurn = static_cast<int>(turn * 31.0f);
     if (passed && PathDistXY < 153.10213f && EA::Math::fAbs(turn) < 0.53616524f) {
-        setupPrewindState(left, right);
+        setupPrewindState(wantsSpin, wantsFlip);
         input->CruiseCmd.JumpPressed = 1;
     } else if (Speed < mDesiredSpeed - 138.88889f) {
         setupRecklessCrouch(input);
@@ -172,9 +172,9 @@ void cComputer::attackTargetCruise(tControlCmd* input)
     input->CruiseCmd.CruiseTurn = static_cast<int>(turn * 31.0f);
     int attack = 1;
     int passed;
-    int left;
-    int right;
-    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+    int wantsSpin;
+    int wantsFlip;
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &wantsSpin, &wantsFlip)) {
         mTargetID = -1;
         setCruiseLogic(kCruise_JumpSetup);
     } else if (!checkForTargets(&attack)) {
@@ -187,7 +187,7 @@ void cComputer::attackTargetCruise(tControlCmd* input)
 
 INCLUDE_ASM("ai/cmpturn", avoidTargetCruise__9cComputerP11tControlCmd);
 #ifdef SKIP_ASM
-// Keeps clear of the rider it has picked: steers past him, or falls in behind.
+// Keeps clear of the rider it has picked: steers past him when he is in the way and slower.
 void cComputer::avoidTargetCruise(tControlCmd* input)
 {
     int index = mTargetID;
@@ -226,9 +226,9 @@ void cComputer::avoidTargetCruise(tControlCmd* input)
     input->CruiseCmd.CruiseTurn = static_cast<int>(turn * 31.0f);
     int attack = 0;
     int passed;
-    int left;
-    int right;
-    if (checkForJumpEvent(&mDesiredSpeed, &passed, &left, &right)) {
+    int wantsSpin;
+    int wantsFlip;
+    if (checkForJumpEvent(&mDesiredSpeed, &passed, &wantsSpin, &wantsFlip)) {
         mTargetID = -1;
         setCruiseLogic(kCruise_JumpSetup);
     } else if (!checkForTargets(&attack)) {

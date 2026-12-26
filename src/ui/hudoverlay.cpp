@@ -281,7 +281,7 @@ cHUDOverlay::cHUDOverlay()
 
 INCLUDE_ASM("ui/hudoverlay", onShow__11cHUDOverlayi);
 #ifdef SKIP_ASM
-// Looks for the places on the course that the track map marks.
+// Looks again for the places on the course that the progress bar marks.
 void cHUDOverlay::onShow(int arg)
 {
     findTrackMarkers();
@@ -298,7 +298,6 @@ void cHUDOverlay::onHide(int arg)
 
 INCLUDE_ASM("ui/hudoverlay", findTrackMarkers__11cHUDOverlay);
 #ifdef SKIP_ASM
-// 99.2%: retail forms gPaths's address again where ours keeps it.
 void cHUDOverlay::findTrackMarkers()
 {
     NumMarkers = 0;
@@ -665,9 +664,9 @@ static inline void setSide(int& side)
         break;
     }
 }
-// The HUD's first layer: one view's shapes. The place, the medal won, the boost meter (its pieces, the rider's
-// labels and the lit bars), the rider's icon, the progress bar with the other riders and the markers, and the
-// score (the tally, the popping numbers and the countdown).
+// The HUD's first layer: one view's pictures. The place, the medal so far, the boost meter with its top and its
+// sparks, the fakie sign, the progress bar with the riders and the markers, the points of the trick being done and
+// those just earned or lost, the words at a checkpoint and the count of the last ten seconds.
 void cHUDOverlay::drawPictures(int index, float top, float left, float width, float height)
 {
     cBoarder* boarder = gApplication.getGame()->getView(index)->Boarder;
@@ -1436,7 +1435,7 @@ extern "C" int getHUDLayout(cHUDOverlay* hud)
 
 INCLUDE_ASM("ui/hudoverlay", getHUDEntry);
 #ifdef SKIP_ASM
-// Where an item of the HUD is drawn, in the layout for the number of views and the detail.
+// Where an item of the HUD is drawn, in the layout in use.
 extern "C" tHUDEntry* getHUDEntry(cHUDOverlay* hud, int index)
 {
     return &gHUDLayouts[gHUDLayout].Entries[index];

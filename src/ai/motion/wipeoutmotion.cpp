@@ -351,7 +351,8 @@ void cWipeOutMotion::setupBody()
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", stepBody__14cWipeOutMotionfP14tIntersectInfo);
 #ifdef SKIP_ASM
-// Moves the body on by a time: gravity, damping and (early on) a pull towards the path, then puts the rider on it.
+// Moves the body on by a time: gravity, damping and (on the ground or just off it) a pull towards the path, then puts
+// the rider on it.
 void cWipeOutMotion::stepBody(float time, tIntersectInfo* info)
 {
     t4Vector centre = setupMass();
@@ -476,7 +477,7 @@ void cWipeOutMotion::resolveBody(float time, tIntersectInfo* result)
 
 INCLUDE_ASM("ai/motion/wipeoutmotion", hitRider__14cWipeOutMotionP8cBoarder);
 #ifdef SKIP_ASM
-// Nothing: a fallen rider passes through the others.
+// Empty: nothing happens to a fallen rider's body here when he meets another rider.
 void cWipeOutMotion::hitRider(cBoarder* other)
 {
 }
@@ -544,13 +545,13 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector pivot(root->BodyScale * root->BodyPos, 0.0f);
     t4Vector before = Rotation.xform(pivot);
     t4Vector ahead = !(IntersectPos - Position);
-    float side = Up * ahead;
-    float front = Side * ahead;
+    float aheadUp = Up * ahead;
+    float aheadSide = Side * ahead;
     if (RiderAnim->CurrentAnimID == kAID_CC_FACESLIDE) {
         rotateOrientation(Side, 1.5707964f);
-        if (side > limit) {
+        if (aheadUp > limit) {
             RiderAnim->play(kAID_GU_FROMFACEFWD, 0, kClipPoint_Start);
-        } else if (front > limit) {
+        } else if (aheadSide > limit) {
             if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, 1.5707964f);
                 RiderAnim->setHeadingOffset(0.0f);
@@ -566,7 +567,7 @@ void cWipeOutMotion::playGetUpAnim()
                 RiderAnim->IsFlipped = kTrue;
                 RiderAnim->play(kAID_GU_FROMFACERIGHT, 0, kClipPoint_Start);
             }
-        } else if (side < -limit) {
+        } else if (aheadUp < -limit) {
             rotateOrientation(Up, 3.1415927f);
             RiderAnim->play(kAID_GU_FROMFACEBWD, 0, kClipPoint_Start);
         } else {
@@ -579,10 +580,10 @@ void cWipeOutMotion::playGetUpAnim()
         }
     } else {
         rotateOrientation(Side, -1.5707964f);
-        if (side > limit) {
+        if (aheadUp > limit) {
             rotateOrientation(Up, 3.1415927f);
             RiderAnim->play(kAID_CT_ROLLBWD2BASE, 0, kClipPoint_Start);
-        } else if (front > limit) {
+        } else if (aheadSide > limit) {
             if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, 1.5707964f);
                 RiderAnim->setHeadingOffset(0.0f);
@@ -598,7 +599,7 @@ void cWipeOutMotion::playGetUpAnim()
                 RiderAnim->IsFlipped = kTrue;
                 RiderAnim->play(kAID_GU_FROMBUTTRIGHT, 0, kClipPoint_Start);
             }
-        } else if (side < -limit) {
+        } else if (aheadUp < -limit) {
             RiderAnim->play(kAID_GU_FROMBUTTFWD, 0, kClipPoint_Start);
         } else {
             if (Entry->Goofy && BoardKind == kBoard_Alpine) {
@@ -624,10 +625,10 @@ INCLUDE_ASM("ai/motion/wipeoutmotion", playFallAnim__14cWipeOutMotion);
 // Starts the animation for the way he falls, by which way up he meets the ground.
 void cWipeOutMotion::playFallAnim()
 {
-    bool lying = gRiderSequenceInfo[RiderAnim->CurrentAnimID].AnimCategory == kAnimCategory_WCrunched;
+    bool crunched = gRiderSequenceInfo[RiderAnim->CurrentAnimID].AnimCategory == kAnimCategory_WCrunched;
     float along = Up * GroundNormal;
     if (along < -0.7f) {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_HEAD, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_HEAD, 0, kClipPoint_Start);
@@ -635,7 +636,7 @@ void cWipeOutMotion::playFallAnim()
         return;
     }
     if (along > 0.7f) {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_FEET, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_FEET, 0, kClipPoint_Start);
@@ -644,7 +645,7 @@ void cWipeOutMotion::playFallAnim()
     }
     along = Side * GroundNormal;
     if (along > 0.7f) {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_LEFT, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_LEFT, 0, kClipPoint_Start);
@@ -652,7 +653,7 @@ void cWipeOutMotion::playFallAnim()
         return;
     }
     if (along < -0.7f) {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_RIGHT, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_RIGHT, 0, kClipPoint_Start);
@@ -661,13 +662,13 @@ void cWipeOutMotion::playFallAnim()
     }
     along = Forward * GroundNormal;
     if (along > 0.0f) {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_BUTT, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_BUTT, 0, kClipPoint_Start);
         }
     } else {
-        if (lying) {
+        if (crunched) {
             RiderAnim->play(kAID_CI_FACE, 0, kClipPoint_Start);
         } else {
             RiderAnim->play(kAID_I_FACE, 0, kClipPoint_Start);
@@ -785,7 +786,6 @@ static inline tquat& identityRotation(tquat& q)
     return q;
 }
 
-// 98.1%: a store into the first axis and the call's delay slot are in another order.
 // Lets the rider slide on the ground while he gets up, and turns him to face down the course.
 void cWipeOutRecoverMotion::resolve()
 {

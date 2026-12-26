@@ -90,7 +90,8 @@ public:
     virtual void renderBack();
 };
 
-// Fades the screen to black. Size 0x1C.
+// Covers a rider's view with white, by his FadeAlpha, when he is put back on the course (the class has Tricky's name,
+// which says black; the colour is white in both games). Size 0x1C.
 class cBlackFadeOverlay : public cScreenOverlay {
 public:
     cBlackFadeOverlay() {}
@@ -107,9 +108,9 @@ public:
     virtual void updateOverlay();
     virtual void onShow(int arg);
 
-    /* 0x1C */ int GoFrames; // frames before the count starts; descriptive name
+    /* 0x1C */ int GoFrames; // frames that GO! stays up yet; descriptive name
     /* 0x20 */ int Number; // the number shown; descriptive name
-    /* 0x24 */ float Progress; // its fraction; descriptive name
+    /* 0x24 */ float Progress; // the size: a number shrinks from 2 to 1, GO! grows from 0 to 1; descriptive name
 };
 
 // Size 0x20.
@@ -218,7 +219,7 @@ public:
     void setColumnWidth(int index, float delta) { gResultsColumnPositions[index + 1] = gResultsColumnPositions[index] + delta; }
     void setColumnAlign(int index, tResultsAlign align) { gResultsColumnAlign[index] = align; }
 
-    void setColumns(float x);
+    void setRows(float x);
     void drawResultsBackground();
     void clear();
 

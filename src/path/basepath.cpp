@@ -192,7 +192,7 @@ tPathEventNode* cPath::findEvent(int type)
 
 INCLUDE_ASM("path/basepath", getProximity__C5cPathRC6t4vect);
 #ifdef SKIP_ASM
-// Tricky's measures z as well.
+// How far a position is outside the path's bounds, seen from above; 0 inside them. Tricky's measures z as well.
 float cPath::getProximity(const t4vect& position) const
 {
     float dx = 0.0f;
@@ -217,7 +217,7 @@ float cPath::getProximity(const t4vect& position) const
 INCLUDE_ASM("path/basepath", getEventsInRange__5cPathffPPP14tPathEventNodePii);
 #ifdef SKIP_ASM
 // Puts the events that touch the range l to h into gEventsInRange, from index on, and returns how many it added; list
-// is set to the start of the array. The types of those that start or end inside the range are set in typeMask.
+// is set to the start of the array. typeMask gets the types of those that start inside the range or go on past its end.
 int cPath::getEventsInRange(float l, float h, tPathEventNode*** list, int* typeMask, int index)
 {
     if (h < l) {
@@ -377,8 +377,8 @@ int cAIPath::initPath(char* data)
 
 INCLUDE_ASM("path/basepath", getResetPos__C7cAIPathRf);
 #ifdef SKIP_ASM
-// Where a rider who falls at dist is put back: past a jump that covers dist, or to the end of a reset
-// zone around it that its argument names.
+// Where a rider who falls at dist is put back: past a jump that covers dist, or out of a reset zone around it, at the
+// zone's end when its argument is 0 and at its start otherwise.
 t4Vector cAIPath::getResetPos(float& dist) const
 {
     for (int i = 0; i < NumEvents; i++) {

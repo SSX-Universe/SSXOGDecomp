@@ -35,7 +35,8 @@ struct tWorldHeader {
     /* 0x30 */ int NumModels;
     /* 0x34 */ int NumMaterials;
     /* 0x38 */ int NumTexFlips;
-    /* 0x3C */ char Unknown3C[6];
+    /* 0x3C */ char Unknown3C[4];
+    /* 0x40 */ short NodeSize; // the side of a node in metres; descriptive name
     /* 0x42 */ short NodesWide; // a group is this many nodes on a side
     /* 0x44 */ short LightmapSize; // what cPS2BezierMan::InitTables builds its tables for
     /* 0x46 */ short Unknown46;

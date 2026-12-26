@@ -30,8 +30,7 @@ being named by another pass: only their functions are listed, as they stood.
   `func_0019CBF0`, `func_0021A270`, `func_0021A2C8`, `func_0021A320`; `func_00160180` is the empty function before
   such a one.
 - **Return zero, nothing calls them or the caller only tests it**: `func_00169738` (`cFE3DList`), `func_0018A540`,
-  `func_0023B458`, `func_001F44F8` (`cBankInstance`),
-  `func_00208620` (a callback given to the sound library).
+  `func_0023B458`, `func_00208620` (a callback given to the sound library).
 
 ## Front end
 
@@ -72,7 +71,7 @@ being named by another pass: only their functions are listed, as they stood.
 | `cPS2BezierMan.Unknown20`, `Unknown24` | 0x24: whether the course has the patch set for the light map |
 | Memory card at start-up, states 4 and 9 | never set |
 | `cPS2MemCard.Unknown0C8`, `Unknown12A` | no meaning found |
-| `D_00280FE0`, `D_002C4680` | no meaning found |
+| `D_002C4680` | no meaning found |
 | `D_002B3CF8`, `D_002C4E98` (`tUnknown2B3CF8`, `cUnknown2C4E98`) | a table of 0x2C-byte records that ends at -1, and the object that counts them; nothing reads the count |
 
 ## Lessons
@@ -86,11 +85,10 @@ being named by another pass: only their functions are listed, as they stood.
 
 | Symbol | Known |
 |---|---|
-| Script command 11, `func_001FEAF8` (`cBXAudio`) | asks the instance's node for its bounds, by virtual call |
+| Script command 11 (`AskInstanceBounds__8cBXAudioP15tInstanceRecordi`) | asks the instance's node for its bounds and does nothing with them |
 | `tInstanceRecord.m_iFlags`, bit 1 | `drawCourseModels` wants it set beside `INST_DRAWN_BY_COURSE`; no meaning found |
 | `cActiveAudio.Unknown24` to `Unknown60` (0x24, 0x2C, 0x3C, 0x44, 0x54, 0x56, 0x60) | no meaning found |
 | `func_00165390` | returns its argument: a constructor without members, perhaps |
-| `func_001653B8`; `tUnknown1653B8` | clears three numbers: a `tSoundBoxCell`, perhaps |
 | Sound box kinds 1 and 2 | which box is which isn't known |
 
 ## Course file
@@ -104,9 +102,8 @@ being named by another pass: only their functions are listed, as they stood.
 
 | Symbol | Known |
 |---|---|
-| `func_001FD340` | stops the sound whose handle is at `cBXAudio` + 0x8BB40 |
 | `func_001FDF10`, `func_001FDF58`, `func_001FDFA0` | nothing calls them; the last plays patch 0x50 or 0x51 of bank 2 |
-| `func_001EFB68` to `func_001F0AD0`, `func_001F2BD0`, `func_001F2C40`, `func_001F2CA8` | send speech events that nothing sends; the event's number is in each, its sentence isn't known |
+| `func_001F0918` to `func_001F0AD0`, `func_001F2BD0`, `func_001F2C40` | send speech events that nothing sends; the event's number is in each, its sentence isn't known |
 | `func_001F28D0`, `func_001F2978` | a value to the speech library's bit |
 | `func_001EF960`, `func_001F2A78` | empty |
 | `func_001F1AF8`, `func_001F2108`, `func_001F2118`, `func_001F2128` | the game's replay (copies of one inline) |
@@ -121,7 +118,6 @@ being named by another pass: only their functions are listed, as they stood.
 | `func_0011EE18` | sets x and z to a number and y to 0 |
 | `func_00141760` | sets a quaternion's four parts |
 | `func_00182948` (`cPadDevice`) | reads the first word |
-| `func_002240F0`, `func_002240F8`, `func_002245C0`, `func_002245C8` | defaults of the world's shapes: empty, or false |
 | `func_00223748` | looks something up in a group, by an instance id |
 | `func_00207BD0`, `func_00207BF8`, `func_00207C20` (`cSndPlayOpts`) | small members, not looked at |
 | `func_00237278` | the same code as `FILE_loadinto` |
@@ -129,8 +125,7 @@ being named by another pass: only their functions are listed, as they stood.
 
 ## Gaps in enumerations
 
-Values that the code never tells apart, left as numbers or as a commented gap: animation numbers 68 and 237 to 276,
-surfaces 6, 7, 8, 11, 15 and 16, picture 36 and the HUD's event 14, the HUD's bit 0x40, bucket 10,
+Values that the code never tells apart, left as numbers or as a commented gap: surfaces 6, 7, 8, 11, 15 and 16, picture 36 and the HUD's event 14, the HUD's bit 0x40, bucket 10,
 the speech lists 0x20 and 0x80, blend mode 1.
 
 ## Files without a name

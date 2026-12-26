@@ -308,7 +308,7 @@ enum tVenue {
 // The game's modes. The names are SSX Tricky's, from its own table of them; this game has no table, but the results'
 // titles (getResultsTitle in ui/overlayman.cpp) name the same modes by the same numbers: single event for 2 and 8,
 // knockdown for 0, showoff for 3 and 5, freeride for 1, the lessons for 6 and the circuit's rounds for 4. 7 and 9 are
-// Tricky's alone. An enum for the same reason as tVenue; func_00163BB8 has a mask of venues for each.
+// Tricky's alone. An enum for the same reason as tVenue; each has a mask of venues.
 enum tGameMode {
     kGameModePracticeKnockdown = 0,
     kGameModePracticeFreeride = 1,
@@ -555,7 +555,7 @@ public:
     int raiseStat(int player, int stat);
     int lowerStat(int player, int stat);
     void getStats(int player, tRiderStat* stat);
-    void getStatsWithBoard(int player, int course, tRiderStat* stat);
+    void getStatsWithBoard(int player, int ownBoard, tRiderStat* stat);
     void getStatsWithSpecialBoard(int player, int board, tRiderStat* stat);
     const unsigned short* getRankText(int player);
     int getRank(int player); // a tRank
@@ -590,7 +590,7 @@ public:
     void setSpecialBoard(int player, int value);
     void endRace();
     void clearNew(int player);
-    void fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course, tRiderStat* stat);
+    void fillStats(tPlayerSlot* slot, tBoardDef* specialBoard, tBoardInfo* board, tRiderStat* stat);
     void setupEvent();
     void resetRecord(tRiderDef* rider, tRiderRecord* record);
     void setupFirstPlayer();

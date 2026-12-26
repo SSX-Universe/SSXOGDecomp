@@ -178,8 +178,8 @@ public:
     /* 0x0C */ int NumBoolGrabs;
     /* 0x10 */ int NumAnalogs;
     /* 0x14 */ tInputPair Bools[kIS_Num - kIS_AllShift];
-    /* 0x84 */ tInputPair BoolGrabs[15];
-    /* 0xFC */ cInput::tAxis Analogs[kISAxis_Num];
+    /* 0xBC */ tInputPair BoolGrabs[15];
+    /* 0x134 */ cInput::tAxis Analogs[kISAxis_Num];
 };
 
 // Descriptive names: give a control or an axis what a button map file has for it.

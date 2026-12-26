@@ -1088,23 +1088,23 @@ void cGameData::getStats(int player, tRiderStat* stat)
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
-    fillStats(&Slots[index], def, course, stat);
+    tBoardInfo* own = &gBoardInfo[record->Rider].Boards[record->Board];
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
 // The four stats of a player's rider, had they another of the rider's boards.
-void cGameData::getStatsWithBoard(int player, int course, tRiderStat* stat)
+void cGameData::getStatsWithBoard(int player, int ownBoard, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    __typeof__(&gBoardInfo[record->Rider].Boards[course]) courseInfo = &gBoardInfo[record->Rider].Boards[course];
-    fillStats(&Slots[index], def, courseInfo, stat);
+    __typeof__(&gBoardInfo[record->Rider].Boards[ownBoard]) own = &gBoardInfo[record->Rider].Boards[ownBoard];
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
@@ -1116,9 +1116,9 @@ void cGameData::getStatsWithSpecialBoard(int player, int board, tRiderStat* stat
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
-    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
+    tBoardInfo* own = &gBoardInfo[record->Rider].Boards[record->Board];
     tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
-    fillStats(&Slots[index], def, course, stat);
+    fillStats(&Slots[index], def, own, stat);
 }
 #endif
 
@@ -1268,8 +1268,7 @@ int cGameData::getSlotBoardTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDataii);
 #ifdef SKIP_ASM
-// The board texture of a player's rider; the next two functions are the same for another board and another special
-// board, and the four groups after them for the suit, the body, the head's texture and the head.
+// The same for another of the rider's boards.
 int cGameData::getSlotBoardTextureId(int player, int value)
 {
     int index = findSlot(player);
@@ -1653,22 +1652,22 @@ void cGameData::clearNew(int player)
 
 INCLUDE_ASM("main/gamedata", fillStats__9cGameDataP11tPlayerSlotP9tBoardDefP10tBoardInfoP10tRiderStat);
 #ifdef SKIP_ASM
-// Fills the four stats from the points given, the board's bonus and the special board's.
-void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course,
+// Fills the four stats from the points given, the bonus of the rider's own board and the special board's.
+void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* specialBoard, tBoardInfo* board,
                                     tRiderStat* stat)
 {
     int index = findSlot(slot->Index);
     for (int i = 0; i < 4; i++) {
-        int fromCourse = static_cast<int>(course->Bonuses[i] * 0.0600000024f);
-        int fromBoard = 0;
-        if (board != 0) {
-            fromBoard = static_cast<int>(board->Bonuses[i] * 0.0400000028f);
+        int fromBoard = static_cast<int>(board->Bonuses[i] * 0.0600000024f);
+        int fromSpecial = 0;
+        if (specialBoard != 0) {
+            fromSpecial = static_cast<int>(specialBoard->Bonuses[i] * 0.0400000028f);
         }
         stat[i].Min = MinStats[index][i];
         stat[i].Current = slot->Career->Stats[i];
-        stat[i].SpecialBoardBonus = fromBoard;
-        stat[i].BoardBonus = fromCourse;
-        stat[i].Total = MaxStats[index][i] + fromCourse + fromBoard;
+        stat[i].SpecialBoardBonus = fromSpecial;
+        stat[i].BoardBonus = fromBoard;
+        stat[i].Total = MaxStats[index][i] + fromBoard + fromSpecial;
         if (gMaxStats) {
             stat[i].Current = MaxStats[index][i];
         }

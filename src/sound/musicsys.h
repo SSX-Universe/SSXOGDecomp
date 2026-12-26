@@ -78,7 +78,7 @@ class cMusicSys : public cStreamSys {
 public:
     cMusicSys(int MaxBanks, int numStreams);
     ~cMusicSys();
-    void SetSectionSongs(const char* section); // marks the songs the section of musicmap.inf lists as played
+    void SetSectionSongs(const char* section); // lets only the songs play that the section of musicmap.inf lists
     void MUSIC_Play(const char* name, int bank, float* volControl); // plays a song by name (SSX 3's name)
     void MUSIC_Start(const char* name, int bank); // (SSX 3's name)
     // Unnamed members that forward to the current song.
@@ -121,7 +121,7 @@ public:
     /* 0x35B7C */ char SongNames[32][0x20];
     /* 0x35F7C */ int mNumSongs;
     /* 0x35F80 */ int CurrentSong;
-    /* 0x35F84 */ int PlayedSongMask; // one bit per song
+    /* 0x35F84 */ int PlayedSongMask; // one bit per song: those that may play
     /* 0x35F88 */ cMusicStream* mSongInstance;
     /* 0x35F8C */ char mLoopBank[0x55730]; // where a song's loop bank is loaded (descriptive name)
 };

@@ -71,7 +71,7 @@ public:
     /* 0x3F4 */ int ViewStart; // descriptive name
     /* 0x3F8 */ int ScrollTicks; // descriptive name
     /* 0x3FC */ int MarkStartTick; // descriptive name
-    /* 0x400 */ int TimerTick; // descriptive name
+    /* 0x400 */ int TimerTick; // from 0 to 60, blinks the light of a recording; descriptive name
     /* 0x404 */ int ScrollOffset; // descriptive name
     /* 0x408 */ float MessageAlpha; // descriptive name
     /* 0x40C */ int MessageFrames; // descriptive name
@@ -118,7 +118,7 @@ public:
     /* 0x180 */ int State; // a tReplayScreenState
     /* 0x184 */ int SelectedLine; // the answer chosen; descriptive name
     /* 0x188 */ int NextOverlay; // descriptive name
-    /* 0x18C */ cBoarder* Port; // the rider whose view is kept while the overlay shows
+    /* 0x18C */ cBoarder* KeptRider; // the rider whose view is kept while the overlay shows
     /* 0x190 */ int Player; // descriptive name
 };
 

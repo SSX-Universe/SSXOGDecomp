@@ -3233,7 +3233,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `util/menu` | `menuSetColourValues__9c2DRenderffff` | 64 | MATCH |
 | `util/menu` | `menuSetColourRgb__9c2DRenderfff` | 80 | MATCH |
 | `replay/replayframes` | `init__7cReplay` | 168 | MATCH |
-| `replay/replayframes` | `setSaveFrameSeconds` | 16 | MATCH |
+| `replay/replayframes` | `setSaveFrameTicks` | 16 | MATCH |
 | `replay/replayframes` | `reset__7cReplay` | 672 | MATCH |
 | `replay/replayframes` | `allocReplayFrame__7cReplay` | 88 | MATCH |
 | `replay/replayframes` | `findFrameToFree__7cReplayP12cReplayFrame` | 96 | MATCH |
@@ -3631,7 +3631,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ui/overlayman` | `animateBackdropPanel` | 608 | MATCH |
 | `ui/overlayman` | `updateBackdropLine__16cBackdropOverlayi` | 448 | MATCH |
 | `ui/overlayman` | `__15cResultsOverlayi` | 392 | MATCH |
-| `ui/overlayman` | `setColumns__15cResultsOverlayf` | 128 | MATCH |
+| `ui/overlayman` | `setRows__15cResultsOverlayf` | 128 | MATCH |
 | `ui/overlayman` | `clear__15cResultsOverlay` | 80 | MATCH |
 | `ui/overlayman` | `drawResultsBackground__15cResultsOverlay` | 808 | MATCH |
 | `ui/overlayman` | `drawColumnDivider` | 152 | MATCH |
@@ -4794,7 +4794,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `TurboOn__8cBXAudioP8cBoarderi` | 1096 | MATCH |
 | `sound/bxaudio` | `TurboOff__8cBXAudioP8cBoarder` | 184 | MATCH |
 | `sound/bxaudio` | `TurboDeny__8cBXAudioP8cBoarder` | 560 | MATCH |
-| `sound/bxaudio` | `PlayFinishSound__8cBXAudioP8cBoarder` | 584 | MATCH |
+| `sound/bxaudio` | `PlayTookLeadSound__8cBXAudioP8cBoarder` | 584 | MATCH |
 | `sound/bxaudio` | `PlayMultiplierSound__8cBXAudiof` | 544 | MATCH |
 | `sound/bxaudio` | `PlayTimeBonusSound__8cBXAudiof` | 544 | MATCH |
 | `sound/bxaudio` | `PlayPointsCount__8cBXAudio` | 496 | MATCH |

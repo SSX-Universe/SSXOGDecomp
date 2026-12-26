@@ -25,7 +25,6 @@ void cCruiseControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__14cCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
-// 99.7%: two registers are swapped where the three values are cleared.
 void cCruiseControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;
@@ -84,7 +83,7 @@ void cCruiseControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", lookBehind__14cCruiseControl);
 #ifdef SKIP_ASM
-// Once a second, looks for a rider close behind to turn the head to.
+// When he has had no extra animation for a second, turns his head to a rider close behind.
 void cCruiseControl::lookBehind()
 {
     if (ExtraAnim != kExtraAnim_None) {

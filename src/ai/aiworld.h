@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef AI_AIWORLD_H
 #define AI_AIWORLD_H
 
@@ -11,14 +10,14 @@
 #include "world/coursedata.h"
 
 
-// A slot of cAIWorld's table: the object, how many updates it has left, and a flag.
+// A slot of cAIWorld's table: a group of the course, how many searches it still outlives, and whether it is new.
 struct tAIWorldEntry {
     /* 0x0 */ void* Object;
     /* 0x4 */ short Count;
     /* 0x6 */ short Flag;
 };
 
-// RTTI name; the node that keeps the objects the AI cars react to alive. Slot 1 is its update. Only what
+// RTTI name; the node that keeps the groups of instances round the riders active. Slot 1 is its update. Only what
 // decompiled code uses is declared.
 class cAIWorld : public cBxObjNode {
 public:

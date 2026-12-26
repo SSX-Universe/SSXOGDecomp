@@ -88,7 +88,7 @@ struct tCamShot {
     /* 0x14 */ float Roll;
     /* 0x18 */ float FieldOfView;
     /* 0x1C */ float NearPlane;
-    /* 0x20 */ float LastPicture;
+    /* 0x20 */ float LastPicture; // how much of the last picture is mixed in, 0 to 1
     /* 0x24 */ t3Vector TargetDirection;
     /* 0x30 */ tCamBool HasTargetDirection; // whether 0x24 is set
     /* 0x34 */ tCamBool Unknown34; // moveView clears it, and nothing reads it
@@ -186,24 +186,24 @@ struct tCamDataValues {
     /* 0x094 */ char Unknown094[0x20];
     /* 0x0B4 */ float ShakeTime; // the seconds left of a shake
     /* 0x0B8 */ char Unknown0B8[8];
-    /* 0x0C4 */ float ShakeStrength; // how strong it is
-    /* 0x0C8 */ tCamBool StaysBehind; // whether the camera stays behind the position
-    /* 0x0CC */ float Distance; // how far
-    /* 0x0D0 */ float BoostDistance; // how much farther, times the rider's BoostWarp
-    /* 0x0D4 */ tCamBool TurnsWithTarget; // whether it turns with the target's direction
-    /* 0x0D8 */ tCamBool TurnsWithBone; // whether it turns with the bone
-    /* 0x0DC */ float Yaw; // the turn about z
-    /* 0x0E0 */ tCamBool MirrorsForGoofy;
-    /* 0x0E4 */ char Unknown0E4[0x14];
-    /* 0x0F8 */ tCamBool TipsWithTarget; // whether it takes the slope of the target's direction
-    /* 0x0FC */ tCamBool TipsWithBone; // whether it takes the bone's
-    /* 0x100 */ float Pitch; // the turn about x
-    /* 0x104 */ char Unknown104[4];
-    /* 0x108 */ tCamBool LimitsPitch; // whether that one has limits
-    /* 0x10C */ float MinPitch;
-    /* 0x110 */ float MaxPitch;
-    /* 0x114 */ float DownhillDivisor; // the divisor of the target's slope when it goes down
-    /* 0x118 */ float UphillDivisor; // and up
+    /* 0x0C0 */ float ShakeStrength; // how strong it is
+    /* 0x0C4 */ tCamBool StaysBehind; // whether the camera stays behind the position
+    /* 0x0C8 */ float Distance; // how far
+    /* 0x0CC */ float BoostDistance; // how much farther, times the rider's BoostWarp
+    /* 0x0D0 */ tCamBool TurnsWithTarget; // whether it turns with the target's direction
+    /* 0x0D4 */ tCamBool TurnsWithBone; // whether it turns with the bone
+    /* 0x0D8 */ float Yaw; // the turn about z
+    /* 0x0DC */ tCamBool MirrorsForGoofy;
+    /* 0x0E0 */ char Unknown0E0[0x14];
+    /* 0x0F4 */ tCamBool TipsWithTarget; // whether it takes the slope of the target's direction
+    /* 0x0F8 */ tCamBool TipsWithBone; // whether it takes the bone's
+    /* 0x0FC */ float Pitch; // the turn about x
+    /* 0x100 */ char Unknown100[4];
+    /* 0x104 */ tCamBool LimitsPitch; // whether that one has limits
+    /* 0x108 */ float MinPitch;
+    /* 0x10C */ float MaxPitch;
+    /* 0x110 */ float DownhillDivisor; // the divisor of the target's slope when it goes down
+    /* 0x114 */ float UphillDivisor; // and up
 };
 
 // The first part of a camera's data (unnamed): it reaches its values through the pointer.
@@ -233,7 +233,7 @@ public:
 
     /* 0x4 */ tCamDataPair* Data;
 };
-// A camera file's record of kind 1 (unnamed): the numbers of the animations, below zero after the last one.
+// A camera file's record of kind 1 (unnamed): the numbers of the animations, 0 after the last one.
 struct tCamAnimationList {
     int Ids[1];
 };

@@ -35,8 +35,8 @@ static inline char* replayPointerBase() { return reinterpret_cast<char*>(gCourse
 
 extern "C" int getReplaySaveSize(cReplay* replay); // the bytes a save takes
 
-// Descriptive name: the number of riders (the AI manager's word at 0x80; src/ai/aimanager.h is not yet right).
-static inline int riderCount(cGame* game)
+// Descriptive name: the number of players (the AI manager's word at 0x80).
+static inline int playerCount(cGame* game)
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(game->AI) + 0x80);
 }
@@ -203,10 +203,10 @@ void cReplay::purge()
 INCLUDE_ASM("replay/replay", saveFrame__7cReplayiii);
 #ifdef SKIP_ASM
 // Saves a new frame, after the last or (when asked) in tick order; 0 once the replay has failed.
-cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
+cReplayFrame* cReplay::saveFrame(int insert, int ticks, int always)
 {
     ASSERT(insert >= 0); // compiles to nothing; only with it does the function match
-    if (!ReplayError || arg) {
+    if (!ReplayError || always) {
         cReplayFrame* frame = allocReplayFrame();
         if (insert) {
             ASSERT(LastFrame);
@@ -237,7 +237,7 @@ cReplayFrame* cReplay::saveFrame(int insert, int ticks, int arg)
         }
         saveFrame(frame, insert, ticks);
         if (insert) {
-            frame->HoldCount = kTrue;
+            frame->IsInserted = kTrue;
         }
         gApplication.getGame()->OverlapMan->sortEdges();
         gApplication.getGame()->OverlapMan->sortPairs();
@@ -600,7 +600,7 @@ int cReplay::hasCameraRoom()
 
 INCLUDE_ASM("replay/replay", removeCameraCut__7cReplayi);
 #ifdef SKIP_ASM
-// Removes the cut at the tick; whether there was one.
+// Removes the watched player's first cut at the tick or after it; whether there was one.
 int cReplay::removeCameraCut(int arg)
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -647,12 +647,12 @@ cReplayFrame* cReplay::findFrame(unsigned int ticks)
     cReplayFrame* p;
     for (p = FirstFrame; p->Next; p = p->Next) {
         if (p->FrameStartTick == ticks) {
-            if (!p->HoldCount || isHighlightFrame(Player, p)) {
+            if (!p->IsInserted || isHighlightFrame(Player, p)) {
                 break;
             }
         }
         if (p->FrameStartTick < ticks && ticks < p->Next->FrameStartTick) {
-            if (!p->HoldCount || isHighlightFrame(Player, p)) {
+            if (!p->IsInserted || isHighlightFrame(Player, p)) {
                 break;
             }
         }
@@ -669,7 +669,7 @@ cReplayFrame* cReplay::findNextFrame(unsigned int ticks)
     cReplayFrame* found = findFrame(ticks);
     cReplayFrame* p = found->Next;
     while (p) {
-        if (!p->HoldCount || isHighlightFrame(Player, p)) {
+        if (!p->IsInserted || isHighlightFrame(Player, p)) {
             break;
         }
         p = p->Next;
@@ -686,7 +686,7 @@ cReplayFrame* cReplay::findPrevFrame(unsigned int ticks)
     cReplayFrame* found = findFrame(ticks);
     cReplayFrame* p = found->Prev;
     while (p) {
-        if (!p->HoldCount || isHighlightFrame(Player, p)) {
+        if (!p->IsInserted || isHighlightFrame(Player, p)) {
             break;
         }
         p = p->Prev;
@@ -1223,11 +1223,11 @@ INCLUDE_ASM("replay/replay", fillSaveInfo__7cReplayP15cReplaySaveInfo);
 void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 {
     info->clear();
-    info->TimerTick = getNumFrames();
+    info->NumFrames = getNumFrames();
     info->Length = EndRecordTick;
     int i = 0;
     for (cReplayFrame* p = FirstFrame; p; p = p->Next) {
-        if (!p->HoldCount || p == SaveFrame) {
+        if (!p->IsInserted || p == SaveFrame) {
             info->FrameTicks[i] = p->getFrameStartTick();
         }
         i++;
@@ -1431,7 +1431,8 @@ void cReplay::endHighlight()
 
 INCLUDE_ASM("replay/replay", removeHighlight__7cReplay);
 #ifdef SKIP_ASM
-// Gives up the slot that covers the current tick; whether there was one.
+// Gives up the player's first highlight that ends at the current tick or later: the one that covers it, or else the
+// next one. Whether there was one.
 int cReplay::removeHighlight()
 {
     ASSERT(static_cast<unsigned int>(Player) < 4);
@@ -2319,7 +2320,7 @@ void cReplayFrame::resetFrame()
 {
     FrameStartTick = 0;
     clear();
-    HoldCount = kFalse;
+    IsInserted = kFalse;
 }
 #endif
 
@@ -2344,7 +2345,7 @@ bool cReplayFrame::loadFrame(char** d)
     ASSERT(save.Marker == kReplayMark_Frame);
     loadBlock(d, src + 0xC);
     FrameStartTick = save.Tick;
-    HoldCount = static_cast<tBool>(save.HoldCount);
+    IsInserted = static_cast<tBool>(save.IsInserted);
     return true;
 }
 #endif
@@ -2375,7 +2376,7 @@ INCLUDE_ASM("replay/replay", clear__18cHighlightRecorder);
 void cHighlightRecorder::clear()
 {
     Current = 0;
-    HeldFrame = 0;
+    HeldHighlight = 0;
     for (int i = 0; i < 3; i++) {
         Highlights[i] = 0;
     }
@@ -2427,8 +2428,8 @@ int cHighlightRecorder::update()
             cancel();
         } else {
             Current = 0;
-            if (HeldFrame) {
-                HeldFrame->setDuration();
+            if (HeldHighlight) {
+                HeldHighlight->setDuration();
             }
             keepHighlight();
         }
@@ -2452,11 +2453,11 @@ INCLUDE_ASM("replay/replay", dropCurrent__18cHighlightRecorder);
 // Gives the slot being marked back to the replay.
 void cHighlightRecorder::dropCurrent()
 {
-    if (HeldFrame) {
-        HeldFrame->purge();
+    if (HeldHighlight) {
+        HeldHighlight->purge();
         ASSERT(Player >= 0 && Player < 4);
-        gApplication.getGame()->Replay->freeHighlight(Player, HeldFrame);
-        HeldFrame = 0;
+        gApplication.getGame()->Replay->freeHighlight(Player, HeldHighlight);
+        HeldHighlight = 0;
     }
 }
 #endif
@@ -2498,12 +2499,12 @@ INCLUDE_ASM("replay/replay", holdSlot__18cHighlightRecorderP12cReplayFrame);
 void cHighlightRecorder::holdSlot(cReplayFrame* frame)
 {
     ASSERT(Player >= 0 && Player < 4);
-    HeldFrame = gApplication.getGame()->Replay->allocHighlight(frame->FrameStartTick, Player);
-    if (HeldFrame == 0) {
+    HeldHighlight = gApplication.getGame()->Replay->allocHighlight(frame->FrameStartTick, Player);
+    if (HeldHighlight == 0) {
         frame->clearFrame();
         cancel();
     } else {
-        HeldFrame->Frame = frame;
+        HeldHighlight->Frame = frame;
     }
 }
 #endif
@@ -2513,26 +2514,26 @@ INCLUDE_ASM("replay/replay", keepHighlight__18cHighlightRecorder);
 // Keeps the marked slot if it is better than the worst of the three kept, then starts afresh.
 void cHighlightRecorder::keepHighlight()
 {
-    if (HeldFrame && HeldFrame->Frame) {
-        int player = HeldFrame->Player;
+    if (HeldHighlight && HeldHighlight->Frame) {
+        int player = HeldHighlight->Player;
         ASSERT(static_cast<unsigned int>(player) < 4);
-        if (HeldFrame->Score > 0.0f) {
+        if (HeldHighlight->Score > 0.0f) {
             int worst = 0;
             for (int i = 0; i < 3; i++) {
                 if (!Highlights[i]) {
-                    Highlights[i] = HeldFrame;
-                    HeldFrame = 0;
+                    Highlights[i] = HeldHighlight;
+                    HeldHighlight = 0;
                     return;
                 }
                 if (Highlights[i]->Score < Highlights[worst]->Score) {
                     worst = i;
                 }
             }
-            if (Highlights[worst]->Score < HeldFrame->Score) {
+            if (Highlights[worst]->Score < HeldHighlight->Score) {
                 Highlights[worst]->purge();
                 gApplication.getGame()->Replay->freeHighlight(player, Highlights[worst]);
-                Highlights[worst] = HeldFrame;
-                HeldFrame = 0;
+                Highlights[worst] = HeldHighlight;
+                HeldHighlight = 0;
                 return;
             }
         }
@@ -2609,7 +2610,7 @@ bool cHighlightRecorder::load(char** data)
         ASSERT(this);
         Highlights[i]->load(data);
     }
-    HeldFrame = 0;
+    HeldHighlight = 0;
     return true;
 }
 #endif
@@ -2761,7 +2762,7 @@ INCLUDE_ASM("replay/replay", getReplaySaveSize);
 extern "C" int getReplaySaveSize(cReplay* replay)
 {
     int size = sizeof(tReplayManSaveHeader);
-    for (int player = 0; player < riderCount(gApplication.getGame()); player++) {
+    for (int player = 0; player < playerCount(gApplication.getGame()); player++) {
         size += sizeof(cCameraTrack);
     }
     for (cReplayFrame* frame = replay->FirstFrame; frame; frame = frame->Next) {
@@ -2918,7 +2919,7 @@ void cReplay::writeHeaderStart()
     header->ReplayError = ReplayError;
     header->RecordTick = RecordTick;
     header->EndRecordTick = EndRecordTick;
-    header->Players = riderCount(gApplication.getGame());
+    header->Players = playerCount(gApplication.getGame());
     header->Version = kReplayVersion;
     header->Player = Player;
     for (int i = 0; i < 4; i++) {
@@ -2947,7 +2948,7 @@ INCLUDE_ASM("replay/replay", writeCamerasStart__7cReplay);
 void cReplay::writeCamerasStart()
 {
     WriteIndex = 0;
-    WriteIndexMax = riderCount(gApplication.getGame());
+    WriteIndexMax = playerCount(gApplication.getGame());
     WriteSrc = 0;
     WriteSrcSize = 0;
     WriteState++;
@@ -3011,7 +3012,7 @@ void cReplay::writeFrames()
         save->Tick = WriteFrame->FrameStartTick;
         save->Data.Marker = kReplayMark_Blocks;
         save->Data.Size = WriteFrame->Size;
-        save->HoldCount = WriteFrame->HoldCount;
+        save->IsInserted = WriteFrame->IsInserted;
         int count = 0;
         for (tReplayFrameBlock* block = WriteFrame->Block; block; block = block->Next) {
             count++;
@@ -3234,7 +3235,7 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
     header->ReplayError = replay->ReplayError;
     header->RecordTick = replay->RecordTick;
     header->EndRecordTick = replay->EndRecordTick;
-    header->Players = riderCount(gApplication.getGame());
+    header->Players = playerCount(gApplication.getGame());
     header->SlotCounts = replay->NumHighlights; // GCC 2.9 copies whole arrays, as retail does here
     *data = reinterpret_cast<char*>(header + 1);
     header->Version = kReplayVersion;
@@ -3261,14 +3262,14 @@ extern "C" void writeReplaySetup(cReplay* replay, char** data)
 INCLUDE_ASM("replay/replay", load__7cReplayPPc);
 #ifdef SKIP_ASM
 // Loads a saved replay, moving *data past it, and gets ready to play it back. Fails if it was saved with a
-// different number of riders.
+// different number of players.
 bool cReplay::load(char** data)
 {
     tReplayManSaveHeader* header = reinterpret_cast<tReplayManSaveHeader*>(*data);
     cGame* game = gApplication.getGame();
     int saved = header->Players;
     cAI* ai = game->AI;
-    int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(ai) + 0x80); // riderCount()
+    int now = *reinterpret_cast<int*>(reinterpret_cast<char*>(ai) + 0x80); // playerCount()
     // The two checks have no effect here; they decide the registers of game, ai and saved.
     ASSERT(gApplication.Game);
     ASSERT(header->Players);
@@ -3289,7 +3290,7 @@ bool cReplay::load(char** data)
     Player = header->Player;
     LastFrame = 0;
     SaveFrame = 0;
-    for (int player = 0; player < riderCount(gApplication.getGame()); player++) {
+    for (int player = 0; player < playerCount(gApplication.getGame()); player++) {
         MEM_copy(&CameraTracks[player], *data, sizeof(cCameraTrack));
         *data += sizeof(cCameraTrack);
     }
