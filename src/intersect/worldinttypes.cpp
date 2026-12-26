@@ -99,23 +99,23 @@ bool cWorldIntersectType::IsPatchInt(const tPatchRecord* patch, t4Vector& point,
         const t4Vector* v01 = v00 + step;
         const t4Vector* v11 = v10 + step;
         gGenPatchMinMax(cachedCell, v00, v10, v01, v11);
-if (hint->mFirstTri) {
-gGenPatchNormal0(cachedCell, *v11, *v10, *v01);
-if (IsTriInt(*v11, *v10, *v01, cachedCell->mNorm0, point, normal, t)) {
-if (Precision == kIntPrecision_High) {
-IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
-}
-return true;
-}
-} else {
-gGenPatchNormal1(cachedCell, *v01, *v10, *v00);
-if (IsTriInt(*v01, *v10, *v00, cachedCell->mNorm1, point, normal, t)) {
-if (Precision == kIntPrecision_High) {
-IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
-}
-return true;
-}
-}
+        if (hint->mFirstTri) {
+            gGenPatchNormal0(cachedCell, *v11, *v10, *v01);
+            if (IsTriInt(*v11, *v10, *v01, cachedCell->mNorm0, point, normal, t)) {
+                if (Precision == kIntPrecision_High) {
+                    IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
+                }
+                return true;
+            }
+        } else {
+            gGenPatchNormal1(cachedCell, *v01, *v10, *v00);
+            if (IsTriInt(*v01, *v10, *v00, cachedCell->mNorm1, point, normal, t)) {
+                if (Precision == kIntPrecision_High) {
+                    IntersectSubPatch(patch, hint->mU * uvScale + uvOffset, hint->mV * uvScale + uvOffset, point, normal, t);
+                }
+                return true;
+            }
+        }
         hint->Clear();
     }
     const t4Vector* v00 = &diff->mVertex[0][0];
