@@ -42,6 +42,11 @@ class cUnknownClip {
 public:
     cUnknownClip();
     void setChild(int index, cUnknownClip* child);
+    cUnknownClip* getChild(int index) const
+    {
+        ASSERT(index < 8);
+        return Child[index];
+    }
 
     /* 0x00 */ int Index; // the clip's number in its bank
     /* 0x04 */ int Bank;
