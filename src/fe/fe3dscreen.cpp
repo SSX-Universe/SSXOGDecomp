@@ -912,9 +912,9 @@ void cFE3DScreen::scaleObject(int id, float scale)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreenifRC6t4vect);
+INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreeniRC6t4vectf);
 #ifdef SKIP_ASM
-void cFE3DScreen::rotateObject(int id, float angle, const t4vect& axis)
+void cFE3DScreen::rotateObject(int id, const t4vect& axis, float angle)
 {
     cFE3DObject* object = findObject(id);
     t4Matrix& matrix = reinterpret_cast<t4Matrix&>(object->Unknown50);
@@ -1390,7 +1390,7 @@ void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
     tDrawMatrix* m = &findObject(id)->Unknown50;
     t3Vector position(m->M[3][0], m->M[3][1], m->M[3][2]);
-    rotateObject(-1, angle, t4Vector(1.0f, 0.0f, 0.0f, 0.0f));
+    rotateObject(-1, t4Vector(1.0f, 0.0f, 0.0f, 0.0f), angle);
     float c = fCos(angle);
     float s = fSin(angle);
     setObjectTranslation(-1, t4Vector(0.0f, c * position.Vector.Y + s * position.Vector.Z,
