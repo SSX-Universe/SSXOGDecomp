@@ -119,7 +119,7 @@ void PopViewport(cUnknown295E90* graphics);
 extern "C" void func_00131838(cUnknown295E90* graphics);
 extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, float zFar);
 }
-void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
+void func_001BD328(cUnknown295E90* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
@@ -628,7 +628,7 @@ void cLessonMan::render()
         func_00131958(&D_00295E90, 0.37021636962890625f, 10.0f, 100000.0f);
         D_00295E90.pushMatrix();
         t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
-        func_001BD328(&D_00295E90, &vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
+        func_001BD328(&D_00295E90, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
         t4Matrix matrix;
         reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
         tLessonModelView* view = reinterpret_cast<tLessonModelView*>(Rider);

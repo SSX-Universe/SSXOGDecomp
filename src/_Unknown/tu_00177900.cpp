@@ -1478,7 +1478,7 @@ struct tBoardCamera {
 };
 extern tBoardCamera D_00283CC0[];
 extern tBoardCamera D_00283D60[];
-void func_001BD328(cUnknown295E90* graphics, const t4Vector* position, float pitch, float yaw, float roll);
+void func_001BD328(cUnknown295E90* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tRiderModelPose* pose);
 extern "C" void func_00131838(cUnknown295E90* graphics);
@@ -1487,33 +1487,39 @@ extern "C" void func_00131958(cUnknown295E90* graphics, float fov, float zNear, 
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
 #ifdef SKIP_ASM
-// 74.10%: checked against the assembly; the behaviour is the same; retail has the identity and rotations in line,
-// with another frame and other registers
+// The pose of the rider's model that the picture is framed on (descriptive view).
+struct tBoardModelView {
+    /* 0x0000 */ char Unknown0000[0x472C];
+    /* 0x472C */ t3Vector Offset;
+    /* 0x4738 */ int Unknown4738;
+    /* 0x473C */ float Scale;
+};
+// Descriptive name (an inline of the original).
+static inline bool differs(const t4Vector& a, const t4Vector& b)
+{
+    return !(a.Vector.X == b.Vector.X && a.Vector.Y == b.Vector.Y && a.Vector.Z == b.Vector.Z &&
+             a.Vector.W == b.Vector.W);
+}
 // Draws the board screen's rider and board: a camera of the board's own, the two turns moving on, and both models.
 void cFE3DBoardObject::draw()
 {
-    cFE3DRiderScreen* screen = static_cast<cFE3DRiderScreen*>(Unknown334);
-    cBoarder* rider = screen->UnknownB3C->Unknown364[Unknown298];
-    if (!rider->Model.InUse) {
+    if (!static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB3C->Unknown364[Unknown298]->Model.InUse) {
         return;
     }
     D_00295E90.pushMatrix();
     func_00131958(&D_00295E90, 0.3926991f, 10.0f, 5000.0f);
-    const tBoardCamera* cameras = screen->UnknownB38 == 5
+    const tBoardCamera* cameras = static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB38 == 5
                                       ? D_00283D60
                                       : D_00283CC0;
     const tBoardCamera* camera = &cameras[Unknown29C];
-    t4Vector position(camera->X, camera->Y, camera->Z, 1.0f);
-    func_001BD328(&D_00295E90, &position, camera->Pitch, camera->Yaw, 0.0f);
+    t4Vector vector(camera->X, camera->Y, camera->Z, 1.0f);
+    func_001BD328(&D_00295E90, vector, camera->Pitch, camera->Yaw, 0.0f);
     if (!Unknown2C0) {
         if (Unknown2E4) {
             int elapsed = (D_002852F8.Unknown6DC - Unknown2E8) % 120;
             Unknown2C4 = Unknown2EC + Unknown2E4 * elapsed * 2 * 3.1415927f / 120.0f;
         }
-        if (Unknown300.Vector.X != Unknown2B0.Vector.X ||
-            Unknown300.Vector.Y != Unknown2B0.Vector.Y ||
-            Unknown300.Vector.Z != Unknown2B0.Vector.Z ||
-            Unknown300.Vector.W != Unknown2B0.Vector.W) {
+        if (differs(Unknown300, Unknown2B0)) {
             Unknown300 = Unknown300 + (Unknown2B0 - Unknown300) / 20.0f;
         }
         if (Unknown310 != Unknown2C4) {
@@ -1522,55 +1528,46 @@ void cFE3DBoardObject::draw()
     }
     float turn = angleFromCentre(Unknown310, 0.0f);
     Unknown310 = turn;
+    vector = Unknown300;
     t4Matrix matrix;
-    for (int i = 0; i < 4; i++) {
-        matrix.Rows[i] = t4Vector(i == 0 ? 1.0f : 0.0f, i == 1 ? 1.0f : 0.0f, i == 2 ? 1.0f : 0.0f,
-                                  i == 3 ? 1.0f : 0.0f);
-    }
-    matrix.translate(Unknown300);
+    reinterpret_cast<tDrawMatrix*>(&matrix)->identity();
+    matrix.translate(vector);
     matrix.rotate(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), turn);
-    tUnknown1EE3E8* model = &rider->Model;
-    const float* offset = model->Unknown3E30[0].Offset;
-    float scale = model->Unknown3E30[0].Unknown240.x;
-    t4Vector scaled(offset[0] * scale, offset[1] * scale, offset[2] * scale, 1.0f);
+    cBoarder* rider = static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB3C->Unknown364[Unknown298];
+    tUnknown1EE3E8* body = &rider->Model;
+    t4Vector scaled(reinterpret_cast<tBoardModelView*>(rider)->Scale * reinterpret_cast<tBoardModelView*>(rider)->Offset, 1.0f);
     matrix.translate(scaled);
-    model->poseBody(&matrix);
+    body->poseBody(&matrix);
+    t4Matrix boardMatrix;
     if (!Unknown2C0) {
         if (Unknown2F0) {
             int elapsed = (D_002852F8.Unknown6DC - Unknown2F8) % 120;
             Unknown2E0 = Unknown2FC + Unknown2F0 * elapsed * 2 * 3.1415927f / 120.0f;
         }
-        if (Unknown320.Vector.X != Unknown2D0.Vector.X ||
-            Unknown320.Vector.Y != Unknown2D0.Vector.Y ||
-            Unknown320.Vector.Z != Unknown2D0.Vector.Z ||
-            Unknown320.Vector.W != Unknown2D0.Vector.W) {
+        if (differs(Unknown320, Unknown2D0)) {
             Unknown320 = Unknown320 + (Unknown2D0 - Unknown320) / 20.0f;
         }
         if (Unknown330 != Unknown2E0) {
             Unknown330 += angleFromCentre(Unknown2E0, Unknown330) / 10.0f;
         }
     }
+    tUnknown1EE3E8* model = &rider->Model;
     Unknown330 = angleFromCentre(Unknown330, 0.0f);
-    t4Matrix boardMatrix;
-    for (int j = 0; j < 4; j++) {
-        boardMatrix.Rows[j] = t4Vector(j == 0 ? 1.0f : 0.0f, j == 1 ? 1.0f : 0.0f, j == 2 ? 1.0f : 0.0f,
-                                       j == 3 ? 1.0f : 0.0f);
-    }
-    clearRiderModelPose(&rider->Model.Unknown3E30[1]);
-    t4Vector stand(D_00283E00[Unknown29C].X, 0.0f, D_00283E00[Unknown29C].Y, 0.0f);
-    t4Vector place = Unknown320 + stand;
-    boardMatrix.translate(place);
+    reinterpret_cast<tDrawMatrix*>(&boardMatrix)->identity();
+    clearRiderModelPose(&model->Unknown3E30[1]);
+    boardMatrix.translate(Unknown320 + t4Vector(D_00283E00[Unknown29C].X, 0.0f, D_00283E00[Unknown29C].Y, 0.0f));
     boardMatrix.rotate(t4Vector(0.0f, 1.0f, 0.0f, 0.0f), 1.5707964f);
     boardMatrix.rotate(t4Vector(1.0f, 0.0f, 0.0f, 0.0f), Unknown330);
     model->poseBoard(&boardMatrix);
     model->poseMeshes(2);
     func_00131838(&D_00295E90);
-    screen->drawRider(rider, Unknown2C0, 0);
-    screen->drawPreview(rider, Unknown2C0);
+    static_cast<cFE3DRiderScreen*>(Unknown334)->drawRider(rider, Unknown2C0, 0);
+    static_cast<cFE3DRiderScreen*>(Unknown334)->drawPreview(rider, Unknown2C0);
     D_00295E90.popMatrix();
     D_002913B0.SetVu1Program(0, 0);
     func_00131838(&D_00295E90);
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateBoardClip__16cFE3DBoardObject);
