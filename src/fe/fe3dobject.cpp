@@ -671,7 +671,7 @@ extern "C" void renderObjectList(cFE3DList* list, const tLightMats* lights)
 {
     list->toHead();
     while (list->Current) {
-        int layer = D_002913B0.State.DrawLayer;
+        int layer = D_00295E90.getDrawLayer();
         D_00295E90.SetDrawLayer(list->Current->Layer);
         list->Current->Object->render(lights);
         D_00295E90.SetDrawLayer(layer);

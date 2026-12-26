@@ -640,8 +640,6 @@ void cLessonMan::changeState(int state)
 
 INCLUDE_ASM("main/lessonman", render__10cLessonMan);
 #ifdef SKIP_ASM
-// 79.3%: the draw state, the graphics manager and this are in other registers, and the offset's copy to the
-//    vector goes through memory once
 void cLessonMan::render()
 {
     if (Unknown3C) {
@@ -672,15 +670,11 @@ void cLessonMan::render()
         graphics->SetBlendMode(0);
         graphics->SetDrawLayer(3);
         tLightMats lights;
-        t4Vector ambient(1.0f, 0.4f, 0.4f, 0.4f);
-        t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector direction1(0.707f, -0.707f, 0.0f, 0.0f);
-        t4Vector colour1(0.0f, 1.0f, 1.0f, 1.0f);
-        t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
-        t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-        setLightMats(&lights, ambient, direction0, colour0, direction1, colour1, direction2, colour2);
-        draw->LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+        setLightMats(&lights, t4Vector(1.0f, 0.4f, 0.4f, 0.4f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.707f, -0.707f, 0.0f, 0.0f),
+                     t4Vector(0.0f, 1.0f, 1.0f, 1.0f), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                     t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+        draw->SetLightMats(lights);
         Rider->Model.drawParts(0);
         Rider->Model.drawBlended();
         graphics->SetDrawLayer(layer);
@@ -690,6 +684,7 @@ void cLessonMan::render()
         func_00131838(graphics);
     }
 }
+
 #endif
 
 INCLUDE_ASM("main/lessonman", drawOverlay__10cLessonManP14cScreenOverlay);

@@ -1768,8 +1768,6 @@ void cFE3DRiderScreen::updateRanking()
 
 INCLUDE_ASM("_Unknown/tu_00177900", drawRider__16cFE3DRiderScreenP8cBoarderii);
 #ifdef SKIP_ASM
-// 64.12%: checked against the assembly; the behaviour is the same; how the light matrices are copied and their
-// address kept
 // Draws the rider (or with `board` its board) lit by one light: dimmed when what is chosen is locked, and not at
 // all then in the pass that `shadow` asks for.
 void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
@@ -1782,7 +1780,10 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
         int player = UnknownB3C->Unknown46C;
         locked = !gGameData.isRiderOpen(gGameData.getRiderId(player));
     } else {
-        locked = !gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownB90->Outfit);
+        locked = 0;
+        if (!gGameData.hasOutfit(UnknownB3C->Unknown46C, UnknownB90->Outfit)) {
+            locked = 1;
+        }
         if (UnknownB3C->Unknown46C == 1) {
             int chosen = UnknownB90->Outfit;
             if (gGameData.getRiderId(0) == gGameData.getRiderId(1)) {
@@ -1795,7 +1796,7 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     if (!locked && shadow) {
         return;
     }
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     float ambient;
     if (!shadow) {
         if (locked) {
@@ -1814,15 +1815,11 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     }
     float level = brightness * 0.4f;
     tLightMats lights;
-    t4Vector ambientColour(ambient, level, level, level);
-    t4Vector direction0(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector colour0(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector direction1(0.707f, -0.707f, 0.0f, 0.0f);
-    t4Vector colour1(0.0f, brightness, brightness, brightness);
-    t4Vector direction2(0.0f, 0.0f, 0.0f, 0.0f);
-    t4Vector colour2(0.0f, 0.0f, 0.0f, 0.0f);
-    setLightMats(&lights, ambientColour, direction0, colour0, direction1, colour1, direction2, colour2);
-    D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+    setLightMats(&lights, t4Vector(ambient, level, level, level), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                 t4Vector(0.0f, 0.0f, 0.0f, 0.0f), t4Vector(0.707f, -0.707f, 0.0f, 0.0f),
+                 t4Vector(0.0f, brightness, brightness, brightness), t4Vector(0.0f, 0.0f, 0.0f, 0.0f),
+                 t4Vector(0.0f, 0.0f, 0.0f, 0.0f));
+    D_002913B0.SetLightMats(lights);
     D_00295E90.SetPixelTest(1, 0, 0.08f);
     D_00295E90.SetDepthMask(0);
     tUnknown1EE3E8* mesh = &rider->Model;
@@ -1834,8 +1831,9 @@ void cFE3DRiderScreen::drawRider(cBoarder* rider, int shadow, int board)
     D_00295E90.SetPixelTest(2, 0, 0.08f);
     D_00295E90.SetDrawLayer(layer);
     clearLightMats(&lights);
-    D_002913B0.LightMats = *reinterpret_cast<const tDrawLightMats*>(&lights);
+    D_002913B0.SetLightMats(lights);
 }
+
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);

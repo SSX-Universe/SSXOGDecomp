@@ -389,7 +389,7 @@ INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 // Draws every overlay over the screen: the first layers, then the second ones.
 void cOverlayMan::render()
 {
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     cUnknown295E90& graphics = D_00295E90;
     ASSERT(graphics.mViewportStackIdx < 3);
     graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
@@ -1202,7 +1202,7 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.SetDrawLayer(D_002913B0.State.DrawLayer + 1);
+        D_00295E90.SetDrawLayer(D_00295E90.getDrawLayer() + 1);
         drawPicture(this, 0x55, x - 9.0f, y, 0, 0.7f, scale);
         drawPicture(this, 0x55, right + 9.0f, y, 0xB, 0.7f, scale);
     }
@@ -1265,7 +1265,7 @@ void cBackdropOverlay::drawPromptMessage()
 {
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     D_00295E90.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
@@ -1366,7 +1366,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
     overlay->UnknownBC = top;
     overlay->UnknownC0 = left;
     drawPictureBox(overlay, left + 45.0f, top, width - 90.0f, height);
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     if (selected >= 0) {
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
@@ -1428,7 +1428,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
             widest = width;
         }
     }
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     float width = widest + 90.0f;
     if (selected >= 0) {
         float barHeight = font->MaxCharHeight;

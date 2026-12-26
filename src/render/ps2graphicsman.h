@@ -599,6 +599,14 @@ public:
         return outside;
     }
 
+    // Tricky's cPS2GraphicsMan::SetLightMats, in line here.
+    void SetLightMats(const tLightMats& mats)
+    {
+        LightMats.Matrix[0] = reinterpret_cast<const tDrawMatrix&>(mats.Matrix0);
+        const tDrawMatrix& colours = reinterpret_cast<const tDrawMatrix&>(mats.Matrix1);
+        LightMats.Matrix[1] = colours;
+    }
+
     // Descriptive name: the same for a point of the world.
     int pointOutCode(const t4Vector& point)
     {

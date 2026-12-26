@@ -147,7 +147,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 // register, so its frame is larger
 void cFE3DMCOverlay::draw(cFont* font)
 {
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }
