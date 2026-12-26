@@ -104,24 +104,24 @@ extern "C" {
 // Not named yet, in units that are not split.
 void SYNCTASK_add(void* handler, int a, int b);
 void SYNCTASK_del(void* handler);
-void func_002479D0(void (*handler)(int reason));
-void func_00247B40(int type, void* stack, int size);
+int func_002479D0(void (*handler)(int reason));
+int func_00247B40(int type, void* stack, int size);
 int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
-void func_002489E8(void* clock);
-void func_00248E00();
+int func_002489E8(void* clock);
+int func_00248E00();
 int func_00248F88(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
 int func_00249218(int mode);
 int func_00249410(int mode); // waits for the drive
 int func_00249690();          // the kind of disc
 int func_002497E0();          // the drive's error
-void func_00264600(int semaphore);
+int func_00264600(int semaphore);
 void iSignalSema(int semaphore);
 void WaitSema(int semaphore); // waits for it
 int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int operation);
-void func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
+int func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
 void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
