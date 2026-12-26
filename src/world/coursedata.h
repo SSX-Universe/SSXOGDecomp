@@ -218,7 +218,7 @@ public:
     /* 0x00C */ tWorldGroupEntry* Groups;
     /* 0x010 */ int Unknown010;
     /* 0x014 */ char* Unknown014;
-    /* 0x018 */ int Unknown018; // the models (object/railmannode)
+    /* 0x018 */ char* Unknown018; // the models (object/railmannode)
     /* 0x01C */ tWorldTexFlip* TexFlips;
     /* 0x020 */ tWorldMaterialEntry* Materials;
     /* 0x024 */ char* Unknown024; // the rails and splines, 0x34 bytes each
