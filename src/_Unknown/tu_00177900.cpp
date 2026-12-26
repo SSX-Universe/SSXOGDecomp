@@ -321,6 +321,7 @@ cFE3DTrackSelectScreen::~cFE3DTrackSelectScreen()
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateCourseMarks__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
+// Shows each course as the mode has it: hidden, locked (its stand-in, dimmed) or open.
 void cFE3DTrackSelectScreen::updateCourseMarks()
 {
     for (unsigned int i = 0; i < 8; i++) {
@@ -383,6 +384,7 @@ void cFE3DTrackSelectScreen::updateCourseMarks()
 
 INCLUDE_ASM("_Unknown/tu_00177900", setTrackSelectMode__FP11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Changes the track screen's list, and the narrator says its heading.
 void setTrackSelectMode(cFE3DScreen* screen, int mode)
 {
     gTrackSelectMode = mode;
@@ -402,6 +404,7 @@ void setTrackSelectMode(cFE3DScreen* screen, int mode)
 
 INCLUDE_ASM("_Unknown/tu_00177900", fillList__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
+// Fills the list's texts and shows the heading that goes with it.
 void cFE3DTrackSelectScreen::fillList()
 {
     int i;
@@ -454,6 +457,7 @@ void cFE3DTrackSelectScreen::fillList()
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
+// Highlights the item under the cursor.
 void cFE3DTrackSelectScreen::updateModeItems()
 {
     for (int i = 0; i < 4; i++) {
@@ -552,6 +556,7 @@ void cFE3DTrackSelectScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_00177900", inputChoice__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
+// Moves the cursor in the list of difficulties; returns whether it moved. Shows the mode's picture.
 int cFE3DTrackSelectScreen::inputChoice(int buttons)
 {
     int choice = gGameData.Roster.Difficulty;
@@ -585,6 +590,7 @@ int cFE3DTrackSelectScreen::inputChoice(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", inputList__22cFE3DTrackSelectScreeni);
 #ifdef SKIP_ASM
+// Moves the cursor in the list of modes; returns whether it moved. Shows the mode's picture.
 int cFE3DTrackSelectScreen::inputList(int buttons)
 {
     int changed = 0;
@@ -1137,6 +1143,7 @@ void cFE3DStatsPopup::draw(cFont* font)
 
 INCLUDE_ASM("_Unknown/tu_00177900", refreshPoints__15cFE3DStatsPopup);
 #ifdef SKIP_ASM
+// Reads the points left again, and makes them the bar's length.
 void cFE3DStatsPopup::refreshPoints()
 {
     float value = gGameData.getPoints(Module->Player);
@@ -1190,6 +1197,7 @@ cFE3DBoardObject::~cFE3DBoardObject()
 
 INCLUDE_ASM("_Unknown/tu_00177900", isClipFinished__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Whether the rider's clip has ended.
 int cFE3DBoardObject::isClipFinished()
 {
     return Screen->Module->Riders[Player]->RiderAnim->isClipFinished();
@@ -1198,6 +1206,7 @@ int cFE3DBoardObject::isClipFinished()
 
 INCLUDE_ASM("_Unknown/tu_00177900", isRiderModelLoaded__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Whether the rider can be drawn.
 int cFE3DBoardObject::isRiderModelLoaded()
 {
     return Screen->Module->Riders[Player]->Model.InUse;
@@ -1460,6 +1469,7 @@ void cFE3DBoardObject::loadRiderModel()
 
 INCLUDE_ASM("_Unknown/tu_00177900", releaseRiderModel__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Lets the rider's model go, and what was still being loaded.
 void cFE3DBoardObject::releaseRiderModel()
 {
     cBoarder* rider = Screen->Module->Riders[Player];
@@ -1603,6 +1613,7 @@ void cFE3DBoardObject::updateBoardClip()
 
 INCLUDE_ASM("_Unknown/tu_00177900", storeChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Gives the player's rider the board and the outfit shown.
 void cFE3DBoardObject::storeChoice()
 {
     gGameData.setBoard(Player, Board);
@@ -1612,6 +1623,8 @@ void cFE3DBoardObject::storeChoice()
 
 INCLUDE_ASM("_Unknown/tu_00177900", loadChoice__16cFE3DBoardObject);
 #ifdef SKIP_ASM
+// Takes them from the player's rider: those the rider doesn't have give way to the first one had, and the second
+// player with the same rider gets another outfit than the first.
 void cFE3DBoardObject::loadChoice()
 {
     Board = static_cast<tBoardChoice>(gGameData.getBoard(static_cast<signed char>(Player)));
@@ -1679,6 +1692,7 @@ cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
 
 INCLUDE_ASM("_Unknown/tu_00177900", addRankingObjects__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
+// Adds the row of the ten ranks.
 void cFE3DRiderScreen::addRankingObjects()
 {
     for (int i = 0; i < 10; i++) {
@@ -1735,6 +1749,7 @@ void showRanking(cFE3DRiderScreen* screen)
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateRanking__16cFE3DRiderScreen);
 #ifdef SKIP_ASM
+// Makes the player's rank stand out in the row: larger and yellow.
 void cFE3DRiderScreen::updateRanking()
 {
     static tFE3DColourInit normal(1.0f, 2.0f, 0.0f, 0.0f);

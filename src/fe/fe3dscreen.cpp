@@ -73,6 +73,7 @@ static inline void startScreen(cFE3DScreen* screen)
 
 INCLUDE_ASM("fe/fe3dscreen", drawTextAligned__FP5cFontfiiPCci);
 #ifdef SKIP_ASM
+// Draws a text to the left or right of x or about it (tTextAlign).
 void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, int align)
 {
     switch (align) {
@@ -91,6 +92,7 @@ void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, i
 
 INCLUDE_ASM("fe/fe3dscreen", drawWideTextAligned__FP5cFontfiiPCUsi);
 #ifdef SKIP_ASM
+// The same for a wide text.
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align)
 {
     switch (align) {
@@ -109,6 +111,7 @@ void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned 
 
 INCLUDE_ASM("fe/fe3dscreen", findIconObject__Fii);
 #ifdef SKIP_ASM
+// The object of the number-th entry whose bit is set, -1 for none.
 int findIconObject(int number, int bits)
 {
     if (bits) {
@@ -168,6 +171,7 @@ cFE3DScreen::cFE3DScreen(tFE3DModule* module)
 
 INCLUDE_ASM("fe/fe3dscreen", setKeyRepeat__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Sets whether held keys repeat and forgets the keys held; returns the old setting.
 int cFE3DScreen::setKeyRepeat(int value)
 {
     int previous = RepeatsKeys;
@@ -314,6 +318,7 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
 
 INCLUDE_ASM("fe/fe3dscreen", closeMessageBox__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Puts the message box away and the legend's buttons back as they were.
 void cFE3DScreen::closeMessageBox()
 {
     if (IsMessageBoxOpen) {
@@ -341,6 +346,7 @@ void cFE3DScreen::closeMessageBox()
 
 INCLUDE_ASM("fe/fe3dscreen", showNotice__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Shows a notice until the next draw hides it again.
 void cFE3DScreen::showNotice(int unused, int text)
 {
     if (!IsNoticeShown) {
@@ -364,6 +370,7 @@ void cFE3DScreen::hideNotice()
 
 INCLUDE_ASM("fe/fe3dscreen", showIcons__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Shows those of the entries' icons that the screen has; hideIcons hides them.
 void cFE3DScreen::showIcons()
 {
     for (int i = 0; i < 11; i++) {
@@ -390,6 +397,7 @@ void cFE3DScreen::hideIcons()
 
 INCLUDE_ASM("fe/fe3dscreen", hideEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Hides a list's entries with their icons.
 void cFE3DScreen::hideEntries(int list)
 {
     int* entry = EntryLists[list];
@@ -408,6 +416,7 @@ void cFE3DScreen::hideEntries(int list)
 
 INCLUDE_ASM("fe/fe3dscreen", showEntries__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Shows a list's entries with their icons.
 void cFE3DScreen::showEntries(int list)
 {
     int* entry = EntryLists[list];
@@ -693,6 +702,7 @@ void cFE3DScreen::func_0016DC58()
 
 INCLUDE_ASM("fe/fe3dscreen", process__11cFE3DScreen);
 #ifdef SKIP_ASM
+// The screen's update: its models, then the input for the screen or for its model views. Returns a tFEAnswer.
 int cFE3DScreen::process()
 {
     Module->updateObjects();
@@ -721,6 +731,7 @@ void cFE3DScreen::remAllObjects()
 
 INCLUDE_ASM("fe/fe3dscreen", hasObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Whether the screen has an object.
 int cFE3DScreen::hasObject(int id)
 {
     return Module->Objects.find(id) != 0;
@@ -729,6 +740,7 @@ int cFE3DScreen::hasObject(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", findObject__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// One of the screen's objects by its number; -1 for the one last looked for.
 cFE3DObject* cFE3DScreen::findObject(int id)
 {
     if (id == -1) {
@@ -768,6 +780,7 @@ cFE3DObject* cFE3DScreen::getCursorObject(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", activate__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Starts the screen: its objects are made again and it fades in.
 void cFE3DScreen::activate()
 {
     cFE3DScreen* screen = Module->CurrentScreen;
@@ -783,6 +796,7 @@ void cFE3DScreen::activate()
 
 INCLUDE_ASM("fe/fe3dscreen", checkIdleTimeout__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Plays the film once nobody has touched a pad for so many frames.
 void cFE3DScreen::checkIdleTimeout(int frames)
 {
     if (IdleFrames >= frames) {
@@ -798,6 +812,7 @@ void cFE3DScreen::checkIdleTimeout(int frames)
 
 INCLUDE_ASM("fe/fe3dscreen", getObjectPosition2D__11cFE3DScreeniPiT2);
 #ifdef SKIP_ASM
+// An object's place on the screen: its matrix's Z is across, Y is up.
 void cFE3DScreen::getObjectPosition2D(int id, int* x, int* y)
 {
     cFE3DObject* object = findObject(id);
@@ -861,6 +876,7 @@ void cFE3DScreen::func_0016E0B8(int id, const t4vect& v)
 
 INCLUDE_ASM("fe/fe3dscreen", resetObjectMatrix__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Puts an object back where the world has it.
 void cFE3DScreen::resetObjectMatrix(int id)
 {
     cFE3DObject* object = findObject(id);
@@ -878,6 +894,7 @@ void cFE3DScreen::setObjectIdentity(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", translateObject__11cFE3DScreenifff);
 #ifdef SKIP_ASM
+// Moves an object by an amount, in its own axes.
 void cFE3DScreen::translateObject(int id, float a, float b, float c)
 {
     cFE3DObject* object = findObject(id);
@@ -918,6 +935,7 @@ void cFE3DScreen::scaleObject(int id, float scale)
 
 INCLUDE_ASM("fe/fe3dscreen", rotateObject__11cFE3DScreeniRC6t4vectf);
 #ifdef SKIP_ASM
+// Turns an object about an axis.
 void cFE3DScreen::rotateObject(int id, const t4vect& axis, float angle)
 {
     cFE3DObject* object = findObject(id);
@@ -984,6 +1002,7 @@ void cFE3DScreen::renderInstanceAt(int id, const t4Vector& position)
 
 INCLUDE_ASM("fe/fe3dscreen", rotatePoint__11cFE3DScreenPfT1f);
 #ifdef SKIP_ASM
+// Turns a point about the origin.
 void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 {
     float c = fCos(angle);
@@ -997,6 +1016,7 @@ void cFE3DScreen::rotatePoint(float* x, float* y, float angle)
 
 INCLUDE_ASM("fe/fe3dscreen", addObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Adds an object to the screen, drawn in a layer.
 void cFE3DScreen::addObject(int id, int layer)
 {
     Module->Objects.add(id);
@@ -1006,6 +1026,7 @@ void cFE3DScreen::addObject(int id, int layer)
 
 INCLUDE_ASM("fe/fe3dscreen", addPlayingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The same, with its animation played once.
 void cFE3DScreen::addPlayingObject(int id, int layer)
 {
     addObject(id, layer);
@@ -1016,6 +1037,7 @@ void cFE3DScreen::addPlayingObject(int id, int layer)
 
 INCLUDE_ASM("fe/fe3dscreen", addLoopingObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The same, with its animation played over and over.
 void cFE3DScreen::addLoopingObject(int id, int layer)
 {
     addObject(id, layer);
@@ -1035,6 +1057,7 @@ void cFE3DScreen::addHiddenObject(int id, int layer)
 
 INCLUDE_ASM("fe/fe3dscreen", addLinkedObject__11cFE3DScreeniiiiiiiiiii);
 #ifdef SKIP_ASM
+// Adds an entry of a menu, with its neighbours for the cursor.
 void cFE3DScreen::addLinkedObject(int id, int left, int right, int up, int down, int e, int f, int g, int h, int i, int j)
 {
     addObject(id, 0xB);
@@ -1134,6 +1157,8 @@ void cFE3DScreen::hideObjects(int* ids)
 
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
+// Sets a player's menu: the list has a group for each entry, the entry's object first and then those shown while it is
+// chosen; count is how many entries, -1 for all.
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {
     EntryLists[side] = list;
@@ -1184,6 +1209,7 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
 
 INCLUDE_ASM("fe/fe3dscreen", highlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Shows what goes with a chosen entry, dimmed if the entry is.
 void cFE3DScreen::highlightEntry(int id, int list)
 {
     if (EntryLists[list]) {
@@ -1202,6 +1228,7 @@ void cFE3DScreen::highlightEntry(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getPairedObject__Fi);
 #ifdef SKIP_ASM
+// What stands in for a locked course or rider, -1 for none.
 int getPairedObject(int id)
 {
     int result = -1;
@@ -1249,6 +1276,7 @@ int getPairedObject(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", unhighlightEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Hides what goes with an entry and gives it its own size back.
 void cFE3DScreen::unhighlightEntry(int id, int list)
 {
     resetObjectMatrix(id);
@@ -1270,6 +1298,7 @@ void cFE3DScreen::unhighlightEntry(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getLastEntry__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// The last entry of a list.
 int cFE3DScreen::getLastEntry(int list)
 {
     int last = -1;
@@ -1287,6 +1316,7 @@ int cFE3DScreen::getLastEntry(int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getSpeechList__11cFE3DScreen);
 #ifdef SKIP_ASM
+// Which of the narrator's lists is the screen's, a tFESpeech.
 int cFE3DScreen::getSpeechList()
 {
     switch (ScreenId) {
@@ -1311,6 +1341,7 @@ int cFE3DScreen::getSpeechList()
 
 INCLUDE_ASM("fe/fe3dscreen", getEntryGroup__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Where the group of an entry starts, by its position.
 int* cFE3DScreen::getEntryGroup(int index, int list)
 {
     int* entry = EntryLists[list];
@@ -1326,6 +1357,7 @@ int* cFE3DScreen::getEntryGroup(int index, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getEntryObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The objects that go with an entry.
 int* cFE3DScreen::getEntryObjects(int id, int list)
 {
     int* entry = EntryLists[list];
@@ -1344,6 +1376,7 @@ int* cFE3DScreen::getEntryObjects(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The entry at a position, -1 past the end.
 int cFE3DScreen::getEntry(int index, int list)
 {
     if (index >= 0) {
@@ -1355,6 +1388,7 @@ int cFE3DScreen::getEntry(int index, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getEntryIndex__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The position of an entry.
 int cFE3DScreen::getEntryIndex(int id, int list)
 {
     int* entry = EntryLists[list];
@@ -1374,6 +1408,7 @@ int cFE3DScreen::getEntryIndex(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getCursorId__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// The object a player's cursor is on.
 int cFE3DScreen::getCursorId(int index)
 {
     return getCursorObject(index)->Id;
@@ -1382,6 +1417,7 @@ int cFE3DScreen::getCursorId(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", rotateObjectAboutX__11cFE3DScreenif);
 #ifdef SKIP_ASM
+// Turns an object about the world's X axis.
 void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 {
     tDrawMatrix* m = &findObject(id)->Matrix;
@@ -1396,6 +1432,7 @@ void cFE3DScreen::rotateObjectAboutX(int id, float angle)
 
 INCLUDE_ASM("fe/fe3dscreen", swingObject__11cFE3DScreeniff);
 #ifdef SKIP_ASM
+// Swings an object about a point 400 above and 100 beside, as the tween's time goes.
 void cFE3DScreen::swingObject(int id, float from, float to)
 {
     if (findObject(id)) {
@@ -1415,6 +1452,7 @@ void cFE3DScreen::swingObject(int id, float from, float to)
 
 INCLUDE_ASM("fe/fe3dscreen", moveObject__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
+// Puts an object at an offset from its place in the world.
 void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 {
     if (findObject(id)) {
@@ -1428,6 +1466,7 @@ void cFE3DScreen::moveObject(int id, const t4Vector& delta)
 
 INCLUDE_ASM("fe/fe3dscreen", offsetObject__11cFE3DScreeniRC8t4Vector);
 #ifdef SKIP_ASM
+// Moves an object on from where it is.
 void cFE3DScreen::offsetObject(int id, const t4Vector& delta)
 {
     if (findObject(id)) {
@@ -1440,6 +1479,7 @@ void cFE3DScreen::offsetObject(int id, const t4Vector& delta)
 
 INCLUDE_ASM("fe/fe3dscreen", slideObject__11cFE3DScreeniPCfi);
 #ifdef SKIP_ASM
+// Slides an object in from an offset, or out to it, as the tween's time goes.
 void cFE3DScreen::slideObject(int id, const float* offset, int in)
 {
     if (findObject(id)) {
@@ -1471,6 +1511,7 @@ void cFE3DScreen::setObjectAlpha(int id, float value)
 
 INCLUDE_ASM("fe/fe3dscreen", setObjectColour__11cFE3DScreeniRC11tFE3DColour);
 #ifdef SKIP_ASM
+// Gives an object a colour in place of the light's.
 void cFE3DScreen::setObjectColour(int id, const tFE3DColour& colour)
 {
     cFE3DObject* object = findObject(id);
@@ -1495,6 +1536,7 @@ void cFE3DScreen::clearObjectColour(int id)
 
 INCLUDE_ASM("fe/fe3dscreen", blend__11tFE3DColourRC11tFE3DColourT1f);
 #ifdef SKIP_ASM
+// The colour between two: t is -1 for the first and 1 for the second.
 tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, float t)
 {
     float a = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
@@ -1601,6 +1643,7 @@ void cFE3DScreen::func_0016FD88()
 
 INCLUDE_ASM("fe/fe3dscreen", changeCursor__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Moves a cursor to another entry.
 void cFE3DScreen::changeCursor(int id, int list)
 {
     unhighlightEntry(getCursorId(list), list);
@@ -1611,6 +1654,7 @@ void cFE3DScreen::changeCursor(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", selectEntry__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Puts a cursor on an entry; the first time, the narrator says the screen's name.
 void cFE3DScreen::selectEntry(int id, int list)
 {
     setCursorObject(id, list);
@@ -1634,6 +1678,7 @@ void cFE3DScreen::setCursorObject(int id, int list)
 
 INCLUDE_ASM("fe/fe3dscreen", getIconObject__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// The icon of the number-th entry.
 int cFE3DScreen::getIconObject(int number, int bits)
 {
     int index = -1;
@@ -1648,6 +1693,7 @@ int cFE3DScreen::getIconObject(int number, int bits)
 
 INCLUDE_ASM("fe/fe3dscreen", addCommonObjects__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Adds what every screen has: the notice, the moving backdrop and the legend's buttons.
 void cFE3DScreen::addCommonObjects(int type)
 {
     addHiddenObject(kMenuObject_NoticeBox, 0x12);
@@ -1666,6 +1712,7 @@ void cFE3DScreen::addCommonObjects(int type)
 
 INCLUDE_ASM("fe/fe3dscreen", addScreenObjects__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Adds the common objects, the help's backdrop, the menu's with its icons, and the message box.
 void cFE3DScreen::addScreenObjects(int hasMenu, int icons)
 {
     EntryIcons = icons;
@@ -1696,6 +1743,7 @@ void cFE3DScreen::addScreenObjects(int hasMenu, int icons)
 
 INCLUDE_ASM("fe/fe3dscreen", countBits__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// How many bits are set.
 int cFE3DScreen::countBits(int bits)
 {
     int count = 0;
@@ -1767,6 +1815,7 @@ void cFE3DScreen::readInput(int player)
 
 INCLUDE_ASM("fe/fe3dscreen", getInput__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// What a player pressed; -1 for either.
 int cFE3DScreen::getInput(int index)
 {
     return KeyStates[2][index + 1];
@@ -1775,6 +1824,7 @@ int cFE3DScreen::getInput(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", inputMenu__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// Moves the cursor by a player's input (-1 for either) and counts the idle frames; returns the buttons.
 int cFE3DScreen::inputMenu(int player)
 {
     int buttons = getInput(player);
@@ -1815,6 +1865,8 @@ void cFE3DScreen::sayEntry(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", navigate__11cFE3DScreeniii);
 #ifdef SKIP_ASM
+// Moves a player's cursor by the buttons to the next entry that isn't disabled; with skip, on past the dimmed ones
+// too.
 void cFE3DScreen::navigate(int buttons, int player, int skip)
 {
     int current = getCursorId(player);
@@ -1866,6 +1918,7 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
 
 INCLUDE_ASM("fe/fe3dscreen", changeScreen__11cFE3DScreenii);
 #ifdef SKIP_ASM
+// Chooses the next screen; -1 is the player whose screen this is.
 void cFE3DScreen::changeScreen(int screen, int value)
 {
     if (screen == kFEScreen_Options) {
@@ -1880,6 +1933,7 @@ void cFE3DScreen::changeScreen(int screen, int value)
 
 INCLUDE_ASM("fe/fe3dscreen", getUnquotedText__11cFE3DScreeni);
 #ifdef SKIP_ASM
+// A text without its quotation marks.
 unsigned short* cFE3DScreen::getUnquotedText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(

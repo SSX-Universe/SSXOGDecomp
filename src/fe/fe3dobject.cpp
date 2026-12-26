@@ -96,6 +96,7 @@ cFE3DObject::cFE3DObject()
 
 INCLUDE_ASM("fe/fe3dobject", draw__11cFE3DObject);
 #ifdef SKIP_ASM
+// Draws the object if it is to be drawn.
 void cFE3DObject::draw()
 {
     if (DrawEnabled) {
@@ -140,6 +141,7 @@ void cFE3DObject::reset()
 
 INCLUDE_ASM("fe/fe3dobject", addInstance__11cFE3DObjectii);
 #ifdef SKIP_ASM
+// Adds an instance of the world to the object's children, under a number; returns 1 if there is none.
 int cFE3DObject::addInstance(int id, int value)
 {
     tInstanceId ref;
@@ -159,6 +161,7 @@ int cFE3DObject::addInstance(int id, int value)
 
 INCLUDE_ASM("fe/fe3dobject", findInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
+// An instance of the world by its number: the section above the low byte.
 tInstanceRecord* cFE3DObject::findInstance(int id)
 {
     tInstanceId ref;
@@ -331,6 +334,7 @@ int cFE3DObject::queueAnim(int id, int speed, int type)
 
 INCLUDE_ASM("fe/fe3dobject", clearAnimQueue__11cFE3DObject);
 #ifdef SKIP_ASM
+// Forgets the animations waiting.
 void cFE3DObject::clearAnimQueue()
 {
     int value = -1;
@@ -406,6 +410,7 @@ void cFE3DObject::render(const tLightMats* source)
 
 INCLUDE_ASM("fe/fe3dobject", isAnimFinished__11cFE3DObject);
 #ifdef SKIP_ASM
+// Whether the animation has stopped and none is waiting.
 int cFE3DObject::isAnimFinished()
 {
     if (PlayFlags & kPlay_Stopped) {
@@ -427,6 +432,7 @@ int cFE3DList::func_00169738()
 
 INCLUDE_ASM("fe/fe3dobject", addSwapInstance__11cFE3DObjecti);
 #ifdef SKIP_ASM
+// Adds an instance that is drawn by turns in place of the object's own.
 int cFE3DObject::addSwapInstance(int id)
 {
     if (NumSwapInstances < MaxSwapInstances) {
@@ -525,6 +531,7 @@ void cFE3DList::addNode(tInstanceRecord* inst, int value)
 
 INCLUDE_ASM("fe/fe3dobject", add__9cFE3DListi);
 #ifdef SKIP_ASM
+// Adds an instance of the world to the list, under the number given; the high byte tells copies apart.
 int cFE3DList::add(int id)
 {
     tInstanceId ref;
@@ -618,6 +625,7 @@ int cFE3DList::isAtHead()
 
 INCLUDE_ASM("fe/fe3dobject", find__9cFE3DListi);
 #ifdef SKIP_ASM
+// The node of an object by its number; the list's current one from then on.
 cFE3DLink* cFE3DList::find(int id)
 {
     toHead();
@@ -633,6 +641,7 @@ cFE3DLink* cFE3DList::find(int id)
 
 INCLUDE_ASM("fe/fe3dobject", findSelected__9cFE3DList);
 #ifdef SKIP_ASM
+// The first node a cursor is on.
 cFE3DLink* cFE3DList::findSelected()
 {
     toHead();
@@ -648,6 +657,7 @@ cFE3DLink* cFE3DList::findSelected()
 
 INCLUDE_ASM("fe/fe3dobject", setCursor__9cFE3DListii);
 #ifdef SKIP_ASM
+// Puts one of the three cursors on an object.
 void cFE3DList::setCursor(int id, int list)
 {
     cFE3DLink* node = find(id);
@@ -676,6 +686,7 @@ extern "C" void renderObjectList(cFE3DList* list, const tLightMats* lights)
 
 INCLUDE_ASM("fe/fe3dobject", updateAnims__9cFE3DList);
 #ifdef SKIP_ASM
+// Moves the animation of every object on.
 void cFE3DList::updateAnims()
 {
     float time = gApplication.TimerTick;
@@ -731,6 +742,7 @@ cFE3DModelView::~cFE3DModelView()
 
 INCLUDE_ASM("fe/fe3dobject", addEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
+// Adds an object at the first free place.
 void cFE3DModelView::addEntry(cFE3DObject* object)
 {
     ASSERT(NumEntries < 16);
@@ -746,6 +758,7 @@ void cFE3DModelView::addEntry(cFE3DObject* object)
 
 INCLUDE_ASM("fe/fe3dobject", remEntry__14cFE3DModelViewP11cFE3DObject);
 #ifdef SKIP_ASM
+// Takes an object out.
 void cFE3DModelView::remEntry(cFE3DObject* object)
 {
     for (int i = 0; i < 16; i++) {
@@ -782,6 +795,7 @@ void cFE3DModelView::update()
 
 INCLUDE_ASM("fe/fe3dobject", getFocusedEntry__14cFE3DModelView);
 #ifdef SKIP_ASM
+// The object that has the focus, 0 for none.
 cFE3DObject* cFE3DModelView::getFocusedEntry()
 {
     for (int i = 0; i < 16; i++) {
@@ -810,6 +824,7 @@ int cFE3DModelView::getFocusedIndex()
 
 INCLUDE_ASM("fe/fe3dobject", inputEntries__14cFE3DModelViewi);
 #ifdef SKIP_ASM
+// Gives the input to every object; returns whether one took it.
 int cFE3DModelView::inputEntries(int buttons)
 {
     int any = 0;
@@ -1257,6 +1272,7 @@ void cFE3DObject::show()
 
 INCLUDE_ASM("fe/fe3dobject", getFlags__11cFE3DObject);
 #ifdef SKIP_ASM
+// The flags, tObjectFlags.
 int cFE3DObject::getFlags()
 {
     return Flags;
@@ -1465,6 +1481,7 @@ void cFE3DObject::onGainFocus()
 
 INCLUDE_ASM("fe/fe3dobject", loseFocus__11cFE3DObject);
 #ifdef SKIP_ASM
+// Takes it away again.
 void cFE3DObject::loseFocus()
 {
     ASSERT(Focused);
@@ -1476,6 +1493,7 @@ void cFE3DObject::loseFocus()
 
 INCLUDE_ASM("fe/fe3dobject", gainFocus__11cFE3DObject);
 #ifdef SKIP_ASM
+// Gives the object the focus, and tells who asked to know.
 void cFE3DObject::gainFocus()
 {
     ASSERT(!Focused);
@@ -1578,6 +1596,7 @@ cFE3DObject::~cFE3DObject()
 
 INCLUDE_ASM("fe/fe3dobject", objectFreeBlock__FPv);
 #ifdef SKIP_ASM
+// Frees a block to the pool it came from.
 void objectFreeBlock(void* block)
 {
     if (isInPool(&gMemPool, block)) {
