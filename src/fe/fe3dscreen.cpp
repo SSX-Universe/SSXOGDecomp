@@ -1144,8 +1144,6 @@ void cFE3DScreen::hideObjects(int* ids)
 
 INCLUDE_ASM("fe/fe3dscreen", setEntries__11cFE3DScreenPiii);
 #ifdef SKIP_ASM
-// 91.5%: checked against the assembly; the behaviour is the same; registers; retail keeps an unused range check of
-// the second mode
 void cFE3DScreen::setEntries(int* list, int side, int count)
 {
     UnknownB14[side] = list;
@@ -1172,20 +1170,21 @@ void cFE3DScreen::setEntries(int* list, int side, int count)
         }
         i++;
     }
-    int* p = list;
-    while (*p != -1) {
-        p++;
+    while (*list != -1) {
+        list++;
+        int flags = 8;
         int first = 1;
-        while (*p != -1) {
+        while (*list != -1) {
+            ASSERT(flags < 0x10);
             if (first) {
-                addHiddenObject(*p, 9);
+                addHiddenObject(*list, 9);
             } else {
-                addHiddenObject(*p, 0xA);
+                addHiddenObject(*list, 0xA);
             }
             first = 0;
-            p++;
+            list++;
         }
-        p++;
+        list++;
     }
     UnknownB1C = kTrue;
     selectEntry(*UnknownB14[side], side);

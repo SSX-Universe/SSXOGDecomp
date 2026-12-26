@@ -694,21 +694,23 @@ void cFE3DList::updateAnims()
 
 INCLUDE_ASM("fe/fe3dobject", poseAll__9cFE3DList);
 #ifdef SKIP_ASM
-// 72.18%: the behaviour is the same; the frame's place on the stack and registers
 // Poses every object of the list at its animation's time.
+// 99%: the matrix copies use other registers
 void cFE3DList::poseAll()
 {
     toHead();
     while (Current) {
-        cFE3DObject* object = Current->Object;
-        char* model = modelOf(object);
+        char* model = modelOf(Current->Object);
         if (*reinterpret_cast<float*>(model + 0xC) != 0.0f) {
-            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, object->AnimTime);
-            POSE_OBJECT(Current->Object, frame);
-            object = Current->Object;
-            float y = object->Unknown50.M[3][1] + object->Unknown94;
+            cUnknown1D7DF0 frame((*reinterpret_cast<tAnimMesh**>(model + 0x24))->Anim, Current->Object->AnimTime);
+            t4Matrix pose = reinterpret_cast<const t4Matrix&>(frame.FrameMatrix);
+            ASSERT((reinterpret_cast<int>(Current->Object->Instance) & 0xF) == 0);
+            t4Matrix instance = Current->Object->Instance->m_fmTransform;
+            t4Matrix result = instance * pose;
+            Current->Object->Unknown50 = reinterpret_cast<const tDrawMatrix&>(result);
+            cFE3DObject* object = Current->Object;
             object->Unknown50.M[3][2] += object->Unknown90;
-            object->Unknown50.M[3][1] = y;
+            object->Unknown50.M[3][1] += object->Unknown94;
         }
         toNext();
     }
