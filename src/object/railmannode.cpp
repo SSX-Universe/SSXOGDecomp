@@ -200,8 +200,8 @@ void cRollerNode::expire(const bool runscript)
 
 INCLUDE_ASM("object/railmannode", update__11cRollerNode);
 #ifdef SKIP_ASM
-// It tumbles under gravity and drag until its smoothed energy runs low or its last hit is ten seconds ago; then it
-// stops and expires.
+// It tumbles under gravity and drag until its smoothed energy runs low or it has rolled for ten seconds (five when it
+// then hits the terrain, see collide); then it stops and expires.
 void cRollerNode::update()
 {
     if (gApplication.getGame()->isPaused()) {
@@ -512,7 +512,8 @@ cTimerNode::cTimerNode(const int bucket, cBxReplayFrame* data) : cControllerNode
 
 INCLUDE_ASM("object/railmannode", update__10cTimerNode);
 #ifdef SKIP_ASM
-// Starts the instance's timer script each time the timer runs out, and expires with its life.
+// Starts the instance's timer script when the timer has run out and goes; one that is for good starts it every tick
+// from then on, until a signal sets the time again. Expires at the end of its life.
 void cTimerNode::update()
 {
     Time--;
@@ -682,7 +683,7 @@ void cRailNode::enableRail()
 
 INCLUDE_ASM("object/railmannode", disableRail__9cRailNode);
 #ifdef SKIP_ASM
-// Riders fall through the rail.
+// Riders can't slide on the rail.
 void cRailNode::disableRail()
 {
     getRailResource(&gCourseData, StateRail.Rail)->Flags &= ~1;
@@ -744,8 +745,8 @@ cBoostNode::~cBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__10cBoostNode);
 #ifdef SKIP_ASM
-// Type 0 stays for good. The others work while their time runs out (type 1 from the start) and expire on a tick
-// when it has run out and no rider touches them.
+// Pushes the riders that touch it. Type 0 stays for good, the others expire on a tick when their time has run out and
+// no rider touches them. A type 1 pushes from the start; the others don't while the time that signal 1 gave them runs.
 void cBoostNode::update()
 {
     bool alive;
@@ -869,8 +870,8 @@ cLapBoostNode::~cLapBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__13cLapBoostNode);
 #ifdef SKIP_ASM
-// Carries the riders that touch it over the lap line: pulls each one to its middle once, slows him sideways and pushes
-// him along.
+// Carries the riders that touch it over the lap line: moves each one 20 units towards its middle once, slows him in the
+// plane and pushes him along.
 void cLapBoostNode::update()
 {
     short touched[6];
@@ -1098,8 +1099,8 @@ cZBoostNode::~cZBoostNode()
 
 INCLUDE_ASM("object/railmannode", update__11cZBoostNode);
 #ifdef SKIP_ASM
-// Lifts the riders that touch it to its height, then pushes them along until they are above it. Expires when nobody
-// is being lifted.
+// Puts the riders that touch it at its height at once; only one more than 400 metres below it is pushed up with the
+// boost, straight, until he is there. Expires when nobody is being lifted.
 void cZBoostNode::update()
 {
     bool alive = false;
@@ -1704,7 +1705,7 @@ cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* 
 
 INCLUDE_ASM("object/railmannode", __10cFenceNodeiP15tInstanceRecordP14tMakeFenceDatabf);
 #ifdef SKIP_ASM
-// Starts one for an instance, from the script's data.
+// The wave of the fence beside it makes this one (makeNeighbour).
 cFenceNode::cFenceNode(const int bucket, tInstanceRecord* inst, tMakeFenceData* data, bool next, float force)
     : cControllerNode(bucket, ATYPE_FENCE, inst)
 {
@@ -1744,7 +1745,7 @@ cFenceNode::cFenceNode(const int bucket, cBxReplayFrame* data) : cControllerNode
 
 INCLUDE_ASM("object/railmannode", makeNeighbour__10cFenceNodeP15tInstanceRecordb);
 #ifdef SKIP_ASM
-// Passes half the force on to a neighbour: to its fence node if it has one, or to a new one.
+// Passes half the swing on to a neighbour, the other way round: to its fence node if it has one, or to a new one.
 void cFenceNode::makeNeighbour(tInstanceRecord* pInst, bool bNext)
 {
     if (pInst) {
@@ -1875,7 +1876,7 @@ void cFenceNode::updateGrid()
 
 INCLUDE_ASM("object/railmannode", onCollide__10cFenceNodePC11tScriptPoseT1P12tScriptRider);
 #ifdef SKIP_ASM
-// Something hit the fence: it takes the force and passes it to both neighbours.
+// Something hit the fence: it takes the force and passes it on, to the next neighbour only (see below).
 // tScriptPose is the collision record that this file knows as tCollideInfo.
 void cFenceNode::onCollide(const tScriptPose* start, const tScriptPose* end, tScriptRider* rider)
 {
@@ -2268,7 +2269,7 @@ void cCrackedNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", render__12cCrackedNode);
 #ifdef SKIP_ASM
-// Draws the instance with as many cracks as it has.
+// Draws the instance with the texture that was picked at random when the node was made.
 void cCrackedNode::render()
 {
     TexFlip.render();
@@ -2301,7 +2302,7 @@ void cCrackedNode::onCollide(const tScriptPose* start, const tScriptPose* end, t
 
 INCLUDE_ASM("object/railmannode", applyHit__12cCrackedNodePC12tCollideInfo);
 #ifdef SKIP_ASM
-// A hit wears the ice out by its force along the surface normal.
+// A hit takes its force along the surface normal off the strength.
 void cCrackedNode::applyHit(const tCollideInfo* collide)
 {
     if (collide != 0 && Strength > 0.0f) {
@@ -2619,7 +2620,7 @@ void cCrowdBoxNode::setupSingleRow(int rowIndex)
 
 INCLUDE_ASM("object/railmannode", setupDoubleRow__13cCrowdBoxNodei);
 #ifdef SKIP_ASM
-// A row of four people in two pairs, which look the same all along the row.
+// A row of four people in two pairs.
 void cCrowdBoxNode::setupDoubleRow(int rowIndex)
 {
     tCrowdRow* row = &Rows[rowIndex];
@@ -2700,7 +2701,7 @@ void cCrowdBoxNode::render()
         ASSERT((reinterpret_cast<int>(Instance) & 0xF) == 0);
         t4Vector distance = getMatrixPosition(Instance->m_fmTransform);
         cGame* game = gApplication.getGame();
-        distance -= game->parseButtons()->View.Position;
+        distance -= game->getCurrentView()->View.Position;
         int detail = EA::Math::floatToInt(~distance * 0.00128f);
         if (detail > 5) {
             detail = 5;
@@ -2956,7 +2957,7 @@ void cUVScrollTexFlipNode::update()
 
 INCLUDE_ASM("object/railmannode", render__20cUVScrollTexFlipNode);
 #ifdef SKIP_ASM
-// Draws the scrolling meshes with the current texture on those that flip.
+// Draws the instance with the flip's current texture; only the meshes that flip are scrolled.
 void cUVScrollTexFlipNode::render()
 {
     int saved[4];
@@ -3253,7 +3254,8 @@ cTrickTriggerNode::~cTrickTriggerNode()
 
 INCLUDE_ASM("object/railmannode", update__17cTrickTriggerNode);
 #ifdef SKIP_ASM
-// Runs the instance's script once the rider has scored enough inside the box, and expires when the rider leaves it.
+// Waits as long as the rider is in the air inside the box. When he is down and has scored enough since the node was
+// made it runs the instance's script; with too few points, or once he has left the box, it expires.
 void cTrickTriggerNode::update()
 {
     if (Rider) {
@@ -3703,6 +3705,6 @@ t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-// The shape of the net across its width.
+// A quarter of a sine wave: how far the net bends from its end to its middle.
 float kFenceNetProfile[9] = { 0.0f, 0.17365f, 0.34202f, 0.5f, 0.64278f, 0.76604f, 0.86602f, 0.9848f, 1.0f };
 #endif

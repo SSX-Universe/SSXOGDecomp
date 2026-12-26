@@ -188,7 +188,8 @@ cPadRumble::cPadRumble(cPadDevice* pad)
 
 INCLUDE_ASM("object/broadphasebox", addHit__10cPadRumbleRC8t4VectorT1);
 #ifdef SKIP_ASM
-// A hit against a surface: the faster it is, the longer the small motor runs.
+// A hit against a surface: a hard one runs the small motor for 0.1 seconds (the limits leave nothing else), and the
+// large motor's level goes up to the hit's.
 void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 {
     float level = bracket(0.0f, velocity * normal * -1.3888888f, 2.0f);
@@ -203,8 +204,8 @@ void cPadRumble::addHit(const t4Vector& velocity, const t4Vector& normal)
 
 INCLUDE_ASM("object/broadphasebox", addAmount__10cPadRumblef);
 #ifdef SKIP_ASM
-// A knock. The small motor runs for one over half, for 0.02 to 0.1 seconds, and the large one is given at least 0.8,
-// and 2 at most. Nothing shakes in a replay.
+// A knock. One over half runs the small motor for 0.1 seconds (the limits leave nothing else); the large one is given
+// 0.8 more than the knock, 2 at most. The small motor is still in a replay.
 void cPadRumble::addAmount(float amount)
 {
     if (amount > 0.5f && !(gApplication.getGame()->Replay && gApplication.getGame()->Replay->isPlayback())) {

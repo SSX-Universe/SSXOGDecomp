@@ -161,7 +161,7 @@ public:
     /* 0x18 */ float ContactElastic;   // PSP name
     /* 0x1C */ float ContactFriction;  // PSP name
     /* 0x20 */ float StopContactSpeed; // PSP name
-    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll, it stops at 10
+    /* 0x24 */ float Life;             // PSP name; seconds since it started to roll; it stops at 10, or when it hits the terrain after 5
     /* 0x28 */ float HitFrequency;     // PSP name; goes up with each hit, and dies away
     /* 0x30 */ t4Vector StateUnknown30; // always 0, and nothing reads it
     /* 0x40 */ t3Matrix InvBodyMOI; // PSP name
@@ -283,7 +283,7 @@ class cBoostNodeState : public cReplayRecordHeader {
 public:
     /* 0x10 */ t4Vector Boost; // the direction it pushes
     /* 0x20 */ float MaxSpeed; // negative for type 2
-    /* 0x24 */ float Drag; // below 0 the node drags instead of boosting
+    /* 0x24 */ float Drag; // the share of the missing speed that is made up in a second
     /* 0x28 */ int BoostTime; // timer ticks
     /* 0x2C */ int Time; // the ticks left of it
     /* 0x30 */ int Type; // a tBoostType
@@ -683,7 +683,7 @@ struct tMakeCrackedData : tMakeNodeData {
     /* 0x0C */ float Strength;
 };
 
-// A node that moves pieces of the world. RTTI lists cCrackedNodeState before cControllerNode, but as in
+// An instance that breaks after enough hits. RTTI lists cCrackedNodeState before cControllerNode, but as in
 // cCounterNode the controller node comes first in the layout.
 class cCrackedNode : public cControllerNode, private cCrackedNodeState {
 public:

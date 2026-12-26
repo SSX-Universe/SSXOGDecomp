@@ -57,7 +57,8 @@ cControllerNode::~cControllerNode()
 
 INCLUDE_ASM("object/counternode", loseFocus__15cControllerNode);
 #ifdef SKIP_ASM
-// No rider is near: the instance is as it started again, and the node goes.
+// For kScript_LoseFocus (the script of an instance that no rider is near any more): the instance is as it started
+// again, and the node goes.
 void cControllerNode::loseFocus()
 {
     ASSERT(Instance);
@@ -70,8 +71,8 @@ void cControllerNode::loseFocus()
 
 INCLUDE_ASM("object/counternode", expire__15cControllerNodeb);
 #ifdef SKIP_ASM
-// Unless the expire script takes over, restores the instance flags from their upper half, marks the instance
-// expired and deletes the node.
+// Unless the expire script takes over, restores the instance flags from their upper half, has the course draw the
+// instance again and deletes the node.
 void cControllerNode::expire(const bool runscript)
 {
     ASSERT(Instance);
@@ -265,7 +266,7 @@ cCounterNode::cCounterNode(const int bucket, cBxReplayFrame* data) : cController
 
 INCLUDE_ASM("object/counternode", update__12cCounterNode);
 #ifdef SKIP_ASM
-// Expires when the time is up.
+// Runs the instance's trigger script and goes when the count is down to 0; expires when the time is up before that.
 void cCounterNode::update()
 {
     if (Count <= 0) {
@@ -282,7 +283,7 @@ void cCounterNode::update()
 
 INCLUDE_ASM("object/counternode", loseFocus__12cCounterNode);
 #ifdef SKIP_ASM
-// A counter with a time is dropped when no rider is near, and the instance is as it started.
+// A counter is dropped when no rider is near, and the instance is as it started; one with a time below 0 stays.
 void cCounterNode::loseFocus()
 {
     if (Timeout >= 0) {
@@ -296,7 +297,7 @@ void cCounterNode::loseFocus()
 
 INCLUDE_ASM("object/counternode", expire__12cCounterNodeb);
 #ifdef SKIP_ASM
-// The end of the count: runs the instance's script, or else puts the instance back as it started.
+// The end of the node: runs the instance's script, or else puts the instance back as it started.
 void cCounterNode::expire(const bool runscript)
 {
     if (runscript && runExpireScript()) {
