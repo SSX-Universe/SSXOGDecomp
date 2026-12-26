@@ -571,35 +571,50 @@ void deactivateGroup(cCourseData* table, tPS2TGroup* group)
 
 INCLUDE_ASM("world/coursedata", listGroupsNear__FP11cCourseDataRC8t4Vectori);
 #ifdef SKIP_ASM
-// 83.3%: checked against the assembly; the behaviour is the same; retail loads the position's y before its x, and
-// its four limits are selected the other way round.
+// Descriptive name (an inline of the original): adds the cells within count cells of a point's, and keeps the range inside the course.
+static inline void addCellsAround(float x, float y, int count, int& minX, int& minY, int& maxX, int& maxY)
+{
+    tWorldHeader* header = gCourseData.Header;
+    ASSERT(header);
+    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
+    if (minX > column - count) {
+        minX = column - count;
+    }
+    if (maxX < column + count) {
+        maxX = column + count;
+    }
+    if (minY > row - count) {
+        minY = row - count;
+    }
+    if (maxY < row + count) {
+        maxY = row + count;
+    }
+    if (minX < 0) {
+        minX = 0;
+    }
+    if (header->GroupsWide - 1 < maxX) {
+        maxX = header->GroupsWide - 1;
+    }
+    if (minY < 0) {
+        minY = 0;
+    }
+    if (header->GroupsHigh - 1 < maxY) {
+        maxY = header->GroupsHigh - 1;
+    }
+}
 // Lists the groups within count cells of a position as the groups in view (Tricky's func_00260278).
 void listGroupsNear(cCourseData* obj, const t4Vector& position, int count)
 {
     int minX = 0x7FFFFFFF;
-    int minY = 0x7FFFFFFF;
     int maxX = 0;
+    int minY = 0x7FFFFFFF;
     int maxY = 0;
     obj->clearGroups();
-    tWorldHeader* header = gCourseData.Header;
-    float viewX = position.Vector.X;
-    float viewY = position.Vector.Y;
-    int x = EA::Math::floatToInt((viewX - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
-    int y = EA::Math::floatToInt((viewY - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
-    int lowX = x - count;
-    if (lowX >= minX) {
-        lowX = minX;
-    }
-    minY = minY <? y - count;
-    maxX = maxX >? x + count;
-    maxY = maxY >? y + count;
-    minX = lowX >? 0;
-    minY = minY >? 0;
-    maxX = maxX <? header->GroupsWide - 1;
-    maxY = maxY <? header->GroupsHigh - 1;
+    addCellsAround(position.Vector.X, position.Vector.Y, count, minX, minY, maxX, maxY);
     for (int i = minX; i <= maxX; i++) {
         for (int j = minY; j <= maxY; j++) {
-            tPS2TGroup* group = obj->findGroup(j * obj->Header->GroupsWide + i);
+            tPS2TGroup* group = obj->findGroup(getGroupIndex(obj, i, j));
             if (group) {
                 obj->addGroup(group);
             }
