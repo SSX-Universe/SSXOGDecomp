@@ -6,13 +6,21 @@
 #include "ai/asyncbigfile.h"
 #include "bx/asyncbigfile.h"
 
+// Descriptive names (the Tricky decompilation's): how far a request is.
+enum tBigFileStatus {
+    kBigFile_Free = 0, // the place in the list isn't used
+    kBigFile_Waiting = 1,
+    kBigFile_Loading = 2,
+    kBigFile_Loaded = 3
+};
+
 // A file a cAsyncBigFile was asked for (descriptive name). This game's has no reference count (Tricky's ends with
 // one) and there are 50 of them (100 in Tricky). Size 0x58.
 struct tBigFileRequest {
     /* 0x00 */ cAsyncBigFile* Owner;
     /* 0x04 */ void (*Callback)(int, void*);
     /* 0x08 */ int CallbackData;
-    /* 0x0C */ int Status; // 0 free, 1 queued, 2 loading, 3 loaded
+    /* 0x0C */ tBigFileStatus Status;
     /* 0x10 */ int Flags;
     /* 0x14 */ int Size;
     /* 0x18 */ int Handle;
@@ -171,9 +179,9 @@ INCLUDE_ASM("bx/asyncbigfile", onFileLoaded__Fi);
 void onFileLoaded(int handle)
 {
     for (int i = 0; i < 50; i++) {
-        if (gBigFileRequests[i].Status == 2 && gBigFileRequests[i].Handle == handle) {
+        if (gBigFileRequests[i].Status == kBigFile_Loading && gBigFileRequests[i].Handle == handle) {
             gBigFileRequests[i].Handle = 0;
-            gBigFileRequests[i].Status = 3;
+            gBigFileRequests[i].Status = kBigFile_Loaded;
             void* data = 0;
             int size = 0;
             int released = ASYNCFILE_release(handle, &data, &size);
@@ -209,9 +217,9 @@ void cAsyncBigFile::startPendingLoads()
         return;
     }
     for (int i = 0; i < 50; i++) {
-        if (gBigFileRequests[i].Status == 1 && gBigFileRequests[i].Owner == this) {
+        if (gBigFileRequests[i].Status == kBigFile_Waiting && gBigFileRequests[i].Owner == this) {
             gBigFileRequests[i].Handle = ASYNCFILE_load(gBigFileRequests[i].Path, gBigFileRequests[i].Flags);
-            gBigFileRequests[i].Status = 2;
+            gBigFileRequests[i].Status = kBigFile_Loading;
             ASYNCFILE_setcallback(gBigFileRequests[i].Handle, onFileLoaded);
             if (OneAtATime) {
                 IsLoading = 1;
@@ -242,7 +250,7 @@ int cAsyncBigFile::getNumPending()
 {
     int count = 0;
     for (int i = 0; i < 50; i++) {
-        if (gBigFileRequests[i].Status != 0 && gBigFileRequests[i].Status != 3) {
+        if (gBigFileRequests[i].Status != kBigFile_Free && gBigFileRequests[i].Status != kBigFile_Loaded) {
             count++;
         }
     }
@@ -253,29 +261,29 @@ int cAsyncBigFile::getNumPending()
 INCLUDE_ASM("bx/asyncbigfile", requestFile__13cAsyncBigFilePCciii);
 #ifdef SKIP_ASM
 // Queues a file, or finds the request already holding it. Returns the request's index.
-// 96.8%: the same stores to the new request in another order, and flags, callback and callbackData in each
-// other's saved registers (retail: s6, s5, s4). Fifteen orders of the eight statements were tried.
+// 94.8%: checked against the assembly; the behaviour is the same; the copy of the index and the arguments of the
+// string copy come one place early among the new request's stores
 int cAsyncBigFile::requestFile(const char* path, int flags, int callback, int callbackData)
 {
     char name[0x80];
     getArchivePath(name, path);
     for (int i = 0; i < 50; i++) {
-        if (gBigFileRequests[i].Status != 0 && libc__strcmp(name, gBigFileRequests[i].Path) == 0) {
+        if (gBigFileRequests[i].Status != kBigFile_Free && libc__strcmp(name, gBigFileRequests[i].Path) == 0) {
             return i;
         }
     }
     int index = -1;
     for (int i = 0; i < 50; i++) {
-        if (gBigFileRequests[i].Status == 0) {
+        if (gBigFileRequests[i].Status == kBigFile_Free) {
             index = i;
             gBigFileRequests[i].CallbackData = callbackData;
             gBigFileRequests[i].Callback = reinterpret_cast<void (*)(int, void*)>(callback);
-            gBigFileRequests[i].Status = 1;
+            gBigFileRequests[i].Status = kBigFile_Waiting;
             gBigFileRequests[i].Flags = flags;
-            gBigFileRequests[i].Buffer = 0;
             gBigFileRequests[i].Owner = this;
             gBigFileRequests[i].Size = 0;
             gBigFileRequests[i].Handle = 0;
+            gBigFileRequests[i].Buffer = 0;
             libc__strcpy_newlib_(gBigFileRequests[i].Path, name);
             break;
         }
@@ -290,7 +298,7 @@ INCLUDE_ASM("bx/asyncbigfile", isLoaded__13cAsyncBigFilei);
 bool cAsyncBigFile::isLoaded(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
-    return gBigFileRequests[index].Status == 3;
+    return gBigFileRequests[index].Status == kBigFile_Loaded;
 }
 #endif
 
@@ -300,7 +308,7 @@ INCLUDE_ASM("bx/asyncbigfile", getFile__13cAsyncBigFileii);
 char* cAsyncBigFile::getFile(int index, int flags)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
-    ASSERT(gBigFileRequests[index].Status == 3);
+    ASSERT(gBigFileRequests[index].Status == kBigFile_Loaded);
     if (!gBigFileRequests[index].Buffer) {
         char* data;
         int size = REAL__unpacksize_wrapper_(gBigFileRequests[index].Data);
@@ -326,7 +334,7 @@ INCLUDE_ASM("bx/asyncbigfile", takeFile__13cAsyncBigFileiiPCc);
 char* cAsyncBigFile::takeFile(int index, int flags, const char* name)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
-    ASSERT(gBigFileRequests[index].Status == 3);
+    ASSERT(gBigFileRequests[index].Status == kBigFile_Loaded);
     char* data;
     int size = REAL__unpacksize_wrapper_(gBigFileRequests[index].Data);
     if (size) {
@@ -350,7 +358,7 @@ INCLUDE_ASM("bx/asyncbigfile", releaseFile__13cAsyncBigFilei);
 void cAsyncBigFile::releaseFile(int index)
 {
     ASSERT(static_cast<unsigned int>(index) < 50);
-    if (gBigFileRequests[index].Status == 2) {
+    if (gBigFileRequests[index].Status == kBigFile_Loading) {
         ASSERT(ASYNCFILE_cancel(gBigFileRequests[index].Handle) == 1);
         ASYNCFILE_release(gBigFileRequests[index].Handle, 0, 0);
     }
