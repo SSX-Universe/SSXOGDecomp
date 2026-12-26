@@ -1486,7 +1486,6 @@ float cBoardTrailRing::getLight(cBoarderHandler* handler, const t4Vector& direct
 
 INCLUDE_ASM("ai/boarderrender", update__15cBoardTrailRingP8cBoarder);
 #ifdef SKIP_ASM
-// 99.5%: the registers of the fade and of the lean; retail keeps each in a second one
 // Descriptive names, from update. The match needs along, clamp and cBoardTrailRing::fadeEnd in line: retail
 // takes the addresses and constants again at each of them, and written in place GCC keeps them in registers.
 // The part of a vector along a unit vector.
@@ -1601,21 +1600,21 @@ void cBoardTrailRing::update(cBoarder* boarder)
     float acrossWidth = across * side;
     float otherWidth = other * side;
     bool isRight = getLight(boarder->Handler, side) < getLight(boarder->Handler, -side);
-    float ramp = TrailFade;
-    if (ramp == 0.0f) {
+    if (TrailFade == 0.0f) {
         LightSide = isRight ? 1.0f : -1.0f;
     } else {
         LightSide = clamp(LightSide + (isRight ? 1.0f / 30.0f : -1.0f / 30.0f), -1.0f, 1.0f);
     }
+float ramp = TrailFade;
     float left = LightSide * (2.0f / 3.0f);
     float right = -LightSide * (2.0f / 3.0f);
-    float tilt = boarder->Lean.X;
-    if (tilt > 0.0f) {
-        left *= tilt * 0.5f + 1.0f;
+    if (boarder->Lean.X > 0.0f) {
+        left *= boarder->Lean.X * 0.5f + 1.0f;
     } else {
-        right *= 1.0f - tilt * 0.5f;
+        right *= 1.0f - boarder->Lean.X * 0.5f;
     }
 
+    float tilt = boarder->Lean.X;
     t4Vector move;
     move = boarder->SurfacePos - LastPosition;
     float distance = ~move;
