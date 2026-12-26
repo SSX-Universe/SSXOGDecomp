@@ -35,12 +35,13 @@
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
 #include "main/textids.h"
+#include "object/animobject.h"
+#include "render/graphicsinit.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 // The unit of the lesson manager (descriptive file name; the real one isn't known).
 
-extern cMenuSys gMenuSystem;
-extern cPathSys gPaths;
-extern cGameData gGameData;
 // Descriptive names, for each of the four riders that greet in a lesson: the clips of the start and of the finish.
 extern int gMacIntroClips[2];
 extern int gMobyIntroClips[2];
@@ -50,13 +51,6 @@ extern const int kMacFinishClips[3];
 extern const int kMobyFinishClips[3];
 extern const int kJPFinishClips[3];
 extern const int kJurgenFinishClips[3];
-
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-int getUnquotedString(int id);
-void setLightMats(tLightMats* mats, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
-                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
-                   const t4Vector& colour2);
-void resetWorld(cAIWorld* world);
 
 // Descriptive names, all these inlines.
 static inline int characterOf(cBoarder* rider)
@@ -84,16 +78,6 @@ static inline cBackdropOverlay* backdrop()
 {
     return static_cast<cBackdropOverlay*>(gApplication.getGame()->OverlayMan->getLessonOverlay());
 }
-
-extern "C" {
-void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
-void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const unsigned short** lines, int count,
-                   int selected, int picture, float x, float y);
-void PopViewport(cGraphicsMan* graphics);
-extern "C" void lessonManApplyView(cGraphicsMan* graphics);
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
-}
-void setViewFromAngles(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
 void drawLessonBackdrop(cLessonMan* man, cScreenOverlay* overlay);
 void drawIntro(cLessonMan* man, cScreenOverlay* overlay);
@@ -790,7 +774,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonIntro));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kLessonIntro));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -812,7 +796,7 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
     box.Centred = 1;
     box.RightAligned = 0;
     box.setRect(130.0f, 200.0f, 360.0f, 150.0f);
-    box.addText(LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kLessonDone));
+    box.addText(LOCALE_getstr(gApplication.TextTable, kLessonDone));
     box.wrapText();
     box.draw();
     drawMenu(man);
@@ -1305,20 +1289,20 @@ extern "C" void PopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

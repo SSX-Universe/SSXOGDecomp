@@ -10,6 +10,8 @@
 #include "ui/overlaytextcolours.h"
 #include "ui/replayoverlay.h"
 #include "main/game.h"
+#include "camera/camcontrol.h"
+#include "object/objnodes.h"
 #include "render/ps2bezierman.h"
 #include "object/broadphasebox.h"
 #include "main/lessonman.h"
@@ -30,19 +32,19 @@
 #include "util/menu.h"
 #include "input/input.h"
 #include "render/2drender.h"
+#include "camera/bxcamera.h"
+#include "input/padcache.h"
+#include "intersect/worldconf.h"
+#include "main/gametable.h"
+#include "render/ps2graphicsman.h"
+#include "replay/replayframes.h"
 
 // The running game (SSX Tricky's _Unknown/tu_0017E0F8), written from this game's code.
-
-extern cMenuSys gMenuSystem;
 
 #include "main/gametable.h"
 #include "visualfx/effectsloader.h"
 #include "render/bxps2tex.h"
-extern cGameData gGameData;
-
-extern "C" {
-extern "C" void restartView(cBxCamera* camera);
-}
+#include "util/surfprop.h"
 
 // The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
 class cGameCamera {
@@ -56,18 +58,6 @@ public:
     virtual ~cGameCamControl();
 };
 
-class cFlexPanelMan { // object/objnodes
-public:
-    cFlexPanelMan(int count);
-    ~cFlexPanelMan();
-    char Unknown0[8];
-};
-extern "C" {
-// Not named yet, in units that are not split.
-extern "C" void stopScript(cBxCamera* camera);
-void holdPicture();
-}
-extern tRaceRoster gRoster;
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
 extern int kMergeBuckets[1];
@@ -97,22 +87,6 @@ public:
 struct tUnknownCamera {
     char Unknown000[0xFA0];
 };
-class cCamControl {
-public:
-    cCamControl(int count); // camera/camcontrol; only its size is needed here
-
-    char Unknown0[0xC];
-};
-
-void addPlayerCamera(void* control, void* camera);
-extern "C" {
-void setCameraRider(cBxCamera* camera, cBoarder* rider);
-void update__7cReplay(cReplay* replay);
-void clearFlareCounts(cPS2GraphicsMan* state);
-int SYNCTASK_run(int value);
-}
-void renderGame(cGame* game);
-extern cPadCache gPadCache;
 
 // The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
 static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
@@ -134,13 +108,6 @@ static inline cBoarder* getViewRider(cAI* ai, int view)
     return rider;
 }
 
-extern "C" {
-// Deleting destructors in units that are not split.
-void purge__14cSurfPropCache(cSurfPropCache* object);
-void purgeCourseConfigs(cCourseConf* object);
-void freeCourse(void* object);
-void purge__9cBlockMan(tMemPool* pool); // cBlockMan frees the pool's blocks
-}
 // The classes of the objects the game deletes, as far as their destructors go.
 class cGameNode {
 public:
@@ -226,11 +193,6 @@ public:
     void setRange(float first, float second);
     char Unknown0C[0x4D0 - 0xC];
 };
-extern "C" {
-void initCourseConfigs(cWorldConf* courses);
-extern "C" void loadCourse(cCourseData* table, int course);
-void setSaveFrameTicks(cReplay* replay, int riders);
-}
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
 {
@@ -245,7 +207,6 @@ struct tNewWorldConf {
 };
 
 // The camera's shot (camera/bxcamera).
-char* getSharedShot(char* camera);
 
 // The list cHighlightPlaylist is, as this file makes it.
 struct tNewPlaylist {
@@ -423,7 +384,7 @@ cGame::~cGame()
     reinterpret_cast<cGameAI*>(AI)->purge();
     delete reinterpret_cast<cGameNode*>(AI);
     deleteViews();
-    purge__14cSurfPropCache(SnowCache);
+    SnowCache->purge();
     delete SnowCache;
     CourseConf = 0;
     purgeCourseConfigs(reinterpret_cast<cCourseConf*>(WorldConf));
@@ -434,13 +395,13 @@ cGame::~cGame()
     delete reinterpret_cast<cGameNode*>(ParticleMan);
     ParticleMan = 0;
     gBucketMan.purge();
-    purge__9cBlockMan(&gMemPool);
+    static_cast<cBlockMan&>(gMemPool).purge();
     delete OverlapMan;
     delete EffectsLoader;
     EffectsLoader = 0;
     freeCourse(&gCourseData);
     delete FlexPanelMan;
-    purge__9cBlockMan(&gBlockMan);
+    static_cast<cBlockMan&>(gBlockMan).purge();
     gPS2GraphicsMan.MinFlipWait = 1;
     gAnimBankMan.unloadBanks(1);
 }
@@ -935,7 +896,7 @@ INCLUDE_ASM("main/game", updateGame__5cGame);
 void cGame::updateGame()
 {
     if (Replay) {
-        update__7cReplay(Replay);
+        Replay->update();
     }
     updateBuckets();
     if (gMenuSystem.isActive()) {

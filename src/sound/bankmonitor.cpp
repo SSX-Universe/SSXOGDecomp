@@ -6,24 +6,13 @@
 #include "string.h"
 #include "sound/bankmonitor.h"
 #include "sound/streamsys.h"
+#include "util/debugmenu.h"
 
 // The sound library (unnamed here). By their use against Tricky's code: SNDover is SNDover, SND3dpos
 // SND3dpos, SNDpitchmult SNDpitchmult, SNDstop SNDstop, SNDvol SNDvol, SNDautovol SNDautovol and
 // SNDBANK_play SNDBANK_play.
-extern "C" {
-int SNDover(int handle);
-int SND3dpos(int handle, int azimuth, int elevation);
-int SNDpitchmult(int handle, int pitch);
-int SNDstop(int handle);
-int SNDvol(int handle, int volume);
-int SNDautovol(int handle, int fadetime, int volume);
-int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
-}
-
-void bxLogPrint(const char* format, ...); // a print (unnamed)
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
-extern float gSfxVolumeScale;
 
 INCLUDE_ASM("sound/bankmonitor", __20cBankMonitorInstance);
 #ifdef SKIP_ASM

@@ -11,27 +11,16 @@
 #include "render/graphicsman.h"
 #include "realmem.h"
 #include "bx/appman.h"
+#include "string.h"
 
 // Draws a text at x, y and measures one (unnamed).
-
-int libc__strlen(const char* text); // the length of a text
-extern "C" {
-int sprintf(char* out, const char* format, ...); // libc
-void REAL_sprintf(char* out, const char* format, ...); // another sprintf, which cIntMenuItem uses
-}
 
 void drawBox(tRect rect, tRGB colour, int);
 
 // This game's two memory pools and their free function (Tricky has one pool, D_00345E48), and the free function
 // for blocks outside them.
-extern "C" {
-extern tMemPool gMemPool;
-extern tMemPool gBlockMan;
-void MemPool_Free(tMemPool* pool, void* block);
-}
 
 // This game's pad cache is an object of its own; Tricky reaches it through the application (gpApplication->Pads).
-extern cPadCache gPadCache;
 // The language is gApplication.Language: Tricky tests the application's Unknown58 against kLanguageJapanese (4) where
 // this game tests 1.
 
@@ -70,7 +59,6 @@ inline int textWidthOrZero(cMenuItem* item, const char* text)
 }
 
 INCLUDE_ASM("util/menu", __9cMenuItemi);
-
 
 INCLUDE_ASM("util/menu", _$_9cMenuItem);
 #ifdef SKIP_ASM
@@ -1331,7 +1319,6 @@ inline char stepChar(char c, int step)
     return c;
 }
 
-// 96.2%, see doc/problematic_functions.md
 // Left and right move the cursor (right also adds a character at the end); four other keys step the character
 // under it, insert one and delete one.
 tMIR cStringMenuItem::input()
@@ -1925,7 +1912,6 @@ void cStringMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", preRender__14cColorMenuItem);
 #ifdef SKIP_ASM
-// 99.8%, see doc/problematic_functions.md
 tRect cColorMenuItem::preRender()
 {
     tRect rect;
@@ -1998,15 +1984,11 @@ void cRGBTitleMenuItem::render(tRect rect)
 
 INCLUDE_ASM("util/menu", _GLOBAL_$D$_$_9cMenuItem);
 
-
 INCLUDE_ASM("util/menu", _GLOBAL_$I$_$_9cMenuItem);
-
 
 INCLUDE_ASM("util/menu", drawRect__9c2DRenderRC5tRect);
 
-
 INCLUDE_ASM("util/menu", setColour__9c2DRenderfG4tRGB);
-
 
 INCLUDE_ASM("util/menu", menuSetColourStruct__9c2DRenderRC4tRGB);
 #ifdef SKIP_ASM
@@ -2055,21 +2037,15 @@ void cGraphicsMan::menuSetBlendMode(int value)
 
 INCLUDE_ASM("util/menu", _$_10cErrorMenu);
 
-
 INCLUDE_ASM("util/menu", setCaption__12cRGBMenuItemPCc);
-
 
 INCLUDE_ASM("util/menu", _$_12cRGBMenuItem);
 
-
 INCLUDE_ASM("util/menu", setCaption__17cRGBTitleMenuItemPCc);
-
 
 INCLUDE_ASM("util/menu", _$_17cRGBTitleMenuItem);
 
-
 INCLUDE_ASM("util/menu", _$_15cExpandMenuItem);
-
 
 INCLUDE_ASM("util/menu", _$_19cExpandMenuItemMenu);
 

@@ -33,8 +33,6 @@ public:
     bool moveTo(unsigned int ticks);
     // Records or plays back one frame's command, by what the replay is doing.
     bool updateControlCmd(tControlCmd& cmd);
-    // Records a new command lasting one frame; with the buffer full, the replay is marked as failed.
-    void addCmdFrame(const tControlCmd& cmd);
     // Lengthens the last command when this one repeats it, and records a new one otherwise.
     bool addControlCmd(const tControlCmd& cmd);
     // Gives the command that covers the next played frame; false once all of them have been played.

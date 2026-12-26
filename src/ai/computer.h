@@ -31,7 +31,6 @@ public:
     /* 0x34 */ int mWanderTime;
     /* 0x38 */ int mBadHeadingTime;
     /* 0x3C */ short HandlerIndex;
-    /* 0x3E */ char Unknown89E[2];
 };
 
 class cComputer : public cBoarderHandler, public cComputerState {

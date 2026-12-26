@@ -200,4 +200,6 @@ public:
     /* 0x18 */ cPadDevice* Pads[4];
 };
 
+extern cPadCache gPadCache;
+
 #endif /* INPUT_PADCACHE_H */

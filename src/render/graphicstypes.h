@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 // Descriptive file name: small types of the graphics manager that other headers need too.
 #ifndef RENDER_GRAPHICSTYPES_H
 #define RENDER_GRAPHICSTYPES_H
@@ -10,15 +9,6 @@ enum eGMBlendMode {
     GM_BLEND_OPAQUE = 0,
     GM_BLEND_ALPHA = 3,
     GM_BLEND_ADD = 5,
-};
-
-// The display format the TV is set to (SSX 3 name, size 0x14).
-struct tTVDisplayFormat {
-    /* 0x00 */ int mDisplayFormat;
-    /* 0x04 */ float mfTVYOffset;
-    /* 0x08 */ float mfTVYScale;
-    /* 0x0C */ float mfXAspectAdjust;
-    /* 0x10 */ float mfYAspectAdjust;
 };
 
 // A colour with float components, 0 to 1.

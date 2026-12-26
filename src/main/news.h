@@ -1,5 +1,4 @@
 // Descriptive file name: what a race opened or beat, for the result screens (gNews), and the two kinds of best list.
-// main/raceprogress and main/gamedata still have their own copies of these.
 #ifndef MAIN_NEWS_H
 #define MAIN_NEWS_H
 
@@ -20,7 +19,7 @@ enum tNewsType {
 };
 struct tNews {
     /* 0x0 */ int Player;
-    /* 0x4 */ int Type; // tNewsType
+    /* 0x4 */ tNewsType Type;
     /* 0x8 */ int Value;
 };
 extern tNews gNews[];
@@ -28,5 +27,19 @@ extern int gNumNews;
 
 // The kinds of best list: cGameData::getRecords' first argument.
 enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
+
+// A new best-list entry of the race just run, noted for the overlay (descriptive name).
+struct tRecordTable; // main/gametable.h
+struct tRecordEntry;
+struct tNewRecord {
+    /* 0x0 */ int Index; // the rider, -1 when unused
+    /* 0x4 */ tRecordListKind Kind;
+    /* 0x8 */ tRecordTable* Records; // the list it is in
+    /* 0xC */ tRecordEntry* New;
+};
+extern tNewRecord gNewRecords[5];
+
+int getShowoffMedal(int value, int track); // main/raceprogress
+int getRaceMedal(int value);
 
 #endif /* MAIN_NEWS_H */

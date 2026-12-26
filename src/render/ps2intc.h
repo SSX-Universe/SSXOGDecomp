@@ -20,9 +20,9 @@ public:
     /* 0x08 */ int Unknown08;
     // Three pairs of counters; the VIF1 handler counts in the first (SSX 3's comment).
     /* 0x0C */ struct {
-        int Unknown0;
+        int Count; // of interrupts; descriptive names
         int Unknown4;
-    } Unknown0C[3];
+    } Counters[3];
 };
 
 int vif1IntcHandler(int cause); // the VIF1 interrupt handler (SSX 3's vif1IntcHandler)

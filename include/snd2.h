@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef SND2_H
 #define SND2_H
 
@@ -31,20 +30,27 @@ int SNDSTRM_autovol(int stream, int fadetime, int volume); // fades to a volume
 int SNDautovol(int handle, int fadetime, int volume);
 int SNDpitchmult(int handle, int pitch);
 int SNDstop(int handle);
-int SNDtimeremaining(int handle); // in 100ths of a second
 int SNDbankremove(int bank); // unloads a bank, or all of them for -1
 int SNDSTRM_create(struct SNDPLAYOPTS* opts, int requests, int packets, void* buffer, int size);
-int SNDBANK_patchinfo(int bank, int patch, void* format, void* info, unsigned int* samples); // a patch's sample info
-int SNDMIDI_play(struct SNDPLAYOPTS* opts, const char* data, int bank, int drumbank); // plays a MIDI file
 
 // The game's side of PathFinder (sound/musicsys): queues a file on a player, or plays a bank sound on it.
-int pathxSND_play(int index, int priority, const char* name, unsigned int key, signed char volume, signed char patch,
-                  signed char purge);
 
 float fmodf(float x, float y); // fmodf
 
 #ifdef __cplusplus
 }
 #endif
+
+extern "C" int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
+extern "C" int SNDGRAPH_destroy(int index);
+extern "C" void SNDI_mixervoicedone(int voice);
+extern "C" int SNDpitchbend(int handle, int bend);
+extern "C" int SNDGRAPH_getstream(int index);
+extern "C" int SNDGRAPH_jump(int index, int node, int mode);
+extern "C" int SNDGRAPH_gotokey(int index, int key);
+extern "C" int SNDGRAPH_setkey(int index, int key);
+extern "C" int SNDGRAPH_setleadtime(int index, int leadtime);
+extern "C" int SNDGRAPH_getplayingnode(int index, int* out);
+extern "C" int SNDGRAPH_overhead(int requests, int packets);
 
 #endif /* SND2_H */

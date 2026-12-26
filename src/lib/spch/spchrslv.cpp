@@ -3,7 +3,6 @@
 #ifdef SKIP_ASM
 #include "spch_internal.h"
 
-extern "C" int iSPCH_GetBankNumber(VoxDat* bank);
 #endif
 
 INCLUDE_ASM("lib/spch/spchrslv", iSPCH_AddEventDat);

@@ -6,8 +6,9 @@
 #include "replay/replay.h"
 #include "sound/bxaudio.h"
 #include "sound/bxspeech.h"
-
-int getShowoffMedal(int value, int track); // main/raceprogress
+#include "main/gametable.h"
+#include "main/news.h"
+#include "util/debugmenu.h"
 
 // The riders' and the announcer's speech: the events the speech library takes, and the members of cBXAudio that
 // send them. The unit's bounds: it starts after the copies of operator delete that end the file before it
@@ -79,7 +80,6 @@ int func_001F0AD0(int* p0, int* p1);
 // The game's settings object (see sound/bxaudio.cpp). The track and the mode are reached through the object at 0x1278
 // in most of this file's functions.
 #include "main/gametable.h"
-extern cGameData gGameData;
 
 #include "main/news.h"
 #include "ui/overlays.h"
@@ -93,7 +93,6 @@ int getSpeakerRiderBit(cBoarder* rider);
 int func_001F28D0(int value);
 int func_001F2978(int value);
 }
-void bxLogPrint(const char* format, ...); // a print (unnamed)
 
 // Descriptive name: the speech library's number for the game's language in SayLessonLine.
 static inline int getSpeechLanguage()
@@ -1256,7 +1255,6 @@ int func_001F0AD0(int* p0, int* p1)
         event = -1; \
         break; \
     }
-
 
 INCLUDE_ASM("sound/bxspeech", SayTrick__8cBXAudioPC13tTrickNameDefi);
 #ifdef SKIP_ASM

@@ -27,17 +27,11 @@ inline void* operator new(unsigned int, void* place) { return place; }
 #include "ui/overlayman.h"
 #include "bxassert.h"
 #include "path/pathsys.h"
-extern cPathSys gPaths;
+#include "ai/boardersound.h"
+#include "main/gametable.h"
 #include "path/pathsys.h"
-extern cPathSys gPaths;
 
-extern tRaceRoster gRoster; // gGameData.Roster by a symbol of its own
 static inline int getMode() { return gRoster.Mode; }
-
-extern cGameData gGameData;
-cBxCamera* getCamera(int index);
-
-void debug_printf(const char* format, ...);
 
 #include "ui/overlaytextcolours.h"
 #include "render/graphicsman.h"
@@ -60,7 +54,6 @@ static inline cReplay* getRiderReplay()
     ASSERT(game != 0);
     return replay;
 }
-
 
 // Descriptive name: the sixteen elements written column by column.
 static inline void setIdentity(t4Matrix& m)
@@ -96,12 +89,7 @@ static inline const tSurfData* surfaceOf(const cSurfPropCache* table, int surfac
     return &table->SurfData[surface];
 }
 
-extern "C" void restartView(cBxCamera* camera);
-extern int kTrickInputs[][3][15];
-unsigned int _AIrand();
-extern "C" void startNearbyEmitters(cBoarder* rider);
 #endif
-
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -1874,7 +1862,8 @@ INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 // of a pointer whose address was taken.
 static inline const t4Vector& landVelocity(cAirPredictor* const& predictor) { return predictor->GuessLandVelocity; }
 
-// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+// Descriptive name: makes it no rotation. An inline of the original, inferred: retail makes the zeros and the address again
+// after the call, as after an inline function.
 static inline tquat& identityRotation(tquat& q)
 {
     q.set(1.0f, 0.0f, 0.0f, 0.0f);
@@ -2185,87 +2174,59 @@ INCLUDE_ASM("ai/boarder", _$_22cWipeOutRecoverControl);
 
 INCLUDE_ASM("ai/boarder", _$_15cWipeOutControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_11cAirControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_20cGetupFromSitControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_18cSitAndWaitControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_12cSpinControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_17cRailSlideControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_15cPrewindControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_18cNaturalAirControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_18cLandNormalControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_16cLandHardControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_12cJumpControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_18cGateLaunchControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_22cGateAnticipateControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_18cLessonWaitControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_17cGate2BaseControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_17cResetWaitControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_18cFinishLineControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_19cFakieCruiseControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_19cChangeFakieControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_14cCruiseControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_12cBumpControl);
 
-
 INCLUDE_ASM("ai/boarder", _$_12cVoidControl);
-
 
 INCLUDE_ASM("ai/boarder", _$_21cWipeOutRecoverMotion);
 
-
 INCLUDE_ASM("ai/boarder", _$_14cWipeOutMotion);
-
 
 INCLUDE_ASM("ai/boarder", _$_13cStaticMotion);
 
-
 INCLUDE_ASM("ai/boarder", _$_16cRailSlideMotion);
-
 
 INCLUDE_ASM("ai/boarder", _$_13cGroundMotion);
 
-
 INCLUDE_ASM("ai/boarder", _$_10cAirMotion);
-
 
 INCLUDE_ASM("ai/boarder", getFallDerivative__FPvPC16tAIUnknownMotionP16tAIUnknownMotion);
 #ifdef SKIP_ASM
@@ -2543,9 +2504,7 @@ void cBroadPhaseBox::setBox(t4vect* box)
 
 INCLUDE_ASM("ai/boarder", _$_12cRiderMetrix);
 
-
 INCLUDE_ASM("ai/boarder", _$_13cAirPredictor);
-
 
 INCLUDE_ASM("ai/boarder", getTurnUpdate2__15cRiderAnimUsual);
 #ifdef SKIP_ASM

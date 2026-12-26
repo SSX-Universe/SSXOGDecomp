@@ -2,10 +2,10 @@
 
 #ifdef SKIP_ASM
 #include <stdarg.h>
+#include "string.h"
 
 extern const char gCharClasses[]; // the character class table: bit 2 marks a digit
 
-int libc__strlen(const char* text); // strlen
 extern "C" {
 void REAL_vsprintf(char* dest, const char* format, va_list args);
 }

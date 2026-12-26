@@ -1,5 +1,6 @@
 #include "common.h"
 #ifdef SKIP_ASM
+#include "eekernel.h"
 #include "bx/appman.h"
 #include "eeasm.h"
 #include "eeregs.h"
@@ -13,70 +14,34 @@
 #include "render/ps2intc.h"
 #include "render/graphicsman.h"
 #include "visualfx/effectsloader.h"
+#include "fe/fe3dcharselscreen.h"
+#include "math/quat.h"
+#include "render/dmautil.h"
+#include "render/ps2graphicsman.h"
+#include "stdio.h"
 
 extern "C" {
-void iSignalSema(int semaphore); // iSignalSema
-int DisableIntc(int cause);
-int RemoveIntcHandler(int cause, int id);
-void FlushCache(int operation);
 void DisableDmac(int cause);
 void RemoveDmacHandler(int channel, int id);
-void TerminateThread(int thread);
-void DeleteThread(int thread);
-void DeleteSema(int semaphore);
-int SignalSema(int semaphore);
 void BuildFlarePacket(class cPS2GraphicsMan* graphics);
-int WaitSema(int semaphore);
 void sceVu0MulMatrix(tDrawMatrix* out, const tDrawMatrix* a, const tDrawMatrix* b);
-int sprintf(char* out, const char* format, ...);
 void sceGsResetGraph(short resetMode, short interlace, short outputMode, short fieldMode);
 }
-void movieFlipDisplayBuffers(cPS2GraphicsMan* graphics, int flag); // flips the pages
 extern "C" int sceGsSyncPath(int mode, int flag);
-void sendGifDma(void* packet, int count, int channel);
 static unsigned long gFinishGifPacket[14] __attribute__((aligned(16)));
 static unsigned long gFlipGifPacket[500] __attribute__((aligned(16))); // the flip's GS packet
 extern "C" short* sceGsGetGParam(); // the readback's two GS packets
 
-// The kernel's semaphore and thread parameters, as far as they are used here.
-struct tSemaParam {
-    int Count;
-    int MaxCount;
-    int InitCount;
-    char Unknown0C[0xC];
-};
-struct tThreadParam {
-    int Status;
-    int (*Entry)(void*);
-    void* Stack;
-    int StackSize;
-    void* GpReg;
-    int InitPriority;
-    int CurrentPriority;
-    int Attr;
-    int Option;
-    char Unknown24[0xC];
-};
 extern "C" {
 void sceDevVif0Reset();
 void sceDevVu0Reset();
 void sceDevVu1Reset();
 void sceGsResetPath();
 void sceDmaReset(int flag);
-int CreateSema(tSemaParam* param);
-int CreateThread(tThreadParam* param);
-void StartThread(int thread, void* arg);
-void EnableIntc(int cause);
-int AddIntcHandler2(int cause, int (*handler)(int, void*, void*), int next, void* arg);
 int AddDmacHandler2(int channel, int (*handler)(int, void*, void*), int next, void* arg);
 void EnableDmac(int channel);
-void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
-extern int _gp; // the value of $gp
 int RenderThreadEntry(void* arg);
-int GSInterruptHandler(int cause, void* arg, void* addr);
-int DMAInterruptHandler(int channel, void* arg, void* addr);
-void sendGifChain(void* packet, int channel);         // sends a packet by DMA
 
 extern int gScreenWidth; // the screen's width and height
 extern int gScreenHeight;
@@ -85,7 +50,6 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
 extern char Vu1DrawPointStrip[]; // the VU1 program that draws a strip
-
 
 // The bits of a float (SSX Tricky's floatBits).
 static inline int floatBits(float value)
@@ -195,25 +159,25 @@ void cPS2GraphicsMan::Init()
     ReadyVifBuf = 1;
     MinFlipWait = 1;
     FlipWaitCount = 0;
-    tSemaParam sema;
+    SemaParam sema;
     memset(&sema, 0, sizeof(sema));
-    sema.MaxCount = 0x10;
-    sema.InitCount = 0;
+    sema.maxCount = 0x10;
+    sema.initCount = 0;
     SemaId = CreateSema(&sema);
-    sema.MaxCount = 1;
-    sema.InitCount = 1;
+    sema.maxCount = 1;
+    sema.initCount = 1;
     FrameSemaId = CreateSema(&sema);
-    tThreadParam thread;
+    ThreadParam thread;
     memset(&thread, 0, sizeof(thread));
-    thread.Status = 0x10;
-    thread.Entry = RenderThreadEntry;
-    thread.Stack = ThreadStack;
-    thread.StackSize = 0x1000;
-    thread.InitPriority = 5;
-    thread.CurrentPriority = 5;
-    thread.GpReg = &_gp;
-    thread.Attr = 0;
-    thread.Option = 0;
+    thread.status = 0x10;
+    thread.entry = reinterpret_cast<void (*)(void*)>(RenderThreadEntry);
+    thread.stack = ThreadStack;
+    thread.stackSize = 0x1000;
+    thread.initPriority = 5;
+    thread.currentPriority = 5;
+    thread.gpReg = &_gp;
+    thread.attr = 0;
+    thread.option = 0;
     ThreadId = CreateThread(&thread);
     DisableIntc(2);
     IntcHandlerId = AddIntcHandler2(2, GSInterruptHandler, 0, this);
@@ -1316,7 +1280,6 @@ void cPS2GraphicsMan::func_001C5350() {}
 #endif
 
 #ifdef SKIP_ASM
-void fSinCos(float angle, float* sine, float* cosine);
 extern "C" float tanf(float angle);
 
 // Descriptive name: keeps a scissor's side within the screen.
@@ -1487,10 +1450,11 @@ void cPS2GraphicsMan::ApplyView()
 
 INCLUDE_ASM("render/ps2graphicsman", SetViewportOrthographic__15cPS2GraphicsManffffffffff);
 #ifdef SKIP_ASM
-// SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds.
+// SSX Tricky's SetViewportOrthographic, the part that makes the screen matrix and the screen's bounds. The view shows
+// orthoWidth by orthoHeight from left and top on.
 void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h, float zNear, float zFar, float left,
                                               float top,
-                                   float right, float bottom)
+                                   float orthoWidth, float orthoHeight)
 {
     float zMax;
     if (mZPSM == 0x31) {
@@ -1498,8 +1462,8 @@ void cPS2GraphicsMan::SetViewportOrthographic(float x, float y, float w, float h
     } else {
         zMax = 65535.0f;
     }
-    float sx = w / right * 16.0f;
-    float sy = h / bottom * 16.0f;
+    float sx = w / orthoWidth * 16.0f;
+    float sy = h / orthoHeight * 16.0f;
     float zz = -zMax / (zFar - zNear);
     int height = FrameHeight;
     int width = FrameWidth;
@@ -2054,12 +2018,6 @@ inline void cLineBuilder::BeginStrip(const tBxVertex& vertex, const t4Vector& po
     *mppPacket += 6;
     AddVertex(vertex, pos);
 }
-// 67.49%: checked against the assembly; the same words go to the same places; retail keeps all seven copies of the
-// vertex writer (ours merges the tails of three), copies the net matrix through a second one and the positions with
-// lq/sq.
-// behaviour_diff: retail keeps all seven copies of the vertex writer (21 conversions to int), ours merges the tails of
-// three of them, which accounts for the store offsets, cursor steps and shifts listed; retail also copies the net
-// matrix through a second one. The same words go to the same places.
 // Draws a line strip through the vertices' positions, clipped to the bounds ScreenMin to ScreenMax: a segment inside
 // continues the open strip, one entering or leaving is clipped, and one crossing the bounds with both ends outside is
 // drawn as a strip of its own. The last argument is unused.
@@ -2763,8 +2721,6 @@ static inline unsigned long flareVertex(float x, float y)
 
 extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** packet, int view);
 extern "C" void SetUpSunFlare(cPS2GraphicsMan* graphics);
-float fCos(float angle); // cosine
-float fSin(float angle); // sine
 #endif
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpFlares__15cPS2GraphicsMan);
@@ -2971,8 +2927,6 @@ void cPS2GraphicsMan::SetUpFlares()
 }
 
 #endif
-
-
 
 INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 #ifdef SKIP_ASM
@@ -3264,7 +3218,6 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
 }
 #endif
 
-
 INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
 // Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
@@ -3451,7 +3404,6 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 
 #endif
 
-
 INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
@@ -3613,10 +3565,7 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
         EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y - skew->Vector.Y), 1);
 }
 
-
-
 #endif
-
 
 INCLUDE_ASM("render/ps2graphicsman", _$_12cLineBuilder);
 #ifdef SKIP_ASM

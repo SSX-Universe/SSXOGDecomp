@@ -78,7 +78,6 @@ public:
     /* 0x84 */ cBxSortObjNode* Owner;
 };
 
-
 // The pairs, allocated as one block.
 class tOverlapPool {
 public:

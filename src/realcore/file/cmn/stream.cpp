@@ -1,4 +1,10 @@
 #include "common.h"
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "realthread.h"
+#include "snd_stream.h"
+#include "string.h"
+#include "synctask.h"
 
 #ifdef SKIP_ASM
 // The stream library. This game's is older than SSX Tricky's: 0x40-byte file names (0x64-byte requests, a 0xAC
@@ -84,32 +90,9 @@ void startnextrequest(STREAMHEADERtag* stream, int priority);
 void restartstream(STREAMHEADERtag* stream, int priority);
 
 extern "C" {
-void takeThreadLock(int mutex); // lock
-void releaseThreadLock(int mutex); // unlock
-void destroyThreadLock(int mutex); // destroy
-int createThreadLock(void);       // create
-int FILESYS_completeop(int op);
-int FILESYS_open(const char* name, int mode, int priority, void* userdata);
-int FILESYS_close(int handle, int priority, void* userdata);
-int FILESYS_read(int handle, int offset, void* data, int size, int priority, void* userdata);
-void FILESYS_callbackop(int op, void (*callback)(int, int, void*));
-void FILESYS_priorityop(int op, int priority);
-int FILESYS_closesync(int handle, int priority);
-int THREAD_iscurrent(int thread);
-void SYNCTASK_run(int arg);
-void THREAD_yield(int arg);
-void* libc__memcpy(void* dest, const void* src, int size);
-void* memset(void* dest, int value, unsigned int size);
-int libc__strcmp(const char* a, const char* b);
-char* libc__strncpy(char* dest, const char* src, int n); // strncpy
 void STREAM_setgreedystate(int handle, int greedy);
-unsigned char* STREAM_get(int handle);
-void STREAM_release(int handle, void* chunk);
 void STREAM_cancelrequest(int handle, int request);
-void STREAM_kill(int handle);
-int STREAM_overhead(int requests, int filters, int taps);
 }
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 
 // A stream handle is its tap's address; returns nonzero when the handle is bad. Retail inlines it everywhere.
 inline int validatehandle(int handle, STREAMHEADERtag** stream, TAPSTRUCTtag** tap)
@@ -678,7 +661,7 @@ extern "C" void STREAM_cancelrequest(int handle, int request)
                 }
             } else if (inbetween(reqstart, reqend, tap->getptr)) {
                 do {
-                    unsigned char* got = STREAM_get(reinterpret_cast<int>(tap));
+                    void* got = STREAM_get(reinterpret_cast<int>(tap));
                     STREAM_release(reinterpret_cast<int>(tap), got);
                 } while (tap->gettable > 0 && inbetween(reqstart, reqend, tap->getptr));
             }
@@ -738,7 +721,7 @@ extern "C" void STREAM_kill(int handle)
 INCLUDE_ASM("realcore/file/cmn/stream", STREAM_get);
 #ifdef SKIP_ASM
 // Takes the tap's next chunk and moves the tap on to the next one tagged with its number.
-extern "C" unsigned char* STREAM_get(int handle)
+extern "C" void* STREAM_get(int handle)
 {
     STREAMHEADERtag* stream;
     TAPSTRUCTtag* tap;

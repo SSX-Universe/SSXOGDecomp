@@ -15,9 +15,9 @@
 #include "bx/bxutil.h"
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
+#include "render/lightman.h"
 
 // The course's light at a point: an ambient colour, three colours and three directions.
-void turnLightMats(tLightMats* lights, const t4Matrix* transform); 
 // Here because the constructors have it in line.
 inline void cAnimObjectNode::createFrames()
 {

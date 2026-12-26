@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef SHAPE_H
 #define SHAPE_H
 
@@ -58,19 +57,8 @@ void* SHAPE_pointer(void* file, int index);
 extern "C" {
 // Copies the 4-character name of image index into name and returns name (hand-written asm).
 char* SHAPE_name(void* file, int index, char* name);
-// The long name stored in a block of type 0x70, or 0.
-char* SHAPE_longname(const SHAPE* shape);
-// The image of that name, or 0.
-SHAPE* SHAPE_locatez(void* file, const char* name);
-SHAPE* SHAPE_locate(void* file, const char* name);
-// The pixel type of a palette whose colours have bpc bits.
-int SHAPE_cluttype(int bpc);
-// The shape type for a pixel format, or 0.
-int SHAPE_type(int format);
-// Decodes the 4x4 pixels of a DXT colour block into 1555 pixels.
-void s3DecodeRow(unsigned short* dst, int stride, const unsigned char* src);
-// Decodes DXT data into size bytes of 1555 pixels.
-void ShapeUnpack(const unsigned char* src, unsigned short* dst, int width, int size, int format);
 }
+
+extern "C" SHAPE* SHAPE_findentry(void* data, const char* name); // finds a shape in a shape file
 
 #endif

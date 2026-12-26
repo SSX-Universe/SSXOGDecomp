@@ -164,4 +164,6 @@ public:
     /* 0x34 */ char* Data;
 };
 
+extern cPathSys gPaths;
+
 #endif /* PATH_PATHSYS_H */

@@ -3,6 +3,7 @@
 #pragma implementation "railmannode.h"
 #endif
 #include "object/railmannode.h"
+#include "object/objnodes.h"
 #include "object/spline3d.h"
 #include "bxassert.h"
 #include "string.h"
@@ -30,15 +31,13 @@
 #include "main/gametable.h"
 #include "render/2drender.h"
 #include "ui/overlaycolours.h"
+#include "render/lightman.h"
 
 int bxStringHash(char* name);
 // render/lightman's setLightMats is declared in object/animobject.h.
-void turnLightMats(tLightMats* lights, const t4Matrix* transform); // turns the directions into the model's space
 #endif
 
-t4Vector& railmanNodeAddVector(t4Vector& a, const t4Vector& b);
 void railmanNodeFreeBlock(void* block);
-
 
 INCLUDE_ASM("object/railmannode", __11cRollerNodeiP15tInstanceRecordP8cBoarderPC12tCollideInfoPC11tScriptPoseP15tMakeRollerData);
 #ifdef SKIP_ASM
@@ -3310,7 +3309,7 @@ INCLUDE_ASM("object/railmannode", __12cEmitterNodeiP14cBxReplayFrame);
 // The node as a replay frame has it.
 cEmitterNode::cEmitterNode(const int bucket, cBxReplayFrame* data) : cBxTypeObjNode(bucket, data)
 {
-    Instance = reinterpret_cast<tInstanceRecord*>(readReplayInstance(data, data));
+    Instance = readReplayInstance(data, data);
     ParticleData = reinterpret_cast<tMakeParticleData*>(readReplayEmitterData(data, data));
     Effect.readFromReplayFrame(data);
     Effect.init(Instance->m_fmTransform, ParticleData);
@@ -3608,7 +3607,6 @@ void cRollerNode::loseFocus()
     delete this;
 }
 #endif
-
 
 INCLUDE_ASM("object/railmannode", setBoundsFromCorners__14cBroadPhaseBoxP6t4vect);
 #ifdef SKIP_ASM

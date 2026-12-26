@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef RENDER_FONT_H
 #define RENDER_FONT_H
 
@@ -45,7 +44,6 @@ struct tFontFile {
     /* 0x0C */ char Unknown0C[0x4];
     /* 0x10 */ signed char OffsetX;
     /* 0x11 */ signed char OffsetY;
-    /* 0x12 */ char Unknown12[0x2];
     /* 0x14 */ int GlyphTableOffset;
     /* 0x18 */ char Unknown18[0x4];
     /* 0x1C */ int ShapeOffset;
@@ -118,26 +116,6 @@ public:
     /* 0x28 */ int TextureWidth; // the texture's width and height; text() divides v by this one and u by the next
     /* 0x2C */ int TextureHeight;
     /* 0x30 */ int TextureID;
-};
-
-// What draws a line of text with a font, all of it or its first count characters (named after its first function).
-class cTextPrinter {
-public:
-    cTextPrinter();
-    ~cTextPrinter();
-    // Descriptive name: whether the characters typed play a sound. func_001C0058__16cUnlockedOverlay has it inlined:
-    // it writes the member through a kept address of the object, where a direct write uses the stack pointer.
-    void setSound(int value) { HasSound = value; }
-
-    /* 0x0 */ cFont* Font;
-    /* 0x4 */ int HasSound; // each character typed plays a sound
-};
-
-// The same with a blinking cursor after the text (named after its first function).
-class cCursorTextPrinter : public cTextPrinter {
-public:
-    cCursorTextPrinter();
-    ~cCursorTextPrinter();
 };
 
 unsigned short* widenText(unsigned short* out, const char* text); // widens a string

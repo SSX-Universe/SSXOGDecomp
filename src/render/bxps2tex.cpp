@@ -10,17 +10,14 @@
 #include "render/ps2bezierman.h"
 #include "render/dmautil.h"
 #include "visualfx/effectsloader.h"
+#include "memmove.h"
+#include "sort.h"
 
 #ifdef SKIP_ASM
 // The sort the draw list goes through (not decompiled).
-extern "C" void SORT_radix(int count, int* keys, int* temp);
 // memmove
-extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
-void debug_printf(const char* format, ...);
-extern "C" char* libc__strncpy(char* dest, const char* src, int count); // strncpy
 extern "C" float logf(float x); // the natural logarithm
-extern "C" int libc__strncmp(const char* a, const char* b, int length);
 
 // Descriptive name: the power of two a texture size is, or -1 (only sizes up to 512 are valid).
 static inline int sizeLog2(int size)
@@ -1198,7 +1195,6 @@ static inline unsigned long& scratchpad(int offset)
 }
 
 INCLUDE_ASM("render/bxps2tex", UploadImage__10cPS2TexManii);
-// 85.6%: registers; the row block count is worked out before the assertion's division here
 #ifdef SKIP_ASM
 void cPS2TexMan::UploadImage(int textureId, int address)
 {
@@ -1259,7 +1255,6 @@ void cPS2TexMan::UploadImage(int textureId, int address)
 #endif
 
 INCLUDE_ASM("render/bxps2tex", AddUploadPacket__10cPS2TexManiRPUli);
-// 64.1%: SSX Tricky's draft, not yet worked on
 #ifdef SKIP_ASM
 void cPS2TexMan::AddUploadPacket(int textureId, unsigned long*& packet, int value)
 {

@@ -6,7 +6,6 @@
 #include "realmem.h"
 
 #include "main/gametable.h"
-extern "C" int sprintf(char* out, const char* format, ...);
 #endif
 
 INCLUDE_ASM("util/modelnamelist", __14cModelNameList);

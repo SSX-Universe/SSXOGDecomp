@@ -1,39 +1,13 @@
 #include "common.h"
 
 #ifdef SKIP_ASM
-// The host read FILEDEV_readreq queues for the sync task (SSX 3's gReadRequest).
-struct FILEDEV_READREQ {
-    /* 0x00 */ int pending;
-    /* 0x04 */ int fd;
-    /* 0x08 */ void* data;
-    /* 0x0C */ int offset;
-    /* 0x10 */ int size;
-};
-
-extern volatile FILEDEV_READREQ gReadRequest;
-extern const char* kCdPrefix;  // "cd:"
-extern const char* kHostPrefix;  // "host0:"
-extern const char currentdirectory[]; // the current directory
-extern int hostreadfd;          // the host file last read, or -1
-extern int currentfilesystem;          // the device a path with no prefix is on: 1 the disc, 2 the host
-extern int availablefilesystems;          // the devices that can be used
+#include "util/discfilesys.h"
+#include "filesys_state.h"
+#include "filesys_internal.h"
+#include "string.h"
+#include "synctask.h"
 
 extern "C" {
-int libc__strncmp(const char* a, const char* b, int count);
-char* libc__strchr(const char* text, int ch);
-char* libc__strcat(char* dest, const char* src);
-int sceOpen(const char* name, int flags);
-int sceClose(int fd);
-int sceLseek(int fd, int offset, int whence);
-int sceWrite(int fd, const void* data, int size);
-void FILESYS_setcurrentpath(const char* path);
-void FILESYS_getcurrentpath(void);
-int FILEDEV_readexec(void);
-void SYNCTASK_add(int (*func)(void), int interval, int delay);
-void iFILESYS_CommandCompleteCallback(int ok);
-int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
-int startDiscFileRead__FiPcii(int handle, char* data, int offset, int size);
-int getDiscFileInfo__FiPcPi(int handle, char* a1, int* a2);
 }
 #endif
 
@@ -47,9 +21,9 @@ extern "C" void FILE_setcurrentpath(const char* path)
 
 INCLUDE_ASM("realcore/file/ps2/filedev", FILE_getcurrentpath);
 #ifdef SKIP_ASM
-extern "C" void FILE_getcurrentpath(void)
+extern "C" void FILE_getcurrentpath(char* dest)
 {
-    FILESYS_getcurrentpath();
+    FILESYS_getcurrentpath(dest);
 }
 #endif
 
@@ -131,7 +105,7 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
 
     FILEDEV_resolvename(path, name, &device);
     if (device == 1) {
-        if (findDiscFileIndex__FPCciPi(name, mode, handle) == 0) {
+        if (findDiscFileIndex(name, mode, handle) == 0) {
             return 0;
         }
         *handle |= 0x1000000;
@@ -190,7 +164,7 @@ extern "C" int FILEDEV_readreq(int fd, void* data, int offset, int size)
     int handle = fd & 0xFFFFFF;
 
     if (device == 1) {
-        return startDiscFileRead__FiPcii(handle, static_cast<char*>(data), offset, size);
+        return startDiscFileRead(handle, static_cast<char*>(data), offset, size);
     }
     if (device == 2 && gReadRequest.pending == 0) {
         gReadRequest.pending = 1;
@@ -225,7 +199,7 @@ extern "C" int FILEDEV_getsize(int handle)
     int fd = handle & 0xFFFFFF;
 
     if (device == 1) {
-        size = getDiscFileInfo__FiPcPi(fd, 0, 0);
+        size = getDiscFileInfo(fd, 0, 0);
     } else if (device == 2) {
         size = sceLseek(fd, 0, 2);
     }

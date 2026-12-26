@@ -35,12 +35,28 @@ struct tMemCardFile {
     /* 0x28 */ unsigned short Title[0x22];
 };
 
-// A libmc directory entry. Size 0x40.
-struct tMemCardDirEntry {
-    /* 0x00 */ char Unknown00[0x10];
-    /* 0x10 */ int FileSize;
-    /* 0x14 */ char Unknown14[0xC];
-    /* 0x20 */ char Name[0x20];
+// libmc's file time (Sony's names).
+struct sceMcStDateTime {
+    /* 0x0 */ unsigned char Resv2;
+    /* 0x1 */ unsigned char Sec;
+    /* 0x2 */ unsigned char Min;
+    /* 0x3 */ unsigned char Hour;
+    /* 0x4 */ unsigned char Day;
+    /* 0x5 */ unsigned char Month;
+    /* 0x6 */ unsigned short Year;
+};
+
+// A libmc directory entry (Sony's names; EntryName is unsigned char in libmc.h, char here for the string calls).
+// Size 0x40.
+struct sceMcTblGetDir {
+    /* 0x00 */ sceMcStDateTime _Create;
+    /* 0x08 */ sceMcStDateTime _Modify;
+    /* 0x10 */ unsigned int FileSizeByte;
+    /* 0x14 */ unsigned short AttrFile;
+    /* 0x16 */ unsigned short Reserve1;
+    /* 0x18 */ unsigned int Reserve2;
+    /* 0x1C */ unsigned int PdaAplNo;
+    /* 0x20 */ char EntryName[0x20];
 };
 
 // What Update is doing. SSX Tricky has a name for each of its states, but numbers them otherwise; in retail the member
@@ -149,9 +165,9 @@ public:
     /* 0x116 */ char IconPath[0x30];
     /* 0x148 */ tMemCardDevice Devices[2];
     /* 0x170 */ tMemCardFile Files[16];
-    /* 0x830 */ char Unknown830[0x10];
-    /* 0x840 */ tMemCardDirEntry SaveEntry; // the entry StartDeleteLookup reads
-    /* 0x880 */ tMemCardDirEntry DirEntries[16];
+    // libmc fills its entries by DMA: on 64-byte boundaries.
+    /* 0x840 */ sceMcTblGetDir SaveEntry __attribute__((aligned(64))); // the entry StartDeleteLookup reads
+    /* 0x880 */ sceMcTblGetDir DirEntries[16];
 };
 
 // The second argument of both is 16-bit text; nothing uses the first.

@@ -8,6 +8,10 @@
 #include "render/graphicsman.h"
 #include "render/2drender.h"
 #include "sound/bxaudio.h"
+#include "main/gametable.h"
+#include "math/quat.h"
+#include "shape.h"
+#include "ustr.h"
 
 // The application object as far as this file reads it (bx/appman.h has Tricky's layout).
 struct tLoadApplication {
@@ -15,9 +19,6 @@ struct tLoadApplication {
     /* 0x4 */ cTextTable* TextTable;
 };
 
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-float fCos(float x); // the cosine
-extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 #ifdef SKIP_ASM
 static inline float clampColour(float value, float max)
 {
@@ -42,7 +43,6 @@ static inline void setTintAlpha(cGraphicsMan*, float alpha)
 }
 #endif
 #include "main/gametable.h"
-extern cGameData gGameData;
 
 // The pictures of the track screen.
 extern const char* const kTrackLoadPictures[kNumTrackPictures];

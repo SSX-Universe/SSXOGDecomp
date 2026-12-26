@@ -11,12 +11,10 @@
 #include "ai/riderscore.h"
 #include "intersect/intersect.h"
 #include "sound/asyncsys.h"
+#include "intersect/pointqueries.h"
 
 #ifdef SKIP_ASM
 
-tquat slerp(const tquat& from, const tquat& to, float amount);
-extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,
-                             tIntersectInfo* info);
 #endif
 
 #endif
@@ -39,7 +37,8 @@ void cRailSlideMotion::gainFocus(int previous)
 INCLUDE_ASM("ai/motion/railslidemotion", resolve__16cRailSlideMotion);
 #ifdef SKIP_ASM
 // 99.2% (4 bytes short): only float registers differ (the reach and grip values, one product, the sine's argument).
-// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with this unit's copy.
+// Descriptive name: makes it no rotation. An inline of the original, inferred: retail makes the zeros and the address again
+// after the call, as after an inline function.
 static inline tquat& identityRotation(tquat& q)
 {
     q.set(1.0f, 0.0f, 0.0f, 0.0f);
@@ -181,11 +180,10 @@ void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/railslidemotion", _GLOBAL_$I$gainFocus__16cRailSlideMotioni);
 
-
-INCLUDE_ASM("ai/motion/railslidemotion", func_00141760__5tquatffff);
+INCLUDE_ASM("ai/motion/railslidemotion", assignComponents__5tquatffff);
 #ifdef SKIP_ASM
 // The file's copy of the quaternion's setComponents.
-tquat& tquat::func_00141760(float w, float x, float y, float z)
+tquat& tquat::assignComponents(float w, float x, float y, float z)
 {
     W = w;
     X = x;

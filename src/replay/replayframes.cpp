@@ -7,7 +7,6 @@
 #include "replay/replay.h"
 #include "replay/frame.h"
 #include "replay/replaycache.h"
-extern "C" void resetReplayCache(cReplayCache* cache);
 #endif
 
 INCLUDE_ASM("replay/replayframes", init__7cReplay);

@@ -23,12 +23,14 @@ struct SNDSYSSET {
 
 // The output capabilities.
 struct SNDSYSCAP {
-    /* 0x00 */ char Unknown00[0x18];
+    /* 0x00 */ unsigned short Unknown00;
+    /* 0x02 */ unsigned short outputrate; // sound/soundsys sets the setting of this name to it
+    /* 0x04 */ char Unknown04[0x14];
 };
 
 // The callbacks.
 struct SNDSYSVEC {
-    /* 0x00 */ int Unknown00;
+    /* 0x00 */ int (*Unknown00)(void);
     /* 0x04 */ int Unknown04;
 };
 

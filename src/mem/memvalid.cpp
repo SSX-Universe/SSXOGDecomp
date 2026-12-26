@@ -2,11 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "memclass.h"
+#include "realmem.h"
 extern int gHeapCheckError; // why the last heap check failed
-extern "C" {
-int MEM_validaddress(const void* address, int size, int flags);
-int getm(const void* data, int bytes);
-}
 #endif
 
 INCLUDE_ASM("mem/memvalid", MEM_checkblock);

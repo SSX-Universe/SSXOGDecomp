@@ -4,28 +4,14 @@
 
 #ifdef SKIP_ASM
 #include <stdarg.h>
+#include "bx/appman.h"
 #include "bxassert.h"
+#include "string.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 class cTextTable;
 
-extern "C" {
-// Formats into a 16-bit buffer from an argument list (Tricky's USTR_vsprintf).
-int USTR_vsprintf(unsigned short* dest, const unsigned short* format, va_list args);
-}
-int libc__strlen(const char* text); // the length of a text
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-
-// This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
-// layout, so it is not included here.)
-struct tApplicationView {
-    /* 0x000 */ int Unknown000;
-    /* 0x004 */ cTextTable* TextTable;
-    /* 0x008 */ char Unknown008[0x780];
-};
-extern tApplicationView gApplication;
-
-int textLength(const unsigned short* string);
-unsigned short* copyText(unsigned short* dest, const unsigned short* src);
 #endif
 
 INCLUDE_ASM("util/bxustr", textLength__FPCUs);

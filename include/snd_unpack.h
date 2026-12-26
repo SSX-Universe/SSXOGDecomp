@@ -135,4 +135,15 @@ int SFILTER_takeframes(int count, short* buffer, int max, short** dest);
 void SNDI_decodexa(XADECODE* xa);
 }
 
+struct SFILTERNODE;
+struct UNPACKINITPARAMS;
+extern "C" void SFILTER_unpackfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpacklfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackmtpfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackxafinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackxalfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+extern "C" void SFILTER_unpackxapfinit(SFILTERNODE* node, UNPACKINITPARAMS* params);
+
 #endif /* SND_UNPACK_H */

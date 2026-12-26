@@ -2,12 +2,8 @@
 
 #ifdef SKIP_ASM
 #include "spch_internal.h"
+#include "sound/speechcallbacks.h"
 
-extern "C" {
-void spchFree(void* block);
-void SPCH_FreeBankTable(void);
-}
-extern int gSPCH_Initialized; // SN114LIB_INIT_MAGIC once the library is started
 #endif
 
 INCLUDE_ASM("lib/spch/spchinit", SPCH_Deinit);

@@ -14,32 +14,32 @@
 #include "main/gametable.h"
 #include "math/eamath.h"
 #include "render/2drender.h"
-extern cGameData gGameData;
+#include "camera/campath.h"
+#include "fe/fe3dcharselscreen.h"
+#include "fe/fe3dobject.h"
+#include "input/padcache.h"
+#include "main/lessonman.h"
+#include "math/quat.h"
+#include "memclass.h"
+#include "object/animobject.h"
+#include "shape.h"
+#include "world/coursedata.h"
 void setTweenTime(float value, float period);
 extern float gTweenTime;
 extern float gTweenPeriod;
 extern int gFE3DHistoryCount;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
-extern cBXAudio* gpBXAudio;
-extern cPadCache gPadCache;
 struct tFE3DHistory { // a screen to go back to; descriptive name
     int Screen;
     int Selected;
     int Player;
 };
 extern tFE3DHistory gFE3DHistory[];
-extern cGraphicsMan gGraphicsMan;
-extern "C" void freeCourse(cCourseData* table);
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 t3Vector matrixToAngles(const tDrawMatrix* matrix);
 float arcTangent2(float y, float x);
 void wrapAngle(float* angle);
 t3Vector wrapEulerAngles(float* angles);
-float fCos(float angle);
-extern "C" int SNDover(int handle);
-extern "C" int SNDautovol(int handle, int volume, int flags);
-extern "C" float fmodf(float x, float y);
 #include "filesys.h"
 #include "animation/animbank.h"
 #include "render/font.h"
@@ -50,35 +50,18 @@ extern "C" float fmodf(float x, float y);
 #include "math/matrix.h"
 #include "bx/appman.h"
 #include "animation/riderload.h"
-extern c2DRender gShapeRenderer;
 extern int gStartMoviesPlayed;
-void blankForMovie();
-void restoreAfterMovie();
-int playMovie(const char* name);
-void debug_printf(const char* format, ...);
-extern "C" void loadCourse(cCourseData* table, int index);
-void listGroupsNear(cCourseData* table, const t4Vector& position, int count);
+// cFont::text by its mangled name, to match: as a method call it takes the font's address too late.
+extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format, ...);
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
-int SYNCTASK_run(int mode);
-int MEM_totalunused(void);
-extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
 t3Vector matrixToAnglesInYZX(const tDrawMatrix* matrix);
-float hermite(float from, float to, float fromSlope, float toSlope, float amount);
-extern "C" void lessonManApplyView(cGraphicsMan* graphics);
-extern "C" void PopViewport(cGraphicsMan* manager);
-extern "C" void renderObjectList(cFE3DList* list, tLightMats* lights);
-extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance);
-void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
-                   const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
-                   const t4Vector& colour2);
 extern "C" unsigned int fptoui(float value);
 // cFont::text(int, int, const char*, ...) under its symbol: a call with a double as the fourth argument would pick the
 // overload that takes a scale.
-extern "C" void text__5cFontiiPCce(cFont* font, int x, int y, const char* format, ...);
 #endif
 
 INCLUDE_ASM("fe/fe3dmodule", setTweenClock__11cFE3DScreenf);
@@ -312,7 +295,6 @@ int tFE3DModule::run()
     gApplication.setReadsPads(0);
     return Result;
 }
-
 
 #endif
 
@@ -643,9 +625,7 @@ extern "C" void drawFrameRate(tFE3DModule* module)
     gPS2GraphicsMan.setView(*matrix);
     tRGB colour(0.859375f, 0.15625f, 0.05859375f);
     gShapeRenderer.setColour(colour);
-    text__5cFontiiPCce(&module->SmallFont, 10, 34,
-                       "framerate = %8.2f fps",
-                       static_cast<double>(module->FrameRate));
+    text__5cFontiiPCce(&module->SmallFont, 10, 34, "framerate = %8.2f fps", static_cast<double>(module->FrameRate));
 }
 #endif
 
@@ -1171,20 +1151,20 @@ extern "C" void modulePopViewport(cGraphicsMan* graphics)
     } else {
         float left = view.Left;
         float top = view.Top;
-        float right = view.Right;
-        float bottom = view.Bottom;
+        float orthoWidth = view.OrthoWidth;
+        float orthoHeight = view.OrthoHeight;
         float zNear = view.ZNear;
         float zFar = view.ZFar;
         cGraphicsMan::tView& current = graphics->ViewportStack[graphics->mViewportStackIdx];
         current.IsOrthographic = 1;
         current.Left = left;
         current.Top = top;
-        current.Right = right;
-        current.Bottom = bottom;
+        current.OrthoWidth = orthoWidth;
+        current.OrthoHeight = orthoHeight;
         current.ZNear = zNear;
         current.ZFar = zFar;
         gPS2GraphicsMan.SetViewportOrthographic(current.X, current.Y, current.W, current.H, current.ZNear, current.ZFar,
-                                 current.Left, current.Top, current.Right, current.Bottom);
+                                 current.Left, current.Top, current.OrthoWidth, current.OrthoHeight);
     }
 }
 #endif

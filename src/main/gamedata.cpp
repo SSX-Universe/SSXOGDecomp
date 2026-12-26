@@ -3,11 +3,17 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "main/news.h"
 #include "ui/overlays.h"
 #include "main/textids.h"
 #include "ssort.h"
 #include "memfill.h"
 #include "sound/bxaudio.h"
+#include "realmem.h"
+#include "stdio.h"
+#include "stdlib.h"
+#include "string.h"
+#include "ustr.h"
 
 // Descriptive names: when a tip is shown, by the player's rank and the mode.
 enum tTipMask {
@@ -31,15 +37,9 @@ struct tAudioVolumes {
 };
 
 extern tTip gTips[70];
-extern cBXAudio* gpBXAudio;
-extern "C" int sprintf(char* out, const char* format, ...);
 tRecordEntry* addEntry(struct tRecordTable* part, int value, const struct tRecordEntry* source);
 extern int D_002C4680;
-extern "C" int MEM_checksum(const void* data, int size);
-int libc__strlen(const char* text);
-extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 int compareTips(const tTip* first, const tTip* second);
-extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 #include "ai/ai.h"
 #include "ai/boarder.h"
 #include "bx/appman.h"
@@ -52,21 +52,17 @@ extern "C" void qsort(void* base, int count, int size, int (*compare)(const void
 #include "ui/overlaycolours.h"
 
 class cTextTable;
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-
-extern int gCheatUnlockAll; // a flag that unlocks everything
-extern tBool gMaxStats;
 
 cGameData gGameData;
 
 static inline const unsigned short* getText(int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id);
+    return LOCALE_getstr(gApplication.TextTable, id);
 }
 
 static inline const unsigned short* getTextOf(cApplication* app, int id)
 {
-    return LOCALE_getstr(static_cast<cTextTable*>(app->TextTable), id);
+    return LOCALE_getstr(app->TextTable, id);
 }
 
 #endif
@@ -977,13 +973,6 @@ tRiderProgress* cGameData::getProgress(int player)
 INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
 
-extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
-struct tTrickBookEntry { // fe/fe3dflipbookscreen's tFE3DTrickName
-    /* 0x0 */ const char* Name;
-    /* 0x4 */ int Kind;
-};
-extern tTrickBookEntry gTrickBookNames[];
-
 static inline bool isClear(const int* set, int bit)
 {
     int word = bit > 30;
@@ -1549,15 +1538,6 @@ void cGameData::setSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", endRace__9cGameData);
 #ifdef SKIP_ASM
-// The new best-list entries of the race just run, noted for the overlay.
-enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
-struct tNewRecord {
-    /* 0x0 */ int Index; // the rider, -1 when unused
-    /* 0x4 */ tRecordListKind Kind;
-    /* 0x8 */ tRecordTable* Records;
-    /* 0xC */ tRecordEntry* New;
-};
-extern tNewRecord gNewRecords[5];
 
 // Descriptive name: enters a player's result in a record table, and in the list of new records if it is one.
 #define ENTER_RECORD(rider, board, table, kind, value, entry, count) \

@@ -11,13 +11,6 @@
 // The sound library and the memory library (unnamed here). By their use against Tricky's code: SNDbankadd
 // is SNDBANK_add, SNDbankheadersize SNDBANK_headersize, SNDbankheadercopy SNDBANK_moveheader, SNDbankremove
 // SNDBANK_remove and MEM_size the size of a memory block.
-extern "C" {
-int SNDbankadd(int* handle, void* data);
-int SNDbankheadersize(int bank);
-int SNDbankheadercopy(void* dest, int bank);
-int SNDbankremove(int bank);
-int MEM_size(void* block);
-}
 
 INCLUDE_ASM("sound/bankmanager", __13cBankInstance);
 #ifdef SKIP_ASM

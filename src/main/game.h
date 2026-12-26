@@ -188,7 +188,7 @@ public:
     /* 0x28 */ cOverlapMan* OverlapMan;
     /* 0x2C */ cLessonMan* LessonMan;
     /* 0x30 */ cOverlayMan* OverlayMan;
-    /* 0x34 */ class cFlexPanelMan* FlexPanelMan; // the meshes of the fences and flags (object/railmannode.h)
+    /* 0x34 */ class cFlexPanelMan* FlexPanelMan; // the meshes of the fences and flags (object/objnodes.h)
     /* 0x38 */ cReplay* Replay; // the replay
     /* 0x3C */ int AIPaused; // set while the debug menu's "AI Paused" is on
     /* 0x40 */ int UpdatesSinceAudio;
@@ -215,5 +215,7 @@ public:
     /* 0x29C */ int SideBySide; // the split screen's direction (the debug menu)
     /* 0x2A0 */ cDebugMenu* DebugMenu; // descriptive name
 };
+
+cBxCamera* getCamera(int index);
 
 #endif /* MAIN_GAME_H */

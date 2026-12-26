@@ -151,17 +151,17 @@ public:
     void lessonManApplyView() asm("lessonManApplyView");
     tDrawMatrix* getMatrixStack();
     // Descriptive name (an inline of the original, inferred): a flat view of a rectangle.
-    void setOrtho(float left, float top, float right, float bottom, float zNear, float zFar)
+    void setOrtho(float left, float top, float width, float height, float zNear, float zFar)
     {
         tView& view = ViewportStack[mViewportStackIdx];
         view.IsOrthographic = 1;
         view.Left = left;
         view.Top = top;
-        view.Right = right;
-        view.Bottom = bottom;
+        view.OrthoWidth = width;
+        view.OrthoHeight = height;
         view.ZNear = zNear;
         view.ZFar = zFar;
-        gPS2GraphicsMan.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, right, bottom);
+        gPS2GraphicsMan.SetViewportOrthographic(view.X, view.Y, view.W, view.H, zNear, zFar, left, top, width, height);
     }
     int getDrawLayer() { return gPS2GraphicsMan.State.DrawLayer; } // descriptive name; Tricky's func_001E9448
     int getAlphaSort() { return gPS2GraphicsMan.State.AlphaSort; } // descriptive name
@@ -201,12 +201,12 @@ public:
         /* 0x1C */ float Fov; // the field of view
         /* 0x20 */ float Left;
         /* 0x24 */ float Top;
-        /* 0x28 */ float Right;
-        /* 0x2C */ float Bottom;
+        /* 0x28 */ float OrthoWidth; // of what the flat view shows, from Left and Top on; descriptive names
+        /* 0x2C */ float OrthoHeight;
     };
     /* 0x000 */ tView ViewportStack[4];
     /* 0x0C0 */ int mViewportStackIdx; // the one in use
-    /* 0x0C4 */ char Unknown0C4[0xC];
+    /* 0x0C4 */ char Pad0C4[0xC]; // the matrices are on a 16-byte boundary
     /* 0x0D0 */ tStackMatrix ViewStack[12]; // the matrix stack
     /* 0x3D0 */ int mViewStackIdx; // its depth
     /* 0x3D4 */ tDrawMatrix* CurrentView; // the matrix being built

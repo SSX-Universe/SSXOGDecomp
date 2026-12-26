@@ -11,37 +11,29 @@
 #include "realmem.h"
 #include "shape.h"
 #include "string.h"
+#include "filesys_internal.h"
+#include "main/gametable.h"
+#include "path/pathsys.h"
+#include "render/mdrmodel.h"
+#include "stdio.h"
+#include "util/debugmenu.h"
+#include "world/coursetables.h"
 
 // The course data's file: SSX Tricky's _Unknown/tu_0025EC60, tu_0025EDF0, tu_00260B18 and the tail copies it has as
 // tu_00260FE0 and tu_00261030 are one file here. Nothing ends a file between 0x221A08 and the tail at 0x223A88,
 // the static initialiser is named after the first function (the constructor at 0x221A08), and the object's
 // destructor calls the tail's copy of cPatchGroupList's.
-extern "C" {
-void* FILE_loadpack(const char* name, int flags);                // loads a file whole; Tricky's FILE_loadpack
-char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE_name
-}
 
 #include "main/gametable.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h" // the three colours the static initialiser builds before the course data
 #endif
-extern tRaceRoster gRoster;
 #include "bx/appman.h"
 #include "path/pathsys.h"
 #include "render/ps2bezierman.h"
 #include "sound/soundbox.h"
-extern "C" {
-int FILE_unpacksize(const char* path);                          // the size of a file in a big file
-int FILE_size(const char* path);                          // the size of a file
-void setupCourseTables(tPS2TGroup* group, int nodes);
-}
 struct tMdrModelFile;
-int* fixupModel(tMdrModelFile* file);
-extern "C" int sprintf(char* out, const char* format, ...);
-void bxLogPrint(const char* format, ...); // an empty log function
-extern cPathSys gPaths;
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
-extern cPS2GraphicsMan gPS2GraphicsMan;
 
 // A script of the .wfx file.
 struct tWorldScriptEntry {
@@ -627,8 +619,9 @@ static inline bool isOutOfView(const t4Vector& min, const t4Vector& max)
     return false;
 }
 
-// Clips the groups in view and their nodes against the view.
-extern "C" void clipGroups(cCourseData* table)
+// Clips the groups in view and their nodes against the view. The callers also pass a position and a distance, which
+// it does not use.
+extern "C" void clipGroups(cCourseData* table, const t4Vector& position, float distance)
 {
     tPS2TGroup* group;
     for (int i = 0; i < kMaxPatchGroups && (group = table->GroupsInView.getGroup(i)) != 0; i++) {

@@ -2,33 +2,18 @@
 #include "asyncfile.h"
 
 #ifdef SKIP_ASM
+#include "bx/appman.h"
 #include "bxassert.h"
 #include "libmc.h"
 #include "realmem.h"
 #include "string.h"
 #include "util/bxps2memcard.h"
+#include "render/font.h"
+#include "stdio.h"
+#include "ustr.h"
+#include "util/bxustr.h"
 
 class cTextTable;
-
-extern "C" {
-int sprintf(char* out, const char* format, ...); // libc
-}
-int libc__strlen(const char* text); // the length of a text
-int textLength(const unsigned short* text); // the length of a 16-bit text
-unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string, returns dest
-unsigned short* widenText(unsigned short* out, const char* text); // widens a string
-void USTR_asciisprintf(unsigned short* out, const char* format, ...); // sprintf into a 16-bit buffer
-const unsigned short* getUnquotedString(int id); // the text of a string id without its quotes
-const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
-
-// This game's application object, as far as this file reads it: the text table. (bx/appman.h still has Tricky's
-// layout, so it is not included here.)
-struct tApplicationView {
-    /* 0x000 */ int Unknown000;
-    /* 0x004 */ cTextTable* TextTable;
-    /* 0x008 */ char Unknown008[0x780];
-};
-extern tApplicationView gApplication;
 
 // What the last sceMcGetInfo returned (the card's type, free space and format flag) and the result of the last
 // libmc call. Tricky's D_00345F4C, D_00345F50, D_00345F58 and D_00345F54.
@@ -48,9 +33,9 @@ extern const unsigned char kSjisTrailRanges[3][2];
 // The icon.sys file of a save (Sony's sceMcIconSys). Size 0x3C4.
 struct tMemCardIconSys {
     /* 0x000 */ char Head[4]; // "PS2D"
-    /* 0x004 */ short Type;
+    /* 0x004 */ short Reserv1; // the three reserved members have the names of Sony's libmc.h
     /* 0x006 */ unsigned short LineBreak; // where the title's second line starts
-    /* 0x008 */ int Unknown008;
+    /* 0x008 */ int Reserv2;
     /* 0x00C */ int Transparency;
     /* 0x010 */ char BackColour[0x40];
     /* 0x050 */ char LightDirection[0x30];
@@ -60,7 +45,7 @@ struct tMemCardIconSys {
     /* 0x104 */ char ListIcon[0x40];
     /* 0x144 */ char CopyIcon[0x40];
     /* 0x184 */ char DeleteIcon[0x40];
-    /* 0x1C4 */ char Unknown1C4[0x200];
+    /* 0x1C4 */ char Reserve3[0x200];
 };
 extern tMemCardIconSys gMemCardIconSys;
 // The colours and lights the icon.sys is given.
@@ -269,7 +254,7 @@ INCLUDE_ASM("util/bxps2memcard", GetDataSize__11cPS2MemCard);
 #ifdef SKIP_ASM
 int cPS2MemCard::GetDataSize()
 {
-    return SaveEntry.FileSize;
+    return SaveEntry.FileSizeByte;
 }
 #endif
 
@@ -899,9 +884,7 @@ void cPS2MemCard::GetFileSlotName(int slot, char* name)
 
 INCLUDE_ASM("util/bxps2memcard", GetTitleString__11cPS2MemCardiPUs);
 #ifdef SKIP_ASM
-// 82.7%: checked against the assembly; the behaviour is the same; retail has the broken slot's copy on the
-// fall-through path and one shared fetch of text 0x7E; here the branch is the other way round and the text is
-// fetched in two places (behaviour_diff counts that second call).
+// The title to show for a save slot: the save's own, or a message about the card or the slot.
 void cPS2MemCard::GetTitleString(int slot, unsigned short* title)
 {
     unsigned short text[0x40];
@@ -1144,9 +1127,9 @@ void cPS2MemCard::Update()
         for (int i = 0; i < MaxFiles; i++) {
             unsigned char last = i + '1';
             for (int j = 0; j < NumDirEntries; j++) {
-                int length = libc__strlen(DirEntries[j].Name);
-                if (length && static_cast<unsigned char>(DirEntries[j].Name[length - 1]) == last) {
-                    libc__strcpy_newlib_(Files[i].Name, DirEntries[j].Name);
+                int length = libc__strlen(DirEntries[j].EntryName);
+                if (length && static_cast<unsigned char>(DirEntries[j].EntryName[length - 1]) == last) {
+                    libc__strcpy_newlib_(Files[i].Name, DirEntries[j].EntryName);
                     break;
                 }
             }
@@ -1166,14 +1149,14 @@ void cPS2MemCard::Update()
         SetState(0xA);
         return;
     case 10:
-        if (SaveEntry.FileSize != SaveDataSize) {
+        if (SaveEntry.FileSizeByte != SaveDataSize) {
             SetBrokenFile(FileSlot);
             SetState(0xD);
         }
         SetState(0xB);
         return;
     case 11:
-        if (SaveEntry.FileSize != 0x1F788) {
+        if (SaveEntry.FileSizeByte != 0x1F788) {
             SetBrokenFile(FileSlot);
             SetState(0xD);
             return;

@@ -14,18 +14,17 @@
 #include "bx/appman.h"
 #include "math/quat.h"
 #include "bxassert.h"
+#include "ai/ridermetrix.h"
 
 #ifdef SKIP_ASM
 
 #endif
 
-
 #ifdef SKIP_ASM
 #endif
 #endif
 
 #ifdef SKIP_ASM
-extern "C" float evLand(cRiderMetrix* scoring, int which, bool fakie, bool steep);
 
 // The surface's record (descriptive name); the assert leaves a lone sltiu.
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
@@ -267,7 +266,6 @@ void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/airmotion", _GLOBAL_$I$gainFocus__10cAirMotioni);
 
-
 INCLUDE_ASM("ai/motion/airmotion", changeMixerHeadingOffset);
 #ifdef SKIP_ASM
 // The player's clip mixer is at 0x20.
@@ -289,7 +287,6 @@ extern "C" t4Vector airMotionScaleVector(const t4Vector& a, float scale)
     return a * scale;
 }
 #endif
-
 
 INCLUDE_ASM("ai/motion/airmotion", gainFocus__13cGroundMotioni);
 #ifdef SKIP_ASM

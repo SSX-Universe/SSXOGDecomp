@@ -182,8 +182,6 @@ struct tCourseScripts {
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int index);
 tScriptData* getWScriptScript(cCourseData* table, int script);
 
-
-
 void startScript(int script, void* unknown);
 
 // A script node's saved state (RTTI name), written to the replay as one piece. Size 0xB0.
@@ -239,5 +237,10 @@ public:
     /* 0xE8 */ tScriptRider* Rider;
     /* 0xEC */ int Unknown0EC;
 };
+
+struct tInstanceRecord;
+struct tScriptPose;
+struct tScriptRider;
+void onInstanceCollide(tInstanceRecord* inst, tScriptRider* rider, const tScriptPose* start, const tScriptPose* end);
 
 #endif /* OBJECT_SCRIPTNODE_H */

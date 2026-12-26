@@ -8,7 +8,6 @@
 #include "ai/trickname.h"
 #include "bx/bxobjnode.h"
 #include "input/input.h"
-#include "ai/trickinfo.h"
 #include "bx/asyncbigfile.h"
 #include "bx/appman.h"
 #include "main/gametable.h"
@@ -273,5 +272,10 @@ public:
 
 void drawController(cLessonMan* man, cScreenOverlay* overlay); // draws the lesson's controller
 
+class cGraphicsMan;
+extern "C" void PopViewport(cGraphicsMan* graphics); // goes back to the view before
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManApplyView(cGraphicsMan* graphics);
+extern "C" void drawLessonResults();
 
 #endif /* MAIN_LESSONMAN_H */

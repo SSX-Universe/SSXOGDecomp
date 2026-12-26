@@ -19,7 +19,12 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "sound/asyncsys.h"
-extern cMenuSys gMenuSystem;
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "main/gamerender.h"
+#include "render/lightman.h"
+#include "stdio.h"
+#include "world/coursedata.h"
 // A texture coordinate and a normal in a mesh's packet, which tFenceMesh reads and writes (descriptive names).
 struct tFenceShort2 {
     tFenceShort2() {}
@@ -33,21 +38,9 @@ struct tFenceShort2 {
 struct tFenceShort3 {
     short X, Y, Z;
 };
-extern "C" void lessonManApplyView(cGraphicsMan* graphics);
-extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
-extern c2DRender gShapeRenderer;
 
-#include "render/mdrmodel.h"
+#include "object/objnodes.h"
 #include "world/coursedata.h"
-void listGroupsNear(cCourseData* course, const t4Vector& position, int count);
-extern "C" void clipGroups(cCourseData* course, const t4Vector& position, float range);
-void renderPatches(cCourseData* course);
-void renderModels(cCourseData* course);
-void drawCourseFlares(cCourseData* course);
-extern "C" int sprintf(char* out, const char* format, ...); // sprintf
-extern "C" void FILE_exists(const char* name);
-extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
-void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
 
@@ -57,33 +50,6 @@ public:
     cSkyBoxObjNode(int bucket);
     virtual ~cSkyBoxObjNode();
     virtual void render();
-};
-
-// A fence's or flag's mesh (object/railmannode's tFenceMesh). Size 0x60.
-struct tFenceMesh : public cMdrModel {
-    void init(tInstanceRecord* inst, t4Vector* top, t4Vector* base); // fills it from the instance's mesh
-    tFenceMesh();
-    virtual ~tFenceMesh();
-    void* getColumns();
-    void render(const tInstanceRecord* inst, const t4Matrix* matrix);
-
-    /* 0x30 */ tBool Used;
-    /* 0x34 */ int Material; // of the instance's mesh
-    /* 0x38 */ int Unknown38; // the same mesh's Unknown28
-    /* 0x3C */ int Unknown3C;
-    /* 0x40 */ t4Vector Normal;
-};
-
-// The pool of those meshes (cGame::FlexPanelMan).
-class cFlexPanelMan {
-public:
-    cFlexPanelMan(int count);
-    ~cFlexPanelMan();
-    tFenceMesh* allocMesh();
-    void freeMesh(tFenceMesh* mesh);
-
-    /* 0x00 */ int Count;
-    /* 0x04 */ tFenceMesh* Meshes;
 };
 
 // Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
@@ -510,11 +476,11 @@ void tFenceMesh::init(tInstanceRecord* inst, t4Vector* top, t4Vector* base)
 INCLUDE_ASM("object/objnodes", getColumns__10tFenceMesh);
 #ifdef SKIP_ASM
 // The columns the node fills in, in the first mesh of the file.
-void* tFenceMesh::getColumns()
+tFenceColumn* tFenceMesh::getColumns()
 {
     tMdrMesh* mesh = File->Meshes[0];
     ASSERT(mesh->ChainSize == 0x370);
-    return *reinterpret_cast<char**>(&mesh->Chain) + 0x240;
+    return reinterpret_cast<tFenceColumn*>(*reinterpret_cast<char**>(&mesh->Chain) + 0x240);
 }
 #endif
 

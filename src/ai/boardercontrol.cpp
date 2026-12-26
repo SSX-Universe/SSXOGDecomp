@@ -13,8 +13,8 @@
 #include "bxassert.h"
 #include "ai/riderscore.h"
 #include "ui/overlaycolours.h"
+#include "bx/bxutil.h"
 
-unsigned int _AIrand(); // a random number
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 #endif
 

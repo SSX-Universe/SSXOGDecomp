@@ -200,4 +200,8 @@ struct tSpeechEvent {
 
 extern "C" int iSPCH_AddEvent(tSpeechEvent* event); // the speech library takes an event (unnamed)
 
+class cBXAudio;
+void sayDifficultyLine(cBXAudio* unused, int line); // the first argument isn't read
+void sayModeLine(cBXAudio* unused, int line);
+
 #endif /* SOUND_BXSPEECH_H */

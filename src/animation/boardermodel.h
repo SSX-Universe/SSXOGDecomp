@@ -268,4 +268,8 @@ struct cBoarderModel : cMdfPoolUser {
     /* 0x661C */ t3vect Scale;
 };
 
+class cPlayerShadow;
+struct tARGB;
+void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
+
 #endif /* ANIMATION_BOARDERMODEL_H */

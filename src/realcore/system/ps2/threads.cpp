@@ -16,7 +16,6 @@ extern tSleeper gSleepers[256];
 extern int gMainThreadId;   // the main thread's id
 extern int threadmutex;   // the lock of gSleepers
 extern void* gEndedThreadStack; // the stack of the last thread that ended, until THREAD_freeendedstack frees it
-extern int TIMERhz;   // the timer's ticks a second
 #endif
 
 INCLUDE_ASM("realcore/system/ps2/threads", wakeSleepers);
@@ -275,7 +274,6 @@ extern "C" int THREAD_waitexit(THREAD* thread)
 
 INCLUDE_ASM("realcore/system/ps2/threads", THREAD_exit);
 #ifdef SKIP_ASM
-extern "C" int THREAD_freeendedstack(void);
 
 extern "C" void THREAD_exit(void)
 {

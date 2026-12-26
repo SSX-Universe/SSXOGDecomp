@@ -115,12 +115,6 @@ public:
     virtual void OnLoseState(cAI& ai);
     virtual void OnUpdate(cAI& ai);
 };
-class cSelectLessonHandler : public cAIStateHandler { // not in this game's cAI
-public:
-    virtual void OnGainState(cAI& ai);
-    virtual void OnLoseState(cAI& ai);
-    virtual void OnUpdate(cAI& ai);
-};
 class cEndLessonHandler : public cAIStateHandler {
 public:
     virtual void OnGainState(cAI& ai);

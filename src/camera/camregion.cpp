@@ -7,9 +7,7 @@
 #include "ui/overlaycolours.h"
 #include "math/matrix3.h"
 #include "sound/asyncsys.h"
-
-float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
-
+#include "camera/bxcamera.h"
 
 // An inline function: with the length written in place, GCC makes a 0 or 1 of the comparison first.
 static inline float distance(const t3Vector& a, const t3Vector& b) { return ~(a - b); }

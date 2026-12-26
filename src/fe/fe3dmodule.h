@@ -103,4 +103,10 @@ struct tFE3DModule {
 //@methods tFE3DModule
 };
 
+void getTweenTime(float* value, float* period);
+void restoreTweenTime(float value, float period);
+void shiftTweenTime(float delta, float period);
+bool isInTweenWindow(float x, float length, float rate);
+float tweenFloat(float from, float to);
+
 #endif /* FE_FE3DMODULE_H */

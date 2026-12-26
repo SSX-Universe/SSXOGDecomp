@@ -97,7 +97,6 @@ public:
     // function in line that returns them does.
     tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(&RiderMetrix.SpinDegs); } // descriptive name
 
-
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).
     cRiderMetrix* getScoring() { return &RiderMetrix; }
 
@@ -215,5 +214,7 @@ public:
     /* 0x8588 */ int BoardSoundsMuted; // unchecked; descriptive name
     /* 0x858C */ int mWipeoutSlideHandle; // unchecked; descriptive name
 };
+
+extern "C" void initAnimation(cBoarder* rider);
 
 #endif /* AI_BOARDER_H */

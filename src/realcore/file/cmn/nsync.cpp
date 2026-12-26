@@ -1,52 +1,19 @@
 #include "common.h"
+#include "filesys.h"
+#include "filesys_internal.h"
+#include "filesys_state.h"
+#include "realmem.h"
+#include "string.h"
+#include "synctask.h"
 
 #ifdef SKIP_ASM
 // The synchronous file calls of EA's library.
-extern const char D_002C59A8[];  // "host0:"
-extern const char D_002C59B0[5];  // ".viv"; the size makes it gp-relative
-extern const char* kCdPrefix;   // "cd:"
-extern const char* kHostPrefix;   // "host0:"
-extern const char currentdirectory[];  // the separator put before a relative path
-extern int sync_priority;           // the priority of the loads
-extern int hostreadfd;           // a host file that is open, or -1
-extern int currentfilesystem;           // the device a path with no prefix is on: 1 the disc, 2 the host
-extern int availablefilesystems;           // the devices that can be used
-extern int mb_default;           // the default memory flags
+extern const char kBigFileExtension[5];  // ".viv"; the size makes it gp-relative
 extern int gAddedBigFile;           // the big file FILESYNC_setaddbig added
 static char gAddedBigName[64];        // and its name
 
 extern "C" {
-int libc__strncmp(const char* a, const char* b, int count);
-int libc__strlen(const char* text);                        // strlen
-char* libc__strchr(const char* text, int ch);
-char* libc__strcat(char* dest, const char* src);
-char* libc__strcpy_newlib_(char* dest, const char* src);
-int sceOpen(const char* name, int flags);
-int sceWrite(int fd, const void* data, int size);
-int sceClose(int fd);
-void* REAL__MEM_alloc(const char* name, int size, int flags);
-void REAL__MEM_free(void* block);
-void MEM_copy(void* dest, const void* src, int size);
-int MEM_size(void* block);     // an allocated block's size
-int FILE_unpacksizebytype(const void* data); // the unpacked size, 0 when not packed
-int FILE_unpack(const void* data, void* dest); // unpacks
-void* FILE_loadz(const char* name, int flags); // loads a file into a new block
-int FILE_loadatz(const char* name, void* buffer, int size);
-int FILE_loadat(const char* name, void* address, int maxsize);
 int returnZero(const char* name);
-int FILESYS_atomic(void (*callback)(int, int, void*), int a1, int priority, void* userdata);
-void loadfileatom(int op, int status, void* userdata);
-int FILESYS_opensync(const char* name, int mode, int priority, int* handle);
-int FILESYS_readsync(int handle, int offset, void* data, int size, int priority);
-int FILESYS_closesync(int handle, int priority);
-int FILESYS_sizesync(int handle, int priority);
-int FILESYS_addbigsync(const char* name, int flags, int priority, int* handle);
-int FILESYS_delbigsync(int handle, int priority);
-void FILESYS_setcurrentpath(const char* path);
-void FILESYS_getcurrentpath(void);
-int FILEDEV_readexec(void);
-void SYNCTASK_add(int (*func)(void), int interval, int delay);
-int findDiscFileIndex__FPCciPi(const char* name, int mode, int* handle);
 }
 #endif
 
@@ -95,8 +62,9 @@ extern "C" int FILE_savez(const char* path, const void* data, int size)
 INCLUDE_ASM("realcore/file/cmn/nsync", filesizeatom);
 #ifdef SKIP_ASM
 // A file's size; 0 when it can't be opened.
-extern "C" int filesizeatom(int priority, const char** name)
+extern "C" int filesizeatom(int priority, void* data)
 {
+    const char** name = static_cast<const char**>(data);
     int handle;
 
     if (FILESYS_opensync(*name, 1, priority, &handle)) {
@@ -111,8 +79,9 @@ extern "C" int filesizeatom(int priority, const char** name)
 INCLUDE_ASM("realcore/file/cmn/nsync", loadfileatatom);
 #ifdef SKIP_ASM
 // Reads a file into the caller's buffer; returns the bytes read.
-extern "C" int loadfileatatom(int priority, void** request)
+extern "C" int loadfileatatom(int priority, void* data)
 {
+    void** request = static_cast<void**>(data);
     int handle;
     int size = reinterpret_cast<int>(request[2]);
 
@@ -131,30 +100,15 @@ extern "C" int loadfileatatom(int priority, void** request)
 INCLUDE_ASM("realcore/file/cmn/nsync", scatterloadatom);
 #ifdef SKIP_ASM
 // Queues an operation for each of a list of files; 0 when one of them couldn't be queued.
-extern "C" int scatterloadatom(int priority, int* request)
+extern "C" int scatterloadatom(int priority, void* data)
 {
-    struct {
-        const char* name;
-        int Unknown04;
-        int value;
-        int Unknown0C;
-    } args;
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    // the request, typed: with int results the compiler cannot move the count load above the store
-    struct REQ { int count; const char** names; void** results; int value; };
-    REQ* r = reinterpret_cast<REQ*>(request);
+    SCATTERREQUEST* r = static_cast<SCATTERREQUEST*>(data);
+    FILEREQUEST args;
     int ok = 1;
 
     for (int i = 0; i < r->count; i++) {
-        args.value = r->value;
-        args.Unknown0C = 0;
+        args.parm = r->flags;
+        args.abortflag = 0;
         const char* name = r->names[i];
         args.name = name;
         int op = FILESYS_atomic(loadfileatom, returnZero(name), sync_priority, &args);
@@ -328,7 +282,6 @@ extern "C" int func_00237278(const char* name, void* dest, int maxsize)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_exists);
 #ifdef SKIP_ASM
-extern "C" int FILE_exists(const char* name);
 extern "C" int FILESYNC_exists(const char* name)
 {
     return FILE_exists(name);
@@ -337,7 +290,6 @@ extern "C" int FILESYNC_exists(const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_size);
 #ifdef SKIP_ASM
-extern "C" int FILE_size(const char* name);
 extern "C" int FILESYNC_size(const char* name)
 {
     return FILE_size(name);
@@ -346,7 +298,6 @@ extern "C" int FILESYNC_size(const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_sizez);
 #ifdef SKIP_ASM
-extern "C" int FILE_sizez(const char* name);
 extern "C" int FILESYNC_sizez(const char* name)
 {
     return FILE_sizez(name);
@@ -355,7 +306,6 @@ extern "C" int FILESYNC_sizez(const char* name)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_loadfileadr);
 #ifdef SKIP_ASM
-extern "C" void* REAL__loadfileadr_(const char* path, int flags);
 extern "C" void* FILESYNC_loadfileadr(const char* path, int flags)
 {
     return REAL__loadfileadr_(path, flags);
@@ -388,7 +338,6 @@ extern "C" void* FILESYNC_loadatz(const char* name, void* address)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_scatterload);
 #ifdef SKIP_ASM
-extern "C" int FILE_scatterload(int count, const char** names, void** results, int flags);
 extern "C" int FILESYNC_scatterload(int count, const char** names, void** results, int flags)
 {
     return FILE_scatterload(count, names, results, flags);
@@ -397,7 +346,6 @@ extern "C" int FILESYNC_scatterload(int count, const char** names, void** result
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_scatterloadz);
 #ifdef SKIP_ASM
-extern "C" int FILE_scatterloadz(int count, const char** names, void** results, int flags);
 extern "C" int FILESYNC_scatterloadz(int count, const char** names, void** results, int flags)
 {
     return FILE_scatterloadz(count, names, results, flags);
@@ -432,7 +380,7 @@ extern "C" char* FILESYNC_setaddbig(const char* name)
     if (name != 0) {
         libc__strcpy_newlib_(gAddedBigName, name);
         if (libc__strchr(gAddedBigName, '.') == 0) {
-            libc__strcat(gAddedBigName, D_002C59B0);
+            libc__strcat(gAddedBigName, kBigFileExtension);
         }
         FILESYS_addbigsync(gAddedBigName, mb_default ^ 0x10, 100, &gAddedBigFile);
     }
@@ -450,15 +398,14 @@ extern "C" char* FILESYNC_getaddbig(void)
 
 INCLUDE_ASM("realcore/file/cmn/nsync", FILESYNC_loadbigheader);
 #ifdef SKIP_ASM
-extern "C" int FILE_loadbigheader(const char* name);
 extern "C" int FILESYNC_loadbigheader(const char* name)
 {
-    return FILE_loadbigheader(name);
+    return reinterpret_cast<int (*)(const char*)>(FILE_loadbigheader)(name); // the flags are left out
 }
 #endif
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-const char D_002C59B0[] = ".viv";
+const char kBigFileExtension[] = ".viv";
 int gAddedBigFile;
 #endif

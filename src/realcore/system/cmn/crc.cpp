@@ -8,8 +8,9 @@ INCLUDE_ASM("realcore/system/cmn/crc", MEM_checksum);
 #ifdef SKIP_ASM
 // 0.0%: checked against the assembly; the same logic. The original is hand-written assembly
 // A 16-bit CRC over two byte tables.
-extern "C" unsigned int MEM_checksum(const unsigned char* data, int size)
+extern "C" unsigned int MEM_checksum(const void* source, int size)
 {
+    const unsigned char* data = static_cast<const unsigned char*>(source);
     const unsigned char* table = kMemCRCTable;
     unsigned int high = 0xFB;
     unsigned int low = 0xEA;

@@ -6,21 +6,11 @@
 // here.
 
 #include "animation/animblend.h"
+#include "animation/sequencenode.h"
 
 class cBoarderSequence;
 class cAnimPlayer;
 class cBoarder;
-
-// The methods a sequence and its list share as nodes of a ring (the unsplit code at 0x1EAxxx). No members of its own.
-class tSequenceNode {
-public:
-    int getCount();
-    cBoarderSequence* getNode(int index);
-    void removeNode(tSequenceNode* other); // takes the node out of the list
-    void insertBefore(tSequenceNode* other);
-    void removeAll();
-    void initList();
-};
 
 // The list's two sentinel nodes are whole sequence bases (cSkelSequence, 0x1D4 bytes each); the first one's next
 // pointer is the list's head.
@@ -36,7 +26,7 @@ public:
     // gives an empty base class room.
     tSequenceNode* ring() { return reinterpret_cast<tSequenceNode*>(this); }
     int getCount() { return ring()->getCount(); }
-    cBoarderSequence* getNode(int index) { return ring()->getNode(index); }
+    cBoarderSequence* getNode(int index) { return reinterpret_cast<cBoarderSequence*>(ring()->getNode(index)); }
 
     cSkelSequenceNodes()
     {

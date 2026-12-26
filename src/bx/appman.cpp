@@ -22,32 +22,21 @@
 #include "main/textids.h"
 #include "filesys.h"
 #include "animation/animbank.h"
+#include "animation/mdfmembank.h"
+#include "bx/ps2main.h"
+#include "filesys_internal.h"
+#include "filesys_state.h"
+#include "input/padcache.h"
+#include "memclass.h"
+#include "shape.h"
+#include "stdio.h"
+#include "ustr.h"
+#include "util/bxustr.h"
+#include "codec.h"
 
 extern "C" {
-void FILESYS_addbigsync(const char* path, int flags, int priority, int* handle);
-void FILESYS_delbigsync(int handle, int priority);
 
-void sprintf(char* dest, const char* format, ...);
-int geti(const void* source, int size); // reads size bytes at any alignment
-void puti(void* dest, int value, int size); // and writes them
-int MEM_checksum(const void* data, int size); // a checksum
-SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shape file
 }
-
-void reportUsedMemory();
-void debug_printf(const char* format, ...); // this game's printf
-int libc__strlen(const char* path);
-void createMdfPools();
-void freeMdfPools();
-void clearAsyncBigFileRequests();
-const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-int textLength(const unsigned short* text); // its length
-void copyText(unsigned short* dest, const unsigned short* source);
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-
-extern cPadCache gPadCache;
-extern int mb_default; // the current memory class
-extern int _gp; // the value of $gp
 
 // The front end (fe/fe3dmodule). Size 0x4F8.
 struct tAppColour {
@@ -64,9 +53,6 @@ char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 // The big files' handles
 extern int gAnimBigFile, gModelBigFile, gTextureBigFile, gAudioBigFile, gMusicBigFile, gSpeechBigFile;
-
-
-extern cGameData gGameData;
 
 // Descriptive name: an inline of the original, inferred from retail's two-step address.
 static inline tRaceRoster& getRace()
@@ -144,7 +130,6 @@ public:
     /* 0x004C */ int Delay; // frames until the first message shows
     /* 0x0050 */ int CardChanged;
     /* 0x0054 */ int HasSettings; // the card has settings that can be read; nothing looks at it
-    /* 0x0058 */ char Unknown58[0x28];
     /* 0x0080 */ cPS2MemCard Card;
     /* 0x0D00 */ cTextBlock Box;
     /* 0x214C */ tTableOptions SavedOptions; // as read from the card
@@ -259,8 +244,6 @@ int onVBlankInterrupt(int cause)
 
 INCLUDE_ASM("bx/appman", startReadThread__14cPadReadThread);
 #ifdef SKIP_ASM
-// 95.06%: checked against the assembly; the behaviour is the same; the ThreadParam stores are scheduled in another
-// order
 void cPadReadThread::startReadThread()
 {
     Read = 0;
@@ -375,7 +358,6 @@ void cApplication::openCourseArchive(int index)
 
 INCLUDE_ASM("bx/appman", Init__12cApplicationPCc);
 #ifdef SKIP_ASM
-// 98.3%: one delay slot at the Bezier Manager's fill (the rest are names of data)
 void cApplication::Init(const char* name)
 {
     debug_printf("cApplication::Init(%s)\n", name);
@@ -419,7 +401,6 @@ void cApplication::Init(const char* name)
 
 INCLUDE_ASM("bx/appman", Purge__12cApplication);
 #ifdef SKIP_ASM
-// 98.0%: only names of data and string addresses differ in the listing, or one delay slot
 void cApplication::Purge()
 {
     debug_printf("cApplication::Purge\n");
@@ -522,7 +503,7 @@ void cApplication::loadTextTable()
     if (german < french) {
         german = french;
     }
-    TextTable = REAL__MEM_alloc("locale2", TextTableSize = german, 0);
+    TextTable = static_cast<cTextTable*>(REAL__MEM_alloc("locale2", TextTableSize = german, 0));
     ASSERT(this);
 }
 #endif
@@ -1034,7 +1015,7 @@ void cMemCardBootScreen::drawMessage()
         break;
     case kBootCard_ReplayCorrupt: {
         Box.setLineFlags(1, 0);
-        const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable),
+        const unsigned short* title = LOCALE_getstr(gApplication.TextTable,
                                                     kOVMCReplayCorrupt);
         drawMessageBox(title, 0, getText(kOVMCWantToStart));
         break;
@@ -1094,8 +1075,8 @@ void cMemCardBootScreen::drawMessageBox(const unsigned short* title, const unsig
         gShapeRenderer.setColour(white);
         Font.text(x, y, footer);
         y += lineHeight;
-        Font.text(236.79999f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVYes));
-        Font.text(403.2f, y, LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), kOVNo));
+        Font.text(236.79999f, y, LOCALE_getstr(gApplication.TextTable, kOVYes));
+        Font.text(403.2f, y, LOCALE_getstr(gApplication.TextTable, kOVNo));
         gGraphicsMan.BoarderRenderSetTexture(Texture, 1);
         white.R = 1.0f;
         white.G = 1.0f;
@@ -1113,7 +1094,7 @@ INCLUDE_ASM("bx/appman", getText__18cMemCardBootScreeni);
 unsigned short* cMemCardBootScreen::getText(int id)
 {
     unsigned short* text = const_cast<unsigned short*>(
-        LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), id));
+        LOCALE_getstr(gApplication.TextTable, id));
     if (*text == '"') {
         text++;
     }

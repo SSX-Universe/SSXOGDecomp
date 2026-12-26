@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef MATH_VECTOR_H
 #define MATH_VECTOR_H
 
@@ -216,10 +215,9 @@ struct tquat {
         Y = y;
         Z = z;
     }
-    tquat& func_0010C120(float w, float x, float y, float z); // sets the four, out of line
     tquat& set(float w, float x, float y, float z); // the same (ai/boarder)
     tquat& setComponents(float w, float x, float y, float z); // the same (ai/boarderground)
-    tquat& func_00141760(float w, float x, float y, float z); // the same (ai/motion/railslidemotion)
+    tquat& assignComponents(float w, float x, float y, float z); // the same (ai/motion/railslidemotion)
     tquat& operator=(const tquat& q)
     {
         X = q.X;
@@ -248,9 +246,7 @@ struct tquat {
     void prerotateto(const t4Vector& from, const t4Vector& to);
     void rotateto(const t4Vector& from, const t4Vector& to); // 0x00250728 (PSP name)
     inline void prerotate(const t4Vector& axis, float angle); // PSP name
-    inline t3Vector xform(const t3Vector& v) const; // a vector rotated by it (PSP name)
     inline t4Vector xform(const t4Vector& v) const; // the same with w = 0 (SSX 3's)
-    inline t4Vector invxform(const t4Vector& v) const; // PSP name; the inverse rotation
     inline tquat invert() const; // PSP name
     inline void getAngleAxis(float& angle, t4Vector& axis) const; // PSP name
     // The rotation as a matrix, moved to offset (SSX 3's tquat::matrix and tPose::matrix).

@@ -179,7 +179,6 @@ public:
     /* 0x0AC */ float SpeedBoostSec; // checked
     /* 0x0B0 */ float TrickBoostSec; // checked
     /* 0x0B4 */ int HasTrickBoost; // checked; descriptive name
-    /* 0x0B8 */ char UnknownPad0B8[8]; // alignment
     /* 0x0C0 */ t4Vector Position; // checked. the position; descriptive name
     /* 0x0D0 */ t4Vector Velocity; // checked. the velocity
     /* 0x0E0 */ float Speed; // checked; descriptive name
@@ -188,7 +187,6 @@ public:
     /* 0x0EC */ float WalkTurn; // checked; descriptive name
     /* 0x0F0 */ int GridCell; // checked; descriptive name
     /* 0x0F4 */ tquat Rotation; // the rotation (resetOrientation); descriptive name
-    /* 0x104 */ char UnknownPad104[0xC];
     /* 0x110 */ t4Vector Forward; // checked; descriptive name
     /* 0x120 */ t4Vector Side; // checked; descriptive name
     /* 0x130 */ t4Vector Up; // checked; descriptive name
@@ -239,7 +237,6 @@ public:
     /* 0x250 */ t4Vector SurfacePos; // checked. a copy of the position at the reset
     /* 0x260 */ eHitType HitType; // checked; descriptive name
     /* 0x264 */ float NormalDivergence; // checked
-    /* 0x268 */ char Unknown2E8[8];
     /* 0x270 */ t4Vector LastImpactNormal; // checked
     /* 0x280 */ float AirBounceyFactor; // checked
     /* 0x284 */ int IsResetFree; // checked; descriptive name
@@ -250,7 +247,6 @@ public:
     /* 0x2B0 */ float PrevPathParam; // checked
     /* 0x2B4 */ float PathParam; // checked
     /* 0x2B8 */ float PathDistXY; // checked. how far Position is from the AI path
-    /* 0x2BC */ char Unknown34C[4];
     /* 0x2C0 */ t4Vector PathPos; // checked. the nearest point on the AI path
     /* 0x2D0 */ t4Vector IntersectPos; // checked
     /* 0x2E0 */ float PathHeading; // checked. the direction from PathPos to IntersectPos
@@ -260,7 +256,6 @@ public:
     /* 0x2F0 */ float TotalPathDistance; // checked
     /* 0x2F4 */ int PrevEventMask; // checked. a mask of the event types the rider is in; descriptive name
     /* 0x2F8 */ int EventMask; // checked. the mask cPath::getEventsInRange fills; descriptive name
-    /* 0x2FC */ char Unknown38C[4];
     /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
     /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
     /* 0x340 */ tRiderDriver Driver; // checked. who steers the rider
@@ -279,7 +274,6 @@ public:
     /* 0x384 */ char Unknown45C[0xC]; // unchecked
     /* 0x390 */ int AIIndex; // checked. the rider's index
     /* 0x394 */ tRosterEntry* Entry; // checked; descriptive name
-    /* 0x398 */ char Unknown468[8];
 };
 
 #endif /* AI_BOARDERSTATE_H */

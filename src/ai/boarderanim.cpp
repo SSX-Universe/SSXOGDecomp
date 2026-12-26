@@ -12,8 +12,8 @@
 #include "math/quat.h"
 #include "sound/bxaudio.h"
 
-extern cBXAudio* gpBXAudio; // the sound system object
 #include "ui/overlaycolours.h"
+#include "bx/bxutil.h"
 
 // The hair's clips, by what the hair does (descriptive names, after the functions that start them).
 enum eHairClip {
@@ -34,10 +34,6 @@ struct tHairClips {
 extern tHairClips kHairClips[];
 extern tRiderSequenceInfo gHairSequenceDefault; // what a hair sequence's description starts as
 
-extern "C" void crossFadeClipState(cSkelSequenceList* list, cBoarderSequence* state, int frames);
-extern "C" int getMinFramesLeft(cSkelSequenceList* list);
-extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
-extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern const int kStartRandomOf3Clips[];
 extern const int kStartRandom2By3Clips[][3];
 extern const int kStartRandom3By2Clips[][2];
@@ -46,7 +42,6 @@ extern const int kTurnClips[3][4];
 extern const int kTurnBoard2Clips[][6];
 extern const int kRailClips[6][5];
 extern const int kPrewindClips[10][5];
-float fCos(float angle); // the cosine
 
 static inline void setBlendWeight(cBoarderSequence* state, int layer, float weight)
 {
@@ -59,13 +54,6 @@ static inline void setClipPosition(cBoarderSequence* state, int layer, float par
     float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Frames->Count) - 1);
     state->Frames[layer] = frame < 0.0f ? 0.0f : frame;
 }
-
-extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
-extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip);
-extern "C" void advanceClipState(cBoarderSequence* state, float weight);
-extern "C" void writeClipStates(void* states, cBxReplayFrame* frame);
-extern "C" void readClipStates(void* states, cBxReplayFrame* frame);
-unsigned int _AIrand(); // a random number
 
 static tJointAngles gBlendJointAngles[22];
 
@@ -97,8 +85,6 @@ struct tPoseBlend {
         Count++;
     }
 };
-
-extern "C" void sampleClipFrame(tSequenceAnim* state, float time, char** frameOut, char** rootOut, char** extraOut);
 
 #endif
 
@@ -1215,7 +1201,8 @@ extern "C" void blendBoarderPose(tPoseBlend* blend)
                 }
                 blend->sequence()->HasExtras = 1;
             }
-            blendAngleList(gBlendJointAngles, root, count, added);
+            blendAngleList(reinterpret_cast<tAngleSet*>(gBlendJointAngles),
+                           reinterpret_cast<tAngleSet*>(root), count, added);
             blend->sequence()->Position = added * *reinterpret_cast<t3Vector*>(frame) +
                                           kept * blend->sequence()->Position;
             if (weight == 1.0f) {

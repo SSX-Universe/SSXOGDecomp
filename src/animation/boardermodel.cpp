@@ -10,12 +10,9 @@
 #include "animation/boardermodel.h"
 #include "math/eamath.h"
 #include "animation/mdfmembank.h"
+#include "animation/sequencenode.h"
+#include "filesys_internal.h"
 
-// The methods that the list of a part's sequences and its nodes share (ai/sequencelist.h).
-struct tSequenceNode {
-    void insertBefore(tSequenceNode* node);
-    void initList();
-};
 inline void* operator new(unsigned int, void* place) { return place; }
 extern "C" {
 extern char Vu1SetupBones[]; // VU1 programs, by their addresses in micro memory
@@ -69,7 +66,6 @@ void poseChildBones(cBoarderModelPart* item, int parent, const tDrawMatrix* pare
 void poseRiderBones(cBoarderModelPart*, const t4Matrix*, const t4Vector*, const t4Vector*);
 void solveTwoBoneIK(cBoarderModelPart* item, int upper, int lower, int end, const t4Vector* target,
                    tDrawMatrix* matrices);
-void* FILE_loadpack(const char*, int);
 }
 #include "realmem.h"
 

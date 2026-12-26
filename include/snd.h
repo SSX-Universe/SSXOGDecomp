@@ -1,6 +1,5 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
+// Started from the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829). This game's matching functions check
+// the members that they use; the others may still be Tricky's.
 #ifndef SND_H
 #define SND_H
 
@@ -51,7 +50,6 @@ struct SNDSTREAMSTATUS {
 
 int SNDSYS_getopts(struct SNDSYSOPTS* options); // fills options with the library's current settings
 int SNDSYS_setopts(struct SNDSYSOPTS* options); // applies options
-void SNDSYS_linkdtsencoder(void);                       // links in the DTS encoder
 
 // Unregisters a function the library calls at 100 Hz.
 void SNDSYS_remove100hzclient(void (*callback)(void));
@@ -60,14 +58,9 @@ void SNDSYS_remove100hzclient(void (*callback)(void));
 int SNDmastervol(int volume);
 
 // Sound memory calls.
-int SNDmemlargest(int* address);     // returns the size of the largest free block and stores its address
-int SNDmemlimits(int low, int high); // limits the loadable range; -1 leaves a bound alone
 int SNDSYS_restore(void);            // shuts the library down; returns the most of its heap that was used, in percent
 
 int SNDSYS_vectortoreal(void); // sets up the library's vectors
-
-int SNDmidiinit(void);    // MIDI setup
-int SNDmidirestore(void); // MIDI teardown
 
 // Stream and voice calls. The game makes them inside the critical section.
 void SNDSYS_entercritical(void); // enter the critical section
@@ -91,20 +84,11 @@ int SNDSTRM_overheadtap(int requests, int packets); // what a stream needs witho
 int SNDvol(int handle, int volume);
 int SND3dpos(int handle, int azimuth, int elevation);
 void SNDstopall(void);
-int SNDmidistopall(void);
-int SNDseqstop(int handle); // stops a MIDI sequence; 0, or -1 when it is not playing
-int SNDseqpause(int handle);
-int SNDseqresume(int handle);
-int SNDseqstatus(int handle);
-int SNDseqvol(int handle, int volume);
-int SNDseqautovol(int handle, int fadetime, int volume);
-int SNDMIDI_pitchmult(int handle, int pitch);
-int SNDMIDI_azimuth(int handle, int azimuth);
 
 #ifdef __cplusplus
 }
 
-int SNDSYSI_init(void* heap, int size, int flags); // starts the library on a heap
+extern "C" int SNDSYSI_init(void* heap, int size, int flags); // starts the library on a heap
 #endif
 
 #endif /* SND_H */

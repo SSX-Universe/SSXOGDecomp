@@ -33,13 +33,10 @@ public:
     cVideoStream(int width, int height);
     ~cVideoStream();
     void Init();
-    void DecompressStreamChunk(unsigned char* data);
     void Lift(); // frees what Init allocated
     void OpenFile(const char* path, int loop, int framesPerSecond);
     void Stop();
     void Update();
-    void UploadShape();
-    SHAPE* AllocStreamShape(int width, int height, int format);
 
     /* 0x000 */ char Path[0x80];
     /* 0x080 */ int Stream; // the stream handle
@@ -68,12 +65,8 @@ public:
     virtual void update();
     virtual void func_0012A6B8(); // uploads the new frames
 
-    // Makes a movie slot for files of the given size.
-    bool CreateVideoStream(int width, int height);
     // Opens a movie file; returns its slot, or -1 when none of its size is free.
     int OpenFile(const char* path, int width, int height, int loop, int framesPerSecond);
-    // The texture of a slot's movie, or -1 when the slot is not in use.
-    int GetGsMemoryHandle(int slot);
 
     /* 0x0C */ int NumStreams;
     /* 0x10 */ cVideoStream* Streams[3];

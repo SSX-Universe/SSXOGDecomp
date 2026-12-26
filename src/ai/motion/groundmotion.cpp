@@ -11,12 +11,9 @@
 #include "bx/appman.h"
 #include "math/quat.h"
 
-
 #endif
 
 #ifdef SKIP_ASM
-float fCos(float angle);
-
 
 static inline const tSurfData* getSurface(const cSurfPropCache* table, int surface)
 {
@@ -372,7 +369,6 @@ void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("ai/motion/groundmotion", _GLOBAL_$I$getSnowForce__13cGroundMotionPC9tSurfDatafff);
-
 
 INCLUDE_ASM("ai/motion/groundmotion", resolve__13cStaticMotion);
 #ifdef SKIP_ASM

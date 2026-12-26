@@ -128,7 +128,6 @@ void iSNDserverremoveclient(void (*callback)(void));
 
 void SNDSTRMI_releasecallback(void* frames);
 void SNDSTRMI_framescallback(int chan, int frames);
-void SNDSTRMI_startstream(SNDSTREAMCHANNEL* stream);
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT* format);
 int SNDSTRMI_destroyall(void);
 SNDSTREAMCHANNEL* SNDSTRMI_getstreamptr(int handle);
@@ -161,5 +160,9 @@ int SNDDRV_getmastervoice(int voice); // the voice that owns a software voice
 int SNDDRV_getsamplechan(int voice);  // which of the sound's channels it is
 int SNDPKTPLAYI_voicetopackethandle(int handle); // the packet player that plays a sound
 }
+
+extern "C" int STREAM_isendofstream(int handle);
+extern "C" int STREAM_taphandle(int handle, int tapnum);
+extern "C" void STREAM_setfilter(int handle, int filternum, int mask, int value, int tapnum);
 
 #endif /* SND_STREAM_H */

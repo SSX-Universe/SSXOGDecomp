@@ -159,4 +159,6 @@ public:
     /* 0x1230 */ cSoundVolumeMenu SoundMenu;
 };
 
+void bxLogPrint(const char* format, ...); // a print (unnamed)
+
 #endif /* UTIL_DEBUGMENU_H */

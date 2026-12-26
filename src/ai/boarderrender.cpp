@@ -82,10 +82,11 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "main/game.h"
 #include "world/coursedata.h"
 #include "render/bxshadow.h"
+#include "animation/boardermodel.h"
+#include "object/animobject.h"
+#include "render/boardtrail.h"
 
 // Fills the light matrices from seven vectors (render/lightman).
-void setLightMats(tLightMats* mats, const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& d,
-                   const t4Vector& e, const t4Vector& f, const t4Vector& g);
 
 // Descriptive helper: a vector against the matrix's rows, one component each (in line).
 inline t4Vector operator*(const t4Vector& v, const t4Matrix& m)
@@ -2050,7 +2051,6 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
-void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
 static inline t3vect normalized(const t3vect& v)
@@ -2167,8 +2167,6 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
-void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
-    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in TotalLight.
 void cBoarderRender::updateLights()
@@ -2224,7 +2222,6 @@ void cBoarderRender::updateStreamers()
 
 INCLUDE_ASM("ai/boarderrender", updateLOD__14cBoarderRender);
 #ifdef SKIP_ASM
-void fSinCos(float angle, float* sine, float* cosine);
 
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::updateLOD()
@@ -2269,9 +2266,7 @@ static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 static inline bool isRunning(const cReplay* replay) { return replay->State && replay->State < 10; }
 
 // Draws a trail's ribbon with its newest matrix (render/boardtrail).
-void drawRiderTrail(tBoarderRenderRecord* record, tBoarderRenderMatrix* newest);
 // Draws the rider's model into the shadow's texture (animation/boardermodel).
-void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2);
 
 // Draws the rider and what goes with him: the trails, the indicator above him and his shadow.
 void cBoarderHandler::renderEffects()
@@ -2488,9 +2483,7 @@ void resetHandlerEffects(cBoarderHandler* object)
 
 INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__11cSnowStrips);
 
-
 INCLUDE_ASM("ai/boarderrender", _$_11cBoardSpray);
-
 
 INCLUDE_ASM("ai/boarderrender", RestoreFrameLock__12cGraphicsMan);
 #ifdef SKIP_ASM
@@ -2710,7 +2703,6 @@ void tBoarderValue::func_0011EE18(float value)
 }
 #endif
 
-
 INCLUDE_ASM("ai/boarderrender", scaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
@@ -2719,7 +2711,6 @@ extern "C" t4Vector scaleVector(const t4Vector& a, float scale)
     return a * scale;
 }
 #endif
-
 
 INCLUDE_ASM("ai/boarderrender", __dv__C6t3vectf);
 #ifdef SKIP_ASM
@@ -2735,7 +2726,6 @@ t3vect t3vect::operator/(float scale) const return result;
 }
 #endif
 
-
 INCLUDE_ASM("ai/boarderrender", __ml__C6t3vectRC6t3vect);
 #ifdef SKIP_ASM
 float t3vect::operator*(const t3vect& v) const
@@ -2743,7 +2733,6 @@ float t3vect::operator*(const t3vect& v) const
     return Vector.X * v.Vector.X + Vector.Y * v.Vector.Y + Vector.Z * v.Vector.Z;
 }
 #endif
-
 
 INCLUDE_ASM("ai/boarderrender", boarderRenderFreeBlock__FPv);
 #ifdef SKIP_ASM
