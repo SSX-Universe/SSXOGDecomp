@@ -115,15 +115,6 @@ void cBroadPhaseBox::setBounds(const t3vect* min, const t3vect* max)
 
 INCLUDE_ASM("object/broadphasebox", sortPairs__14cBroadPhaseBox);
 #ifdef SKIP_ASM
-// 98.2%: retail keeps the branch of the box-in-pair assert at the top of the sort loop; ours loses it (676 of
-// 688 bytes).
-// Descriptive name: the check every use of a pair's box lists makes.
-static inline cBroadPhaseBox* otherChecked(cBroadPhasePair* pair, cBroadPhaseBox* box)
-{
-    ASSERT(box == pair->Boxes[0] || box == pair->Boxes[1]);
-    return pair->Boxes[!pairSide(pair, box)];
-}
-
 void cBroadPhaseBox::sortPairs()
 {
     if (LastPair) {
@@ -135,8 +126,9 @@ void cBroadPhaseBox::sortPairs()
             before = pair->Previous[pair->isSecond(this)];
             cBroadPhasePair* previous = before;
             unsigned int key = pair->Boxes[!pairSide(pair, this)]->Owner->getSortIndex();
+            ASSERT(this == next->Boxes[0] || this == next->Boxes[1]);
             do {
-                if (!(otherChecked(next, this)->Owner->getSortIndex() < key)) {
+                if (!(next->Boxes[!pairSide(next, this)]->Owner->getSortIndex() < key)) {
                     break;
                 }
                 ASSERT(this == next->Boxes[0] || this == next->Boxes[1]);

@@ -196,12 +196,10 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", _$_23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 96.87%: checked against the assembly; the behaviour is the same; retail has a lone li $v1,1 before the release
-// call
 cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 {
     if (UnknownC94) {
-        ASYNCFILE_cancel(UnknownC90);
+        ASSERT(ASYNCFILE_cancel(UnknownC90) == 1);
         void* data = 0;
         int size = 0;
         ASSERT(ASYNCFILE_release(UnknownC90, &data, &size));
