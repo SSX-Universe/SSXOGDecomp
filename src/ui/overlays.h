@@ -388,12 +388,12 @@ public:
 
     void setupRaceStandings();
     void drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align);
-    void func_001AF5F0();
+    void setupKnockdownResults();
     void setupRaceResults();
     int addStatRows(tResultsRider* record, int row); // descriptive names, these two
     int addResultRows(tResultsRider* rider, int row);
-    void func_001B0688();
-    void func_001B09B8();
+    void setupFreerideResults();
+    void setupLessonResults();
     void setupMedalMessage();
     virtual void callbackWriteStart();
     virtual int callbackWriteUpdate(int remaining);

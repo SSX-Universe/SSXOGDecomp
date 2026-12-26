@@ -14,7 +14,6 @@
 #include "shape.h"
 #include "render/bxps2tex.h"
 #include "render/font.h"
-#include "_Unknown/tu_00196128.h"
 #include "_Unknown/tu_001F8C98.h"
 
 class cBXAudio;
@@ -244,7 +243,7 @@ public:
     virtual void drawBackground(); // 0x217570
 
     /* 0x0068 */ int Track;
-    /* 0x006C */ cUnknown19AA08 Text;
+    /* 0x006C */ cTextBlock Text;
     /* 0x14B8 */ int Picture; // which of the nine track pictures
     /* 0x14BC */ int Background;
     /* 0x14C0 */ volatile float Unknown14C0; // the time the tip has been up

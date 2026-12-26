@@ -53,7 +53,7 @@ struct tFenceSourceEntry {
     int Unknown04;
 };
 extern "C" void func_00131838(cGraphicsMan* graphics);
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 extern c2DRender gShapeRenderer;
 
 class cCourseData;
@@ -205,7 +205,7 @@ void renderGame(cGame* game)
     for (int i = 0; i < game->NumViews; i++) {
         game->CurrentView = i;
         gGraphicsMan.SetViewportWindow(game->Views[i].Window);
-        func_00131958(&gGraphicsMan, game->Views[game->CurrentView].View.Unknown50,
+        lessonManSetViewportPerspective(&gGraphicsMan, game->Views[game->CurrentView].View.Unknown50,
                       game->Views[game->CurrentView].View.Unknown54, range);
         *gGraphicsMan.CurrentView = *reinterpret_cast<tDrawMatrix*>(&game->Views[game->CurrentView].View.Matrix);
         gPS2GraphicsMan.setView(*gGraphicsMan.CurrentView);

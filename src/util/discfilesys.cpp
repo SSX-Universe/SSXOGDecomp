@@ -124,7 +124,7 @@ void FlushCache(int operation);
 int func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
 void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
 void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
-char* func_0025C0C8(char* dest, const char* src, int count);                                       // strncpy
+char* libc__strncpy(char* dest, const char* src, int count);                                       // strncpy
 }
 
 unsigned char* readDiscSector();
@@ -625,7 +625,7 @@ int getDiscFileInfo(int index, char* name, int* size)
 {
     tDiscFile* file = &gDisc.Files[index - 1];
     if (name) {
-        func_0025C0C8(name, file->Path, sizeof(file->Path));
+        libc__strncpy(name, file->Path, sizeof(file->Path));
     }
     if (size) {
         *size = file->Size;

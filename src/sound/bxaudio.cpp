@@ -276,7 +276,8 @@ float cBXAudio::Calc3DPos(const cBankMonitorInstance* instance, SNDPLAYOPTS* opt
         return 1.0f;
     }
     t3Vector pos;
-    pos = game->func_00181D40(instance->mViewport)->View.Matrix * t4Vector(asVector3(static_cast<const t4Vector&>(*instance->mPosition)), 1.0f);
+    pos = game->getView(instance->mViewport)->View.Matrix *
+          t4Vector(asVector3(static_cast<const t4Vector&>(*instance->mPosition)), 1.0f);
     pos.Vector.Z += -100.0f;
     pos.Vector.Y += 25.0f;
     pos *= 0.01f;
@@ -298,7 +299,7 @@ INCLUDE_ASM("sound/bxaudio", SFX_Play2D__8cBXAudioii);
 int cBXAudio::SFX_Play2D(int Bank, int Patch)
 {
     SFX_Begin(Bank, Patch);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     return SFX_End();
 }
 #endif
@@ -395,7 +396,7 @@ INCLUDE_ASM("sound/bxaudio", FrontEndLoad__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::FrontEndLoad()
 {
-    BeatVolume = Unknown8B6DC;
+    BeatVolume = MusicVolume;
     UnknownA4224 = -1;
     SetAudioUpdateState(1);
     gMusicVolumeScale = 1.0f;
@@ -403,9 +404,9 @@ void cBXAudio::FrontEndLoad()
     BANK_SyncLoad(0, "|data\\audio\\zbxfe.bnk", 0x10);
     BANK_SyncLoad(5, "|data\\audio\\charspfe.bnk", 0x10);
     SPEECH_Init();
-    SPEECH_CreateChannel(0, 0, "FE", &Unknown8B6E0, -1);
+    SPEECH_CreateChannel(0, 0, "FE", &SpeechVolume, -1);
     SPEECH_SetSync(0, 0);
-    MUSIC_Play("MENU", 6, &Unknown8B6DC);
+    MUSIC_Play("MENU", 6, &MusicVolume);
     sendUrgentEvent(0);
     ResumeAudio();
 }
@@ -520,7 +521,7 @@ int cBXAudio::CameraInRange(const t4Vector& Pos, float Dist)
     float rangeSq = Dist * 100.0f;
     rangeSq *= rangeSq;
     for (int view = 0; view < gApplication.getGame()->NumViews; view++) {
-        t4vect* camera = &gApplication.getGame()->func_00181D40(view)->View.Position;
+        t4vect* camera = &gApplication.getGame()->getView(view)->View.Position;
         t3Vector offset(camera->Vector.X - Pos.Vector.X, camera->Vector.Y - Pos.Vector.Y,
                         camera->Vector.Z - Pos.Vector.Z);
         if (offset.Vector.X * offset.Vector.X + offset.Vector.Y * offset.Vector.Y + offset.Vector.Z * offset.Vector.Z <
@@ -539,7 +540,7 @@ int cBXAudio::InCameraView(const t4Vector& Pos, float Dist)
     float rangeSq = Dist * 100.0f;
     rangeSq *= rangeSq;
     for (int view = 0; view < gApplication.getGame()->NumViews; view++) {
-        t4vect* camera = &gApplication.getGame()->func_00181D40(view)->View.Position;
+        t4vect* camera = &gApplication.getGame()->getView(view)->View.Position;
         t3Vector offset(camera->Vector.X - Pos.Vector.X, camera->Vector.Y - Pos.Vector.Y,
                         camera->Vector.Z - Pos.Vector.Z);
         if (offset.Vector.X * offset.Vector.X + offset.Vector.Y * offset.Vector.Y + offset.Vector.Z * offset.Vector.Z <
@@ -593,7 +594,7 @@ void cBXAudio::BeginChatter(cBoarder* rider)
     if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, 0);
         OPTS_Vol(0);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleChatter));
         OPTS_Ptr(rider);
@@ -612,7 +613,7 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
     if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_PlayerGlide);
         OPTS_Vol(0);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleGlide));
         OPTS_Ptr(rider);
@@ -623,7 +624,7 @@ void cBXAudio::BeginGlide(cBoarder* rider, int surface)
     } else {
         SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_AIGlide);
         OPTS_Vol(0);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleAIGlide));
         OPTS_Ptr(rider);
@@ -641,7 +642,7 @@ void cBXAudio::BeginCarve(cBoarder* rider, int surface)
     if (rider->Driver == kDriver_Player) {
         SFX_Begin(1, surface * kBoardSoundsPerSurface + kBoardSound_Carve);
         OPTS_Vol(0);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Callback(reinterpret_cast<tSndPlayCallback>(&cBXAudio::HandleCarve));
         OPTS_Ptr(rider);
@@ -742,7 +743,7 @@ void cBXAudio::InGameInit()
         RiderSoundHandles[i] = -1;
     }
     SPEECH_Init();
-    SPEECH_CreateChannel(1, 3, "CHARSPCH", &Unknown8B6E0, -1);
+    SPEECH_CreateChannel(1, 3, "CHARSPCH", &SpeechVolume, -1);
     char speaker[0x40];
     int speakerCourse = reinterpret_cast<tAudioGameCourse*>(gApplication.getGame())->Unknown08;
     libc__strcpy_newlib_(speaker, getModelEntryName(&gApplication.ModelNames, speakerCourse));
@@ -751,7 +752,7 @@ void cBXAudio::InGameInit()
         *p = toUpper(*p);
         p++;
     }
-    SPEECH_CreateChannel(0, 0, speaker, &Unknown8B6E0, 2);
+    SPEECH_CreateChannel(0, 0, speaker, &SpeechVolume, 2);
     if (gGameData.Roster.Track >= 0 && isBelow(gGameData.Roster.Track, 9)) {
         SPEECH_LoadConfig(0, "AMATEUR");
     }
@@ -950,8 +951,8 @@ INCLUDE_ASM("sound/bxaudio", SetMasterVolume__8cBXAudiof);
 #ifdef SKIP_ASM
 void cBXAudio::SetMasterVolume(float value)
 {
-    Unknown8B6D8 = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
-    SNDmastervol(static_cast<signed char>(Unknown8B6D8 * 127.0f));
+    MasterVolume = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
+    SNDmastervol(static_cast<signed char>(MasterVolume * 127.0f));
 }
 #endif
 
@@ -959,7 +960,7 @@ INCLUDE_ASM("sound/bxaudio", SetMusicVolume__8cBXAudiof);
 #ifdef SKIP_ASM
 void cBXAudio::SetMusicVolume(float value)
 {
-    Unknown8B6DC = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
+    MusicVolume = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
     updateVolume();
 }
 #endif
@@ -968,15 +969,15 @@ INCLUDE_ASM("sound/bxaudio", SetSpeechVolume__8cBXAudiof);
 #ifdef SKIP_ASM
 void cBXAudio::SetSpeechVolume(float value)
 {
-    Unknown8B6E0 = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
+    SpeechVolume = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", SetSpeechAmount__8cBXAudiof);
+INCLUDE_ASM("sound/bxaudio", SetSFXVolume__8cBXAudiof);
 #ifdef SKIP_ASM
-void cBXAudio::SetSpeechAmount(float value)
+void cBXAudio::SetSFXVolume(float value)
 {
-    Unknown8B6E4 = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
+    SFXVolume = BXAUDIO_CLAMP(value, 0.0f, 1.0f);
 }
 #endif
 
@@ -984,7 +985,7 @@ INCLUDE_ASM("sound/bxaudio", IncMasterVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::IncMasterVolume()
 {
-    SetMasterVolume(Unknown8B6D8 + 1.0f / 11.0f);
+    SetMasterVolume(MasterVolume + 1.0f / 11.0f);
 }
 #endif
 
@@ -992,7 +993,7 @@ INCLUDE_ASM("sound/bxaudio", IncMusicVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::IncMusicVolume()
 {
-    SetMusicVolume(Unknown8B6DC + 1.0f / 11.0f);
+    SetMusicVolume(MusicVolume + 1.0f / 11.0f);
     updateVolume();
 }
 #endif
@@ -1001,15 +1002,15 @@ INCLUDE_ASM("sound/bxaudio", IncSpeechVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::IncSpeechVolume()
 {
-    SetSpeechVolume(Unknown8B6E0 + 1.0f / 11.0f);
+    SetSpeechVolume(SpeechVolume + 1.0f / 11.0f);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", IncSpeechAmount__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", IncSFXVolume__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::IncSpeechAmount()
+void cBXAudio::IncSFXVolume()
 {
-    SetSpeechAmount(Unknown8B6E4 + 1.0f / 11.0f);
+    SetSFXVolume(SFXVolume + 1.0f / 11.0f);
 }
 #endif
 
@@ -1017,7 +1018,7 @@ INCLUDE_ASM("sound/bxaudio", DecMasterVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::DecMasterVolume()
 {
-    SetMasterVolume(Unknown8B6D8 - 1.0f / 11.0f);
+    SetMasterVolume(MasterVolume - 1.0f / 11.0f);
 }
 #endif
 
@@ -1025,7 +1026,7 @@ INCLUDE_ASM("sound/bxaudio", DecMusicVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::DecMusicVolume()
 {
-    SetMusicVolume(Unknown8B6DC - 1.0f / 11.0f);
+    SetMusicVolume(MusicVolume - 1.0f / 11.0f);
     updateVolume();
 }
 #endif
@@ -1034,15 +1035,15 @@ INCLUDE_ASM("sound/bxaudio", DecSpeechVolume__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::DecSpeechVolume()
 {
-    SetSpeechVolume(Unknown8B6E0 - 1.0f / 11.0f);
+    SetSpeechVolume(SpeechVolume - 1.0f / 11.0f);
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", DecSpeechAmount__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", DecSFXVolume__8cBXAudio);
 #ifdef SKIP_ASM
-void cBXAudio::DecSpeechAmount()
+void cBXAudio::DecSFXVolume()
 {
-    SetSpeechAmount(Unknown8B6E4 - 1.0f / 11.0f);
+    SetSFXVolume(SFXVolume - 1.0f / 11.0f);
 }
 #endif
 
@@ -1109,13 +1110,13 @@ float cBXAudio::GetCurrSetVolume(int which)
 {
     switch (which) {
     case 2:
-        return Unknown8B6D8;
+        return MasterVolume;
     case 3:
-        return Unknown8B6E0;
+        return SpeechVolume;
     case 4:
-        return Unknown8B6E4;
+        return SFXVolume;
     case 5:
-        return Unknown8B6DC;
+        return MusicVolume;
     }
     return 0.0f;
 }
@@ -1134,12 +1135,12 @@ void cBXAudio::PlayVolumeSample(int value)
         break;
     case 3:
         SFX_Begin(0, 0x15);
-        OPTS_VolControl(&Unknown8B6E0);
+        OPTS_VolControl(&SpeechVolume);
         SFX_End();
         break;
     case 4:
         SFX_Begin(0, 0x14);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         SFX_End();
         break;
     case 5:
@@ -1160,17 +1161,17 @@ void cBXAudio::PlayVolumeTick(int which)
         break;
     case 3:
         SFX_Begin(1, 0x7C);
-        OPTS_VolControl(&Unknown8B6E0);
+        OPTS_VolControl(&SpeechVolume);
         SFX_End();
         break;
     case 4:
         SFX_Begin(1, 0x7C);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         SFX_End();
         break;
     case 5:
         SFX_Begin(1, 0x7C);
-        OPTS_VolControl(&Unknown8B6DC);
+        OPTS_VolControl(&MusicVolume);
         SFX_End();
         break;
     }
@@ -1182,7 +1183,7 @@ INCLUDE_ASM("sound/bxaudio", PlayMenuSelect__8cBXAudio);
 void cBXAudio::PlayMenuSelect()
 {
     SFX_Begin(1, 0x7C);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Bend(0x5C);
     UnknownA4220 = SFX_End();
 }
@@ -1193,7 +1194,7 @@ INCLUDE_ASM("sound/bxaudio", PlayMenuMove__8cBXAudio);
 void cBXAudio::PlayMenuMove()
 {
     SFX_Begin(1, 0x7C);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     UnknownA4220 = SFX_End();
 }
 #endif
@@ -1203,7 +1204,7 @@ INCLUDE_ASM("sound/bxaudio", PlayMenuBack__8cBXAudio);
 void cBXAudio::PlayMenuBack()
 {
     SFX_Begin(1, 0x7C);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Bend(0x18);
     UnknownA4220 = SFX_End();
 }
@@ -1214,7 +1215,7 @@ INCLUDE_ASM("sound/bxaudio", PlayReplayPanelMove__8cBXAudio);
 void cBXAudio::PlayReplayPanelMove()
 {
     SFX_Begin(1, 0x7D);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     UnknownA4220 = SFX_End();
 }
 #endif
@@ -1224,7 +1225,7 @@ INCLUDE_ASM("sound/bxaudio", PlayReplayCameraChange__8cBXAudio);
 void cBXAudio::PlayReplayCameraChange()
 {
     SFX_Begin(1, 0x7F);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     UnknownA4220 = SFX_End();
 }
 #endif
@@ -1240,7 +1241,7 @@ void cBXAudio::LoadLoadingScreenBank()
         Update(1.0f / 60.0f);
     }
     SFX_Begin(4, 0);
-    OPTS_VolControl(&Unknown8B6DC);
+    OPTS_VolControl(&MusicVolume);
     SFX_End();
 }
 #endif
@@ -1300,7 +1301,7 @@ void cBXAudio::StartAmbience(int flag)
         return;
     }
     BXAUDIO_ASSERT(SongFileFound, 0x7D1);
-    STREAM_Create(2, &Unknown8B6DC, 0x10, 0x20000);
+    STREAM_Create(2, &MusicVolume, 0x10, 0x20000);
     STREAM_SetBigFile(2, path);
     int track = gGameData.Roster.Track;
     UnknownA421C = 0;
@@ -1338,7 +1339,7 @@ INCLUDE_ASM("sound/bxaudio", StartMusic__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::StartMusic()
 {
-    MUSIC_Play(0, 6, &Unknown8B6DC);
+    MUSIC_Play(0, 6, &MusicVolume);
     sendUrgentEvent(0);
     SetControl(0x50);
 }
@@ -1381,14 +1382,14 @@ void cBXAudio::PlayRiderPatch(cBoarder* rider, unsigned char sound)
 {
     if (static_cast<signed char>(sound) >= 0) {
         SFX_Begin(1, sound);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_Vanish(45.0f);
         SFX_End();
     } else if (sound < 0xFF) {
         SFX_Begin(5, sound - 0x80);
-        OPTS_VolControl(&Unknown8B6E0);
+        OPTS_VolControl(&SpeechVolume);
         Unknown8BB40 = SFX_End();
     }
 }
@@ -1555,7 +1556,7 @@ void cBXAudio::func_001FDFA0(int value)
 {
     int patch = SNDOPTS_MAX(SNDOPTS_MIN(value + 0x50, 0x51), 0x50);
     SFX_Begin(2, patch);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -1573,7 +1574,7 @@ void cBXAudio::RiderCollision(cBoarder* rider, cBoarder* other)
         int vol = interpolateSoundCurve(3, static_cast<int>(rider->Speed + other->Speed));
         SFX_Begin(1, 0x52);
         OPTS_Vol(vol);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Vanish(45.0f);
         OPTS_Viewport(GetClosestCamera(&rider->Position));
         OPTS_Position(&rider->Position);
@@ -1589,7 +1590,7 @@ void cBXAudio::WallCollision(cBoarder* rider)
 {
     if (!PlayHistoryExists(reinterpret_cast<int>(rider))) {
         SFX_Begin(1, 0x51);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Vanish(45.0f);
         OPTS_Viewport(GetClosestCamera(&rider->Position));
         OPTS_Position(&rider->Position);
@@ -1621,7 +1622,7 @@ void cBXAudio::WorldSound(tInstanceRecord* inst, int sound)
     t4Vector pos(transform.Rows[3].Vector.X, transform.Rows[3].Vector.Y, transform.Rows[3].Vector.Z,
                  transform.Rows[3].Vector.W);
     SFX_Begin(2, sound);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Position(&pos);
     OPTS_StaticPos();
     OPTS_Vanish(100.0f);
@@ -1658,7 +1659,7 @@ void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
         int now = gApplication.Unknown6DC;
         if (now - gLastPunchSoundTick > 120) {
             SFX_Begin(1, 0x5B);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
             gLastPunchSoundTick = now;
             SayBumped(victim, 2.0f);
@@ -1686,7 +1687,7 @@ void cBXAudio::CollisionSound(cBoarder* rider, tInstanceRecord* inst)
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
         SFX_Begin(2, inst->UnknownF6 % 1000);
         OPTS_Vol(vol);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         OPTS_StaticPos();
@@ -1714,7 +1715,7 @@ void cBXAudio::PlayLiftSound(cBoarder* rider)
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
     SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
     OPTS_Viewport(GetClosestCamera(rider));
     SFX_End();
@@ -1735,7 +1736,7 @@ void cBXAudio::Lift(cBoarder* rider)
     int vol = BXAUDIO_CLAMP(BXAUDIO_SCALE(GetSlipSpeed(rider), 1000), 64, 127);
     SFX_Begin(1, Surface(rider) * kBoardSoundsPerSurface + kBoardSound_Lift);
     OPTS_Vol(vol);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
     OPTS_Viewport(GetClosestCamera(rider));
     SFX_End();
@@ -1768,7 +1769,7 @@ void cBXAudio::Land(cBoarder* rider)
     }
     SFX_Begin(1, patch);
     OPTS_Vol(vol);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     OPTS_Position(&rider->Position);
     OPTS_Viewport(GetClosestCamera(rider));
     SFX_End();
@@ -1781,7 +1782,7 @@ void cBXAudio::PlayFlipWindUp(cBoarder* rider)
 {
     if (rider->Driver == 1) {
         SFX_Begin(1, 0x6E);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         SFX_End();
@@ -1795,7 +1796,7 @@ void cBXAudio::PlaySpinWindUp(cBoarder* rider)
 {
     if (rider->Driver == 1) {
         SFX_Begin(1, 0x6F);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         OPTS_Position(&rider->Position);
         OPTS_Viewport(GetClosestCamera(rider));
         SFX_End();
@@ -1837,7 +1838,7 @@ INCLUDE_ASM("sound/bxaudio", PlayBoostSectionFull__8cBXAudio);
 void cBXAudio::PlayBoostSectionFull()
 {
     SFX_Begin(1, 0x69);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -1847,7 +1848,7 @@ INCLUDE_ASM("sound/bxaudio", PlayReset__8cBXAudio);
 void cBXAudio::PlayReset()
 {
     SFX_Begin(1, 0x7B);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
     STREAM_Purge(3);
 }
@@ -1858,7 +1859,7 @@ INCLUDE_ASM("sound/bxaudio", PlayTrickLandedSound__8cBXAudio);
 void cBXAudio::PlayTrickLandedSound()
 {
     SFX_Begin(6, 0x40);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -1867,9 +1868,9 @@ INCLUDE_ASM("sound/bxaudio", PlayTrickGoalSound__8cBXAudio);
 #ifdef SKIP_ASM
 void cBXAudio::PlayTrickGoalSound()
 {
-    MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &Unknown8B6E4, 1, 0x5F, 0x7F, 0);
-    MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &Unknown8B6E4, 1, 0x5F, 0x7F, 0);
-    MONITOR_Create(750, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &Unknown8B6E4, 1, 0x5F, 0x7F, 0);
+    MONITOR_Create(250, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
+    MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
+    MONITOR_Create(750, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x5F, 0x7F, 0);
 }
 #endif
 
@@ -1878,7 +1879,7 @@ INCLUDE_ASM("sound/bxaudio", PlayFlipbookOpen__8cBXAudio);
 void cBXAudio::PlayFlipbookOpen()
 {
     SFX_Begin(0, 0x40);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -1891,7 +1892,7 @@ void cBXAudio::StartTurboUseCheck(cBoarder* rider)
         return;
     }
     if (rider->Driver == kDriver_Player) {
-        MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &Unknown8B6E4, 1, 0x6B, 0x7F,
+        MONITOR_Create(500, static_cast<tMonitorCallback>(&cBankSys::Play2DCallback), &SFXVolume, 1, 0x6B, 0x7F,
                        0);
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
         if (mTurboRef == 0) {
@@ -1931,12 +1932,12 @@ void cBXAudio::TurboOn(cBoarder* rider, int flag)
         }
         if (mTurboRef == 0) {
             SFX_Begin(1, patch);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             Unknown8BB70 = SFX_End();
         }
         if (flag) {
             SFX_Begin(1, patch - 0x30);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
         }
         mTurboRef++;
@@ -1968,7 +1969,7 @@ void cBXAudio::TurboDeny(cBoarder* rider)
     if (rider->Driver == 1) {
         MONITOR_DestroyAll(reinterpret_cast<tMonitorCallback>(&cBXAudio::TurboUseCheck));
         SFX_Begin(1, 0x6C);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         SFX_End();
         SayTurboDeny();
     }
@@ -1981,7 +1982,7 @@ void cBXAudio::PlayFinishSound(cBoarder* rider)
 {
     if (!PlayHistoryExists(0) && rider->Driver == 1) {
         SFX_Begin(1, 0x6D);
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         int handle = SFX_End();
         PlayHistoryAdd(0, handle, mCounter + 200, 0);
     }
@@ -2000,7 +2001,7 @@ void cBXAudio::PlayMultiplierSound(float value)
         patch = 0x76;
     }
     SFX_Begin(1, patch);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -2017,7 +2018,7 @@ void cBXAudio::PlayTimeBonusSound(float value)
         patch = 0x73;
     }
     SFX_Begin(1, patch);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -2027,7 +2028,7 @@ INCLUDE_ASM("sound/bxaudio", PlayPointsCount__8cBXAudio);
 void cBXAudio::PlayPointsCount()
 {
     SFX_Begin(1, 0x4D);
-    OPTS_VolControl(&Unknown8B6E4);
+    OPTS_VolControl(&SFXVolume);
     SFX_End();
 }
 #endif
@@ -2091,7 +2092,7 @@ int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
                 OPTS_Position(emitter);
                 OPTS_Vanish(emitter->Unknown50 / 100.0f);
             }
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             return SFX_End();
         }
         case EMPTY:
@@ -2108,7 +2109,7 @@ int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
             OPTS_Position(emitter);
             OPTS_Vanish(emitter->Unknown50 / 100.0f);
         }
-        OPTS_VolControl(&Unknown8B6E4);
+        OPTS_VolControl(&SFXVolume);
         return SFX_End();
     }
     return -1;
@@ -2414,7 +2415,7 @@ void cBXAudio::HandleWind(cBankMonitorInstance* Inst, float Time)
     if (gWindFadesMusic == 0) {
         int vol = interpolateSoundCurve(4, GetSlipSpeed(rider));
         vol = SNDOPTS_MAX(SNDOPTS_MIN(vol, 127), 0);
-        mWindVolume = vol / 127.0f * Unknown8B6E4;
+        mWindVolume = vol / 127.0f * SFXVolume;
     }
 }
 #endif
@@ -2577,11 +2578,11 @@ void cBXAudio::UpdateJumpFade()
             MUSIC_SetVolume(static_cast<signed char>(level));
             BeatVolume = 1.0f;
         }
-        mWindVolume *= Unknown8B6E4;
+        mWindVolume *= SFXVolume;
     } else {
         MUSIC_SetVolume(127);
     }
-    BeatVolume *= Unknown8B6DC;
+    BeatVolume *= MusicVolume;
 }
 #endif
 
@@ -2627,32 +2628,32 @@ void cBXAudio::SetPreset(int mode)
     case 0:
         SetMusicVolume(kLevel);
         SetSpeechVolume(kLevel);
-        SetSpeechAmount(kLevel);
+        SetSFXVolume(kLevel);
         break;
     case 1:
         SetMusicVolume(kLevel);
         SetSpeechVolume(0.0f);
-        SetSpeechAmount(kLevel);
+        SetSFXVolume(kLevel);
         break;
     case 2:
         SetMusicVolume(0.0f);
         SetSpeechVolume(kLevel);
-        SetSpeechAmount(kLevel);
+        SetSFXVolume(kLevel);
         break;
     case 3:
         SetMusicVolume(0.0f);
         SetSpeechVolume(0.0f);
-        SetSpeechAmount(kLevel);
+        SetSFXVolume(kLevel);
         break;
     case 4:
         SetMusicVolume(kLevel);
         SetSpeechVolume(0.0f);
-        SetSpeechAmount(0.0f);
+        SetSFXVolume(0.0f);
         break;
     case 5:
         SetMusicVolume(0.0f);
         SetSpeechVolume(0.0f);
-        SetSpeechAmount(0.0f);
+        SetSFXVolume(0.0f);
         break;
     }
 }
@@ -2708,11 +2709,11 @@ int* cBXAudio::GetPresetPtr()
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", GetSpeechAmountPtr__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", GetSFXVolumePtr__8cBXAudio);
 #ifdef SKIP_ASM
-float* cBXAudio::GetSpeechAmountPtr()
+float* cBXAudio::GetSFXVolumePtr()
 {
-    return &Unknown8B6E4;
+    return &SFXVolume;
 }
 #endif
 
@@ -2720,7 +2721,7 @@ INCLUDE_ASM("sound/bxaudio", GetSpeechVolumePtr__8cBXAudio);
 #ifdef SKIP_ASM
 float* cBXAudio::GetSpeechVolumePtr()
 {
-    return &Unknown8B6E0;
+    return &SpeechVolume;
 }
 #endif
 
@@ -2728,7 +2729,7 @@ INCLUDE_ASM("sound/bxaudio", GetMusicVolumePtr__8cBXAudio);
 #ifdef SKIP_ASM
 float* cBXAudio::GetMusicVolumePtr()
 {
-    return &Unknown8B6DC;
+    return &MusicVolume;
 }
 #endif
 
@@ -2736,15 +2737,15 @@ INCLUDE_ASM("sound/bxaudio", GetMasterVolumePtr__8cBXAudio);
 #ifdef SKIP_ASM
 float* cBXAudio::GetMasterVolumePtr()
 {
-    return &Unknown8B6D8;
+    return &MasterVolume;
 }
 #endif
 
-INCLUDE_ASM("sound/bxaudio", GetSpeechAmount__8cBXAudio);
+INCLUDE_ASM("sound/bxaudio", GetSFXVolume__8cBXAudio);
 #ifdef SKIP_ASM
-float cBXAudio::GetSpeechAmount()
+float cBXAudio::GetSFXVolume()
 {
-    return Unknown8B6E4;
+    return SFXVolume;
 }
 #endif
 
@@ -2752,7 +2753,7 @@ INCLUDE_ASM("sound/bxaudio", GetSpeechVolume__8cBXAudio);
 #ifdef SKIP_ASM
 float cBXAudio::GetSpeechVolume()
 {
-    return Unknown8B6E0;
+    return SpeechVolume;
 }
 #endif
 
@@ -2760,7 +2761,7 @@ INCLUDE_ASM("sound/bxaudio", GetMusicVolume__8cBXAudio);
 #ifdef SKIP_ASM
 float cBXAudio::GetMusicVolume()
 {
-    return Unknown8B6DC;
+    return MusicVolume;
 }
 #endif
 
@@ -2768,7 +2769,7 @@ INCLUDE_ASM("sound/bxaudio", GetMasterVolume__8cBXAudio);
 #ifdef SKIP_ASM
 float cBXAudio::GetMasterVolume()
 {
-    return Unknown8B6D8;
+    return MasterVolume;
 }
 #endif
 

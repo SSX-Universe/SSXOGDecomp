@@ -117,7 +117,7 @@ void drawTitledList(cScreenOverlay* overlay, const unsigned short* title, const 
                    int selected, int picture, float x, float y);
 void PopViewport(cGraphicsMan* graphics);
 extern "C" void func_00131838(cGraphicsMan* graphics);
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 }
 void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch, float yaw, float roll);
 
@@ -625,7 +625,7 @@ void cLessonMan::render()
         gGraphicsMan.pushView();
         gGraphicsMan.SetViewportWindow(width * 0.018565060570836067f, height * 0.1f, width * 0.2828017473220825f,
                                 height * 0.3933350443840027f);
-        func_00131958(&gGraphicsMan, 0.37021636962890625f, 10.0f, 100000.0f);
+        lessonManSetViewportPerspective(&gGraphicsMan, 0.37021636962890625f, 10.0f, 100000.0f);
         gGraphicsMan.pushMatrix();
         t4Vector vector(73.99202728271484f, 8.805580139160156f, 121.15090942382812f, 1.0f);
         func_001BD328(&gGraphicsMan, vector, -0.005178770516067743f, -1.5723919868469238f, 0.0f);
@@ -730,9 +730,9 @@ void drawController(cLessonMan* man, cScreenOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00130720);
+INCLUDE_ASM("main/lessonman", drawLessonResults);
 #ifdef SKIP_ASM
-extern "C" void func_00130720()
+extern "C" void drawLessonResults()
 {
 }
 #endif
@@ -774,7 +774,7 @@ void drawWait(cLessonMan* man, cScreenOverlay* overlay)
 {
     drawLessonBackdrop(man, overlay);
     cFont* font = gApplication.getGame()->MenuFont;
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.setFont(font);
     box.init();
     box.TextColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
@@ -795,7 +795,7 @@ void drawEnd(cLessonMan* man, cScreenOverlay* overlay)
 {
     drawLessonBackdrop(man, overlay);
     cFont* font = gApplication.getGame()->MenuFont;
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.setFont(font);
     box.init();
     box.TextColour = tARGB(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1258,7 +1258,7 @@ extern "C" void PopViewport(cGraphicsMan* graphics)
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;
@@ -1280,9 +1280,9 @@ extern "C" void PopViewport(cGraphicsMan* graphics)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", func_00131958);
+INCLUDE_ASM("main/lessonman", lessonManSetViewportPerspective);
 #ifdef SKIP_ASM
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar)
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar)
 {
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     view.IsOrthographic = 0;

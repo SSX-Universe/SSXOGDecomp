@@ -230,7 +230,7 @@ void cFE3DScreen::openMessageBox(cFont* font, const unsigned short* message, con
     } else {
         Unknown18[0x240] = 0;
     }
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
     box.setFont(&UnknownB3C->Unknown400);
     box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
@@ -459,7 +459,7 @@ void cFE3DScreen::draw(cFont* font)
     }
     if (Unknown10) {
         gGraphicsMan.SetDrawLayer(0x12);
-        cUnknown19AA08 box;
+        cTextBlock box;
         box.init();
         box.setFont(&UnknownB3C->Unknown400);
         box.setRect(-101.0f, -48.0f, 227.0f, 53.0f);
@@ -522,7 +522,7 @@ void cFE3DScreen::draw(cFont* font)
     hideNotice();
     if (Unknown518) {
         gGraphicsMan.SetDrawLayer(0x13);
-        cUnknown19AA08 notice;
+        cTextBlock notice;
         notice.init();
         notice.setFont(&UnknownB3C->Unknown400);
         notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
@@ -553,7 +553,7 @@ void cFE3DScreen::drawHelpColumn(const int* list, int x, int y, int width, int h
     if (!list) {
         return;
     }
-    cUnknown19AA08 box;
+    cTextBlock box;
     int i = 0;
     int raised = 0;
     int skip;

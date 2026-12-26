@@ -456,7 +456,7 @@ void cGameData::applyOptions()
     gpBXAudio->SetMasterVolume(Unknown0714);
     gpBXAudio->SetMusicVolume(Unknown0718);
     gpBXAudio->SetSpeechVolume(Unknown071C);
-    gpBXAudio->SetSpeechAmount(Unknown0724);
+    gpBXAudio->SetSFXVolume(Unknown0724);
     HasUnsavedChanges = 0;
     initStatPoints();
 }
@@ -765,10 +765,10 @@ const unsigned short* cGameData::getPlaceText(int place)
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00154078);
+INCLUDE_ASM("main/gamedata", getCircuitRound);
 #ifdef SKIP_ASM
 // 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
-extern "C" int func_00154078(cGameData* table)
+extern "C" int getCircuitRound(cGameData* table)
 {
     int heat = static_cast<unsigned short>(table->Roster.Unknown284);
     if (heat < 4) return 1;

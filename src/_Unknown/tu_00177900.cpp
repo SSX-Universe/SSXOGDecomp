@@ -860,7 +860,7 @@ void cFE3DTrackSelectScreen::draw(cFont* font)
     for (int i = 0; i < 8; i++) {
         if (getCursorId(0) == kTrackSelectCourses[i].Id) {
             if (!gGameData.isCourseOpen(kTrackSelectCourses[i].Course)) {
-                cUnknown19AA08 box;
+                cTextBlock box;
                 box.init();
                 box.setFont(&UnknownB50->Unknown400);
                 box.setRect(-95.0f, -50.0f, 90.0f, 76.0f);
@@ -1482,7 +1482,7 @@ void func_001BD328(cGraphicsMan* graphics, const t4Vector& position, float pitch
 float angleFromCentre(float angle, float centre);
 void clearRiderModelPose(tRiderModelPose* pose);
 extern "C" void func_00131838(cGraphicsMan* graphics);
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_00177900", draw__16cFE3DBoardObject);
@@ -1507,7 +1507,7 @@ void cFE3DBoardObject::draw()
         return;
     }
     gGraphicsMan.pushMatrix();
-    func_00131958(&gGraphicsMan, 0.3926991f, 10.0f, 5000.0f);
+    lessonManSetViewportPerspective(&gGraphicsMan, 0.3926991f, 10.0f, 5000.0f);
     const tBoardCamera* cameras = static_cast<cFE3DRiderScreen*>(Unknown334)->UnknownB38 == 5
                                       ? D_00283D60
                                       : D_00283CC0;
@@ -2420,7 +2420,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", drawWrappedText__19cFE3DCharCustScreenPCcfff
 void cFE3DCharCustScreen::drawWrappedText(const char* text, float x, float y, float width, float height, int right,
     int until)
 {
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
     box.setFont(&UnknownB3C->Unknown434);
     box.setRect(x, y, width, height);

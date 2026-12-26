@@ -242,7 +242,7 @@ public:
     // object before the array's offset, which this gives and Views[index] written in place doesn't; the game's own
     // func_00180030 and func_00180518 only match with Views[index].
     tGameView* parseButtons() { return &Views[CurrentView]; }
-    tGameView* func_00181D40(int index) { return &Views[index]; }
+    tGameView* getView(int index) { return &Views[index]; }
     void func_00181D60();
     // ai/ai's copies (inline in the original).
     void restoreViews(); // back to the views the race uses

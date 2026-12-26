@@ -356,10 +356,10 @@ cSoundVolumeMenu::cSoundVolumeMenu()
       SongItem(kSoundItem_Song)
 {
     Preset = gpBXAudio->mPreset;
-    MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
-    MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
-    SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
-    PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
+    MasterVolume = static_cast<int>(gpBXAudio->MasterVolume);
+    MusicVolume = static_cast<int>(gpBXAudio->MusicVolume);
+    SFXVolume = static_cast<int>(gpBXAudio->SFXVolume);
+    PAVolume = static_cast<int>(gpBXAudio->SpeechVolume);
     fillSongList();
     addItem(&MasterVolumeItem, -1);
     addItem(&MusicVolumeItem, -1);
@@ -409,17 +409,17 @@ void cSoundVolumeMenu::onChange(cMenuItem* item)
         gpBXAudio->SetMusicVolume(bracket(0.0f, MusicVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_SFXVolume:
-        gpBXAudio->SetSpeechAmount(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
+        gpBXAudio->SetSFXVolume(bracket(0.0f, SFXVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_PAVolume:
         gpBXAudio->SetSpeechVolume(bracket(0.0f, PAVolume * (1.0f / 11.0f), 1.0f));
         break;
     case kSoundItem_Preset:
         gpBXAudio->SetPreset(Preset);
-        MasterVolume = static_cast<int>(gpBXAudio->Unknown8B6D8);
-        MusicVolume = static_cast<int>(gpBXAudio->Unknown8B6DC);
-        SFXVolume = static_cast<int>(gpBXAudio->Unknown8B6E4);
-        PAVolume = static_cast<int>(gpBXAudio->Unknown8B6E0);
+        MasterVolume = static_cast<int>(gpBXAudio->MasterVolume);
+        MusicVolume = static_cast<int>(gpBXAudio->MusicVolume);
+        SFXVolume = static_cast<int>(gpBXAudio->SFXVolume);
+        PAVolume = static_cast<int>(gpBXAudio->SpeechVolume);
         break;
     case kSoundItem_Song:
         gpBXAudio->MUSIC_SelectSong(Song);

@@ -132,7 +132,7 @@ public:
     /* 0x0054 */ int Unknown54;
     /* 0x0058 */ char Unknown58[0x28];
     /* 0x0080 */ cPS2MemCard Card;
-    /* 0x0D00 */ cUnknown19AA08 Box;
+    /* 0x0D00 */ cTextBlock Box;
     /* 0x214C */ char SaveData[0x1274];
 };
 

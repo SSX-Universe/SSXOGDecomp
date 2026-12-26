@@ -1660,7 +1660,7 @@ void cBXAudio::SayEventStart()
             trackFlags = 0;
             break;
         }
-        int place = func_00154078(&gGameData);
+        int place = getCircuitRound(&gGameData);
         SetRoundBits(&flags, place, gGameData.Roster.getTrack(), gGameData.Roster.getMode());
         if (flags & 2) {
             addFirstRoundEvent(&modeFlags, &trackFlags, &extra);
@@ -1821,7 +1821,7 @@ void cBXAudio::SaySpeedBoost(cBoarder* rider)
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == 1) {
             SFX_Begin(1, 0x73);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
             int value = 2;
             addSpeedBoostEvent(&value);
@@ -1838,7 +1838,7 @@ void cBXAudio::SayTrickBoost(cBoarder* rider)
     if (replay == 0 || replay->AutoReplay == 0) {
         if (rider->Driver == 1) {
             SFX_Begin(1, 0x72);
-            OPTS_VolControl(&Unknown8B6E4);
+            OPTS_VolControl(&SFXVolume);
             SFX_End();
             int value = 1;
             addTrickBoostEvent(&value);
@@ -1966,8 +1966,10 @@ void cBXAudio::SayResultsScreen()
             int flags;
             int otherFlags;
             SetRankingBits(&surfaceFlags, surface, surface);
-            SetRoundBits(&flags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
-            SetRoundResultBits(&otherFlags, func_00154078(&gGameData), getCourse(gGameData).getTrack(), getCourse(gGameData).getMode());
+            SetRoundBits(&flags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+                         getCourse(gGameData).getMode());
+            SetRoundResultBits(&otherFlags, getCircuitRound(&gGameData), getCourse(gGameData).getTrack(),
+                               getCourse(gGameData).getMode());
             if (flags & 0x78) {
                 addRankingResultEvent(&surfaceFlags, &language);
                 SPEECH_Play(0);

@@ -18,7 +18,7 @@ extern "C" void SORT_radix(int count, int* keys, int* temp);
 extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
 void debug_printf(const char* format, ...);
-extern "C" char* func_0025C0C8(char* dest, const char* src, int count); // strncpy
+extern "C" char* libc__strncpy(char* dest, const char* src, int count); // strncpy
 extern "C" float func_00252420(float x); // the natural logarithm
 extern "C" int func_0025BF10(const char* a, const char* b, int length);             // strncmp
 
@@ -185,7 +185,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     case 2:
         break;
     case 1: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -210,7 +210,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
         break;
     }
     case 3: {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -236,7 +236,7 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
     }
     case 4:
         if (clutFormat == 1) {
-        func_0025C0C8(LoadTextures[NumLoadTextures].Name, name, 8);
+        libc__strncpy(LoadTextures[NumLoadTextures].Name, name, 8);
         LoadTextures[NumLoadTextures].Width = width;
         LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
         LoadTextures[NumLoadTextures].Height = height;
@@ -285,7 +285,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
     switch (texelFormat) {
     case 1:
         {
-            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            libc__strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
             LoadTextures[NumLoadTextures].Width = width;
             LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
             LoadTextures[NumLoadTextures].Height = height;
@@ -310,7 +310,7 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
         }
     case 3:
         {
-            func_0025C0C8(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
+            libc__strncpy(LoadTextures[NumLoadTextures].Name, "LOCK", 5);
             LoadTextures[NumLoadTextures].Width = width;
             LoadTextures[NumLoadTextures].WidthLog2 = sizeLog2(width);
             LoadTextures[NumLoadTextures].Height = height;

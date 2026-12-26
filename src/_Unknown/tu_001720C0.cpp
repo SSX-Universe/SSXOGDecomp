@@ -119,7 +119,7 @@ void toggleCheat(int arg);
 float getTweenValue();
 extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern float D_00280F28[];
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DModeScreenP11tFE3DModule);
@@ -1136,10 +1136,10 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __15cFE3DAudioPopupP11cFE3DScreenPCc);
 cFE3DAudioPopup::cFE3DAudioPopup(cFE3DScreen* screen, const char* title)
     : cFE3DPopup(screen, title),
       Unknown44("Speaker", gGameData.getUnknown072C(), "Mono", "Stereo"),
-      Unknown7C("Master", &gpBXAudio->Unknown8B6D8, 0, 0, 0),
-      Unknown108("Speech", &gpBXAudio->Unknown8B6E0, 0, 0, 0),
-      Unknown194("Sound Effects", &gpBXAudio->Unknown8B6E4, 0, 0, 0),
-      Unknown220("Music", &gpBXAudio->Unknown8B6DC, 0, 0, 0),
+      Unknown7C("Master", &gpBXAudio->MasterVolume, 0, 0, 0),
+      Unknown108("Speech", &gpBXAudio->SpeechVolume, 0, 0, 0),
+      Unknown194("Sound Effects", &gpBXAudio->SFXVolume, 0, 0, 0),
+      Unknown220("Music", &gpBXAudio->MusicVolume, 0, 0, 0),
       Unknown2AC("Preset", gpBXAudio->getPresetAddress(), 6, kSoundPresetNames)
 {
     setSounds(&Unknown2AC, 0);
@@ -1791,7 +1791,7 @@ extern "C" void modeScreenPopViewport(cGraphicsMan* graphics)
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;

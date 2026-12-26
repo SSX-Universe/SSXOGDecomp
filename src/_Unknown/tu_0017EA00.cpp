@@ -772,8 +772,8 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", draw__23cFE3DCharFlipbookScreenP5cFont);
 // are completed.
 void cFE3DCharFlipbookScreen::draw(cFont* shown)
 {
-    cUnknown19AA08 title;
-    cUnknown19AA08 count;
+    cTextBlock title;
+    cTextBlock count;
     cFE3DScreen::draw(shown);
     UnknownB3C->func_001686C0(shown);
     gGraphicsMan.SetDrawLayer(0xF);
@@ -979,7 +979,7 @@ void cGraphicsMan::PopViewport()
     cGraphicsMan::tView& view = ViewportStack[mViewportStackIdx];
     SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;

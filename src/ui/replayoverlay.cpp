@@ -1718,7 +1718,7 @@ void replaySetBlendMode(cGraphicsMan*, int value)
 
 INCLUDE_ASM("ui/replayoverlay", replayPopViewport);
 #ifdef SKIP_ASM
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 // Goes back to the view before the one in use and sets it up again.
 extern "C" void replayPopViewport(cGraphicsMan* graphics)
 {
@@ -1728,7 +1728,7 @@ extern "C" void replayPopViewport(cGraphicsMan* graphics)
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;

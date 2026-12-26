@@ -172,7 +172,7 @@ void cBXAudio::SayEventIntro()
         int places = 0;
         int events = 0;
         tracks |= getTrackSpeechBit(gGameData.getTrack());
-        switch (func_00154078(&gGameData)) {
+        switch (getCircuitRound(&gGameData)) {
         case 0:
         case 1:
             places |= 1;
@@ -242,7 +242,7 @@ void cBXAudio::SayRoundIntro()
         int places = 0;
         int position = 0;
         tracks |= getTrackSpeechBit(getCourse(gGameData).getTrack());
-        int place = func_00154078(&gGameData);
+        int place = getCircuitRound(&gGameData);
         switch (place) {
         case 0:
         case 1:

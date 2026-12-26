@@ -33,7 +33,7 @@ class cCourseData;
 extern cCourseData gCourseData;
 extern cGraphicsMan gGraphicsMan;
 extern "C" void freeCourse(cCourseData* table);
-extern "C" void func_00131958(cGraphicsMan* graphics, float fov, float zNear, float zFar);
+extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 t3Vector matrixToAngles(const tDrawMatrix* matrix);
 float arcTangent2(float y, float x);
 void wrapAngle(float* angle);
@@ -448,7 +448,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     float width = gGraphicsMan.getWidth();
     float height = gGraphicsMan.getHeight();
     gGraphicsMan.SetViewportWindow(0.0f, 0.0f, width, height);
-    func_00131958(&gGraphicsMan, module->Unknown36C, 1.0f, 7500.0f);
+    lessonManSetViewportPerspective(&gGraphicsMan, module->Unknown36C, 1.0f, 7500.0f);
     t3Vector angles = func_00166510(&module->Unknown498.Current->Object->Unknown50);
     const t4Matrix& node = reinterpret_cast<const t4Matrix&>(module->Unknown498.Current->Object->Unknown50);
     t3Vector eye(getMatrixPosition(node).Vector.X, getMatrixPosition(node).Vector.Y, getMatrixPosition(node).Vector.Z);
@@ -1192,7 +1192,7 @@ extern "C" void modulePopViewport(cGraphicsMan* graphics)
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;

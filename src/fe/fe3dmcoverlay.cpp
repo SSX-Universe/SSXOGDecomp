@@ -184,7 +184,7 @@ extern "C" void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text
                               float scale, float height, int right, int dim, int highlight)
 {
     gGraphicsMan.SetDrawLayer(0xC);
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
     box.setFont(&overlay->Unknown174->Unknown400);
     box.setRect(x, y, w, h);
@@ -214,7 +214,7 @@ extern "C" void drawCardTitle(cFE3DMCOverlay* overlay)
     gGraphicsMan.SetBlendMode(0);
     const unsigned short* title = 0;
     ASSERT(overlay->Unknown16C->Device >= 0);
-    if (overlay->Unknown16C->func_00211DA0(overlay->Unknown16C->Device) == 2) {
+    if (overlay->Unknown16C->GetCardType(overlay->Unknown16C->Device) == 2) {
         title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x7A);
     }
     if (title) {
@@ -349,7 +349,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawCardWarning__14cFE3DMCOverlay);
 // Draws the line of help (text 0xAC) in the middle, faded in by Unknown3C.
 void cFE3DMCOverlay::drawCardWarning()
 {
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
     box.setFont(&Unknown174->Unknown400);
     box.TextColour = tARGB(*reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x3C), 1.0f,
@@ -371,7 +371,7 @@ INCLUDE_ASM("fe/fe3dmcoverlay", drawMessage__14cFE3DMCOverlayPCUs);
 void cFE3DMCOverlay::drawMessage(const unsigned short* text)
 {
     gGraphicsMan.SetDrawLayer(0x12);
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.init();
     box.setFont(&Unknown174->Unknown400);
     box.Centred = 1;

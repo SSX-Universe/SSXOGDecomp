@@ -126,7 +126,7 @@ extern int gNewRecords[]; // the first word of gNewRecords[0], the rider index (
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
 void debug_printf(const char* format, ...);
 extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
-extern "C" int func_00154078(cGameData* table);
+extern "C" int getCircuitRound(cGameData* table);
 int getShowoffMedal(int arg, int track);
 int getRaceMedal(int place);
 extern "C" void setDefaults(cInput* input, cPadDevice* pad);
@@ -728,7 +728,7 @@ void cPreRaceHandler::chooseScriptSet(cAI& ai)
     switch (reinterpret_cast<tGameSettingsView*>(table)->Race.Race.Mode) {
     case 4:
     {
-        int result = func_00154078(table);
+        int result = getCircuitRound(table);
         if (result == 1) {
             Unknown08 = 6;
         } else if (result == 2) {
@@ -1334,7 +1334,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             if (static_cast<unsigned int>(mode - 2) < 2 && result != 0) {
                 FirstScene = 0;
             }
-            if (mode == 4 && func_00154078(&gGameData) != 3 && result != 3) {
+            if (mode == 4 && getCircuitRound(&gGameData) != 3 && result != 3) {
                 FirstScene = 0;
             }
         }

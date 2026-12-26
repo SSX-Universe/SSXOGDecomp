@@ -27,7 +27,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
     ASSERT(game);
     if (state == AIS_Race) {
         if (ViewIndex >= 0) {
-            game->func_00181D40(ViewIndex)->Camera->startScript("RaceStarted2");
+            game->getView(ViewIndex)->Camera->startScript("RaceStarted2");
         }
         RiderAnim->play(3, 0, 5);
         setMotionState(6);
@@ -68,7 +68,7 @@ void cGate2BaseControl::gainFocus(int previous)
 {
     if (ViewIndex >= 0) {
         {
-            cBxCamera* camera = gApplication.getGame()->func_00181D40(ViewIndex)->Camera;
+            cBxCamera* camera = gApplication.getGame()->getView(ViewIndex)->Camera;
             camera->startScript("RaceStarted");
         }
     }

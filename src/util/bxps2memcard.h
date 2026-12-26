@@ -73,7 +73,7 @@ public:
     void ClearDeviceInfo();
     void ClearFiles();
     void ClearDirEntry();
-    int func_00211DA0(int device); // device: unused, but every caller passes its Device
+    int GetCardType(int device); // device: unused, but every caller passes its Device
     bool IsInvalid(int device);
     int GetFreeSpace(int device);
     bool IsAvailable(int device);

@@ -362,7 +362,7 @@ void cHUDOverlay::findTrackMarkers()
     NumMarkers = count;
     for (int i = 0; i < 4; i++) {
         tHUDRider* rider = &Riders[i];
-        cBoarder* boarder = gApplication.getGame()->func_00181D40(i)->Boarder;
+        cBoarder* boarder = gApplication.getGame()->getView(i)->Boarder;
         if (boarder) {
             rider->Boost = 0.0f;
             rider->TrickPower = 0.0f;
@@ -456,7 +456,7 @@ void cHUDOverlay::updateOverlay()
     }
     LastTime = EA::Math::floatToInt(gApplication.getGame()->AI->EventTimer);
     for (int i = 0; i < 4; i++) {
-        cBoarder* boarder = gApplication.getGame()->func_00181D40(i)->Boarder;
+        cBoarder* boarder = gApplication.getGame()->getView(i)->Boarder;
         if (boarder) {
             tHUDRider* rider = &Riders[i];
             int state = boarder->ControlState;
@@ -662,7 +662,7 @@ static inline void setSide(int& side)
 // score (the tally, the popping numbers and the countdown).
 void cHUDOverlay::drawPictures(int index, float top, float left, float width, float height)
 {
-    cBoarder* boarder = gApplication.getGame()->func_00181D40(index)->Boarder;
+    cBoarder* boarder = gApplication.getGame()->getView(index)->Boarder;
     tHUDRider* rider = &Riders[index];
     float alpha;
     if (gApplication.getGame()->OverlayMan->isInputBlocked() || boarder->FinishTime >= 0) {

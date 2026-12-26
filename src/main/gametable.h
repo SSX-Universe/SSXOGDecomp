@@ -505,6 +505,6 @@ public:
     /* 0x1A10 */ int Unknown1A10[4][4];
 };
 
-extern "C" int func_00154078(cGameData* table); // main/gamedata
+extern "C" int getCircuitRound(cGameData* table); // main/gamedata
 
 #endif /* MAIN_GAMETABLE_H */

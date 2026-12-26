@@ -761,9 +761,9 @@ void cPS2MemCard::ClearDirEntry()
 }
 #endif
 
-INCLUDE_ASM("util/bxps2memcard", func_00211DA0__11cPS2MemCardi);
+INCLUDE_ASM("util/bxps2memcard", GetCardType__11cPS2MemCardi);
 #ifdef SKIP_ASM
-int cPS2MemCard::func_00211DA0(int device)
+int cPS2MemCard::GetCardType(int device)
 {
     ASSERT(Unknown58 != 0);
     return Devices[Device].Unknown04;

@@ -1246,7 +1246,7 @@ void cBoarder::func_00119220(float height, int avoid)
     }
     putAt(Unknown350, direction, heading, height, 0);
     if (Unknown38 >= 0) {
-        gpApplication->Unknown730->func_00181D40(Unknown38)->Unknown10->func_00173A60();
+        gpApplication->Unknown730->getView(Unknown38)->Unknown10->func_00173A60();
     }
 }
 #endif
@@ -1268,7 +1268,7 @@ void cBoarder::putAtPath(float height)
     direction.Vector.Z = 0.0f;
     putAt(PathPos, direction, heading, height, 0);
     if (ViewIndex >= 0) {
-        restartView(gApplication.getGame()->func_00181D40(ViewIndex)->Camera);
+        restartView(gApplication.getGame()->getView(ViewIndex)->Camera);
     }
 }
 #endif
@@ -1346,7 +1346,7 @@ void cBoarder::putAtDistance(float first, float second, int third)
     direction.Vector.Z = 0.0f;
     putAt(PathPos, direction, heading, second, 0);
     if (ViewIndex >= 0) {
-        restartView(gApplication.getGame()->func_00181D40(ViewIndex)->Camera);
+        restartView(gApplication.getGame()->getView(ViewIndex)->Camera);
     }
 }
 #endif

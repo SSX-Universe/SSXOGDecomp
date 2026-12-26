@@ -108,7 +108,7 @@ public:
     void loadModulesSetDrawLayer(int layer);
     void loadModulesDrawFrame();
     void SetViewportWindow(float x, float y, float w, float h); // sets the view's rectangle
-    void func_00131958(float fov, float zNear, float zFar) asm("func_00131958");
+    void lessonManSetViewportPerspective(float fov, float zNear, float zFar) asm("lessonManSetViewportPerspective");
     void PopViewport(); // goes back to the view before
     void loadModulesSetViewportWindow(float x, float y, float w, float h); // main/loadmodules's copy of it
     // object/spline3d's copies of SetTexture, SetBlendMode and the line strip.

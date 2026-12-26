@@ -590,7 +590,7 @@ bool cGame::isFocusRider(int id)
     int best = 0;
     int bestValue = 30000;
     for (int i = 0; i < NumViews; i++) {
-        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder);
+        tUnknownRider* rider = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder);
         if (rider->Unknown9C < bestValue) {
             best = rider->Unknown390;
             bestValue = rider->Unknown9C;
@@ -712,7 +712,7 @@ INCLUDE_ASM("main/game", deleteViews__5cGame);
 void cGame::deleteViews()
 {
     for (int i = 0; i < NumViews; i++) {
-        delete reinterpret_cast<cUnknownCameraBase*>(func_00181D40(i)->Camera);
+        delete reinterpret_cast<cUnknownCameraBase*>(getView(i)->Camera);
     }
     delete reinterpret_cast<cUnknownCamControlBase*>(CamControl);
 }
@@ -727,15 +727,15 @@ void divideScreen(cGame* game)
     int height = gPS2GraphicsMan.FrameHeight;
     switch (game->NumViews) {
     case 1:
-        game->func_00181D40(0)->Window = tRect(0, 0, width, height);
+        game->getView(0)->Window = tRect(0, 0, width, height);
         break;
     case 2:
         if (game->SideBySide) {
-            game->func_00181D40(0)->Window = tRect(0, 0, width / 2 - 2, height);
-            game->func_00181D40(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
+            game->getView(0)->Window = tRect(0, 0, width / 2 - 2, height);
+            game->getView(1)->Window = tRect(width / 2 + 2, 0, width / 2 - 2, height);
         } else {
-            game->func_00181D40(0)->Window = tRect(0, 0, width, height / 2 - 2);
-            game->func_00181D40(1)->Window = tRect(0, height / 2 + 2, width, height / 2 - 2);
+            game->getView(0)->Window = tRect(0, 0, width, height / 2 - 2);
+            game->getView(1)->Window = tRect(0, height / 2 + 2, width, height / 2 - 2);
         }
         break;
     }
@@ -770,7 +770,7 @@ int cGame::getLeader()
     if (gRoster.Mode == 5 || gRoster.Mode == 3) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float score = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->getScore().Unknown0D0;
+            float score = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->getScore().Unknown0D0;
             if (best < score || leader == -1) {
                 best = score;
                 leader = i;
@@ -779,7 +779,7 @@ int cGame::getLeader()
     } else {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
-            float value = reinterpret_cast<tUnknownRider*>(func_00181D40(i)->Boarder)->Unknown0348;
+            float value = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->Unknown0348;
             if (value < best || leader == -1) {
                 best = value;
                 leader = i;
@@ -816,9 +816,9 @@ void cGame::restart()
     gApplication.func_001839D0(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->reset();
+        getView(i)->Camera->reset();
     }
-    stopScript(func_00181D40(0)->Camera);
+    stopScript(getView(0)->Camera);
     holdPicture();
     if (Replay) {
         Replay->reset();
@@ -840,9 +840,9 @@ void cGame::restartRiders()
     gApplication.func_001839D0(0);
     resetViews();
     for (int i = 0; i < UsualNumViews; i++) {
-        func_00181D40(i)->Camera->reset();
+        getView(i)->Camera->reset();
     }
-    stopScript(func_00181D40(0)->Camera);
+    stopScript(getView(0)->Camera);
     holdPicture();
     if (Replay) {
         Replay->reset();
@@ -923,7 +923,7 @@ cBxCamera* getCamera(int index)
 {
     cGame* game = gApplication.getGame();
     if (index < game->NumViews) {
-        return game->func_00181D40(index)->Camera;
+        return game->getView(index)->Camera;
     }
     return 0;
 }

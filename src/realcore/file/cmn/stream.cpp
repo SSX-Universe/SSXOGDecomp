@@ -101,7 +101,7 @@ void THREAD_yield(int arg);
 void* func_0025A55C(void* dest, const void* src, int size); // memcpy
 void* memset(void* dest, int value, unsigned int size);
 int libc__strcmp(const char* a, const char* b);
-char* func_0025C0C8(char* dest, const char* src, int n); // strncpy
+char* libc__strncpy(char* dest, const char* src, int n); // strncpy
 void STREAM_setgreedystate(int handle, int greedy);
 unsigned char* STREAM_get(int handle);
 void STREAM_release(int handle, void* chunk);
@@ -597,7 +597,7 @@ extern "C" int STREAM_queuefile(int handle, const char* fileName, int offset, in
         return 0;
     }
     req->fromMemory = 0;
-    func_0025C0C8(req->name, fileName, 0x3F);
+    libc__strncpy(req->name, fileName, 0x3F);
     req->offset = offset;
     req->endType = endType;
     queuerequest(stream, req);

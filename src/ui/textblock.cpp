@@ -20,17 +20,17 @@ void appendText(unsigned short* dest, const unsigned short* src); // adds src to
 extern unsigned short kWideSpace[2];
 #endif
 
-INCLUDE_ASM("ui/textblock", __14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", __10cTextBlock);
 #ifdef SKIP_ASM
-cUnknown19AA08::cUnknown19AA08()
+cTextBlock::cTextBlock()
 {
     init();
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", _$_14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", _$_10cTextBlock);
 #ifdef SKIP_ASM
-cUnknown19AA08::~cUnknown19AA08()
+cTextBlock::~cTextBlock()
 {}
 #endif
 
@@ -42,10 +42,10 @@ extern "C" void func_0019AA50()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", draw__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", draw__10cTextBlock);
 #ifdef SKIP_ASM
 // Draws the lines from FirstLine on through the font itself, each over a black copy if Unknown1428 is set.
-void cUnknown19AA08::draw()
+void cTextBlock::draw()
 {
     float y = Y;
     for (int i = FirstLine; i < 0x80 && Lines[i]; i++) {
@@ -74,10 +74,10 @@ void cUnknown19AA08::draw()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", drawCentred__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", drawCentred__10cTextBlock);
 #ifdef SKIP_ASM
 // Draws the text in the middle of its box.
-void cUnknown19AA08::drawCentred()
+void cTextBlock::drawCentred()
 {
     if (getNumLines()) {
         float y = Y;
@@ -99,10 +99,10 @@ void cUnknown19AA08::drawCentred()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", drawVCentred__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", drawVCentred__10cTextBlock);
 #ifdef SKIP_ASM
 // Draws the text Unknown1448 to the right, in the middle of its box from top to bottom.
-void cUnknown19AA08::drawVCentred()
+void cTextBlock::drawVCentred()
 {
     if (getNumLines()) {
         float y = Y;
@@ -124,9 +124,9 @@ void cUnknown19AA08::drawVCentred()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", init__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", init__10cTextBlock);
 #ifdef SKIP_ASM
-void cUnknown19AA08::init()
+void cTextBlock::init()
 {
     SplitText[0] = 0;
     Text[0] = 0;
@@ -149,10 +149,10 @@ void cUnknown19AA08::init()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", clearText__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", clearText__10cTextBlock);
 #ifdef SKIP_ASM
 // Empties the text.
-void cUnknown19AA08::clearText()
+void cTextBlock::clearText()
 {
     SplitText[0] = 0;
     Text[0] = 0;
@@ -162,10 +162,10 @@ void cUnknown19AA08::clearText()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", setFont__14cUnknown19AA08P5cFont);
+INCLUDE_ASM("ui/textblock", setFont__10cTextBlockP5cFont);
 #ifdef SKIP_ASM
 // Sets the font, with lines three units higher than its characters.
-void cUnknown19AA08::setFont(cFont* font)
+void cTextBlock::setFont(cFont* font)
 {
     Font = font;
     setLineHeight(font->MaxCharHeight + 3.0f);
@@ -173,9 +173,9 @@ void cUnknown19AA08::setFont(cFont* font)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", setRect__14cUnknown19AA08ffff);
+INCLUDE_ASM("ui/textblock", setRect__10cTextBlockffff);
 #ifdef SKIP_ASM
-void cUnknown19AA08::setRect(float x, float y, float w, float h)
+void cTextBlock::setRect(float x, float y, float w, float h)
 {
     X = x;
     Y = y;
@@ -184,10 +184,10 @@ void cUnknown19AA08::setRect(float x, float y, float w, float h)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", addText__14cUnknown19AA08PCUs);
+INCLUDE_ASM("ui/textblock", addText__10cTextBlockPCUs);
 #ifdef SKIP_ASM
 // Adds to the text, after a space unless it ends with a backslash (which starts a new line).
-int cUnknown19AA08::addText(const unsigned short* text)
+int cTextBlock::addText(const unsigned short* text)
 {
     ASSERT(textLength(text) < 0x400);
     if (Text[0]) {
@@ -203,10 +203,10 @@ int cUnknown19AA08::addText(const unsigned short* text)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", addText__14cUnknown19AA08PCc);
+INCLUDE_ASM("ui/textblock", addText__10cTextBlockPCc);
 #ifdef SKIP_ASM
 // Sets the text from a string of bytes; the copy has no room for the terminator.
-int cUnknown19AA08::addText(const char* text)
+int cTextBlock::addText(const char* text)
 {
     int length = libc__strlen(text);
     if (length <= 0) {
@@ -220,20 +220,20 @@ int cUnknown19AA08::addText(const char* text)
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", setScale__14cUnknown19AA08ff);
+INCLUDE_ASM("ui/textblock", setScale__10cTextBlockff);
 #ifdef SKIP_ASM
 // Sets the text's scale, and the height of a line as a part of the font's.
-void cUnknown19AA08::setScale(float scale, float height)
+void cTextBlock::setScale(float scale, float height)
 {
     Scale = scale;
     setLineHeight((Font->MaxCharHeight + 3.0f) * height);
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", wrapText__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", wrapText__10cTextBlock);
 #ifdef SKIP_ASM
 // Splits the text into lines that fit the box and gives how many there are.
-int cUnknown19AA08::wrapText()
+int cTextBlock::wrapText()
 {
     FirstLine = 0;
     for (int j = 0; j < 0x80; j++) {
@@ -292,9 +292,9 @@ int cUnknown19AA08::wrapText()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", getNumLines__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", getNumLines__10cTextBlock);
 #ifdef SKIP_ASM
-int cUnknown19AA08::getNumLines()
+int cTextBlock::getNumLines()
 {
     int i;
     for (i = 0; i < 0x80 && Lines[i]; i++) {
@@ -303,10 +303,10 @@ int cUnknown19AA08::getNumLines()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", getWidth__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", getWidth__10cTextBlock);
 #ifdef SKIP_ASM
 // The width of the longest line.
-int cUnknown19AA08::getWidth()
+int cTextBlock::getWidth()
 {
     int longest = 0;
     for (int i = 0; i < 0x80 && Lines[i]; i++) {
@@ -318,7 +318,7 @@ int cUnknown19AA08::getWidth()
 }
 #endif
 
-INCLUDE_ASM("ui/textblock", _GLOBAL_$I$__14cUnknown19AA08);
+INCLUDE_ASM("ui/textblock", _GLOBAL_$I$__10cTextBlock);
 
 INCLUDE_ASM("ui/textblock", textBlockSetColour__9c2DRenderRC5tARGB);
 #ifdef SKIP_ASM

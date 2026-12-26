@@ -40,7 +40,7 @@ extern "C" {
 int func_00267C80(int fd, int offset, int whence);      // sceLseek
 int func_00267DF0(int fd, void* data, int size);        // sceRead
 int func_0025BF10(const char* a, const char* b, int n); // strncmp
-char* func_0025C0C8(char* dest, const char* src, int n); // strncpy
+char* libc__strncpy(char* dest, const char* src, int n); // strncpy
 void MEM_fill(void* dest, unsigned int value, int size);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
@@ -118,7 +118,7 @@ inline int openfile(const char* name, int mode, int priority, void* userdata)
         fop->error = 2;
         iFILE_perror(fop);
     }
-    func_0025C0C8(fop->handle->name, name, 0x40);
+    libc__strncpy(fop->handle->name, name, 0x40);
     iFILESYS_ExecCommand(fop);
     return fop->op.id;
 }
@@ -392,7 +392,7 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_getcurrentpath);
 #ifdef SKIP_ASM
 extern "C" void FILESYS_getcurrentpath(char* dest)
 {
-    func_0025C0C8(dest, currentdirectory, 0x40);
+    libc__strncpy(dest, currentdirectory, 0x40);
 }
 #endif
 
@@ -458,7 +458,7 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
                 int length = func_0025B910(command->handle->name, '|') - command->handle->name;
                 type = 4;
                 bigName[0] = 0;
-                func_0025C0C8(bigName, command->handle->name, length);
+                libc__strncpy(bigName, command->handle->name, length);
                 bigName[length] = 0;
             }
             libc__strcpy_newlib_(memberName, func_0025B910(command->handle->name, '|') + 1);
@@ -755,7 +755,7 @@ int FILESYS_exists(const char* name, int priority, void* userdata)
         fop->error = 2;
         iFILE_perror(fop);
     }
-    func_0025C0C8(fop->handle->name, name, 0x40);
+    libc__strncpy(fop->handle->name, name, 0x40);
     iFILESYS_ExecCommand(fop);
     return fop->op.id;
 }

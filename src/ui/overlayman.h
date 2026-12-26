@@ -45,7 +45,6 @@ public:
         BlocksInput = a;
         PausesGame = b;
     }
-    void func_001C0068(int index, float a, float b, int arg, float c, float d); // not found in this game yet
     void show(int arg);
     void hide(int arg);
     int getPressed(int pad);

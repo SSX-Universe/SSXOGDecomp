@@ -44,7 +44,7 @@ extern "C" SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shap
 void setupPictures(cScreenOverlay* hud, int numb, int num2, int blay, int tlay, int trak, int bost, int wrm1, int wrm2,
                    int wrm3);
 void startNearbyEmitters(cBoarder* boarder);
-void func_00131958(cGraphicsMan* graphics, float a, float b, float c);
+void lessonManSetViewportPerspective(cGraphicsMan* graphics, float a, float b, float c);
 }
 
 // Descriptive name (an inline of the original, inferred): the buttons newly pressed on a pad.
@@ -87,7 +87,7 @@ extern const unsigned short* gUnlockedTextsPlural[];
 extern const unsigned short* D_002C5208[];
 extern char gNameEntryCharacters[];
 extern tResultsRider gResultsRiders[];
-extern "C" void func_0025C0C8(char* dest, const char* src, int size);
+extern "C" void libc__strncpy(char* dest, const char* src, int size);
 extern const int D_002B6440[];
 extern const int D_002B6418[3];   // the pictures of the three medals (descriptive names)
 extern const float D_002B6428[6]; // and their places
@@ -1669,7 +1669,7 @@ void cResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderFront__15cResultsOverlay);
 #ifdef SKIP_ASM
-extern "C" void func_00130720(void*);
+extern "C" void drawLessonResults(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::renderFront()
 {
@@ -1774,7 +1774,7 @@ void cResultsOverlay::renderFront()
     }
     void* extra = gApplication.getGame()->LessonMan;
     if (extra) {
-        func_00130720(extra);
+        drawLessonResults(extra);
     }
 }
 #endif
@@ -1804,16 +1804,16 @@ void cPauseMenuOverlay::onShow(int arg)
         tPauseMenuItem* item = &menu->Items[i];
         switch (item->Type) {
         case 10:
-            item->Value = (int)(gpBXAudio->Unknown8B6D8 * 50.0f);
+            item->Value = (int)(gpBXAudio->MasterVolume * 50.0f);
             break;
         case 11:
-            item->Value = (int)(gpBXAudio->Unknown8B6DC * 50.0f);
+            item->Value = (int)(gpBXAudio->MusicVolume * 50.0f);
             break;
         case 12:
-            item->Value = (int)(gpBXAudio->Unknown8B6E0 * 50.0f);
+            item->Value = (int)(gpBXAudio->SpeechVolume * 50.0f);
             break;
         case 15:
-            item->Value = (int)(gpBXAudio->Unknown8B6E4 * 50.0f);
+            item->Value = (int)(gpBXAudio->SFXVolume * 50.0f);
             break;
         case 9:
             item->Value = gpBXAudio->CurrentSong;
@@ -2339,7 +2339,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             } else {
                 gpBXAudio->DecMasterVolume();
             }
-            int value = static_cast<int>(gpBXAudio->Unknown8B6D8 * 50.0f);
+            int value = static_cast<int>(gpBXAudio->MasterVolume * 50.0f);
             if (item->Value != value) {
                 gpBXAudio->PlayVolumeTick(2);
             }
@@ -2352,7 +2352,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             } else {
                 gpBXAudio->DecMusicVolume();
             }
-            int value = static_cast<int>(gpBXAudio->Unknown8B6DC * 50.0f);
+            int value = static_cast<int>(gpBXAudio->MusicVolume * 50.0f);
             if (item->Value != value) {
                 gpBXAudio->PlayVolumeTick(5);
             }
@@ -2365,7 +2365,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
             } else {
                 gpBXAudio->DecSpeechVolume();
             }
-            int value = static_cast<int>(gpBXAudio->Unknown8B6E0 * 50.0f);
+            int value = static_cast<int>(gpBXAudio->SpeechVolume * 50.0f);
             if (item->Value != value) {
                 gpBXAudio->PlayVolumeTick(3);
             }
@@ -2374,11 +2374,11 @@ void cPauseMenuOverlay::updateOptionsMenu()
         }
         case 15: {
             if (held & 0x80004) {
-                gpBXAudio->IncSpeechAmount();
+                gpBXAudio->IncSFXVolume();
             } else {
-                gpBXAudio->DecSpeechAmount();
+                gpBXAudio->DecSFXVolume();
             }
-            int value = static_cast<int>(gpBXAudio->Unknown8B6E4 * 50.0f);
+            int value = static_cast<int>(gpBXAudio->SFXVolume * 50.0f);
             if (item->Value != value) {
                 gpBXAudio->PlayVolumeTick(4);
             }
@@ -2598,7 +2598,7 @@ void cPopFinishOverlay::updateOverlay()
             switch (gGameData.Roster.Mode) {
             case kGameModePracticeShowoff:
             case kGameModeCircuitShowoff: {
-                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->getView(i)->Boarder;
                 tAIUnknown5894& run = rider->getUnknown83D0();
                 int score = run.Unknown70;
                 if (!(static_cast<float>(rider->FinishTime) <= 0.0f)) {
@@ -2618,7 +2618,7 @@ void cPopFinishOverlay::updateOverlay()
             }
             case kGameModePracticeRace:
             case kGameModeDemo: {
-                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->getView(i)->Boarder;
                 Unknown3C[i] = kTrue;
                 addPopLines(kPlacePopLines[rider->RaceRanking], i);
                 addPopLines(D_002B63E8, i);
@@ -2627,9 +2627,9 @@ void cPopFinishOverlay::updateOverlay()
             }
             case kGameModeCircuitRace: {
                 Unknown3C[i] = kTrue;
-                cBoarder* rider = gApplication.getGame()->func_00181D40(i)->Boarder;
+                cBoarder* rider = gApplication.getGame()->getView(i)->Boarder;
                 int place = rider->RaceRanking;
-                int event = func_00154078(&gGameData);
+                int event = getCircuitRound(&gGameData);
                 if (event == 3) {
                     int medal = getRaceMedal(place);
                     if (medal != event) {
@@ -2778,13 +2778,13 @@ void cRaceResultsOverlay::onShow(int arg)
         setupRaceResults();
         break;
     case kGameModePracticeKnockdown:
-        func_001AF5F0();
+        setupKnockdownResults();
         break;
     case kGameModePracticeFreeride:
-        func_001B0688();
+        setupFreerideResults();
         break;
     case kGameModeLesson:
-        func_001B09B8();
+        setupLessonResults();
         break;
     }
     SavedNumPrompts = NumPrompts;
@@ -2828,7 +2828,7 @@ void cRaceResultsOverlay::setupRaceStandings()
         ADD_PROMPT(3, text(0x73));
         copyText(gResultsTitle, text(0xF));
     } else {
-        int event = func_00154078(&gGameData);
+        int event = getCircuitRound(&gGameData);
         ASSERT(event >= 0);
         copyText(gResultsTitle, gRaceResultsTitles[event]);
         if (HasOpenedUntracked || event == 3) {
@@ -2894,10 +2894,10 @@ void cRaceResultsOverlay::setupRaceStandings()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001AF5F0__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", setupKnockdownResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 // Sets the result screen up: the columns, the lines offered, the headings and each rider's cells.
-void cRaceResultsOverlay::func_001AF5F0()
+void cRaceResultsOverlay::setupKnockdownResults()
 {
     tRaceRoster* roster = gGameData.getRoster();
     setColumns(125.0f);
@@ -3170,10 +3170,10 @@ int cRaceResultsOverlay::addResultRows(tResultsRider* rider, int row)
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B0688__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", setupFreerideResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 // Sets the results up: the lines offered, the riders' columns and the table's places.
-void cRaceResultsOverlay::func_001B0688()
+void cRaceResultsOverlay::setupFreerideResults()
 {
     tRaceRoster* roster = gGameData.getRoster();
     int i;
@@ -3229,10 +3229,10 @@ void cRaceResultsOverlay::func_001B0688()
 }
 #endif
 
-INCLUDE_ASM("ui/overlayman", func_001B09B8__19cRaceResultsOverlay);
+INCLUDE_ASM("ui/overlayman", setupLessonResults__19cRaceResultsOverlay);
 #ifdef SKIP_ASM
 // Sets the screen up with its two offered lines alone.
-void cRaceResultsOverlay::func_001B09B8()
+void cRaceResultsOverlay::setupLessonResults()
 {
     cResultsOverlay::setColumns(125.0f);
     setColumnX(0, 110.0f);
@@ -3331,7 +3331,7 @@ INCLUDE_ASM("ui/overlayman", drawRiderName__19cRaceResultsOverlayP13tResultsRide
 // Draws a rider's name under a heading, in a box: align 0 left, 1 centred on x, otherwise right.
 void cRaceResultsOverlay::drawRiderName(tResultsRider* rider, float x, float y, float width, float height, int align)
 {
-    cUnknown19AA08 text;
+    cTextBlock text;
     const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(gApplication.TextTable), 0x32);
     cFont* font = gApplication.getGame()->MenuFont;
     text.setFont(font);
@@ -3400,7 +3400,7 @@ void cRaceResultsOverlay::renderFront()
         }
     }
     if (Message[0]) {
-        cUnknown19AA08 text;
+        cTextBlock text;
         text.setFont(font);
         text.init();
         text.TextColour = tARGB(1.0f, 1.0f, 1.0f, 0.0f);
@@ -3702,7 +3702,7 @@ void cNextRaceOverlay::setupNextRace()
         copyText(gResultsTitle, text(0x4E));
         Description = text(0x52);
     } else {
-        int event = func_00154078(reinterpret_cast<cGameData*>(all));
+        int event = getCircuitRound(reinterpret_cast<cGameData*>(all));
         copyText(gResultsTitle, gNextRaceTitles[event]);
         Description = text(D_002B6440[event]);
     }
@@ -3820,7 +3820,7 @@ void cNextRaceOverlay::renderFront()
         font->textShadowed(1.1f, HeadingX, 125.0f,
                             Heading);
     }
-    cUnknown19AA08 text;
+    cTextBlock text;
     text.setFont(font);
     text.init();
     text.setScale(1.0f, 1.0f);
@@ -4110,7 +4110,7 @@ cHiScoreRecordOverlay::cHiScoreRecordOverlay()
 {
     char letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890 !$()e";
     MEM_fill(gNameEntryCharacters, 0, 0x2A);
-    func_0025C0C8(gNameEntryCharacters, letters, 0x2A);
+    libc__strncpy(gNameEntryCharacters, letters, 0x2A);
     D_002C5208[0] = text(0x4A);
     D_002C5208[1] = text(0x4B);
 }
@@ -4498,7 +4498,7 @@ INCLUDE_ASM("ui/overlayman", drawCardWarning__12cSaveOverlay);
 void cSaveOverlay::drawCardWarning()
 {
     gGraphicsMan.SetDrawLayer(0x13);
-    cUnknown19AA08 box;
+    cTextBlock box;
     box.setFont(gApplication.getGame()->MenuFont);
     box.Centred = 1;
     box.RightAligned = 0;
@@ -4512,7 +4512,7 @@ void cSaveOverlay::drawCardWarning()
 INCLUDE_ASM("ui/overlayman", drawSaveScreen__12cSaveOverlay);
 #ifdef SKIP_ASM
 // 88.70%: checked against the assembly; registers; retail also loads the card's slot number before the call of
-// func_00211DA0 and does not use it
+// GetCardType and does not use it
 void getCardStatus(cPS2MemCard* card, unsigned short* name);
 // Draws the save screen: the card's name, its saves with the chosen one behind a bar, and the three buttons.
 void cSaveOverlay::drawSaveScreen()
@@ -4555,7 +4555,7 @@ void cSaveOverlay::drawSaveScreen()
     font->textf(1.3f, 38.399998f, 19.2f, text(TitleText));
 
     // The results of these are not used.
-    switch (cMCOverlayManager::Unknown16C->func_00211DA0(cMCOverlayManager::Unknown16C->Device)) {
+    switch (cMCOverlayManager::Unknown16C->GetCardType(cMCOverlayManager::Unknown16C->Device)) {
     case 1:
         text(0x98);
         break;
@@ -4657,7 +4657,7 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float left = 320.0f - boxWidth * 0.5f;
     float top = 180.0f;
     float middle = left + boxWidth * 0.5f;
-    cUnknown19AA08 text;
+    cTextBlock text;
     text.setFont(font);
     text.setRect(left, top, boxWidth, 120.0f);
     text.Centred = 1;
@@ -4740,7 +4740,7 @@ void cSaveOverlay::drawMessage(const unsigned short* message)
     float boxWidth = width + 10.0f;
     float left = 320.0f - boxWidth * 0.5f;
     float top = 180.0f;
-    cUnknown19AA08 text;
+    cTextBlock text;
     text.setFont(font);
     text.setRect(left, top, boxWidth, 120.0f);
     text.Centred = 1;
@@ -4830,7 +4830,7 @@ extern "C" void overlayPopViewport(cGraphicsMan* graphics)
     cGraphicsMan::tView& view = graphics->ViewportStack[graphics->mViewportStackIdx];
     graphics->SetViewportWindow(view.X, view.Y, view.W, view.H);
     if (view.IsOrthographic == 0) {
-        func_00131958(graphics, view.Fov, view.ZNear, view.ZFar);
+        lessonManSetViewportPerspective(graphics, view.Fov, view.ZNear, view.ZFar);
     } else {
         float left = view.Left;
         float top = view.Top;
