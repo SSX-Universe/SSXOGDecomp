@@ -1258,7 +1258,8 @@ void cReplayControlOverlay::drawHelp()
             float end;
             if (kReplayHelpTexts[i].Align == 0) {
                 x = centre + kReplayHelpTexts[i].X;
-                y = top + kReplayHelpTexts[i].Y + MessageFont->MaxCharHeight - 6.0f;
+                float height = MessageFont->MaxCharHeight;
+                y = top + kReplayHelpTexts[i].Y + height - 6.0f;
                 end = x + kReplayHelpTexts[i].Length;
                 drawPicture(this, 0x69, x, y, 0x10, kReplayHelpTexts[i].Length, 1.0f);
             } else if (kReplayHelpTexts[i].Align == 1) {

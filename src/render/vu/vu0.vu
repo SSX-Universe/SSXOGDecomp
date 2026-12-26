@@ -1,0 +1,367 @@
+; The VU0 program: four subroutines that the game starts with vcallmsr. It is loaded once, at the start of the game
+; (cPatchTessellator::uploadVu0BootProgram). Arguments and results go through the registers named at each entry; only the
+; tessellation uses memory. The game depends on the results of three of them, and nothing calls the fourth.
+;
+;   Vu0TessellatePatch    a patch's 10 x 10 points, for the riders' collision with the ground
+;   Vu0MultiplyMatrices   the product of two matrices; no caller in this executable
+;   Vu0ClipBox            on which sides of the view a box lies
+;   Vu0PointInTriangle    whether a point is inside a triangle
+;
+; The meanings are certain: they follow from the instructions and the callers, and the formulas below were compared with
+; the program on random numbers in a simulator.
+;
+; Matrices are rows, and a point is a row vector: p * M = p.x * M[0] + p.y * M[1] + p.z * M[2] + p.w * M[3].
+; The clip flags of a point q are six bits: 0x01 x > |w|, 0x02 x < -|w|, 0x04 y > |w|, 0x08 y < -|w|, 0x10 z > |w|,
+; 0x20 z < -|w|.
+
+    .global gVu0Program
+gVu0Program:
+    .dma    cnt
+    .vif    nop, 2
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .enddma
+    .dma    cnt
+    .vif    nop, 2
+    .mpg    0x0
+
+    ; Rows of VU0 memory
+    .equ    STEPS, 0x10         ; ten rows (t^3, t^2, t, 1), t = 0, 1/9 ... 1 (gVu0PatchSteps)
+    .equ    POINTS, 0x20        ; out: 100 points, read by the EE at 0x11004200 (cPatchTessellator::copyFromVu0)
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Evaluates a bicubic patch on a grid of 10 by 10.
+    ; In:   vf1-vf16, the patch's coefficients B[0]-B[15] (tPatchRecord's m_fBm0 to m_fBm3, four rows each); w isn't used
+    ; Out:  POINTS[10 * i + j] = sum over a, b = 0..3 of  s^(3-a) * t^(3-b) * B[4 * a + b],  w = 1
+    ;       with t = i / 9 and s = j / 9
+    ; Time: about 720 cycles. The caller waits for its end by reading vi1, which it doesn't set.
+    .entry  Vu0TessellatePatch
+Vu0TessellatePatch:
+    .reg rows_left, vi3
+    .reg next_s, vi4
+    .reg next_t, vi5
+    .reg out, vi7
+    nop                                    iaddiu      rows_left, vi0, 0xA
+    nop                                    iaddiu      next_t, vi0, STEPS
+    nop                                    iaddiu      out, vi0, POINTS
+    nop                                    lq.xyzw     vf18, 0(next_t)           ; w = 1 for both, which only get x, y and z later
+    nop                                    lq.xyzw     vf27, 0(next_t)
+
+    ; A row of points: t is fixed, so first four cubics in t, one for each four coefficients:
+    ;   c[a] = t^3 * B[4a] + t^2 * B[4a + 1] + t * B[4a + 2] + B[4a + 3]
+    ; vf19-vf22 take the four coefficients in turn, moved one step ahead of their use.
+tessellate_row:
+    .reg t, vf28
+    .reg s_a, vf17
+    .reg k0, vf19
+    .reg k1, vf20
+    .reg k2, vf21
+    .reg k3, vf22
+    .reg c0, vf23
+    .reg c1, vf24
+    .reg c2, vf25
+    .reg c3, vf26
+    .reg point_a, vf18
+    .reg point_b, vf27
+    sub.xyzw    k0, vf0, vf0               iaddiu      next_s, vi0, STEPS
+    sub.xyzw    k2, vf0, vf0               lqi.xyzw    t, (next_t++)
+    sub.xyzw    k3, vf0, vf0               lqi.xyzw    s_a, (next_s++)
+    nop                                    move.xyz    k0, vf1
+    nop                                    move.xyz    k1, vf2
+    nop                                    move.xyz    k2, vf3
+    nop                                    move.xyz    k3, vf4
+    mulax.xyzw  acc, k0, t.x               nop
+    madday.xyzw acc, k1, t.y               move.xyz    k0, vf5
+    maddaz.xyzw acc, k2, t.z               move.xyz    k1, vf6
+    maddw.xyzw  c0, k3, t.w                move.xyz    k2, vf7
+    nop                                    move.xyz    k3, vf8
+    mulax.xyzw  acc, k0, t.x               nop
+    madday.xyzw acc, k1, t.y               move.xyz    k0, vf9
+    maddaz.xyzw acc, k2, t.z               move.xyz    k1, vf10
+    maddw.xyzw  c1, k3, t.w                move.xyz    k2, vf11
+    nop                                    move.xyz    k3, vf12
+    mulax.xyzw  acc, k0, t.x               nop
+    madday.xyzw acc, k1, t.y               move.xyz    k0, vf13
+    maddaz.xyzw acc, k2, t.z               move.xyz    k1, vf14
+    maddw.xyzw  c2, k3, t.w                move.xyz    k2, vf15
+    nop                                    move.xyz    k3, vf16
+    mulax.xyzw  acc, k0, t.x               nop
+    madday.xyzw acc, k1, t.y               nop
+    maddaz.xyzw acc, k2, t.z               nop
+    maddw.xyzw  c3, k3, t.w                nop
+
+    ; Then the ten points of the row: point = s^3 * c[0] + s^2 * c[1] + s * c[2] + c[3]. Two registers take turns for s and
+    ; for the point, so that one is loaded or stored while the other is worked out. t isn't needed any more.
+    .reg s_b, vf28
+    mulax.xyzw  acc, c0, s_a.x             lqi.xyzw    s_b, (next_s++)
+    madday.xyzw acc, c1, s_a.y             nop
+    maddaz.xyzw acc, c2, s_a.z             nop
+    maddw.xyz   point_a, c3, s_a.w         nop
+    mulax.xyzw  acc, c0, s_b.x             lqi.xyzw    s_a, (next_s++)
+    madday.xyzw acc, c1, s_b.y             nop
+    maddaz.xyzw acc, c2, s_b.z             nop
+    maddw.xyz   point_b, c3, s_b.w         sqi.xyzw    point_a, (out++)
+    mulax.xyzw  acc, c0, s_a.x             lqi.xyzw    s_b, (next_s++)
+    madday.xyzw acc, c1, s_a.y             nop
+    maddaz.xyzw acc, c2, s_a.z             nop
+    maddw.xyz   point_a, c3, s_a.w         sqi.xyzw    point_b, (out++)
+    mulax.xyzw  acc, c0, s_b.x             lqi.xyzw    s_a, (next_s++)
+    madday.xyzw acc, c1, s_b.y             nop
+    maddaz.xyzw acc, c2, s_b.z             nop
+    maddw.xyz   point_b, c3, s_b.w         sqi.xyzw    point_a, (out++)
+    mulax.xyzw  acc, c0, s_a.x             lqi.xyzw    s_b, (next_s++)
+    madday.xyzw acc, c1, s_a.y             nop
+    maddaz.xyzw acc, c2, s_a.z             nop
+    maddw.xyz   point_a, c3, s_a.w         sqi.xyzw    point_b, (out++)
+    mulax.xyzw  acc, c0, s_b.x             lqi.xyzw    s_a, (next_s++)
+    madday.xyzw acc, c1, s_b.y             nop
+    maddaz.xyzw acc, c2, s_b.z             nop
+    maddw.xyz   point_b, c3, s_b.w         sqi.xyzw    point_a, (out++)
+    mulax.xyzw  acc, c0, s_a.x             lqi.xyzw    s_b, (next_s++)
+    madday.xyzw acc, c1, s_a.y             nop
+    maddaz.xyzw acc, c2, s_a.z             nop
+    maddw.xyz   point_a, c3, s_a.w         sqi.xyzw    point_b, (out++)
+    mulax.xyzw  acc, c0, s_b.x             lqi.xyzw    s_a, (next_s++)
+    madday.xyzw acc, c1, s_b.y             nop
+    maddaz.xyzw acc, c2, s_b.z             nop
+    maddw.xyz   point_b, c3, s_b.w         sqi.xyzw    point_a, (out++)
+    mulax.xyzw  acc, c0, s_a.x             lqi.xyzw    s_b, (next_s++)
+    madday.xyzw acc, c1, s_a.y             nop
+    maddaz.xyzw acc, c2, s_a.z             nop
+    maddw.xyz   point_a, c3, s_a.w         sqi.xyzw    point_b, (out++)
+    mulax.xyzw  acc, c0, s_b.x             nop
+    madday.xyzw acc, c1, s_b.y             nop
+    maddaz.xyzw acc, c2, s_b.z             nop
+    maddw.xyz   point_b, c3, s_b.w         sqi.xyzw    point_a, (out++)
+    nop                                    nop
+    nop                                    isubiu      rows_left, rows_left, 1
+    nop                                    nop
+    nop                                    ibgtz       rows_left, tessellate_row
+    nop                                    sqi.xyzw    point_b, (out++)          ; the row's last point
+    nop                                    nop
+    nop[e]                                 nop
+    nop                                    nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Multiplies two matrices: vf9-vf12 = (vf5-vf8) * (vf1-vf4), each row of the first times the second.
+    ; Nothing in this executable starts it.
+    .entry  Vu0MultiplyMatrices
+Vu0MultiplyMatrices:
+    mulax.xyzw  acc, vf1, vf5x             nop
+    madday.xyzw acc, vf2, vf5y             nop
+    maddaz.xyzw acc, vf3, vf5z             nop
+    maddw.xyzw  vf9, vf4, vf5w             nop
+    mulax.xyzw  acc, vf1, vf6x             nop
+    madday.xyzw acc, vf2, vf6y             nop
+    maddaz.xyzw acc, vf3, vf6z             nop
+    maddw.xyzw  vf10, vf4, vf6w            nop
+    mulax.xyzw  acc, vf1, vf7x             nop
+    madday.xyzw acc, vf2, vf7y             nop
+    maddaz.xyzw acc, vf3, vf7z             nop
+    maddw.xyzw  vf11, vf4, vf7w            nop
+    mulax.xyzw  acc, vf1, vf8x             nop
+    madday.xyzw acc, vf2, vf8y             nop
+    maddaz.xyzw acc, vf3, vf8z             nop
+    maddw.xyzw  vf12, vf4, vf8w            nop
+    nop                                    nop
+    nop                                    nop
+    nop                                    nop
+    nop[e]                                 nop
+    nop                                    nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Puts a box's eight corners through a matrix and collects their clip flags.
+    ; In:   vf15, vf16  two opposite corners (min and max; w = 1)
+    ;       vf10-vf13   the matrix to clip space
+    ; Out:  vi1  the flags that any corner has:  0 = the box is wholly inside
+    ;       vi2  the flags that all corners have: not 0 = the box is wholly outside, beyond that one side
+    ; The callers give 1 for vi2 != 0, else 2 for vi1 != 0, else 0. A box can be out of view and still give 2.
+    .entry  Vu0ClipBox
+Vu0ClipBox:
+    .reg corner_min, vf15
+    .reg corner_max, vf16
+    .reg ones, vf14
+    addw.xyz    ones, vf0, vf0w            nop
+    mulw.w      ones, vf0, vf0w            nop
+    nop                                    nop
+    nop                                    nop
+    nop                                    nop
+
+    ; The corners: the bits of the corner's number pick x (4), y (2) and z (1) from the second corner, else from the first.
+    .reg corner0, vf1
+    .reg corner1, vf2
+    .reg corner2, vf3
+    .reg corner3, vf4
+    .reg corner4, vf5
+    .reg corner5, vf6
+    .reg corner6, vf7
+    .reg corner7, vf8
+    mul.xyzw    corner0, ones, corner_min  nop
+    mul.xyw     corner1, ones, corner_min  nop
+    mul.z       corner1, ones, corner_max  nop
+    mul.xzw     corner2, ones, corner_min  nop
+    mul.y       corner2, ones, corner_max  nop
+    mul.xw      corner3, ones, corner_min  nop
+    mul.yz      corner3, ones, corner_max  nop
+    mul.yzw     corner4, ones, corner_min  nop
+    mul.x       corner4, ones, corner_max  nop
+    mul.yw      corner5, ones, corner_min  nop
+    mul.xz      corner5, ones, corner_max  nop
+    mul.zw      corner6, ones, corner_min  nop
+    mul.xy      corner6, ones, corner_max  nop
+    mul.w       corner7, ones, corner_min  nop
+    mul.xyz     corner7, ones, corner_max  nop
+
+    ; Each corner through the matrix, then its clip test. A test's flags are read four instructions later.
+    .reg m0, vf10
+    .reg m1, vf11
+    .reg m2, vf12
+    .reg m3, vf13
+    .reg clip0, vf20
+    .reg clip1, vf21
+    .reg clip2, vf22
+    .reg clip3, vf23
+    .reg clip4, vf24
+    .reg clip5, vf25
+    .reg clip6, vf26
+    .reg clip7, vf27
+    .reg flags, vi1
+    .reg any, vi2
+    .reg all, vi3
+    .reg six_bits, vi4
+    mulax.xyzw  acc, m0, corner0.x         nop
+    madday.xyzw acc, m1, corner0.y         nop
+    maddaz.xyzw acc, m2, corner0.z         nop
+    maddw.xyzw  clip0, m3, corner0.w       nop
+    mulax.xyzw  acc, m0, corner1.x         nop
+    madday.xyzw acc, m1, corner1.y         nop
+    maddaz.xyzw acc, m2, corner1.z         nop
+    maddw.xyzw  clip1, m3, corner1.w       nop
+    clipw.xyz   clip0, clip0.w             nop
+    mulax.xyzw  acc, m0, corner2.x         iaddiu      any, vi0, 0
+    madday.xyzw acc, m1, corner2.y         iaddiu      all, vi0, 0x3F
+    maddaz.xyzw acc, m2, corner2.z         nop
+    maddw.xyzw  clip2, m3, corner2.w       fcget       flags
+    clipw.xyz   clip1, clip1.w             nop
+    mulax.xyzw  acc, m0, corner3.x         ior         any, any, flags
+    madday.xyzw acc, m1, corner3.y         iand        all, all, flags
+    maddaz.xyzw acc, m2, corner3.z         nop
+    maddw.xyzw  clip3, m3, corner3.w       fcget       flags
+    clipw.xyz   clip2, clip2.w             nop
+    mulax.xyzw  acc, m0, corner4.x         ior         any, any, flags
+    madday.xyzw acc, m1, corner4.y         iand        all, all, flags
+    maddaz.xyzw acc, m2, corner4.z         nop
+    maddw.xyzw  clip4, m3, corner4.w       fcget       flags
+    clipw.xyz   clip3, clip3.w             nop
+    mulax.xyzw  acc, m0, corner5.x         ior         any, any, flags
+    madday.xyzw acc, m1, corner5.y         iand        all, all, flags
+    maddaz.xyzw acc, m2, corner5.z         nop
+    maddw.xyzw  clip5, m3, corner5.w       fcget       flags
+    clipw.xyz   clip4, clip4.w             nop
+    mulax.xyzw  acc, m0, corner6.x         ior         any, any, flags
+    madday.xyzw acc, m1, corner6.y         iand        all, all, flags
+    maddaz.xyzw acc, m2, corner6.z         nop
+    maddw.xyzw  clip6, m3, corner6.w       fcget       flags
+    clipw.xyz   clip5, clip5.w             nop
+    mulax.xyzw  acc, m0, corner7.x         ior         any, any, flags
+    madday.xyzw acc, m1, corner7.y         iand        all, all, flags
+    maddaz.xyzw acc, m2, corner7.z         nop
+    maddw.xyzw  clip7, m3, corner7.w       fcget       flags
+    clipw.xyz   clip6, clip6.w             ior         any, any, flags
+    nop                                    iand        all, all, flags
+    nop                                    nop
+    nop                                    nop
+    nop                                    fcget       flags
+    clipw.xyz   clip7, clip7.w             ior         any, any, flags
+    nop                                    iand        all, all, flags
+    nop                                    iaddiu      six_bits, vi0, 0x3F
+    nop                                    nop
+    nop                                    fcget       flags
+    nop                                    ior         any, any, flags           ; fcget gives the last two tests: keep one
+    nop                                    iand        all, all, flags
+    nop                                    iand        flags, any, six_bits      ; the two results: vi1 and vi2
+    nop                                    iand        any, all, six_bits
+    nop[e]                                 nop
+    nop                                    nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Whether a point is inside a triangle, seen along the triangle's normal: the point's height above it doesn't count.
+    ; In:   vf10, vf11, vf12  the corners a, b, c;  vf13  the point p
+    ; Out:  vi2 = 1 when it is inside, else 0
+    ;
+    ;   e1 = b - a,  e2 = c - a,  d = p - a,  n = e1 x e2
+    ;   det = e1 . (n x e2)                                (which is -|n|^2)
+    ;   u = d . (n x e2) / det,  v = n . (d x e1) / det    (p, moved along n, is a + u * e1 + v * e2)
+    ;   inside = |det| > 1e-10  and  u >= 0  and  v >= 0  and  u < 1  and  u + v < 1
+    ;
+    ; So the two edges at a belong to the triangle and the edge from b to c doesn't, and a triangle with |n| <= 1e-5 (an
+    ; area of 0.000005 or less) contains nothing. The EE's gIsPointInsideTri has a tolerance argument, which it ignores.
+    .entry  Vu0PointInTriangle
+Vu0PointInTriangle:
+    .reg a, vf10
+    .reg b, vf11
+    .reg c, vf12
+    .reg p, vf13
+    .reg inside, vi2
+    .reg e1, vf1
+    .reg e2, vf2
+    .reg d, vf7
+    .reg n, vf3
+    .reg n_x_e2, vf8
+    .reg d_x_e1, vf15
+    .reg det, vf4
+    .reg u, vf9
+    .reg v, vf16
+    .reg one, vf5
+    sub.xyz     e1, b, a                   isub        inside, inside, inside
+    sub.xyz     e2, c, a                   nop
+    sub.xyz     d, p, a                    nop
+    opmula.xyz  acc, e1, e2                nop
+    opmsub.xyz  n, e2, e1                  nop
+    opmula.xyz  acc, d, e1                 nop
+    opmsub.xyz  d_x_e1, e1, d              nop
+    opmula.xyz  acc, n, e2                 nop
+    opmsub.xyz  n_x_e2, e2, n              nop
+
+    ; The three dot products: the components are multiplied first and added up after, x taking the sum.
+    mul.xyz     v, n, d_x_e1               nop
+    mul.xyz     det, e1, n_x_e2            nop
+    addw.x      one, vf0, vf0w             nop
+    mul.xyz     u, d, n_x_e2               loi         1e-10
+    muli.w      vf6, vf0, i                nop                                   ; the smallest |det| that counts
+    adday.x     acc, det, det.y            nop
+    maddz.x     det, one, det.z            nop
+    adday.x     acc, u, u.y                nop
+    maddz.x     u, one, u.z                nop
+    clipw.xyz   det, vf6w                  div         q, vf0w, det.x            ; det against it; q = 1 / det
+    adday.x     acc, v, v.y                nop
+    maddz.x     v, one, v.z                nop
+    nop                                    nop
+    nop                                    fcand       vi1, 0x3                  ; |det| too small?
+    nop                                    ibeq        vi0, vi1, outside_triangle
+    nop                                    nop
+
+    ; Status flag 2 is the sign of the result four instructions before.
+    mulq.x      u, u, q                    nop
+    nop                                    nop
+    mulq.x      v, v, q                    nop
+    nop                                    nop
+    subw.x      vf14, u, vf0w              fsand       vi1, 0x2                  ; u - 1; u < 0?
+    suba.x      acc, u, one                ibne        vi0, vi1, outside_triangle
+    maddw.x     vf17, v, vf0w              fsand       vi3, 0x2                  ; u + v - 1; v < 0?
+    nop                                    ibne        vi0, vi3, outside_triangle
+    nop                                    fsand       vi1, 0x2                  ; u < 1?
+    nop                                    ibeq        vi0, vi1, outside_triangle
+    nop                                    fsand       vi3, 0x2                  ; u + v < 1?
+    nop                                    ibeq        vi0, vi3, outside_triangle
+    nop                                    nop
+    nop                                    iaddi       inside, vi0, 1
+
+outside_triangle:
+    nop[e]                                 nop
+    nop                                    nop
+    .endmpg
+    .enddma
+    .dma    end
+    .enddma

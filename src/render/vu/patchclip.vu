@@ -1,0 +1,186 @@
+; The patch programs' clipping of one triangle, shared by all four (patchgrid.vu has the memory rows; GRID as there).
+;
+; In: the triangle at POLYGON_A, 3 corners of 3 rows (clip position; uv; colour as floats); vi15 = 9, its rows; vi14 = the
+; number of the instruction to go back to; ones; scale and offset. Uses vi9 to vi13 and vf20 to vf29.
+;
+; The polygon is cut at z = -w, x = -w, x = w, y = w, y = -w, and with a grid of 6 or 8 also at z = w, each time copied from
+; one of the two buffers to the other. For each corner (cur; prev is the one before it, at first the last one), with d = how
+; far it is inside the plane:
+;   both outside       nothing is copied
+;   both inside        cur
+;   only cur inside    the point on the edge, then cur       cut = cur - (prev - cur) * d(cur) / (d(prev) - d(cur))
+;   only prev inside   the point on the edge                 cut = prev - (prev - cur) * d(prev) / (d(prev) - d(cur))
+; A cut's uv gets 1 for z and w. What is left goes out at once as a fan, in one of two packets taken in turn.
+
+    .reg    prev_clip, vf20
+    .reg    cur_clip, vf21
+    .reg    difference, vf22             ; prev - cur
+    .reg    d_prev, vf23
+    .reg    prev_uv, vf24
+    .reg    d_cur, vf25
+    .reg    cur_uv, vf26
+    .reg    d_change, vf27               ; w: d(prev) - d(cur), or the opposite where the cut adds instead of subtracting
+    .reg    cur_colour, vf28
+    .reg    prev_colour, vf29
+    .reg    at, vi9
+    .reg    to, vi10
+    .reg    prev, vi11
+    .reg    cur, vi12
+    .reg    rows_left, vi13
+
+    ; From one buffer to the other, for the planes after the first. Nothing left: done.
+    .macro  next_buffer from_rows, to_rows
+    nop                                          iaddi       prev, to, -3
+    nop                                          iaddiu      cur, vi0, \from_rows
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, to, \from_rows
+    nop                                          iaddiu      to, vi0, \to_rows
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, clip_done
+    .endm
+
+    ; One plane. axis: the component; add, cut: add and msub for the side -w, sub and madd for the side w; now: the clip flag
+    ; of cur beyond that side (prev's is the same bit 6 higher).
+    .macro  clip_plane axis, add, cut, now
+plane_loop_\@:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cur_uv, 1(cur)
+    nop                                          lq.xyzw     prev_uv, 1(prev)
+    nop                                          lq.xyzw     cur_colour, 2(cur)
+    nop                                          lq.xyzw     prev_colour, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      at, to, 0
+    \addw.\axis d_prev, prev_clip, prev_clip.w   fcor vi1, 0xFFFFFF - \now - 64*\now     ; both outside?
+    \addw.\axis d_cur, cur_clip, cur_clip.w      ibne vi1, vi0, plane_next_\@
+    mul.zw      cur_uv, ones, ones               fcand       vi1, 65*\now
+    \add\axis.w d_change, difference, difference.\axis ibeq vi1, vi0, plane_keep_\@
+    nop                                          fcand       vi1, 64*\now
+    nop                                          ibne        vi1, vi0, plane_enters_\@
+    nop                                          nop
+    nop                                          div         q, d_prev.\axis, d_change.w
+    sub.xyzw    prev_colour, prev_colour, cur_colour lq.xyzw     cur_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           plane_cut_\@
+    sub.xy      prev_uv, prev_uv, cur_uv         lq.xyzw     cur_uv, 1(prev)
+plane_enters_\@:
+    sub.xyzw    prev_colour, prev_colour, cur_colour div         q, d_cur.\axis, d_change.w
+    sub.xy      prev_uv, prev_uv, cur_uv         sq.xyzw     cur_clip, 3(to)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      to, to, 3
+plane_cut_\@:
+    \cutq.xyzw cur_clip, difference, q           waitq
+    mulaw.xyzw  acc, cur_uv, vf0w                sq.xyzw     cur_uv, 1(to)
+    \cutq.xy cur_uv, prev_uv, q                  nop
+    mulaw.xyzw  acc, cur_colour, vf0w            sq.xyzw     cur_colour, 2(to)
+    \cutq.xyzw cur_colour, prev_colour, q        nop
+plane_keep_\@:
+    nop                                          iaddiu      to, to, 3
+    nop                                          sqi.xyzw    cur_clip, (at++)
+    nop                                          sqi.xyzw    cur_uv, (at++)
+    nop                                          sqi.xyzw    cur_colour, (at++)
+plane_next_\@:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, plane_loop_\@
+    nop                                          iaddiu      cur, cur, 3
+    .endm
+
+clip_triangle:
+    nop                                          iaddiu      cur, vi0, POLYGON_A
+    nop                                          iaddi       prev, cur, 6
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          iadd        rows_left, vi0, vi15
+    nop                                          iaddiu      to, vi0, POLYGON_B
+    clipw.xyz   prev_clip, prev_clip.w           nop
+    clip_plane z, add, msub, 0x20                                                        ; z = -w
+    next_buffer POLYGON_B, POLYGON_A
+    clip_plane x, add, msub, 0x02                                                        ; x = -w
+    .if     PACKET_CUTS == 1
+    .endmpg
+    .mpg
+    .endif
+    next_buffer POLYGON_A, POLYGON_B
+    clip_plane x, sub, madd, 0x01                                                        ; x = w
+    next_buffer POLYGON_B, POLYGON_A
+    clip_plane y, sub, madd, 0x04                                                        ; y = w
+    next_buffer POLYGON_A, POLYGON_B
+    clip_plane y, add, msub, 0x08                                                        ; y = -w
+    .if     GRID > 4
+    next_buffer POLYGON_B, POLYGON_A
+    clip_plane z, sub, madd, 0x10                                                        ; z = w
+    .equ    CLIPPED, POLYGON_A
+    .else
+    .equ    CLIPPED, POLYGON_B
+    .endif
+    .endmpg
+
+    .mpg
+    ; The fan. The packet whose turn it is; LAST_FAN keeps which was used last.
+    nop                                          ilw.x       vi9, LAST_FAN(vi0)
+    nop                                          isubiu      vi11, to, CLIPPED
+    ; With a grid of 4 there is a nop before the test. Without it the branch sees vi11 as it was before the subtraction (a
+    ; branch doesn't see what the instruction right before it wrote to a vi register), so it isn't taken when z = w, the last
+    ; plane, has left nothing. That looks like a mistake; what follows from it on the hardware wasn't tried.
+    .if     GRID == 4
+    nop                                          nop
+    .endif
+    nop                                          ibeq        vi11, vi0, clip_done        ; nothing left
+    nop                                          nop
+    nop                                          isubiu      vi13, vi9, FAN_A
+    nop                                          nop
+    nop                                          ibeq        vi13, vi0, fan_b
+    nop                                          nop
+    nop                                          iaddiu      vi13, vi0, FAN_A
+    nop                                          b           fan_chosen
+    nop                                          isw.x       vi13, LAST_FAN(vi0)
+fan_b:
+    nop                                          iaddiu      vi13, vi0, FAN_B
+    nop                                          isw.x       vi13, LAST_FAN(vi0)
+fan_chosen:
+    .reg    corner, vi11
+    .reg    fan_out, vi9
+    .reg    corners, vi12
+    .reg    fan_packet, vi13
+    .reg    corner_clip, vf20
+    .reg    corner_uv, vf21
+    .reg    next_clip, vf22
+    .reg    divided, vf23
+    .reg    corner_st, vf24
+    .reg    corner_screen, vf25
+    .reg    screen_fixed, vf26
+    .reg    corner_colour, vf28
+    .reg    colour_whole, vf29
+    nop                                          iaddiu      corner, vi0, CLIPPED
+    nop                                          iaddiu      fan_out, fan_packet, 1
+    nop                                          lq.xyzw     corner_clip, 0(corner)
+    nop                                          lq.xyzw     corner_uv, 1(corner)
+    nop                                          lq.xyzw     corner_colour, 2(corner)
+    nop                                          lq.xyzw     next_clip, 3(corner)
+    nop                                          div         q, vf0w, corner_clip.w
+    nop                                          nop
+    ftoi0.xyzw  colour_whole, corner_colour      nop
+    mulq.xyzw   divided, corner_clip, q          waitq
+    mulq.xyzw   corner_st, corner_uv, q          iaddiu      corners, vi0, 0
+fan_loop:
+    mula.xyzw   acc, ones, offset                lq.xyzw     corner_uv, 4(corner)
+    madd.xyzw   corner_screen, divided, scale    div         q, vf0w, next_clip.w
+    nop                                          lq.xyzw     corner_colour, 5(corner)
+    nop                                          move.xyzw   corner_clip, next_clip
+    nop                                          iaddiu      corner, corner, 3
+    nop                                          lq.xyzw     next_clip, 3(corner)
+    ftoi4.xyzw  screen_fixed, corner_screen      iaddiu      corners, corners, 1
+    nop                                          sqi.xyzw    corner_st, (fan_out++)
+    ftoi0.xyzw  colour_whole, corner_colour      sqi.xyzw    colour_whole, (fan_out++)
+    mulq.xyzw   divided, corner_clip, q          ibne        corner, to, fan_loop
+    mulq.xyzw   corner_st, corner_uv, q          sqi.xyzw    screen_fixed, (fan_out++)
+    nop                                          iaddiu      vi11, vi0, 0x7FFF
+    nop                                          iaddiu      vi11, vi11, 1
+    nop                                          ior         vi11, corners, vi11         ; NLOOP and EOP
+    nop                                          isw.x       vi11, 0(fan_packet)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          xgkick      fan_packet
+clip_done:
+    nop                                          jr          vi14
+    nop                                          nop
+    .endmpg

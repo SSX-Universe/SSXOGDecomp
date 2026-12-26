@@ -1,0 +1,1615 @@
+; The character program: lights, projects and clips the triangle strips of the riders' models, skinned included, and draws
+; their shadows. Programs 8 (characters) and 9 (shadows) of cPS2GraphicsMan::SetVu1Program. Six entries:
+;
+;   Vu1SetupBones          after the 25 bone matrices and the lights: prepares both for each bone (sendMatrices)
+;   Vu1DrawRigid           a batch of strips that follow one bone
+;   Vu1DrawSkinned         a batch whose vertices follow one, two or three bones
+;   Vu1SetupShadowBones    after the shadow's projection and the bone matrices (sendShadowMatrices)
+;   Vu1DrawRigidShadow     as Vu1DrawRigid, positions only (drawUntextured)
+;   Vu1DrawSkinnedShadow   as Vu1DrawSkinned, positions only
+;
+; tUnknown1EBC68::buildPackets (tu_001EB0E0) and tUnknown1EF6C0::drawUntextured (tu_001EC068) put the calls of the four
+; drawing entries into the model file's own DMA chains.
+;
+; For each bone b (both set-ups):  Net[b] = Bone[b] * Projection
+;               (Vu1SetupBones):   Light[b] = the lights' directions in the bone's space
+; Rigid:    clip = position * Net[b]
+; Skinned:  clip = sum over up to three (bone, position) pairs of weight * (position * Net[bone])
+; Both:     light  = max(0, (normal . L[0], normal . L[1], normal . L[2]))     (L turned by the normal's one bone)
+;           colour = min(255, light.x * C[0] + light.y * C[1] + light.z * C[2] + C[3]), made whole; C[3] is ambient
+;           st     = (u, v, 1) / clip.w
+;           screen = clip / clip.w * Scale + Offset
+; and the strip's packet is st, colour, screen for each vertex, sent at the end with the GIF tag that came with the batch.
+; A skinned vertex picks its position and its colour from two lists, so the colours aren't blended.
+;
+; Each triangle (a vertex and the two before it in its strip) is then
+;   drawn as part of the strip       when all three are inside the guard band (x, y and z within +-w)
+;   dropped                          when all three are beyond one same side
+;   clipped otherwise                the strip doesn't draw it (the vertex's w gets bit 15, the GS's "no drawing kick");
+;                                    it is cut at z = -w, x = -w, x = w, y = w, y = -w and z = w in this order, and what
+;                                    is left goes out at once as a fan of up to 9 corners in a packet of its own
+; The first two vertices of a strip never draw. Unlike the model program it also cuts at the far side.
+;
+; Shadows: screen = clip * Scale + Offset (no division: the projection is a parallel one), whole numbers / 16, and that
+; is all the packet has. A triangle with a corner outside isn't clipped but dropped.
+;
+; Number formats: u and v are whole numbers / 4096 (so is the 1); weights / 32768; positions are floats with w = 1; the
+; normals are whole numbers / 32768 in a rigid batch and floats in a skinned one.
+;
+; The meanings are certain: the matrices and lights come from the C++ named above, and all six entries were compared
+; with these formulas on random batches in a simulator. The batches themselves are made by the game's tools; their layout
+; below is read from the program, and the parts of it that the C++ also reads (scaleModel's four chain readers) agree.
+;
+; Memory, in rows of 16 bytes. From WriteVu1ProgramSetup (render/bxps2tex), or the shadow's projection packet:
+;   0x000  Projection, 4 rows;  0x004 Scale, 0x005 Offset (tViewState's GuardBandMatrix, GuardBandScale, GuardBandOffset;
+;          for a shadow cPlayerShadow's mTUVProjMat, which has the scale and offset behind its matrix)
+;   0x3C8 and 0x3E4  the fan's packets, taken in turn: a GIF tag (fan, shaded, textured, blended; st, rgbaq, xyzf2)
+; From sendMatrices:
+;   0x006  x: which fan packet was used last (kept by the program)
+;   0x007  L, 3 rows, turned on its side (row k = L[0][k], L[1][k], L[2][k]);  0x00A C, 4 rows
+;   0x00E  the bones: 25 matrices of 4 rows, replaced by Net
+; Kept by the program:
+;   0x072  Light: 25 of 3 rows, turned on their sides like L
+;   0x392 and 0x3AD  the polygon that is clipped, copied from one to the other at each plane: up to 9 corners of 3 rows
+; Two buffers taken in turn (XTOP), 0x0BE and 0x228: the batch, and from its row +0xB5 on the packet.
+;   A rigid batch:   any number of GIF packets that set registers (tag's register list 0xE): sent on as they are;
+;                    the strip packet's GIF tag; a row with x = the number of strips, y = Net[b]'s row, z = Light[b]'s
+;                    row, w = the number of vertices; a row for each strip, x = its vertices; then the vertices, 3 rows
+;                    each: (u, v, 1), normal, position (a shadow: 1 row, the position)
+;   A skinned batch: the GIF tag; a row with x = the number of bones used, y = the number of strips;
+;                    a row for each bone: x = Net's row, y = its positions, z = its normals, w = Light's row;
+;                    for each bone its positions, then its normals, a row each (the list "points");
+;                    a row with the numbers of vertices of 3 (x), 2 (y) and 1 (z) bones;
+;                    those vertices in this order: a row of indices into points and, but for the last kind, a row of
+;                    weights (the list "blended" that comes out has a row for each);
+;                    a row for each strip, x = its vertices; then the vertices, 2 rows each: x = index into blended,
+;                    y = index into points for the colour; (u, v, 1) (a shadow: 1 row, x)
+
+    .global gVu1Shader8Program
+gVu1Shader8Program:
+    .dma    ret
+    .vif    stcycl, 4, 4
+    .stmask 0x0
+    .vif    stmod, 0
+    .vif    base, 0xBE
+    .vif    offset, 0x16A
+    .mpg    0x0
+
+    .equ    PROJECTION, 0
+    .equ    SCREEN_SCALE, 4
+    .equ    SCREEN_OFFSET, 5
+    .equ    LAST_FAN, 6
+    .equ    LIGHTS, 7
+    .equ    LIGHT_COLOURS, 0xA
+    .equ    BONES, 0xE       ; 25 of 4 rows
+    .equ    BONE_LIGHTS, 0x72 ; 25 of 3 rows
+    .equ    POLYGON_A, 0x392
+    .equ    POLYGON_B, 0x3AD
+    .equ    FAN_A, 0x3C8
+    .equ    FAN_B, 0x3E4
+    .equ    OUT, 0xB5        ; from the batch's buffer to its packet
+
+    ; Send the leading packets, light the vertices, then project them strip by strip.
+    .entry  Vu1DrawRigid
+Vu1DrawRigid:
+    .reg batch, vi7
+    .reg strips_left, vi2
+    .reg packet, vi3
+    nop                                          xtop        batch
+    nop                                          bal         vi15, send_leading_packets
+    nop                                          nop
+    nop                                          ilw.x       strips_left, 1(batch)
+    nop                                          ilw.y       vi4, 1(batch)               ; vi4 = Net[b]
+    nop                                          ilw.z       vi11, 1(batch)              ; for light_rigid: Light[b]
+    nop                                          ilw.w       vi12, 1(batch)              ; and the number of vertices
+    nop                                          iaddiu      packet, batch, OUT
+    nop                                          iaddiu      vi14, packet, 2
+    nop                                          iadd        vi13, batch, strips_left    ; the first vertex, less 2 rows
+    nop                                          bal         vi15, light_rigid
+    nop                                          iaddiu      vi13, vi13, 3
+
+    ; vertex is 9 rows, or three vertices, past the one that is being finished, less 2: 3 * vertices + 9 is a strip's end.
+    ; q, clip0 and uv belong to that one and clip1 to the next; the position after it is read.
+    .reg net0, vf1
+    .reg net1, vf2
+    .reg net2, vf3
+    .reg net3, vf4
+    .reg scale, vf5
+    .reg offset, vf6
+    .reg ones, vf18
+    .reg position, vf17
+    .reg clip0, vf12
+    .reg clip1, vf13
+    .reg uv, vf10
+    .reg strip_end, vi5
+    .reg strip, vi8
+    .reg write, vi6
+    .reg no_draw, vi9
+    nop                                          lqi.xyzw    net0, (vi4++)
+    sub.xyzw    ones, ones, ones                 lqi.xyzw    net1, (vi4++)
+    nop                                          lqi.xyzw    net2, (vi4++)
+    nop                                          lqi.xyzw    net3, (vi4++)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    addw.xyzw   ones, ones, vf0w                 lq.xyzw     offset, SCREEN_OFFSET(vi0)
+
+    .reg vertex, vi4
+    nop                                          iadd        vertex, batch, strips_left
+    nop                                          lq.xyzw     position, 4(vertex)
+    nop                                          iaddiu      strip, batch, 2
+    nop                                          ilw.x       vi10, 0(strip)
+    nop                                          lq.xyzw     vf16, 7(vertex)
+    mulax.xyzw  acc, net0, position.x            iaddi       no_draw, vi0, -1            ; w = -1: bit 15 set
+    madday.xyzw acc, net1, position.y            nop
+    maddaz.xyzw acc, net2, position.z            iadd        strip_end, vertex, vi10     ; three times the count, and 9
+    maddw.xyzw  clip0, net3, position.w          iadd        strip_end, strip_end, vi10
+    mulax.xyzw  acc, net0, vf16x                 iadd        strip_end, strip_end, vi10
+    madday.xyzw acc, net1, vf16y                 iaddiu      strip_end, strip_end, 9
+    maddaz.xyzw acc, net2, vf16z                 lq.xyzw     uv, 2(vertex)
+    maddw.xyzw  clip1, net3, vf16w               div         q, vf0w, clip0.w
+    nop                                          lq.xyzw     vf19, 0(batch)
+    nop                                          nop
+    itof12.xyzw uv, uv                           iaddiu      vertex, vertex, 9
+    nop                                          iaddiu      write, packet, 1
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          sq.xyzw     vf19, 0(packet)
+
+    ; The strip's first two vertices: no triangle yet, so w = no_draw.
+rigid_strip:
+    .reg screen, vf14
+    .reg st, vf11
+    mulq.xyzw   vf15, clip0, q                   lq.xyzw     position, 1(vertex)
+    mulq.xyzw   st, uv, q                        lq.xyzw     uv, -4(vertex)
+    mula.xyzw   acc, ones, offset                iaddi       vertex, vertex, 3
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    madd.xyzw   vf7, vf15, scale                 nop
+    mulax.xyzw  acc, net0, position.x            nop
+    madday.xyzw acc, net1, position.y            move.xyzw   clip0, clip1
+    itof12.xyzw uv, uv                           sqi.xyzw    st, (write++)
+    ftoi4.xyz   screen, vf7                      iaddiu      write, write, 1
+    maddaz.xyzw acc, net2, position.z            nop
+    maddw.xyzw  clip1, net3, position.w          mfir.w      screen, no_draw
+    mulq.xyzw   vf15, clip0, q                   lq.xyzw     position, 1(vertex)
+    mulq.xyzw   st, uv, q                        lq.xyzw     uv, -4(vertex)
+    mula.xyzw   acc, ones, offset                iaddi       vertex, vertex, 3
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    madd.xyzw   vf7, vf15, scale                 nop
+    mulax.xyzw  acc, net0, position.x            nop
+    madday.xyzw acc, net1, position.y            sqi.xyzw    screen, (write++)
+    itof12.xyzw uv, uv                           move.xyzw   clip0, clip1
+    ftoi4.xyz   screen, vf7                      sqi.xyzw    st, (write++)
+    maddaz.xyzw acc, net2, position.z            iaddiu      write, write, 1
+    maddw.xyzw  clip1, net3, position.w          nop
+    nop                                          nop
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The other vertices: each ends a triangle.
+rigid_vertex:
+    mulq.xyzw   vf15, clip0, q                   lq.xyzw     position, 1(vertex)
+    mulq.xyzw   st, uv, q                        lq.xyzw     uv, -4(vertex)
+    mula.xyzw   acc, ones, offset                iaddi       vertex, vertex, 3
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    madd.xyzw   vf7, vf15, scale                 nop
+    mulax.xyzw  acc, net0, position.x            sqi.xyzw    st, (write++)
+    madday.xyzw acc, net1, position.y            move.xyzw   clip0, clip1
+    itof12.xyzw uv, uv                           iaddiu      write, write, 1
+    ftoi4.xyzw  screen, vf7                      fcand       vi1, 0x3FFFF                ; any of the last three outside anything?
+    maddaz.xyzw acc, net2, position.z            ibne        vi1, vi0, rigid_not_all_inside
+    maddw.xyzw  clip1, net3, position.w          nop
+
+rigid_vertex_done:
+    nop                                          ibne        vertex, strip_end, rigid_vertex
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The next strip, or the end: send the packet.
+rigid_strip_done:
+    nop                                          ilw.x       vi10, 0(strip)
+    nop                                          iaddi       strips_left, strips_left, -1
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          nop
+    nop                                          iadd        strip_end, vertex, vi10
+    nop                                          iadd        strip_end, strip_end, vi10
+    nop                                          ibgtz       strips_left, rigid_strip
+    nop                                          iadd        strip_end, strip_end, vi10
+    nop                                          xgkick      packet
+    nop[e]                                       nop
+    nop                                          nop
+
+    ; Nothing comes here: left over from another version of the loop's end.
+    nop                                          mfir.w      screen, no_draw
+    nop                                          nop
+    nop                                          ibne        vertex, strip_end, rigid_vertex
+    nop                                          sqi.xyzw    screen, (write++)
+    nop                                          b           rigid_strip_done
+    nop                                          nop
+
+    ; Not all inside: the strip doesn't draw this triangle. Clip flags of the last three vertices, the newest in the low six
+    ; bits of 18.
+rigid_not_all_inside:
+    nop                                          mfir.w      screen, no_draw
+    nop                                          fcor        vi1, 0xFEFBEF               ; all with z > w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          fcor        vi1, 0xFDF7DF               ; all with z < -w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          fcor        vi1, 0xFF7DF7               ; all with y < -w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          fcor        vi1, 0xFFBEFB               ; all with y > w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          fcor        vi1, 0xFFDF7D               ; all with x < -w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          fcor        vi1, 0xFFEFBE               ; all with x > w?
+    nop                                          ibne        vi1, vi0, rigid_vertex_done
+    nop                                          nop
+
+    ; Clip it: put its three corners into POLYGON_A as clip position, texture position and colour (as floats).
+    .reg corner0, vf29
+    .reg corner1, vf30
+    .reg corner2, vf31
+    .reg polygon, vi10
+    nop                                          lq.xyzw     vf20, -0xE(vertex)
+    nop                                          lq.xyzw     vf23, -0x10(vertex)
+    nop                                          lq.xyzw     vf26, -7(write)
+    nop                                          lq.xyzw     vf21, -0xB(vertex)
+    mulax.xyzw  acc, net0, vf20x                 lq.xyzw     vf24, -0xD(vertex)
+    madday.xyzw acc, net1, vf20y                 lq.xyzw     vf27, -4(write)
+    maddaz.xyzw acc, net2, vf20z                 lq.xyzw     vf22, -8(vertex)
+    maddw.xyzw  corner0, net3, vf20w             lq.xyzw     vf25, -0xA(vertex)
+    mulax.xyzw  acc, net0, vf21x                 lq.xyzw     vf28, -1(write)
+    madday.xyzw acc, net1, vf21y                 nop
+    maddaz.xyzw acc, net2, vf21z                 iaddiu      polygon, vi0, POLYGON_A
+    maddw.xyzw  corner1, net3, vf21w             iaddiu      vi15, vi0, 9
+    itof12.xyzw vf23, vf23                       mfir.x      vf19, no_draw
+    itof0.xyzw  vf26, vf26                       nop
+    itof12.xyzw vf24, vf24                       nop
+    itof0.xyzw  vf27, vf27                       sq.xyzw     corner0, 0(polygon)
+    itof12.xyzw vf25, vf25                       sq.xyzw     vf23, 1(polygon)
+    itof0.xyzw  vf28, vf28                       sq.xyzw     vf26, 2(polygon)
+    mulax.xyzw  acc, net0, vf22x                 sq.xyzw     corner1, 3(polygon)
+    madday.xyzw acc, net1, vf22y                 sq.xyzw     vf24, 4(polygon)
+    maddaz.xyzw acc, net2, vf22z                 sq.xyzw     vf27, 5(polygon)
+    maddw.xyzw  corner2, net3, vf22w             sq.xyzw     vf25, 7(polygon)
+    nop                                          sq.xyzw     vf28, 8(polygon)
+    nop                                          iaddiu      vi14, vi0, rigid_clipped/8  ; where to come back
+    nop                                          b           clip_character_triangle
+    nop                                          sq.xyzw     corner2, 6(polygon)
+
+    ; Back from the clipping: q, the flags of the last two vertices and no_draw as they were.
+rigid_clipped:
+    nop                                          div         q, vf0w, clip0.w
+    clipw.xyz   corner1, corner1.w               nop
+    clipw.xyz   corner2, corner2.w               mtir        no_draw, vf19x
+    nop                                          nop
+    nop                                          nop
+    nop                                          b           rigid_vertex_done
+    nop                                          nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Subroutine: lights the vertices of a rigid batch.
+    ; In: vi13 = the first vertex's normal, vi12 = the number of vertices, vi11 = Light[b], vi14 = the first vertex's colour
+    ; in the packet; returns to vi15. Three vertices are in work at a time, as in the model program: the normal of the third
+    ; is read (vf6, vf15), the light of the second worked out (dots, light), the colour of the first finished (colour).
+light_rigid:
+    .reg normals, vi13
+    .reg vertices_left, vi12
+    .reg bone_light, vi11
+    .reg colours, vi14
+    .reg lights_x, vf1
+    .reg lights_y, vf2
+    .reg lights_z, vf3
+    .reg light_colour0, vf20
+    .reg light_colour1, vf21
+    .reg light_colour2, vf22
+    .reg ambient, vf23
+    .reg colour, vf13
+    .reg light, vf11
+    .reg dots, vf14
+    nop                                          lq.xyzw     vf4, 0(normals)
+    nop                                          lq.xyzw     vf5, 3(normals)
+    nop                                          lq.xyzw     vf6, 6(normals)
+    nop                                          lq.xyzw     lights_x, 0(bone_light)
+    itof15.xyzw vf4, vf4                         lq.xyzw     lights_y, 1(bone_light)
+    itof15.xyzw vf5, vf5                         lq.xyzw     lights_z, 2(bone_light)
+    itof15.xyzw vf6, vf6                         loi         255.0
+    nop                                          lq.xyzw     light_colour0, LIGHT_COLOURS(vi0)
+    mulax.xyz   acc, lights_x, vf4x              lq.xyzw     light_colour1, LIGHT_COLOURS+1(vi0)
+    madday.xyz  acc, lights_y, vf4y              lq.xyzw     light_colour2, LIGHT_COLOURS+2(vi0)
+    maddz.xyz   vf7, lights_z, vf4z              lq.xyzw     ambient, LIGHT_COLOURS+3(vi0)
+    mulax.xyz   acc, lights_x, vf5x              nop
+    madday.xyz  acc, lights_y, vf5y              nop
+    maddz.xyz   vf8, lights_z, vf5z              nop
+    maxx.xyz    vf10, vf7, vf0x                  nop
+    mulax.xyz   acc, lights_x, vf6x              nop
+    madday.xyz  acc, lights_y, vf6y              nop
+    maddz.xyz   dots, lights_z, vf6z             nop
+    mulax.xyzw  acc, light_colour0, vf10x        nop
+    madday.xyzw acc, light_colour1, vf10y        lq.xyzw     vf6, 9(normals)
+    maddaz.xyzw acc, light_colour2, vf10z        nop
+    maddw.xyzw  colour, ambient, vf0w            nop
+    maxx.xyz    light, vf8, vf0x                 iaddiu      normals, normals, 0xC
+    itof15.xyzw vf6, vf6                         nop
+    nop                                          nop
+
+light_rigid_loop:
+    minii.xyzw  vf16, colour, i                  lq.xyzw     vf15, 0(normals)
+    mulax.xyzw  acc, light_colour0, light.x      iaddi       vertices_left, vertices_left, -1
+    madday.xyzw acc, light_colour1, light.y      nop
+    maddaz.xyzw acc, light_colour2, light.z      move.xyzw   vf9, dots
+    ftoi0.xyzw  vf19, vf16                       iaddiu      normals, normals, 3
+    maddw.xyzw  colour, ambient, vf0w            iaddiu      colours, colours, 3
+    itof15.xyzw vf15, vf15                       nop
+    maxx.xyz    light, vf9, vf0x                 nop
+    mulax.xyz   acc, lights_x, vf6x              sq.xyzw     vf19, -3(colours)
+    madday.xyz  acc, lights_y, vf6y              ibgtz       vertices_left, light_rigid_loop
+    maddz.xyz   dots, lights_z, vf6z             move.xyzw   vf6, vf15
+    nop                                          jr          vi15
+    nop                                          nop
+    .endmpg
+    .mpg
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; A skinned batch. First, bone by bone, the positions to clip space and the normals to colours, each in its own place in
+    ; points.
+    .entry  Vu1DrawSkinned
+Vu1DrawSkinned:
+    .reg buffer, vi2
+    .reg bones_left, vi3
+    .reg bone, vi4
+    .reg read, vi5
+    .reg put, vi10
+    .reg points, vi11
+    nop                                          xtop        buffer
+    nop                                          ilw.x       bones_left, 1(buffer)
+    nop                                          iaddiu      bone, buffer, 2
+    nop                                          lq.xyzw     light_colour0, LIGHT_COLOURS(vi0)
+    nop                                          lq.xyzw     light_colour1, LIGHT_COLOURS+1(vi0)
+    nop                                          lq.xyzw     light_colour2, LIGHT_COLOURS+2(vi0)
+    nop                                          lq.xyzw     ambient, LIGHT_COLOURS+3(vi0)
+    nop                                          iadd        read, bone, bones_left
+    nop                                          iadd        put, bone, bones_left
+    nop                                          iadd        points, bone, bones_left
+
+skin_bone:
+    .reg positions_left, vi7
+    .reg normals_left, vi8
+    .reg net0, vf1
+    .reg net1, vf2
+    .reg net2, vf3
+    .reg net3, vf4
+    nop                                          ilw.x       vi6, 0(bone)
+    nop                                          ilw.y       positions_left, 0(bone)
+    nop                                          ilw.z       normals_left, 0(bone)
+    nop                                          ilw.w       vi9, 0(bone)
+    nop                                          iaddiu      bone, bone, 1
+    nop                                          lq.xyzw     net0, 0(vi6)
+    nop                                          lq.xyzw     net1, 1(vi6)
+    nop                                          lq.xyzw     net2, 2(vi6)
+    nop                                          lq.xyzw     net3, 3(vi6)
+    nop                                          ibeq        positions_left, vi0, skin_normals
+    nop                                          nop
+
+    ; Three positions a turn; vi12-vi14 are the number left less 1, 2 and 3.
+skin_positions:
+    nop                                          lq.xyzw     vf5, 0(read)
+    nop                                          lq.xyzw     vf6, 1(read)
+    nop                                          lq.xyzw     vf7, 2(read)
+    nop                                          nop
+    mulax.xyzw  acc, net0, vf5x                  nop
+    madday.xyzw acc, net1, vf5y                  isubiu      vi12, positions_left, 1
+    maddaz.xyzw acc, net2, vf5z                  isubiu      vi13, positions_left, 2
+    maddw.xyzw  vf8, net3, vf5w                  isubiu      vi14, positions_left, 3
+    mulax.xyzw  acc, net0, vf6x                  iaddiu      read, read, 1
+    madday.xyzw acc, net1, vf6y                  isubiu      positions_left, positions_left, 1
+    maddaz.xyzw acc, net2, vf6z                  ibeq        vi12, vi0, skin_normals
+    maddw.xyzw  vf9, net3, vf6w                  sqi.xyzw    vf8, (put++)
+    mulax.xyzw  acc, net0, vf7x                  iaddiu      read, read, 1
+    madday.xyzw acc, net1, vf7y                  isubiu      positions_left, positions_left, 1
+    maddaz.xyzw acc, net2, vf7z                  ibeq        vi13, vi0, skin_normals
+    maddw.xyzw  vf10, net3, vf7w                 sqi.xyzw    vf9, (put++)
+    nop                                          iaddiu      read, read, 1
+    nop                                          isubiu      positions_left, positions_left, 1
+    nop                                          ibne        vi14, vi0, skin_positions
+    nop                                          sqi.xyzw    vf10, (put++)
+
+    ; The same for the normals, with vf1-vf3 the bone's lights.
+skin_normals:
+    .reg lights_x, vf1
+    .reg lights_y, vf2
+    .reg lights_z, vf3
+    nop                                          ibeq        normals_left, vi0, skin_bone_done
+    nop                                          nop
+    nop                                          lq.xyzw     lights_x, 0(vi9)
+    nop                                          lq.xyzw     lights_y, 1(vi9)
+    nop                                          lq.xyzw     lights_z, 2(vi9)
+    nop                                          lq.xyzw     vf5, 0(read)
+    nop                                          lq.xyzw     vf6, 1(read)
+    nop                                          lq.xyzw     vf7, 2(read)
+
+skin_normals_loop:
+    mulax.xyz   acc, lights_x, vf5x              isubiu      vi12, normals_left, 1
+    madday.xyz  acc, lights_y, vf5y              isubiu      vi13, normals_left, 2
+    maddz.xyz   vf8, lights_z, vf5z              isubiu      vi14, normals_left, 3
+    mulax.xyz   acc, lights_x, vf6x              loi         255.0
+    madday.xyz  acc, lights_y, vf6y              nop
+    maddz.xyz   vf9, lights_z, vf6z              nop
+    maxx.xyz    vf8, vf8, vf0x                   nop
+    mulax.xyz   acc, lights_x, vf7x              nop
+    madday.xyz  acc, lights_y, vf7y              nop
+    maddz.xyz   vf10, lights_z, vf7z             nop
+    maxx.xyz    vf9, vf9, vf0x                   nop
+    mulax.xyzw  acc, light_colour0, vf8x         nop
+    madday.xyzw acc, light_colour1, vf8y         nop
+    maddaz.xyzw acc, light_colour2, vf8z         nop
+    maddw.xyzw  vf11, ambient, vf0w              nop
+    maxx.xyz    vf10, vf10, vf0x                 nop
+    mulax.xyzw  acc, light_colour0, vf9x         lq.xyzw     vf5, 3(read)
+    madday.xyzw acc, light_colour1, vf9y         lq.xyzw     vf6, 4(read)
+    maddaz.xyzw acc, light_colour2, vf9z         lq.xyzw     vf7, 5(read)
+    maddw.xyzw  vf12, ambient, vf0w              nop
+    minii.xyz   vf11, vf11, i                    nop
+    mulax.xyzw  acc, light_colour0, vf10x        nop
+    madday.xyzw acc, light_colour1, vf10y        nop
+    minii.xyz   vf12, vf12, i                    nop
+    ftoi0.xyzw  vf11, vf11                       nop
+    maddaz.xyzw acc, light_colour2, vf10z        iaddiu      read, read, 1
+    maddw.xyzw  vf13, ambient, vf0w              isubiu      normals_left, normals_left, 1
+    nop                                          ibeq        vi12, vi0, skin_bone_done
+    nop                                          sqi.xyzw    vf11, (put++)
+    ftoi0.xyzw  vf12, vf12                       nop
+    minii.xyz   vf13, vf13, i                    iaddiu      read, read, 1
+    nop                                          isubiu      normals_left, normals_left, 1
+    nop                                          ibeq        vi13, vi0, skin_bone_done
+    nop                                          sqi.xyzw    vf12, (put++)
+    ftoi0.xyzw  vf13, vf13                       nop
+    nop                                          iaddiu      read, read, 1
+    nop                                          isubiu      normals_left, normals_left, 1
+    nop                                          ibne        vi14, vi0, skin_normals_loop
+    nop                                          sqi.xyzw    vf13, (put++)
+
+skin_bone_done:
+    nop                                          iaddi       bones_left, bones_left, -1
+    nop                                          nop
+    nop                                          ibgtz       bones_left, skin_bone
+    nop                                          nop
+
+    ; Then the vertices of three bones: blended = sum of weight * points[index]. They are written over their own input, one
+    ; row behind it at least.
+    .reg blend_left, vi3
+    nop                                          ilw.x       blend_left, 0(vi10)
+
+    .reg points, vi5
+    .reg put, vi9
+    .reg blended, vi10
+    .reg read, vi4
+    nop                                          iaddiu      points, vi11, 0
+    nop                                          iaddiu      put, blended, 1
+    nop                                          iaddiu      blended, blended, 1
+    nop                                          ibeq        blend_left, vi0, blend2
+    nop                                          iaddiu      read, blended, 0
+
+blend3_loop:
+    .reg weights, vf4
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          ilw.y       vi7, 0(read)
+    nop                                          ilw.z       vi8, 0(read)
+    nop                                          lq.xyz      weights, 1(read)
+    nop                                          iadd        vi6, points, vi6
+    nop                                          iadd        vi7, points, vi7
+    nop                                          iadd        vi8, points, vi8
+    itof15.xyzw weights, weights                 lq.xyzw     vf1, 0(vi6)
+    nop                                          lq.xyzw     vf2, 0(vi7)
+    nop                                          lq.xyzw     vf3, 0(vi8)
+    nop                                          nop
+    mulax.xyzw  acc, vf1, weights.x              nop
+    madday.xyzw acc, vf2, weights.y              nop
+    maddz.xyzw  vf5, vf3, weights.z              nop
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 2
+    nop                                          ibgtz       blend_left, blend3_loop
+    nop                                          sqi.xyzw    vf5, (put++)
+
+    ; Of two bones.
+blend2:
+    nop                                          ilw.y       blend_left, -1(blended)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          ibeq        blend_left, vi0, blend1
+    nop                                          nop
+
+blend2_loop:
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          ilw.y       vi7, 0(read)
+    nop                                          lq.xyz      weights, 1(read)
+    nop                                          nop
+    nop                                          iadd        vi6, points, vi6
+    nop                                          iadd        vi7, points, vi7
+    itof15.xyzw weights, weights                 lq.xyzw     vf1, 0(vi6)
+    nop                                          lq.xyzw     vf2, 0(vi7)
+    nop                                          nop
+    nop                                          nop
+    mulax.xyzw  acc, vf1, weights.x              nop
+    maddy.xyzw  vf5, vf2, weights.y              nop
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 2
+    nop                                          ibgtz       blend_left, blend2_loop
+    nop                                          sqi.xyzw    vf5, (put++)
+
+    ; Of one: only copied.
+blend1:
+    nop                                          ilw.z       blend_left, -1(blended)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          ibeq        blend_left, vi0, skin_strips
+    nop                                          nop
+
+blend1_loop:
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          iadd        vi6, points, vi6
+    nop                                          lq.xyzw     vf1, 0(vi6)
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 1
+    nop                                          ibgtz       blend_left, blend1_loop
+    nop                                          sqi.xyzw    vf1, (put++)
+
+    ; The strips. vf1 is the vertex that is being finished, vf2 the one after it, vertex their place in the list; colour0 and
+    ; colour1 the same.
+skin_strips:
+    .reg strips_left, vi3
+    .reg packet, vi12
+    .reg write, vi8
+    sub.xyzw    vf18, vf18, vf18                 ilw.y       strips_left, 1(buffer)
+    nop                                          iaddiu      packet, buffer, OUT
+    nop                                          iaddiu      write, packet, 1
+    nop                                          lq.xyzw     vf20, 0(buffer)
+
+    .reg strip, vi2
+    nop                                          iaddiu      strip, vi4, 0
+
+    .reg vertex, vi4
+    .reg strip_end, vi5
+    .reg points, vi11
+    .reg clip0, vf1
+    .reg clip1, vf2
+    .reg scale, vf5
+    .reg offset, vf6
+    .reg ones, vf18
+    .reg uv, vf3
+    .reg colour0, vf4
+    .reg colour1, vf9
+    .reg no_draw, vi9
+    addw.xyzw   ones, ones, vf0w                 iadd        vertex, vertex, strips_left
+    nop                                          ilw.x       vi6, 0(vertex)
+    nop                                          ilw.x       vi7, 2(vertex)
+    nop                                          ilw.x       strip_end, 0(strip)
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          iadd        vi6, blended, vi6
+    nop                                          iadd        vi7, blended, vi7
+    nop                                          lq.xyzw     clip0, 0(vi6)
+    nop                                          lq.xyzw     clip1, 0(vi7)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     offset, SCREEN_OFFSET(vi0)
+    nop                                          div         q, vf0w, clip0.w
+    nop                                          ilw.y       vi6, 0(vertex)
+    nop                                          lq.xyzw     uv, 1(vertex)
+    nop                                          iadd        strip_end, strip_end, strip_end
+    nop                                          iaddiu      vertex, vertex, 2
+    nop                                          iadd        vi6, points, vi6
+    itof12.xyzw uv, uv                           lq.xyzw     colour1, 0(vi6)
+    nop                                          iadd        strip_end, vertex, strip_end
+    nop                                          iaddi       no_draw, vi0, -1
+    nop                                          sq.xyzw     vf20, 0(packet)
+
+    ; The strip's first two vertices: no triangle yet, so w = no_draw.
+skin_strip:
+    .reg screen, vf14
+    .reg st, vf8
+    mulq.xyzw   vf7, clip0, q                    ilw.x       vi6, 2(vertex)
+    mulq.xyzw   st, uv, q                        ilw.y       vi7, 0(vertex)
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    mula.xyzw   acc, ones, offset                lq.xyzw     uv, 1(vertex)
+    madd.xyzw   vf7, vf7, scale                  iadd        vi6, blended, vi6
+    mulw.xyzw   clip0, clip1, vf0w               move.xyzw   colour0, colour1
+    nop                                          lq.xyzw     clip1, 0(vi6)
+    itof12.xyzw uv, uv                           iadd        vi7, points, vi7
+    ftoi4.xyz   screen, vf7                      iaddiu      vertex, vertex, 2
+    nop                                          mfir.w      screen, no_draw
+    nop                                          lq.xyzw     colour1, 0(vi7)
+    nop                                          sqi.xyzw    st, (write++)
+    nop                                          sqi.xyzw    colour0, (write++)
+    nop                                          sqi.xyzw    screen, (write++)
+    mulq.xyzw   vf7, clip0, q                    ilw.x       vi6, 2(vertex)
+    mulq.xyzw   st, uv, q                        ilw.y       vi7, 0(vertex)
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    mula.xyzw   acc, ones, offset                lq.xyzw     uv, 1(vertex)
+    madd.xyzw   vf7, vf7, scale                  iadd        vi6, blended, vi6
+    mulw.xyzw   clip0, clip1, vf0w               move.xyzw   colour0, colour1
+    nop                                          lq.xyzw     clip1, 0(vi6)
+    itof12.xyzw uv, uv                           iadd        vi7, points, vi7
+    ftoi4.xyz   screen, vf7                      iaddiu      vertex, vertex, 2
+    nop                                          mfir.w      screen, no_draw
+    nop                                          lq.xyzw     colour1, 0(vi7)
+    nop                                          sqi.xyzw    st, (write++)
+    nop                                          sqi.xyzw    colour0, (write++)
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The other vertices: each ends a triangle.
+skin_vertex:
+    mulq.xyzw   vf7, clip0, q                    ilw.x       vi6, 2(vertex)
+    mulq.xyzw   st, uv, q                        ilw.y       vi7, 0(vertex)
+    clipw.xyz   clip0, clip0.w                   div         q, vf0w, clip1.w
+    mula.xyzw   acc, ones, offset                lq.xyzw     uv, 1(vertex)
+    madd.xyzw   vf7, vf7, scale                  iadd        vi6, blended, vi6
+    mulw.xyzw   clip0, clip1, vf0w               move.xyzw   colour0, colour1
+    nop                                          lq.xyzw     clip1, 0(vi6)
+    itof12.xyzw uv, uv                           iadd        vi7, points, vi7
+    ftoi4.xyzw  screen, vf7                      fcand       vi1, 0x3FFFF                ; any of the last three outside anything?
+    nop                                          ibne        vi1, vi0, skin_not_all_inside
+    nop                                          lq.xyzw     colour1, 0(vi7)
+
+skin_vertex_done:
+    nop                                          iaddiu      vertex, vertex, 2
+    nop                                          sqi.xyzw    st, (write++)
+    nop                                          sqi.xyzw    colour0, (write++)
+    nop                                          ibne        vertex, strip_end, skin_vertex
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The next strip, or the end: send the packet.
+    nop                                          ilw.x       strip_end, 0(strip)
+    nop                                          iaddi       strips_left, strips_left, -1
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          nop
+    nop                                          iadd        strip_end, strip_end, strip_end
+    nop                                          ibgtz       strips_left, skin_strip
+    nop                                          iadd        strip_end, vertex, strip_end
+    nop                                          xgkick      packet
+    nop[e]                                       nop
+    nop                                          nop
+
+    ; Not all inside: the same tests as in a rigid batch.
+skin_not_all_inside:
+    nop                                          mfir.w      screen, no_draw
+    nop                                          fcor        vi1, 0xFEFBEF
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          fcor        vi1, 0xFDF7DF
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          fcor        vi1, 0xFF7DF7
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          fcor        vi1, 0xFFBEFB
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          fcor        vi1, 0xFFDF7D
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          fcor        vi1, 0xFFEFBE
+    nop                                          ibne        vi1, vi0, skin_vertex_done
+    nop                                          nop
+
+    ; Clip it: its three corners into POLYGON_A. The four integer registers that the clipping uses are kept in vf19.
+    .reg corner1, vf30
+    .reg corner2, vf31
+    nop                                          mfir.x      vf19, no_draw
+    nop                                          mfir.w      vf19, packet
+    nop                                          ilw.x       vi6, -6(vertex)
+    nop                                          ilw.x       vi7, -4(vertex)
+    nop                                          ilw.x       no_draw, -2(vertex)
+    nop                                          ilw.y       packet, -6(vertex)
+    nop                                          ilw.y       vi13, -4(vertex)
+    nop                                          ilw.y       vi14, -2(vertex)
+    .endmpg
+    .mpg
+    nop                                          iadd        vi6, blended, vi6
+    nop                                          iadd        vi7, blended, vi7
+    nop                                          iadd        no_draw, blended, no_draw
+    nop                                          iadd        packet, points, packet
+    nop                                          iadd        vi13, points, vi13
+    nop                                          iadd        vi14, points, vi14
+    nop                                          lq.xyzw     vf23, -5(vertex)
+    nop                                          lq.xyzw     vf24, -3(vertex)
+    nop                                          lq.xyzw     vf25, -1(vertex)
+    nop                                          mfir.y      vf19, blended
+    itof12.xyzw vf23, vf23                       lq.xyzw     vf26, 0(packet)
+    itof12.xyzw vf24, vf24                       lq.xyzw     vf27, 0(vi13)
+    itof12.xyzw vf25, vf25                       lq.xyzw     vf28, 0(vi14)
+    nop                                          mfir.z      vf19, points
+    itof0.xyzw  vf26, vf26                       lq.xyzw     vf20, 0(vi6)
+    itof0.xyzw  vf27, vf27                       lq.xyzw     corner1, 0(vi7)
+    itof0.xyzw  vf28, vf28                       lq.xyzw     corner2, 0(no_draw)
+
+    .reg polygon, vi10
+    nop                                          iaddiu      polygon, vi0, POLYGON_A
+    nop                                          iaddiu      vi15, vi0, 9
+    nop                                          sqi.xyzw    vf20, (polygon++)
+    nop                                          sqi.xyzw    vf23, (polygon++)
+    nop                                          sqi.xyzw    vf26, (polygon++)
+    nop                                          sqi.xyzw    corner1, (polygon++)
+    nop                                          sqi.xyzw    vf24, (polygon++)
+    nop                                          sqi.xyzw    vf27, (polygon++)
+    nop                                          sqi.xyzw    corner2, (polygon++)
+    nop                                          sqi.xyzw    vf25, (polygon++)
+    nop                                          sqi.xyzw    vf28, (polygon++)
+    nop                                          b           clip_character_triangle
+    nop                                          iaddiu      vi14, vi0, skin_clipped/8   ; where to come back
+
+    ; Back from the clipping.
+skin_clipped:
+    .reg blended, vi10
+    nop                                          div         q, vf0w, clip0.w
+    clipw.xyz   corner1, corner1.w               mtir        packet, vf19w
+    clipw.xyz   corner2, corner2.w               mtir        points, vf19z
+    nop                                          mtir        blended, vf19y
+    nop                                          mtir        no_draw, vf19x
+    nop                                          b           skin_vertex_done
+    nop                                          nop
+    .endmpg
+    .mpg
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Subroutine: clips the triangle in POLYGON_A and draws what is left as a fan.
+    ; In: vi15 = 9 rows; returns to vi14. Uses vi9-vi13.
+    ;
+    ; Six times the same loop, one for each plane, from one polygon buffer to the other. For each corner (cur, with prev the
+    ; one before it, at first the last one), with d = how far it is inside the plane:
+    ;   both outside       nothing
+    ;   both inside        cur
+    ;   cur outside        the cut: prev - (prev - cur) * d(prev) / (d(prev) - d(cur))
+    ;   prev outside       the cut: cur - (prev - cur) * d(cur) / (d(prev) - d(cur)),  then cur
+    ; (the same point, worked out from the corner that is inside; the model program always starts from prev). Position,
+    ; texture position and colour are all cut that way. When nothing is left it returns. At x = w, y = w and z = w the
+    ; distances are taken with the other sign, so the cut has a plus.
+clip_character_triangle:
+    .reg prev, vi11
+    .reg cur, vi12
+    .reg rows_left, vi13
+    .reg out, vi10
+    .reg put, vi9
+    .reg prev_clip, vf20
+    .reg cur_clip, vf21
+    .reg d_prev, vf23
+    .reg d_cur, vf25
+    .reg d_change, vf27
+    .reg difference, vf22
+    .reg uv_difference, vf24
+    .reg colour_difference, vf29
+    .reg cut_uv, vf26
+    .reg cut_colour, vf28
+    .reg ones, vf18
+    nop                                          iaddiu      cur, vi0, POLYGON_A
+    nop                                          iaddi       prev, cur, 6
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          iadd        rows_left, vi0, vi15
+    nop                                          iaddiu      out, vi0, POLYGON_B
+    clipw.xyz   prev_clip, prev_clip.w           nop
+
+    ; z = -w: d = z + w. vf24 and vf29 hold prev's texture position and colour until the differences are taken.
+ch_near_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    addw.z      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFF7DF               ; both outside?
+    addw.z      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_near_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x820                  ; neither?
+    addz.w      d_change, difference, difference.z ibeq        vi1, vi0, ch_near_keep
+    nop                                          fcand       vi1, 0x800                  ; prev outside?
+    nop                                          ibne        vi1, vi0, ch_near_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.z, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_near_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_near_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.z, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_near_cut:
+    msubq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    msubq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    msubq.xyzw  cut_colour, colour_difference, q nop
+
+ch_near_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_near_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_near_loop
+    nop                                          iaddiu      cur, cur, 3
+
+    ; x = -w: d = x + w.
+    nop                                          iaddi       prev, out, -3
+    nop                                          iaddiu      cur, vi0, POLYGON_B
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, out, POLYGON_B
+    nop                                          iaddiu      out, vi0, POLYGON_A
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, character_clip_done
+
+ch_left_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    addw.x      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFFF7D
+    addw.x      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_left_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x82
+    addx.w      d_change, difference, difference.x ibeq        vi1, vi0, ch_left_keep
+    nop                                          fcand       vi1, 0x80
+    nop                                          ibne        vi1, vi0, ch_left_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.x, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_left_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_left_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.x, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_left_cut:
+    msubq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    msubq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    msubq.xyzw  cut_colour, colour_difference, q nop
+
+ch_left_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_left_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_left_loop
+    nop                                          iaddiu      cur, cur, 3
+
+    ; x = w: d = w - x.
+    nop                                          iaddi       prev, out, -3
+    nop                                          iaddiu      cur, vi0, POLYGON_A
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, out, POLYGON_A
+    nop                                          iaddiu      out, vi0, POLYGON_B
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, character_clip_done
+
+ch_right_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    subw.x      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFFFBE
+    subw.x      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_right_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x41
+    subx.w      d_change, difference, difference.x ibeq        vi1, vi0, ch_right_keep
+    nop                                          fcand       vi1, 0x40
+    nop                                          ibne        vi1, vi0, ch_right_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.x, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_right_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_right_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.x, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_right_cut:
+    maddq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    maddq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    maddq.xyzw  cut_colour, colour_difference, q nop
+
+ch_right_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_right_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_right_loop
+    nop                                          iaddiu      cur, cur, 3
+
+    ; y = w: d = w - y.
+    nop                                          iaddi       prev, out, -3
+    nop                                          iaddiu      cur, vi0, POLYGON_B
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, out, POLYGON_B
+    nop                                          iaddiu      out, vi0, POLYGON_A
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, character_clip_done
+
+ch_top_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    subw.y      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFFEFB
+    subw.y      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_top_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x104
+    suby.w      d_change, difference, difference.y ibeq        vi1, vi0, ch_top_keep
+    nop                                          fcand       vi1, 0x100
+    nop                                          ibne        vi1, vi0, ch_top_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.y, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_top_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_top_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.y, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_top_cut:
+    maddq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    maddq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    maddq.xyzw  cut_colour, colour_difference, q nop
+
+ch_top_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_top_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_top_loop
+    nop                                          iaddiu      cur, cur, 3
+    .endmpg
+    .mpg
+
+    ; y = -w: d = y + w.
+    nop                                          iaddi       prev, out, -3
+    nop                                          iaddiu      cur, vi0, POLYGON_A
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, out, POLYGON_A
+    nop                                          iaddiu      out, vi0, POLYGON_B
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, character_clip_done
+
+ch_bottom_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    addw.y      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFFDF7
+    addw.y      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_bottom_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x208
+    addy.w      d_change, difference, difference.y ibeq        vi1, vi0, ch_bottom_keep
+    nop                                          fcand       vi1, 0x200
+    nop                                          ibne        vi1, vi0, ch_bottom_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.y, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_bottom_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_bottom_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.y, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_bottom_cut:
+    msubq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    msubq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    msubq.xyzw  cut_colour, colour_difference, q nop
+
+ch_bottom_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_bottom_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_bottom_loop
+    nop                                          iaddiu      cur, cur, 3
+
+    ; z = w: d = w - z.
+    nop                                          iaddi       prev, out, -3
+    nop                                          iaddiu      cur, vi0, POLYGON_B
+    nop                                          lq.xyzw     prev_clip, 0(prev)
+    nop                                          lq.xyzw     cur_clip, 0(cur)
+    nop                                          isubiu      rows_left, out, POLYGON_B
+    nop                                          iaddiu      out, vi0, POLYGON_A
+    clipw.xyz   prev_clip, prev_clip.w           ibeq        rows_left, vi0, character_clip_done
+
+ch_far_loop:
+    clipw.xyz   cur_clip, cur_clip.w             lq.xyzw     cut_uv, 1(cur)
+    nop                                          lq.xyzw     uv_difference, 1(prev)
+    nop                                          lq.xyzw     cut_colour, 2(cur)
+    nop                                          lq.xyzw     colour_difference, 2(prev)
+    sub.xyzw    difference, prev_clip, cur_clip  iaddiu      put, out, 0
+    subw.z      d_prev, prev_clip, prev_clip.w   fcor        vi1, 0xFFFBEF
+    subw.z      d_cur, cur_clip, cur_clip.w      ibne        vi1, vi0, ch_far_next
+    mul.zw      cut_uv, ones, ones               fcand       vi1, 0x410
+    subz.w      d_change, difference, difference.z ibeq        vi1, vi0, ch_far_keep
+    nop                                          fcand       vi1, 0x400
+    nop                                          ibne        vi1, vi0, ch_far_enters
+    nop                                          nop
+    nop                                          div         q, d_prev.z, d_change.w
+    sub.xyzw    colour_difference, colour_difference, cut_colour lq.xyzw     cut_colour, 2(prev)
+    mulaw.xyzw  acc, prev_clip, vf0w             b           ch_far_cut
+    sub.xy      uv_difference, uv_difference, cut_uv lq.xyzw     cut_uv, 1(prev)
+
+ch_far_enters:
+    sub.xyzw    colour_difference, colour_difference, cut_colour div         q, d_cur.z, d_change.w
+    sub.xy      uv_difference, uv_difference, cut_uv sq.xyzw     cur_clip, 3(out)
+    mulaw.xyzw  acc, cur_clip, vf0w              iaddiu      out, out, 3
+
+ch_far_cut:
+    maddq.xyzw  cur_clip, difference, q          waitq
+    mulaw.xyzw  acc, cut_uv, vf0w                sq.xyzw     cut_uv, 1(out)
+    maddq.xy    cut_uv, uv_difference, q         nop
+    mulaw.xyzw  acc, cut_colour, vf0w            sq.xyzw     cut_colour, 2(out)
+    maddq.xyzw  cut_colour, colour_difference, q nop
+
+ch_far_keep:
+    nop                                          iaddiu      out, out, 3
+    nop                                          sqi.xyzw    cur_clip, (put++)
+    nop                                          sqi.xyzw    cut_uv, (put++)
+    nop                                          sqi.xyzw    cut_colour, (put++)
+
+ch_far_next:
+    nop                                          lq.xyzw     prev_clip, 0(cur)
+    nop                                          lq.xyzw     cur_clip, 3(cur)
+    nop                                          iaddi       rows_left, rows_left, -3
+    nop                                          iaddiu      prev, cur, 0
+    nop                                          ibne        rows_left, vi0, ch_far_loop
+    nop                                          iaddiu      cur, cur, 3
+
+    ; The fan: from POLYGON_A to the packet that wasn't used last.
+    .reg scale, vf5
+    .reg offset, vf6
+    .reg ones, vf18
+    .reg polygon_rows, vi11
+    .reg fan, vi13
+    nop                                          isubiu      polygon_rows, vi10, POLYGON_A
+    nop                                          nop
+    nop                                          ibeq        polygon_rows, vi0, character_clip_done
+    nop                                          nop
+    nop                                          ilw.x       vi9, LAST_FAN(vi0)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          isubiu      fan, vi9, FAN_A
+    nop                                          nop
+    nop                                          ibeq        fan, vi0, character_use_fan_b
+    nop                                          nop
+    nop                                          iaddiu      fan, vi0, FAN_A
+    nop                                          b           send_character_fan
+    nop                                          isw.x       fan, LAST_FAN(vi0)
+
+character_use_fan_b:
+    nop                                          iaddiu      fan, vi0, FAN_B
+    nop                                          isw.x       fan, LAST_FAN(vi0)
+
+send_character_fan:
+    .reg corner, vi10
+    .reg put, vi9
+    .reg rows_done, vi12
+    .reg corners, vf27
+    nop                                          iaddiu      corner, vi0, POLYGON_A
+    nop                                          iaddiu      put, fan, 1
+    sub.xyzw    corners, vf0, vf0                lq.xyzw     vf20, 0(corner)
+    nop                                          lq.xyzw     vf21, 1(corner)
+    nop                                          lq.xyzw     vf28, 2(corner)
+    nop                                          lq.xyzw     vf22, 3(corner)
+    nop                                          div         q, vf0w, vf20w
+    nop                                          nop
+    ftoi0.xyzw  vf29, vf28                       nop
+    mulq.xyzw   vf23, vf20, q                    waitq
+    mulq.xyzw   vf24, vf21, q                    iaddiu      rows_done, vi0, 0
+
+character_fan_loop:
+    mula.xyzw   acc, ones, offset                lq.xyzw     vf21, 4(corner)
+    madd.xyzw   vf25, vf23, scale                div         q, vf0w, vf22w
+    nop                                          lq.xyzw     vf28, 5(corner)
+    nop                                          move.xyzw   vf20, vf22
+    nop                                          iaddiu      corner, corner, 3
+    nop                                          lq.xyzw     vf22, 3(corner)
+    ftoi4.xyzw  vf26, vf25                       iaddiu      rows_done, rows_done, 3
+    addw.w      corners, corners, vf0w           sqi.xyzw    vf24, (put++)
+    ftoi0.xyzw  vf29, vf28                       sqi.xyzw    vf29, (put++)
+    mulq.xyzw   vf23, vf20, q                    ibne        rows_done, polygon_rows, character_fan_loop
+    mulq.xyzw   vf24, vf21, q                    sqi.xyzw    vf26, (put++)
+
+    ; The tag's loop count and end bit (0x8000).
+    ftoi0.w     corners, corners                 nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          mtir        vi10, corners.w
+    nop                                          iadd        vi12, vi0, fan
+    nop                                          iaddiu      polygon_rows, vi0, 0x7FFF
+    nop                                          iaddiu      polygon_rows, polygon_rows, 1
+    nop                                          ior         polygon_rows, vi10, polygon_rows
+    nop                                          isw.x       polygon_rows, 0(vi12)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          xgkick      vi12
+
+character_clip_done:
+    nop                                          jr          vi14
+    nop                                          nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Subroutine: sends the packets before the strips' (a batch that changes the texture has some): as long as the tag's
+    ; register list is 0xE (address and data), send it and step over its loop count and the tag. Leaves vi7 at the first
+    ; other tag; returns to vi15.
+send_leading_packets:
+    .reg batch, vi7
+    nop                                          ilw.z       vi11, 0(batch)
+    nop                                          ilw.x       vi10, 0(batch)
+    nop                                          iaddi       vi8, vi0, 0xE
+    nop                                          iaddiu      vi9, vi0, 0x7FFF
+    nop                                          ibne        vi11, vi8, leading_packets_done
+    nop                                          iand        vi10, vi10, vi9
+    nop                                          xgkick      batch
+    nop                                          nop
+    nop                                          iadd        batch, batch, vi10
+    nop                                          ibeq        vi0, vi0, send_leading_packets
+    nop                                          iaddi       batch, batch, 1
+
+leading_packets_done:
+    nop                                          jr          vi15
+    nop                                          nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Prepares the 25 bones: Light[b] from L, then goes on into the entry below for Net.
+    .entry  Vu1SetupBones
+Vu1SetupBones:
+    .reg bones_left, vi4
+    .reg bones, vi2
+    .reg put, vi3
+    .reg left, vi1
+    nop                                          iaddiu      bones_left, vi0, 0x19
+    nop                                          iaddiu      bones, vi0, BONES
+    nop                                          iaddiu      put, vi0, BONE_LIGHTS
+
+bone_lights:
+    nop                                          iaddiu      left, vi0, LIGHTS
+    nop                                          bal         vi15, turn_lights
+    nop                                          iaddi       bones_left, bones_left, -1
+    nop                                          ibgtz       bones_left, bone_lights
+    nop                                          nop
+
+    ; Net[b] = Bone[b] * Projection, over the bone's own matrix.
+    .entry  Vu1SetupShadowBones
+Vu1SetupShadowBones:
+    nop                                          iaddiu      bones_left, vi0, 0x19
+    nop                                          iaddiu      bones, vi0, BONES
+    nop                                          iaddiu      put, vi0, BONES
+
+bone_net:
+    nop                                          iaddiu      left, vi0, 0
+    nop                                          bal         vi15, multiply_bone
+    nop                                          iaddi       bones_left, bones_left, -1
+    nop                                          ibgtz       bones_left, bone_net
+    nop                                          nop
+    nop[e]                                       nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Subroutine: Light = the bone's three axes times L, both turned on their sides: row i has axis i's dot product with each
+    ; light. Steps bones by 4 rows, put by 3; returns to vi15.
+turn_lights:
+    nop                                          lqi.xyzw    vf8, (bones++)
+    nop                                          lqi.xyzw    vf4, (left++)
+    nop                                          lqi.xyzw    vf5, (left++)
+    nop                                          lqi.xyzw    vf6, (left++)
+    nop                                          lqi.xyzw    vf9, (bones++)
+    mulax.xyzw  acc, vf4, vf8x                   lqi.xyzw    vf10, (bones++)
+    madday.xyzw acc, vf5, vf8y                   iaddiu      bones, bones, 1
+    maddz.xyzw  vf12, vf6, vf8z                  nop
+    mulax.xyzw  acc, vf4, vf9x                   nop
+    madday.xyzw acc, vf5, vf9y                   nop
+    maddz.xyzw  vf13, vf6, vf9z                  nop
+    mulax.xyzw  acc, vf4, vf10x                  sqi.xyzw    vf12, (put++)
+    madday.xyzw acc, vf5, vf10y                  nop
+    maddz.xyzw  vf14, vf6, vf10z                 nop
+    nop                                          sqi.xyzw    vf13, (put++)
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          sqi.xyzw    vf14, (put++)
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; Subroutine: multiplies matrices: the 4 rows at put = those at bones * those at left. Leaves all three 4 rows on;
+    ; returns to vi15.
+multiply_bone:
+    nop                                          lqi.xyzw    vf8, (bones++)
+    nop                                          lqi.xyzw    vf4, (left++)
+    nop                                          lqi.xyzw    vf5, (left++)
+    nop                                          lqi.xyzw    vf6, (left++)
+    nop                                          lqi.xyzw    vf7, (left++)
+    mulax.xyzw  acc, vf4, vf8x                   lqi.xyzw    vf9, (bones++)
+    madday.xyzw acc, vf5, vf8y                   nop
+    maddaz.xyzw acc, vf6, vf8z                   nop
+    maddw.xyzw  vf12, vf7, vf8w                  nop
+    mulax.xyzw  acc, vf4, vf9x                   lqi.xyzw    vf10, (bones++)
+    madday.xyzw acc, vf5, vf9y                   nop
+    maddaz.xyzw acc, vf6, vf9z                   nop
+    maddw.xyzw  vf13, vf7, vf9w                  sqi.xyzw    vf12, (put++)
+    mulax.xyzw  acc, vf4, vf10x                  lqi.xyzw    vf11, (bones++)
+    madday.xyzw acc, vf5, vf10y                  nop
+    maddaz.xyzw acc, vf6, vf10z                  nop
+    maddw.xyzw  vf14, vf7, vf10w                 sqi.xyzw    vf13, (put++)
+    mulax.xyzw  acc, vf4, vf11x                  nop
+    madday.xyzw acc, vf5, vf11y                  nop
+    maddaz.xyzw acc, vf6, vf11z                  nop
+    maddw.xyzw  vf15, vf7, vf11w                 sqi.xyzw    vf14, (put++)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          sqi.xyzw    vf15, (put++)
+    nop                                          nop
+    nop                                          jr          vi15
+    nop                                          nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; The shadow of a rigid batch: as Vu1DrawRigid, with positions only and no clipping.
+    .entry  Vu1DrawRigidShadow
+Vu1DrawRigidShadow:
+    .reg batch, vi7
+    .reg strips_left, vi2
+    .reg packet, vi3
+    .reg net0, vf1
+    .reg net1, vf2
+    .reg net2, vf3
+    .reg net3, vf4
+    .reg scale, vf5
+    .reg offset, vf6
+    .reg position, vf17
+    .reg clip0, vf12
+    .reg clip1, vf13
+    .reg strip_end, vi5
+    .reg strip, vi8
+    .reg write, vi6
+    .reg no_draw, vi9
+    nop                                          xtop        batch
+    nop                                          ilw.x       strips_left, 1(batch)
+    nop                                          ilw.y       vi4, 1(batch)
+    nop                                          iaddiu      packet, batch, OUT
+    nop                                          lqi.xyzw    net0, (vi4++)
+    sub.xyzw    vf18, vf18, vf18                 lqi.xyzw    net1, (vi4++)
+    nop                                          lqi.xyzw    net2, (vi4++)
+    nop                                          lqi.xyzw    net3, (vi4++)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    addw.xyzw   vf18, vf18, vf0w                 lq.xyzw     offset, SCREEN_OFFSET(vi0)
+
+    .reg vertex, vi4
+    nop                                          iadd        vertex, batch, strips_left
+    nop                                          lq.xyzw     position, 2(vertex)
+    nop                                          iaddiu      strip, batch, 2
+    nop                                          ilw.x       vi10, 0(strip)
+    nop                                          lq.xyzw     vf16, 3(vertex)
+    mulax.xyzw  acc, net0, position.x            iaddi       no_draw, vi0, -1
+    madday.xyzw acc, net1, position.y            lq.xyzw     vf19, 0(batch)
+    maddaz.xyzw acc, net2, position.z            iadd        strip_end, vertex, vi10
+    maddw.xyzw  clip0, net3, position.w          iaddiu      strip_end, strip_end, 4
+    mulax.xyzw  acc, net0, vf16x                 iaddiu      vertex, vertex, 4
+    madday.xyzw acc, net1, vf16y                 iaddiu      write, packet, 1
+    maddaz.xyzw acc, net2, vf16z                 iaddiu      strip, strip, 1
+    maddw.xyzw  clip1, net3, vf16w               sq.xyzw     vf19, 0(packet)
+
+    ; The strip's first two vertices.
+rigid_shadow_strip:
+    .reg screen, vf14
+    mulaw.xyzw  acc, offset, vf0w                lqi.xyzw    position, (vertex++)
+    madd.xyzw   vf7, clip0, scale                nop
+    clipw.xyz   clip0, clip0.w                   nop
+    nop                                          nop
+    mulax.xyzw  acc, net0, position.x            nop
+    madday.xyzw acc, net1, position.y            move.xyzw   clip0, clip1
+    maddaz.xyzw acc, net2, position.z            nop
+    maddw.xyzw  clip1, net3, position.w          mfir.w      screen, no_draw
+    ftoi4.xyz   screen, vf7                      nop
+    mulaw.xyzw  acc, offset, vf0w                lqi.xyzw    position, (vertex++)
+    madd.xyzw   vf7, clip0, scale                nop
+    clipw.xyz   clip0, clip0.w                   nop
+    nop                                          sqi.xyzw    screen, (write++)
+    mulax.xyzw  acc, net0, position.x            nop
+    ftoi4.xyz   screen, vf7                      nop
+    madday.xyzw acc, net1, position.y            move.xyzw   clip0, clip1
+    maddaz.xyzw acc, net2, position.z            nop
+    maddw.xyzw  clip1, net3, position.w          nop
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The other vertices.
+rigid_shadow_vertex:
+    mulaw.xyzw  acc, offset, vf0w                lqi.xyzw    position, (vertex++)
+    .endmpg
+    .mpg
+    madd.xyzw   vf7, clip0, scale                nop
+    clipw.xyz   clip0, clip0.w                   nop
+    nop                                          nop
+    mulax.xyzw  acc, net0, position.x            nop
+    ftoi4.xyzw  screen, vf7                      move.xyzw   clip0, clip1
+    madday.xyzw acc, net1, position.y            fcand       vi1, 0x3FFFF                ; any of the last three outside anything?
+    maddaz.xyzw acc, net2, position.z            ibne        vi1, vi0, rigid_shadow_outside
+    maddw.xyzw  clip1, net3, position.w          nop
+
+rigid_shadow_vertex_done:
+    nop                                          ibne        vertex, strip_end, rigid_shadow_vertex
+    nop                                          sqi.xyzw    screen, (write++)
+    nop                                          ilw.x       vi10, 0(strip)
+    nop                                          iaddi       strips_left, strips_left, -1
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          ibgtz       strips_left, rigid_shadow_strip
+    nop                                          iadd        strip_end, vertex, vi10
+    nop                                          xgkick      packet
+    nop[e]                                       nop
+    nop                                          nop
+
+rigid_shadow_outside:
+    nop                                          mfir.w      screen, no_draw
+    nop                                          b           rigid_shadow_vertex_done
+    nop                                          nop
+
+    ; ----------------------------------------------------------------------------------------------------
+    ; The shadow of a skinned batch: as Vu1DrawSkinned, without normals, texture and clipping.
+    .entry  Vu1DrawSkinnedShadow
+Vu1DrawSkinnedShadow:
+    .reg buffer, vi2
+    .reg bones_left, vi3
+    .reg bone, vi4
+    .reg read, vi5
+    .reg put, vi10
+    .reg points, vi11
+    nop                                          xtop        buffer
+    nop                                          ilw.x       bones_left, 1(buffer)
+    nop                                          iaddiu      bone, buffer, 2
+    nop                                          iadd        read, bone, bones_left
+    nop                                          iadd        put, bone, bones_left
+    nop                                          iadd        points, bone, bones_left
+
+skin_shadow_bone:
+    .reg positions_left, vi7
+    .reg net0, vf1
+    .reg net1, vf2
+    .reg net2, vf3
+    .reg net3, vf4
+    nop                                          ilw.x       vi6, 0(bone)
+    nop                                          ilw.y       positions_left, 0(bone)
+    nop                                          iaddiu      bone, bone, 1
+    nop                                          nop
+    nop                                          lq.xyzw     net0, 0(vi6)
+    nop                                          lq.xyzw     net1, 1(vi6)
+    nop                                          lq.xyzw     net2, 2(vi6)
+    nop                                          lq.xyzw     net3, 3(vi6)
+    nop                                          ibeq        positions_left, vi0, skin_shadow_bone_done
+    nop                                          nop
+
+skin_shadow_positions:
+    nop                                          lq.xyzw     vf5, 0(read)
+    nop                                          lq.xyzw     vf6, 1(read)
+    nop                                          lq.xyzw     vf7, 2(read)
+    nop                                          nop
+    mulax.xyzw  acc, net0, vf5x                  nop
+    madday.xyzw acc, net1, vf5y                  isubiu      vi12, positions_left, 1
+    maddaz.xyzw acc, net2, vf5z                  isubiu      vi13, positions_left, 2
+    maddw.xyzw  vf8, net3, vf5w                  isubiu      vi14, positions_left, 3
+    mulax.xyzw  acc, net0, vf6x                  iaddiu      read, read, 1
+    madday.xyzw acc, net1, vf6y                  isubiu      positions_left, positions_left, 1
+    maddaz.xyzw acc, net2, vf6z                  ibeq        vi12, vi0, skin_shadow_bone_done
+    maddw.xyzw  vf9, net3, vf6w                  sqi.xyzw    vf8, (put++)
+    mulax.xyzw  acc, net0, vf7x                  iaddiu      read, read, 1
+    madday.xyzw acc, net1, vf7y                  isubiu      positions_left, positions_left, 1
+    maddaz.xyzw acc, net2, vf7z                  ibeq        vi13, vi0, skin_shadow_bone_done
+    maddw.xyzw  vf10, net3, vf7w                 sqi.xyzw    vf9, (put++)
+    nop                                          iaddiu      read, read, 1
+    nop                                          isubiu      positions_left, positions_left, 1
+    nop                                          ibne        vi14, vi0, skin_shadow_positions
+    nop                                          sqi.xyzw    vf10, (put++)
+
+skin_shadow_bone_done:
+    nop                                          iaddi       bones_left, bones_left, -1
+    nop                                          nop
+    nop                                          ibgtz       bones_left, skin_shadow_bone
+    nop                                          nop
+
+    ; The vertices of three bones.
+    .reg blend_left, vi3
+    nop                                          ilw.x       blend_left, 0(vi10)
+
+    .reg points, vi5
+    .reg put, vi9
+    .reg blended, vi10
+    .reg read, vi4
+    nop                                          iaddiu      points, vi11, 0
+    nop                                          iaddiu      put, blended, 1
+    nop                                          iaddiu      blended, blended, 1
+    nop                                          ibeq        blend_left, vi0, shadow_blend2
+    nop                                          iaddiu      read, blended, 0
+
+shadow_blend3_loop:
+    .reg weights, vf4
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          ilw.y       vi7, 0(read)
+    nop                                          ilw.z       vi8, 0(read)
+    nop                                          lq.xyz      weights, 1(read)
+    nop                                          iadd        vi6, points, vi6
+    nop                                          iadd        vi7, points, vi7
+    nop                                          iadd        vi8, points, vi8
+    itof15.xyzw weights, weights                 lq.xyzw     vf1, 0(vi6)
+    nop                                          lq.xyzw     vf2, 0(vi7)
+    nop                                          lq.xyzw     vf3, 0(vi8)
+    nop                                          nop
+    mulax.xyzw  acc, vf1, weights.x              nop
+    madday.xyzw acc, vf2, weights.y              nop
+    maddz.xyzw  vf5, vf3, weights.z              nop
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 2
+    nop                                          ibgtz       blend_left, shadow_blend3_loop
+    nop                                          sqi.xyzw    vf5, (put++)
+
+    ; Of two.
+shadow_blend2:
+    nop                                          ilw.y       blend_left, -1(blended)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          ibeq        blend_left, vi0, shadow_blend1
+    nop                                          nop
+
+shadow_blend2_loop:
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          ilw.y       vi7, 0(read)
+    nop                                          lq.xyz      weights, 1(read)
+    nop                                          nop
+    nop                                          iadd        vi6, points, vi6
+    nop                                          iadd        vi7, points, vi7
+    itof15.xyzw weights, weights                 lq.xyzw     vf1, 0(vi6)
+    nop                                          lq.xyzw     vf2, 0(vi7)
+    nop                                          nop
+    nop                                          nop
+    mulax.xyzw  acc, vf1, weights.x              nop
+    maddy.xyzw  vf5, vf2, weights.y              nop
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 2
+    nop                                          ibgtz       blend_left, shadow_blend2_loop
+    nop                                          sqi.xyzw    vf5, (put++)
+
+    ; Of one.
+shadow_blend1:
+    nop                                          ilw.z       blend_left, -1(blended)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          ibeq        blend_left, vi0, skin_shadow_strips
+    nop                                          nop
+
+shadow_blend1_loop:
+    nop                                          ilw.x       vi6, 0(read)
+    nop                                          nop
+    nop                                          nop
+    nop                                          nop
+    nop                                          iadd        vi6, points, vi6
+    nop                                          lq.xyzw     vf1, 0(vi6)
+    nop                                          iaddi       blend_left, blend_left, -1
+    nop                                          iaddiu      read, read, 1
+    nop                                          ibgtz       blend_left, shadow_blend1_loop
+    nop                                          sqi.xyzw    vf1, (put++)
+
+    ; The strips.
+skin_shadow_strips:
+    .reg strips_left, vi3
+    .reg packet, vi12
+    .reg write, vi8
+    sub.xyzw    vf18, vf18, vf18                 ilw.y       strips_left, 1(buffer)
+    nop                                          iaddiu      packet, buffer, OUT
+    nop                                          iaddiu      write, packet, 1
+    nop                                          lq.xyzw     vf20, 0(buffer)
+
+    .reg strip, vi2
+    nop                                          iaddiu      strip, vi4, 0
+
+    .reg vertex, vi4
+    .reg strip_end, vi5
+    .reg clip0, vf1
+    .reg clip1, vf2
+    .reg scale, vf5
+    .reg offset, vf6
+    .reg no_draw, vi9
+    .reg screen, vf14
+    addw.xyzw   vf18, vf18, vf0w                 iadd        vertex, vertex, strips_left
+    nop                                          ilw.x       vi6, 0(vertex)
+    nop                                          ilw.x       vi7, 1(vertex)
+    nop                                          ilw.x       strip_end, 0(strip)
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          iadd        vi6, blended, vi6
+    nop                                          lq.xyzw     clip0, 0(vi6)
+    nop                                          iadd        vi7, blended, vi7
+    nop                                          lq.xyzw     clip1, 0(vi7)
+    nop                                          lq.xyzw     scale, SCREEN_SCALE(vi0)
+    nop                                          lq.xyzw     offset, SCREEN_OFFSET(vi0)
+    nop                                          iaddiu      vertex, vertex, 1
+    nop                                          iadd        strip_end, vertex, strip_end
+    nop                                          iaddi       no_draw, vi0, -1
+    nop                                          sq.xyzw     vf20, 0(packet)
+
+    ; The strip's first two vertices.
+skin_shadow_strip:
+    mulaw.xyzw  acc, offset, vf0w                ilw.x       vi6, 1(vertex)
+    madd.xyzw   vf7, clip0, scale                iaddiu      vertex, vertex, 1
+    clipw.xyz   clip0, clip0.w                   mfir.w      screen, no_draw
+    nop                                          move.xyzw   clip0, clip1
+    nop                                          iadd        vi6, blended, vi6
+    ftoi4.xyz   screen, vf7                      lq.xyzw     clip1, 0(vi6)
+    mulaw.xyzw  acc, offset, vf0w                ilw.x       vi6, 1(vertex)
+    madd.xyzw   vf7, clip0, scale                iaddiu      vertex, vertex, 1
+    clipw.xyz   clip0, clip0.w                   nop
+    nop                                          sqi.xyzw    screen, (write++)
+    nop                                          iadd        vi6, blended, vi6
+    ftoi4.xyz   screen, vf7                      move.xyzw   clip0, clip1
+    nop                                          lq.xyzw     clip1, 0(vi6)
+    nop                                          nop
+    nop                                          nop
+    nop                                          sqi.xyzw    screen, (write++)
+
+    ; The other vertices.
+skin_shadow_vertex:
+    mulaw.xyzw  acc, offset, vf0w                ilw.x       vi6, 1(vertex)
+    madd.xyzw   vf7, clip0, scale                iaddiu      vertex, vertex, 1
+    clipw.xyz   clip0, clip0.w                   nop
+    nop                                          move.xyzw   clip0, clip1
+    nop                                          iadd        vi6, blended, vi6
+    ftoi4.xyzw  screen, vf7                      lq.xyzw     clip1, 0(vi6)
+    nop                                          fcand       vi1, 0x3FFFF                ; any of the last three outside anything?
+    nop                                          ibne        vi1, vi0, skin_shadow_outside
+    nop                                          nop
+
+skin_shadow_vertex_done:
+    nop                                          ibne        vertex, strip_end, skin_shadow_vertex
+    nop                                          sqi.xyzw    screen, (write++)
+    nop                                          ilw.x       strip_end, 0(strip)
+    nop                                          iaddi       strips_left, strips_left, -1
+    nop                                          iaddiu      strip, strip, 1
+    nop                                          ibgtz       strips_left, skin_shadow_strip
+    nop                                          iadd        strip_end, vertex, strip_end
+    nop                                          xgkick      packet
+    nop[e]                                       nop
+    nop                                          nop
+
+skin_shadow_outside:
+    nop                                          mfir.w      screen, no_draw
+    nop                                          b           skin_shadow_vertex_done
+    nop                                          nop
+    .endmpg
+    .enddma

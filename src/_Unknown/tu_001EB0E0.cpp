@@ -121,8 +121,8 @@ struct tUnknown1EBC68 {
 extern "C" {
 void* func_0025A55C(void* dest, const void* src, int size); // memcpy
 }
-extern "C" char D_00000000[]; // the two VU1 programs, by their addresses in micro memory
-extern "C" char D_00000580[];
+extern "C" char Vu1DrawRigid[]; // the two VU1 programs, by their addresses in micro memory
+extern "C" char Vu1DrawSkinned[];
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", addFixedTextures__14tUnknown1EB0E0);
@@ -500,8 +500,8 @@ INCLUDE_ASM("_Unknown/tu_001EB0E0", buildPackets__14tUnknown1EBC68i);
 void tUnknown1EBC68::buildPackets(int arg)
 {
     ASSERT(D_002913B0.State.Shader == 8);
-    unsigned int first = reinterpret_cast<unsigned int>(D_00000000) >> 3;
-    unsigned int second = reinterpret_cast<unsigned int>(D_00000580) >> 3;
+    unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigid) >> 3;
+    unsigned int second = reinterpret_cast<unsigned int>(Vu1DrawSkinned) >> 3;
     unsigned long*& packet = D_002913B0.VifPtr;
     cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
     unsigned long* start;

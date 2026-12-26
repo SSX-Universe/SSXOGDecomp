@@ -219,6 +219,7 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
     ninja.rule("cpp_sound", description="cpp $in", command=f"{COMPILE_CXX_RULE} $cflags -S -o $out.s && {SOUND_AS} -o $out $out.s && {strip}")
     ninja.rule("cc_sound", description="cc $in", command=f"{COMPILE_C_RULE} $cflags -S -o $out.s && {SOUND_AS} -o $out $out.s && {strip}")
     ninja.rule("cpp_speech", description="cpp $in", command=f"{SPEECH_RULE} $cflags -S -o $out.s && {SPEECH_AS} -o $out $out.s && {strip}")
+    ninja.rule("vu", description="vu $in", command=f"{sys.executable} scripts/vuasm.py $in -o $out.s && {gas} $out.s -o $out")
     ninja.rule("ld", description="link $out", command=f"{cross}ld {ld_args}")
     ninja.rule("copy", description="copy $out", command="cp $in $out")
     ninja.rule("elf", description="elf $out", command=f"{cross}objcopy $in $out -O binary")
@@ -233,6 +234,8 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
         for s in src_paths:
             if str(s).endswith((".c", ".cpp")):
                 implicit += source_deps(str(s))
+            elif rule == "vu":
+                implicit += ["scripts/vuasm.py"] + sorted(str(f) for f in Path(s).parent.glob("*.vu") if f != Path(s))
         ninja.build(outputs=[str(object_path)], rule=rule, inputs=[str(s) for s in src_paths], implicit=implicit,
                     variables={"cflags": cflags} if cflags else {})
         built_objects.add(object_path)
@@ -266,6 +269,12 @@ def build_stuff(linker_entries: List[LinkerEntry], objects_only=False, dual_obje
             target_rule, current_rule = "cc", "cc_ee_as"
         elif isinstance(seg, asm_like):
             target_rule, current_rule = "as", None
+        elif seg.type == "vu":  # the vector units' programs (tools/splat_ext/vu.py)
+            t = build(Path(f"{BUILD_DIR}obj/target/data/{seg.name}.o") if link_too else entry.object_path,
+                      [seg.source_path()], "vu")
+            if link_too:
+                link_copy(entry, t)
+            continue
         else:
             sys.exit(f"ERROR: Unsupported build segment type {seg.type}")
 
@@ -336,6 +345,19 @@ def fix_vu_acc_registers():
             path.write_text("\n".join(fixed), encoding="utf-8")
 
 
+def drop_vu_symbols():
+    """The labels of the vector units' programs are defined by their own source (src/render/vu), so the linker script
+    must not give them a value as well: splat, which doesn't read that source, lists them as undefined."""
+    path = ROOT / (BUILD_DIR or "config") / "undefined_syms_auto.txt"
+    names = set()
+    for source in (ROOT / "src" / "render" / "vu").glob("*.vu"):
+        names.update(re.findall(r"^\s*\.global\s+(\w+)", source.read_text(encoding="utf-8"), re.M))
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = [line for line in lines if line.split(" = ")[0] not in names]
+    if kept != lines:
+        path.write_text("".join(kept), encoding="utf-8")
+
+
 def run_splat():
     """Run splat without its cache (cached segments keep old symbol names after a rename), then give every asm
     file whose content didn't change its old timestamp back, so ninja only rebuilds what really changed."""
@@ -351,6 +373,7 @@ def run_splat():
     split.main([YAML_FILE], modes="all", verbose=False)
     fix_generated_include_paths()
     fix_vu_acc_registers()
+    drop_vu_symbols()
     kept = 0
     for path, (digest, atime, mtime) in before.items():
         if path.exists() and hashlib.sha1(path.read_bytes()).digest() == digest:

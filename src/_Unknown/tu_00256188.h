@@ -13,8 +13,8 @@ class cPatchTessellator {
 public:
     cPatchTessellator() : Channel(0) {}
     ~cPatchTessellator();
-    void uploadVu0BootProgram(); // uploads the VU0 microprogram chain D_00277090
-    void uploadVu0GameProgram(); // uploads the VU0 microprogram chain D_002777A0
+    void uploadVu0BootProgram(); // uploads the VU0 microprogram chain gVu0Program
+    void uploadVu0GameProgram(); // uploads the VU0 microprogram chain gVu0PatchSteps
     // Loads a patch's four matrices into vf1-vf16 and starts the microprogram at VU0 address 0.
     void LoadBasis(const t4Matrix* basis);
     // Copies the 10 x 10 points out of VU0's data memory.

@@ -99,7 +99,7 @@ struct tAnimModel {
     /* 0x24 */ tAnimMesh* Meshes[1];
 };
 struct tAnimModelEntry {
-    /* 0x0 */ tAnimModel* Model;
+    /* 0x0 */ int Model; // a tAnimModel *, kept as a number (the loads are ordered as those of an int)
     /* 0x4 */ int Unknown4;
 };
 // The world's tables (gCourseData) in this game, as far as this unit reads them (descriptive name;
@@ -196,7 +196,10 @@ public:
     }
     void createFrames(); // makes the frames of the meshes that have an animation
     // Descriptive name: the instance's model.
-    static tAnimModel* getModel(int index) { return worldTables().Models[index].Model; }
+    static tAnimModel* getModel(int index)
+    {
+        return reinterpret_cast<tAnimModel*>(worldTables().Models[index].Model);
+    }
     virtual void makeBounds(); // makes the bounds
     virtual void getTransform(t4Matrix* out); // slot 28: where its bounds put it
 

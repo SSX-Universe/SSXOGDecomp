@@ -26,6 +26,7 @@ The pre-commit hook (scripts/hooks/pre-commit) runs this on main for commits tha
 A whole report takes a few seconds, so it always covers every unit.
 """
 import datetime
+import glob
 import hashlib
 import json
 import os
@@ -38,6 +39,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_func
 import data_report
+import vuasm
 import name_progress
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +51,18 @@ TARGET = "SLUS_200.95"
 TARGET_SHA1 = "72d85fcefffc2bcaa1eeacbc02a8965ababb6e92"
 TEXT_SIZE = 0x16A258                # .text of SLUS_200.95 (readelf -S), 0x00100000-0x0026A258
 GHIDRA_FUNCTIONS = "about 4,800"    # the Ghidra server's count for the whole of .text
+
+
+def vu_programs():
+    """The table's row about the vector units' programs: the bytes of .vutext that src/render/vu makes, and how many of
+    the programs are annotated and not just listed (a listing says so in its first line)."""
+    main = os.path.join(ROOT, "src", "render", "vu", "vutext.vu")
+    size = len(vuasm.assemble_file(main).data)
+    programs = [p for p in sorted(glob.glob(os.path.join(os.path.dirname(main), "*.vu")))
+                if re.search(r"^\s*\.dma[\s\S]*^\s*\.mpg", open(p, encoding="utf-8").read(), re.M)]
+    listings = [p for p in programs if open(p, encoding="utf-8").readline().startswith("; A listing")]
+    return (f"| Vector unit programs | {size:,} of 54,944 bytes of `.vutext` from source (`src/render/vu`); "
+            f"{len(programs) - len(listings)} of {len(programs)} programs annotated |")
 
 
 def load_units():
@@ -179,7 +193,8 @@ def markdown(by_unit, failed, asm_funcs, asm_bytes, date, copies, data, names):
          f"{t['bytes'] + t['asm_bytes']:,} bytes ({100.0 * (t['bytes'] + t['asm_bytes']) / TEXT_SIZE:.2f}%) are split into source files |",
          f"| Data in C++ | {data['done']:,} of {data['total']:,} bytes of `.data`, `.rodata` and `.sdata` "
          f"({100.0 * data['done'] / data['total']:.2f}%), without the {data['sony']:,} that only Sony's code uses "
-         "(`scripts/data_report.py` has the rules) |"]
+         "(`scripts/data_report.py` has the rules) |",
+         vu_programs()]
     L += [f"| Named {what} | {n['named']:,} of {n['total']:,} ({100.0 * n['named'] / n['total']:.2f}%): "
           f"{n['original']:,} original names, {n['created']:,} created (`scripts/name_progress.py`) |"
           for what, n in names.items()]

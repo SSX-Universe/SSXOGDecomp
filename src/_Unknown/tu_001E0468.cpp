@@ -2,7 +2,8 @@
 #ifdef SKIP_ASM
 #include "render/unknown295e90.h"
 #include "render/bxps2tex.h"
-extern "C" char D_00000000[]; // the VU1 program, at the start of micro memory
+extern "C" char Vu1DrawParticles[]; // the VU1 programs' starts, by their addresses in micro memory
+extern "C" char Vu1DrawSnowBox[];
 #include "realmem.h"
 #endif
 
@@ -30,7 +31,7 @@ void cPS2GraphicsMan::RenderParticleEmitter(const tParticleEmitter& emitter)
     *vifPtr += 4;
     copyQuadwords(*vifPtr, reinterpret_cast<const unsigned long*>(&emitter), 20);
     *(*vifPtr)++ = 0;
-    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
+    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(Vu1DrawParticles) >> 3) | 0x14000000) << 32;
     *(*vifPtr)++ = 0x1300000000000000;
     *(*vifPtr)++ = 0;
     unsigned long* end = *vifPtr;
@@ -57,7 +58,7 @@ void cPS2GraphicsMan::RenderSnowBoxFlakes(const tSnowBoxData& data)
     *vifPtr += 4;
     copyQuadwords(*vifPtr, reinterpret_cast<const unsigned long*>(&data), 9);
     *(*vifPtr)++ = 0;
-    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(D_00000000) >> 3) | 0x14000000) << 32;
+    *(*vifPtr)++ = static_cast<unsigned long>((reinterpret_cast<unsigned int>(Vu1DrawSnowBox) >> 3) | 0x14000000) << 32;
     *(*vifPtr)++ = 0x1300000000000000;
     *(*vifPtr)++ = 0;
     unsigned long* end = *vifPtr;

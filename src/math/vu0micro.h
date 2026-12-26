@@ -20,14 +20,14 @@
 // with vcallmsr and reads the results from vi registers. The entry symbols are VU0 micro memory byte addresses, not EE
 // data, and differ from SSX 3's (its box clip is at 0x570).
 
-extern char D_320[]; // clips a box (vu0Micro320)
+extern "C" char Vu0ClipBox[]; // clips a box (vu0Micro320)
 
-// Descriptive name. Micro subroutine 0x320 (at 0x0031CE18 in .vutext, in the program 0x0031CAC0 loads): clips the box
+// Descriptive name. Micro subroutine 0x320 (Vu0ClipBox in src/render/vu/vu0.vu): clips the box
 // min..max through the matrix. In: vf15 = min, vf16 = max, vf10-vf13 = the rows.
-// Out: vi1 and vi2 (ClipBoundBox returns 1 when vi2 is set, else 2 when vi1 is set, else 0).
+// Out: vi1 = the clip flags any corner has, vi2 = those all corners have (ClipBoundBox returns 1 when vi2 is set, else 2 when vi1 is set, else 0).
 inline void vu0Micro320(const t4Vector& min, const t4Vector& max, const t4Matrix& m, int& vi1, int& vi2)
 {
-    unsigned int entry = reinterpret_cast<unsigned int>(D_320) >> 3;
+    unsigned int entry = reinterpret_cast<unsigned int>(Vu0ClipBox) >> 3;
     int out1;
     int out2;
     asm volatile("lqc2 $vf15, %2\n"
@@ -48,14 +48,14 @@ inline void vu0Micro320(const t4Vector& min, const t4Vector& max, const t4Matrix
     vi2 = out2;
 }
 
-extern char D_570[]; // tests a point against a triangle (vu0Micro570)
+extern "C" char Vu0PointInTriangle[]; // tests a point against a triangle (vu0Micro570)
 
-// Descriptive name. Micro subroutine 0x570 (another program than the box clip at SSX 3's 0x570; SSX 3 has this one at
+// Descriptive name. Micro subroutine 0x570 (Vu0PointInTriangle in src/render/vu/vu0.vu; another program than the box clip at SSX 3's 0x570; SSX 3 has this one at
 // 0x6E0): the point-in-triangle test behind gIsPointInsideTri. In: vf10-vf12 = the corners, vf13 = the point.
 // Out: vi2 (nonzero = inside). The entry is a signed int here: retail shifts it with sra.
 inline int vu0Micro570(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point)
 {
-    int entry = reinterpret_cast<int>(D_570) >> 3;
+    int entry = reinterpret_cast<int>(Vu0PointInTriangle) >> 3;
     int result;
     asm volatile("lqc2 $vf10, %1\n"
                  "lqc2 $vf11, %2\n"
