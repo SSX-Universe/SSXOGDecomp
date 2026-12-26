@@ -279,10 +279,10 @@ extern "C" void iSNDcalcvol(int key)
     chan->finalvol = chan->builtinvol * (chan->programmedVol >> 16) * (chan->envvol >> 16) * sndgs.mastervol /
                      (127 * 127 * 127);
     if (chan->pvollfo != 0) {
-        chan->finalvol = chan->finalvol * chan->pvollfo[chan->curvollfoentry] / 127;
+        chan->finalvol = chan->finalvol * chan->pvollfo->value[chan->curvollfoentry] / 127;
     }
     if (chan->pvoltable != 0) {
-        chan->finalvol = chan->pvoltable[chan->finalvol];
+        chan->finalvol = chan->pvoltable->value[chan->finalvol];
     }
 }
 #endif
@@ -302,14 +302,14 @@ extern "C" void iSNDcalcpitch(int key)
             signed char bend;
 
             if (chan->pbendtable != 0) {
-                bend = chan->pbendtable[chan->pitchbend];
+                bend = chan->pbendtable->value[chan->pitchbend];
             } else {
                 bend = chan->pitchbend;
             }
             detune += ((bend - 0x40) * chan->bendrange) >> 6;
         }
         if (chan->ppitchlfo != 0) {
-            detune += ((chan->ppitchlfo[chan->curpitchlfoentry] - 0x40) * chan->pitchlfodepth) >> 6;
+            detune += ((chan->ppitchlfo->value[chan->curpitchlfoentry] - 0x40) * chan->pitchlfodepth) >> 6;
         }
         chan->detunepitch = detunetolinear(detune);
     }
@@ -536,7 +536,6 @@ extern "C" int SNDI_parsetimbre(void** cursor, SNDIPATCHHEADER* patch)
 
 INCLUDE_ASM("_Unknown/tu_00228D18", SNDBANKI_playtimbre);
 #ifdef SKIP_ASM
-// 97.2%: checked against the assembly; the same logic. A few loads and stores are scheduled in another order
 // Sets a voice up for one timbre and starts it, trying each render mode of the patch until one plays. Returns the
 // handle, or -9 (as in retail, the handle is not set when the patch has no render mode at all).
 extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYOPTS* options,
@@ -581,8 +580,8 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
         if (patch->randdetune != 0) {
             chan->initialdetune += randrange(patch->randdetune);
         }
-        chan->pvoltable = patch->pvoltable;
-        chan->pbendtable = patch->pbendtable;
+        chan->pvoltable = static_cast<SCALINGTABLE*>(patch->pvoltable);
+        chan->pbendtable = static_cast<SCALINGTABLE*>(patch->pbendtable);
         chan->programmedVol = vol << 16;
         chan->fadePer100Hz = 0;
         chan->progpan = progpan;
@@ -621,8 +620,8 @@ extern "C" int SNDBANKI_playtimbre(int bhandle, int patnum, void* bank, SNDPLAYO
             chan->envduration = 0x7FFFFFFF;
         }
         chan->envpertick = ((chan->paenvelope->targetvol << 16) - chan->envvol) / chan->envduration;
-        chan->pvollfo = patch->plfovol;
-        chan->ppitchlfo = patch->plfopitch;
+        chan->pvollfo = static_cast<SCALINGTABLE*>(patch->plfovol);
+        chan->ppitchlfo = static_cast<SCALINGTABLE*>(patch->plfopitch);
         chan->vollfolength = patch->lfovollength;
         chan->pitchlfolength = patch->lfopitchlength;
         chan->pitchlfodepth = patch->lfopitchdepth;

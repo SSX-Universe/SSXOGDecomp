@@ -36,11 +36,11 @@ struct SNDIPATCHHEADER {
     /* 0x1D */ unsigned char lfopitchrand;
     /* 0x1E */ signed char panmult;
     /* 0x1F */ char Unknown1F;
-    /* 0x20 */ signed char* pvoltable;
-    /* 0x24 */ signed char* pbendtable;
+    /* 0x20 */ void* pvoltable;
+    /* 0x24 */ void* pbendtable;
     /* 0x28 */ ENVELOPE* penvelope;
-    /* 0x2C */ signed char* plfovol;
-    /* 0x30 */ signed char* plfopitch;
+    /* 0x2C */ void* plfovol;
+    /* 0x30 */ void* plfopitch;
     /* 0x34 */ void* puserdata[4];
     /* 0x44 */ int userdatasize[4];
     /* 0x54 */ short lfopitchdepth;

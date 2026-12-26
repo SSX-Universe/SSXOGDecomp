@@ -66,6 +66,11 @@ struct SNDFXBUS {
     /* 0xC */ int Unknown0C;
 };
 
+// A table a level or an entry number looks its value up in (the PSP version's name).
+struct SCALINGTABLE {
+    /* 0x0 */ signed char value[1];
+};
+
 // A voice (0x6C bytes).
 struct CHANPUB {
     /* 0x00 */ int handle;
@@ -108,10 +113,10 @@ struct CHANPUB {
     /* 0x48 */ unsigned short timemult;
     /* 0x4A */ short Unknown4A;
     /* 0x4C */ ENVELOPE* paenvelope;
-    /* 0x50 */ signed char* pvoltable;
-    /* 0x54 */ signed char* pbendtable;
-    /* 0x58 */ signed char* pvollfo;
-    /* 0x5C */ signed char* ppitchlfo;
+    /* 0x50 */ SCALINGTABLE* pvoltable;
+    /* 0x54 */ SCALINGTABLE* pbendtable;
+    /* 0x58 */ SCALINGTABLE* pvollfo;
+    /* 0x5C */ SCALINGTABLE* ppitchlfo;
     /* 0x60 */ short pitchlfodepth;
     /* 0x62 */ short bendrange;
     /* 0x64 */ short initialdetune;
