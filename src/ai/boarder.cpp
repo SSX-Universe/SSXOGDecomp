@@ -2589,8 +2589,14 @@ void cBoarder::func_0011DB00(t4Vector& axis, float& angle)
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
-// 93.4%: stack frame 0x10 smaller than retail's (registers and slots differ with it); the quaternion-to-axes block
-// was not traced term by term.
+// Descriptive name: makes it no rotation; in line, as math/quat.h's identity() is with the other copy.
+static inline tquat& identityRotation(tquat& q)
+{
+    q.set(1.0f, 0.0f, 0.0f, 0.0f);
+    return q;
+}
+
+// 97.6%: retail keeps the velocity's address in a second saved register and has the first vector's zeros in a register.
 // The turn still needed to come down the way the air predictor expects: its axis (a t4Vector, four floats) and its
 // angle, 0 when there is no landing or the turn is more than the ground's steepness allows.
 void cBoarder::getAirTurn(float* first, float* second)
@@ -2603,21 +2609,24 @@ void cBoarder::getAirTurn(float* first, float* second)
     }
     {
         cAirPredictor* predictor = &AirPredictor;
+        const t4Vector& velocity = predictor->GuessLandVelocity;
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
-        rotation.set(1.0f, 0.0f, 0.0f, 0.0f);
+        identityRotation(rotation);
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
         other = rotation;
-        rotation.prerotateto(forward, !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up)));
+        t4Vector direction = !(velocity - up * (velocity * up));
+        rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
         if (BoardKind != 2) {
-            other.prerotateto(forward, !(up * (predictor->GuessLandVelocity * up) - predictor->GuessLandVelocity));
-            other = multiply(Rotation.invert(), other);
             float angle;
             t4Vector axis;
+            t4Vector back = !(up * (velocity * up) - velocity);
+            other.prerotateto(forward, back);
+            other = multiply(Rotation.invert(), other);
             other.getAngleAxis(angle, axis);
             if (EA::Math::fAbs(minradian(angle)) < EA::Math::fAbs(minradian(*second))) {
                 *second = angle;
