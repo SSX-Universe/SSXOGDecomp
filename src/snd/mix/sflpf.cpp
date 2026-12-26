@@ -3,11 +3,9 @@
 #ifdef SKIP_ASM
 #include "snd_mix.h"
 
-typedef int quad __attribute__((mode(TI)));
-
 extern "C" {
 int SFILTER_lpfRC(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
-void SFILTER_lpfRCprocess(void* state, int frames, short* data);
+void SNDI_lpfRC(void* state, int frames, short* data);
 int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset);
 double tan(double x);
 double libm__sqrt(double x);
@@ -74,60 +72,7 @@ static inline void runbiquad(BIQUAD* filter, int frames, const short* in, short*
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", MIXI_convertfloatto16);
-#ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
-// The original is assembly. Clamps floats to 16 bits: the odd ones one at a time, then four at a time, at least four.
-extern "C" void MIXI_convertfloatto16(int count, const float* src, short* dest)
-{
-    for (int odd = count & 3; odd > 0; odd--, count--) {
-        float x = *src++;
-
-        x = x < -32768.0f ? -32768.0f : x;
-        x = x > 32767.0f ? 32767.0f : x;
-        *dest++ = static_cast<int>(x);
-    }
-    do {
-        for (int i = 0; i < 4; i++) {
-            float x = src[i];
-
-            x = x < -32768.0f ? -32768.0f : x;
-            x = x > 32767.0f ? 32767.0f : x;
-            dest[i] = static_cast<int>(x);
-        }
-        src += 4;
-        dest += 4;
-        count -= 4;
-    } while (count > 0);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_00232A94", MIXI_convertmixto16);
-#ifdef SKIP_ASM
-// 0.0%: the original is hand-written assembly; this C++ does the same, checked against the assembly
-// The original is assembly (MMI). Turns mix samples into 16 bits, 16 at a time: drops the 7 fraction bits and clamps.
-extern "C" void MIXI_convertmixto16(int frames, const int* src, short* dest)
-{
-    do {
-        for (int i = 0; i < 16; i++) {
-            int x = src[i] >> 7;
-
-            if (x > 0x7FFF) {
-                x = 0x7FFF;
-            }
-            if (x < -0x8000) {
-                x = -0x8000;
-            }
-            dest[i] = x;
-        }
-        frames -= 16;
-        src += 16;
-        dest += 16;
-    } while (frames > 0);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_createLPFRC);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_createLPFRC);
 #ifdef SKIP_ASM
 // Sets a low-pass filter's node up.
 extern "C" void SFILTER_createLPFRC(SFILTERNODE* node)
@@ -135,12 +80,12 @@ extern "C" void SFILTER_createLPFRC(SFILTERNODE* node)
     LOWPASSSTATE* state = reinterpret_cast<LOWPASSSTATE*>(node);
 
     state->sfn.filterfn = SFILTER_lpfRC;
-    state->process = SFILTER_lpfRCprocess;
+    state->process = SNDI_lpfRC;
     state->last = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_modifyLPFRC);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_modifyLPFRC);
 #ifdef SKIP_ASM
 extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 {
@@ -154,7 +99,7 @@ extern "C" void SFILTER_modifyLPFRC(SFILTERNODE* node, float cutoff)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_lpfRC);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_lpfRC);
 #ifdef SKIP_ASM
 extern "C" int SFILTER_lpfRC(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -173,10 +118,10 @@ extern "C" int SFILTER_lpfRC(SFILTERNODE* node, int frames, short* temp, short* 
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_lpfRCprocess);
+INCLUDE_ASM("snd/mix/sflpf", SNDI_lpfRC);
 #ifdef SKIP_ASM
 // The low-pass itself: a one-pole filter, in place.
-extern "C" void SFILTER_lpfRCprocess(void* state, int frames, short* data)
+extern "C" void SNDI_lpfRC(void* state, int frames, short* data)
 {
     short* values = static_cast<short*>(state);
 
@@ -191,7 +136,7 @@ extern "C" void SFILTER_lpfRCprocess(void* state, int frames, short* data)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpass);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_highpass);
 #ifdef SKIP_ASM
 // The high-pass filter: a Butterworth section whose cutoff moves towards the one asked for a step a slice.
 extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
@@ -230,7 +175,7 @@ extern "C" int SFILTER_highpass(SFILTERNODE* node, int frames, short* temp, shor
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpassinit);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_highpassinit);
 #ifdef SKIP_ASM
 // Sets a high-pass filter's node up.
 extern "C" void SFILTER_highpassinit(SFILTERNODE* node)
@@ -246,7 +191,7 @@ extern "C" void SFILTER_highpassinit(SFILTERNODE* node)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_highpasscutoff);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_highpasscutoff);
 #ifdef SKIP_ASM
 extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int samplerate)
 {
@@ -264,7 +209,7 @@ extern "C" void SFILTER_highpasscutoff(SFILTERNODE* node, int cutoff, int sample
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00232A94", SFILTER_biquad);
+INCLUDE_ASM("snd/mix/sflpf", SFILTER_biquad);
 #ifdef SKIP_ASM
 // The biquad on its own.
 extern "C" void SFILTER_biquad(BIQUAD* filter, int frames, const short* in, short* out)

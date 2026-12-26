@@ -4,7 +4,7 @@
 #include "snd_voice.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00228A10", SNDover);
+INCLUDE_ASM("snd/cmn/sover", SNDover);
 #ifdef SKIP_ASM
 extern "C" int SNDover(int handle)
 {

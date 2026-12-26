@@ -21,6 +21,9 @@ some of the names ("real" where a later game's decomp has the file under that na
 | `render/ps2particle` | 0x1E0468-0x1E07A0 | descriptive: the two functions of `cPS2GraphicsMan` that send particles to VU1 |
 | `render/boardtrail` | 0x1E65C0-0x1E6B68 | descriptive: it draws the trail of a rider's board; SSX 3 has a `render/boardtrail.h` |
 | `main/gamerender` | 0x1E8018-0x1E8970 | real: SSX 3 and Tricky have the drawing of the course's models, of one instance and of the lights' halos in it, in this order and in front of the riders' loader |
+| `snd/cmn/` and `snd/mix/`: `sresopat`, `sstqreqi`, `sstcrtap`, `sover`, `salloc`, `slib`, `sclcptch`, `spatkey`, `sgetdata`, `stpparse`, `stagpat`, `spat2hdr`, `satospkr`, `srender`, `srrange`, `sgettag`, `spktctoh`, `sfft16`, `sfxrevc`; `snd/ps2/snddrv_tail` | 0x225B30-0x234290 | real: EA's object names, from SSX 3's decomp, which has the same functions in these files (`~/ssx3/docs/notes/ea_library_layout.md`), in the same link order. `SNDvol` is in `snd/cmn/svol`, and the driver's first half in `snd/ps2/snddrv`, for the same reason |
+| `snd/mix/sflpf`, `snd/mix/sfrsf` | 0x232BE8-0x2330E0, 0x233300-0x233918 | descriptive: real names of files with a part of these functions; the high-pass filter and `MIXI_mixscaled` may have been in others |
+| `snd/cmn/sgraph` | 0x227878-0x228460 | descriptive: the `SNDGRAPH_` functions, which the later games don't have |
 | `sound/speechcallbacks` | 0x208778-0x208850 | descriptive: the file and memory functions that the speech library is given |
 
 The headers beside it came from the SSX Tricky decomp and say so at the top; their layouts are Tricky's until checked.

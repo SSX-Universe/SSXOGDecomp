@@ -20,7 +20,7 @@ struct RSFSTATE {
 };
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsf);
+INCLUDE_ASM("snd/mix/sfrsf", SFILTER_rsf);
 #ifdef SKIP_ASM
 extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -111,7 +111,7 @@ extern "C" int SFILTER_rsf(SFILTERNODE* node, int frames, short* temp, short* ou
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsfinit);
+INCLUDE_ASM("snd/mix/sfrsf", SFILTER_rsfinit);
 #ifdef SKIP_ASM
 // Sets a resampler's node up; the higher quality keeps more history.
 extern "C" void SFILTER_rsfinit(SFILTERNODE* node, int cpu, int highquality)
@@ -134,7 +134,7 @@ extern "C" void SFILTER_rsfinit(SFILTERNODE* node, int cpu, int highquality)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", SFILTER_rsfsetpitch);
+INCLUDE_ASM("snd/mix/sfrsf", SFILTER_rsfsetpitch);
 #ifdef SKIP_ASM
 extern "C" void SFILTER_rsfsetpitch(SFILTERNODE* node, int pitch)
 {
@@ -147,7 +147,7 @@ extern "C" void SFILTER_rsfsetpitch(SFILTERNODE* node, int pitch)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00233300", MIXI_mixscaled);
+INCLUDE_ASM("snd/mix/sfrsf", MIXI_mixscaled);
 #ifdef SKIP_ASM
 // 0.9%: the original is hand-written assembly (MMI); this C++ does the same, checked against the assembly
 // The original is assembly (MMI). Adds samples to a mix buffer at a gain with 7 bits below the point: one at a time

@@ -17,7 +17,7 @@ extern "C" int SNDI_fxrestore(int flags, int value, int type, int second, int th
     fx->Unknown00 = type;
     fx->Unknown08 = second;
     fx->Unknown0C = third;
-    SNDDRV_selectfx(flags);
+    SNDDRV_resetfx(flags);
     return SNDI_fxbuslevel(flags, type ? value : 0);
 }
 #endif

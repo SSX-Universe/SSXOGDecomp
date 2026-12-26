@@ -36,12 +36,6 @@ struct SNDPACKETCHAN {
 extern SNDPACKETCHAN* sndpps[8];
 
 extern "C" {
-int func_00233F78(void);                     // the platform's part of a packet player's memory
-int func_00233F80(int channel, void* mem);   // sets it up
-int SNDPLATFORM_startvoices(int channel, int voice, int rendermode, int timemult, int pad2, int lowpass, int highpass,
-                  SNDSAMPLEFORMAT* format, unsigned short* azimuth, void** ptsdata); // starts it
-void func_00234160(int channel);             // and takes it down
-int SNDVOICEI_alloc(int numchan, int priority, int* handle, int first, int end);
 int SNDPKTPLAYI_gethighchannel(int key, int numchan);
 int SNDPKTPLAYI_overhead(int packets);
 }
@@ -163,7 +157,7 @@ extern "C" int SNDPKTPLAY_start(int channel, SNDSAMPLEFORMAT* format, SNDSAMPLEA
         iSNDcalcpitch(voice);
         iSNDcalcvol(voice);
         SNDI_calcfxlevel(0, voice);
-        int error = SNDPLATFORM_startvoices(channel, voice, rendermode, options->timemult, options->pad2,
+        int error = SNDPLATFORM_packetplay(channel, voice, rendermode, options->timemult, options->pad2,
                                   options->lowpasscutoff, options->highpasscutoff, format, attr->azimuth,
                                   attr->ptsdata);
         if (error >= 0) {
@@ -269,7 +263,7 @@ INCLUDE_ASM("snd/cmn/spktplay", SNDPKTPLAY_overhead);
 #ifdef SKIP_ASM
 extern "C" int SNDPKTPLAY_overhead(int packets)
 {
-    return playeroverhead(packets) + func_00233F78();
+    return playeroverhead(packets) + SNDPLATFORM_packetoverhead();
 }
 #endif
 
@@ -286,7 +280,7 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
     }
     for (handle = 0; handle < 8; handle++) {
         if (sndpps[handle] == 0) {
-            if (func_00233F80(handle, mem) < 0) {
+            if (SNDPLATFORM_packetplaycreate(handle, mem) < 0) {
                 return -6;
             }
             goto found;
@@ -295,8 +289,8 @@ extern "C" int SNDPKTPLAY_create(void (*preleasefunc)(void* frames), void (*pfra
     return -9;
 found:
             void* platformmem = mem;
-            mem = static_cast<char*>(mem) + func_00233F78();
-            memsize -= func_00233F78();
+            mem = static_cast<char*>(mem) + SNDPLATFORM_packetoverhead();
+            memsize -= SNDPLATFORM_packetoverhead();
             SNDPACKETCHAN* pc = static_cast<SNDPACKETCHAN*>(mem);
             pc->pplatformmem = platformmem;
             pc->maxpackets = static_cast<unsigned int>(memsize - 0x48) >> 4;
@@ -315,7 +309,7 @@ extern "C" int SNDPKTPLAY_destroy(int chan)
     if (!sndgs.installed) {
         return -10;
     }
-    func_00234160(chan);
+    SNDPLATFORM_packetplaydestroy(chan);
     sndpps[chan] = 0;
     return 0;
 }

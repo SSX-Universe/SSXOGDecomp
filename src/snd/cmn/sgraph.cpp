@@ -2,10 +2,12 @@
 
 #ifdef SKIP_ASM
 #include "snd_stream.h"
+#include "snd_patch.h"
 #include "string.h"
 
 // Streams that play a graph of pieces of one file: each node lists the nodes that can follow it, by a key, and a
-// table gives the node to jump to for a key. The library's names for these are not known.
+// table gives the node to jump to for a key. The library's names for these are not known: SSX Tricky and SSX 3
+// have nothing like it, so the file's name is descriptive too.
 
 struct SNDGRAPHNODE {
     /* 0x00 */ unsigned char row;            // its row in the jump table
@@ -64,7 +66,6 @@ struct SNDGRAPH {
 extern SNDGRAPH* gSndGraphs[8];
 extern "C" {
 char* libc__strcpy_newlib_(char* to, const char* from);
-int SNDI_getb(const void* src, int size); // reads size bytes, the low one first
 int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
 void SNDGRAPH_queuenext(int index);
 void SNDGRAPH_server(void);
@@ -109,7 +110,7 @@ static inline int ispieceover(SNDGRAPH* graph)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_queuenext);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_queuenext);
 #ifdef SKIP_ASM
 // Picks the next node (the jump asked for, else a transition for the key once the repeats are done) and queues it.
 extern "C" void SNDGRAPH_queuenext(int index)
@@ -159,7 +160,7 @@ extern "C" void SNDGRAPH_queuenext(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_play);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_play);
 #ifdef SKIP_ASM
 // Creates a graph player in a buffer, which also holds its stream, and queues the start node.
 extern "C" int SNDGRAPH_play(SNDGRAPHHEADER* header, const char* name, int leadtime, SNDPLAYOPTS* opts, int requests,
@@ -227,7 +228,7 @@ found:
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_gotokey);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_gotokey);
 #ifdef SKIP_ASM
 // Jumps to the node the table gives for a key, at once.
 extern "C" int SNDGRAPH_gotokey(int index, int key)
@@ -269,7 +270,7 @@ extern "C" int SNDGRAPH_gotokey(int index, int key)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_overhead);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_overhead);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_overhead(int requests, int packets)
 {
@@ -279,7 +280,7 @@ extern "C" int SNDGRAPH_overhead(int requests, int packets)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_setleadtime);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_setleadtime);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_setleadtime(int index, int leadtime)
 {
@@ -297,7 +298,7 @@ extern "C" int SNDGRAPH_setleadtime(int index, int leadtime)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getplayingnode);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_getplayingnode);
 #ifdef SKIP_ASM
 // The node playing and that piece's length in milliseconds.
 extern "C" int SNDGRAPH_getplayingnode(int index, int* out)
@@ -338,7 +339,7 @@ done:
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getstream);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_getstream);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_getstream(int index)
 {
@@ -355,7 +356,7 @@ extern "C" int SNDGRAPH_getstream(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_setkey);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_setkey);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_setkey(int index, int key)
 {
@@ -373,7 +374,7 @@ extern "C" int SNDGRAPH_setkey(int index, int key)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_jump);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_jump);
 #ifdef SKIP_ASM
 // Asks for a jump.
 extern "C" int SNDGRAPH_jump(int index, int node, int mode)
@@ -403,7 +404,7 @@ extern "C" int SNDGRAPH_jump(int index, int node, int mode)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_destroy);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_destroy);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_destroy(int index)
 {
@@ -427,7 +428,7 @@ extern "C" int SNDGRAPH_destroy(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_destroyall);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_destroyall);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_destroyall(void)
 {
@@ -440,7 +441,7 @@ extern "C" int SNDGRAPH_destroyall(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_getgraph);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_getgraph);
 #ifdef SKIP_ASM
 extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 {
@@ -448,7 +449,7 @@ extern "C" SNDGRAPH* SNDGRAPH_getgraph(int index)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_ispieceover);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_ispieceover);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 {
@@ -465,7 +466,7 @@ extern "C" int SNDGRAPH_ispieceover(SNDGRAPH* graph)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_numgraphs);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_numgraphs);
 #ifdef SKIP_ASM
 extern "C" int SNDGRAPH_numgraphs(void)
 {
@@ -473,7 +474,7 @@ extern "C" int SNDGRAPH_numgraphs(void)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00227878", SNDGRAPH_server);
+INCLUDE_ASM("snd/cmn/sgraph", SNDGRAPH_server);
 #ifdef SKIP_ASM
 // The graphs' server: queues the next piece of each that is running low.
 extern "C" void SNDGRAPH_server(void)

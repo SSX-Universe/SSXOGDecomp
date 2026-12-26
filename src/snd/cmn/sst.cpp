@@ -544,10 +544,10 @@ extern "C" int SNDSTRMI_destroyall(void)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsecountchunk);
+INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parsecount);
 #ifdef SKIP_ASM
 // An "SCCl" chunk: its value goes to the request being parsed.
-extern "C" void SNDSTRMI_parsecountchunk(SNDSTREAMCHANNEL* stream, void* chunk)
+extern "C" void SNDSTRMI_parsecount(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
     stream->Unknown00[stream->Unknown17].Unknown24 = static_cast<int*>(chunk)[2];
@@ -565,10 +565,10 @@ extern "C" void SNDSTRMI_parsedata(SNDSTREAMCHANNEL* stream, void* chunk)
 }
 #endif
 
-INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseendchunk);
+INCLUDE_ASM("snd/cmn/sst", SNDSTRMI_parseend);
 #ifdef SKIP_ASM
 // The end chunk: on to the next request.
-extern "C" void SNDSTRMI_parseendchunk(SNDSTREAMCHANNEL* stream, void* chunk)
+extern "C" void SNDSTRMI_parseend(SNDSTREAMCHANNEL* stream, void* chunk)
 {
     STREAM_release(stream->streamhandle, chunk);
     stream->Unknown17++;

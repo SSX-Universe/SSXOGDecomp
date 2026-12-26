@@ -4,7 +4,7 @@
 #include "snd_patch.h"
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00225B30", SNDBANKI_asyncresolvepatch);
+INCLUDE_ASM("snd/cmn/sresopat", SNDBANKI_asyncresolvepatch);
 #ifdef SKIP_ASM
 // Sets each timbre of a patch up for the sample memory the bank's samples went to.
 extern "C" int SNDBANKI_asyncresolvepatch(void* patch, char* mem, int* state)
