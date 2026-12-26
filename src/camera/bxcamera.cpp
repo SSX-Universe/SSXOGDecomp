@@ -23,7 +23,6 @@
 #include "string.h"
 #include "ui/overlaycolours.h"
 
-extern cBXAudio* gpBXAudio;
 extern "C" float fabsf(float);
 extern cPathSys gPaths;
 extern cBxCamera gReplayCamera; // the replay camera
@@ -38,8 +37,6 @@ extern float gFadeTime;
 extern float gUnusedFadeValue;
 
 // The C library's string functions under the names retail's symbols have.
-extern "C" char* libc__strcpy_newlib_(char* out, const char* text);
-extern "C" int libc__strcmp(const char* a, const char* b);
 
 float angleFromCentre(float angle, float centre);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);

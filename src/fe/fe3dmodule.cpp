@@ -21,7 +21,6 @@ extern float gTweenPeriod;
 extern int gFE3DHistoryCount;
 #include "input/padcache.h"
 #include "sound/musicsys.h"
-extern cBXAudio* gpBXAudio;
 extern cPadCache gPadCache;
 struct tFE3DHistory { // a screen to go back to; descriptive name
     int Screen;
@@ -29,7 +28,6 @@ struct tFE3DHistory { // a screen to go back to; descriptive name
     int Player;
 };
 extern tFE3DHistory gFE3DHistory[];
-extern cGraphicsMan gGraphicsMan;
 extern "C" void freeCourse(cCourseData* table);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
 t3Vector matrixToAngles(const tDrawMatrix* matrix);
@@ -37,9 +35,6 @@ float arcTangent2(float y, float x);
 void wrapAngle(float* angle);
 t3Vector wrapEulerAngles(float* angles);
 float fCos(float angle);
-extern "C" int SNDover(int handle);
-extern "C" int SNDautovol(int handle, int volume, int flags);
-extern "C" float fmodf(float x, float y);
 #include "filesys.h"
 #include "animation/animbank.h"
 #include "render/font.h"
@@ -50,18 +45,15 @@ extern "C" float fmodf(float x, float y);
 #include "math/matrix.h"
 #include "bx/appman.h"
 #include "animation/riderload.h"
-extern c2DRender gShapeRenderer;
 extern int gStartMoviesPlayed;
 void blankForMovie();
 void restoreAfterMovie();
 int playMovie(const char* name);
-void debug_printf(const char* format, ...);
 extern "C" void loadCourse(cCourseData* table, int index);
 void listGroupsNear(cCourseData* table, const t4Vector& position, int count);
 extern "C" {
 void loadFrontEnd(tFE3DModule* module);
 void renderFrontEnd(tFE3DModule* module);
-int SYNCTASK_run(int mode);
 int MEM_totalunused(void);
 extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
@@ -304,7 +296,6 @@ int tFE3DModule::run()
     gApplication.setReadsPads(0);
     return Result;
 }
-
 
 #endif
 

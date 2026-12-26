@@ -34,10 +34,8 @@
 extern cGameData gGameData;
 
 extern cPadCache gPadCache;
-extern cBXAudio* gpBXAudio;
 extern float gResultsHeadingY;
 extern tBool gResultsText[];
-extern c2DRender gShapeRenderer;
 
 extern "C" {
 void* FILESYNC_loadfileadr(const char* file, int flags); // opens a shape file
@@ -96,15 +94,12 @@ extern const float kWinnerPictureX[6]; // and their places
 // draws the line that divides the result screens; its callers in cRaceResultsOverlay pass the results, which it ignores
 extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int kGoalMedalPictures[];
-extern cGameData gGameData;
 
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-float fSin(float angle);
 void formatText(unsigned short* dest, const unsigned short* format, ...);
 void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
-unsigned short* widenText(unsigned short* dest, const char* src);
 int textLength(const unsigned short* text); // the length of a 16-bit string
 // Descriptive name: the text of a string id from the application's table.
 static inline const unsigned short* text(int id)
@@ -125,7 +120,6 @@ void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int fla
 void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width, float height,
                    float drop);
 }
-
 
 static inline void setPauseItem(tPauseMenuItem& item, int type, const unsigned short* label) // descriptive name
 {
@@ -178,7 +172,6 @@ INCLUDE_ASM("ui/overlayman", drawWrappedText__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font.
 // flags: tWrappedTextFlags.
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 void drawWrappedText(const char* text, float x, float y, float width, float scale, const tARGB& colour, int flags)
 {
     cFont* font;
@@ -550,15 +543,7 @@ void cScreenOverlay::hide(int arg)
 
 INCLUDE_ASM("ui/overlayman", renderBackForView);
 #ifdef SKIP_ASM
-extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float width, float height);
-void formatText(unsigned short* dest, const unsigned short* format, ...);
-extern tResultsColour gResultsColumnColours[];
-extern tResultsColour gResultsRowColours[];
-extern const unsigned short* gHiScoreTitles[];
-extern char gNameEntryCharacters[];
-extern tRiderDef gRiderRecords[];
-int textLength(const unsigned short* text);
 extern int gCoursePictures[];
 const unsigned short* getUnquotedString(int id);
 // Descriptive name (an inline of the original, inferred): a flat 640 by 480 view over the whole screen.
@@ -4374,7 +4359,6 @@ INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 // 97.3%: the order the addresses of gGameData (setPlayerName) and gApplication (the title) are made in
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
 int cHiScoreRecordOverlay::showNextRecordTable()
 {
     int table = Table;

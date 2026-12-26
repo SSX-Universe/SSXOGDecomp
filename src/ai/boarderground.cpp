@@ -24,7 +24,6 @@ static inline bool isLandable(int surface)
 {
     return surface != 6 && surface != eST_Rock_Surface && surface != eST_Rock_WipeOut;
 }
-float fSin(float angle); // the sine
 float fCos(float angle); // the cosine
 
 // Descriptive names: a place and a velocity, or how fast the two change.

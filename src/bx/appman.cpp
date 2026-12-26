@@ -35,7 +35,6 @@ SHAPE* SHAPE_findentry(void* file, const char* name); // finds a shape in a shap
 }
 
 void reportUsedMemory();
-void debug_printf(const char* format, ...); // this game's printf
 int libc__strlen(const char* path);
 void createMdfPools();
 void freeMdfPools();
@@ -47,7 +46,6 @@ void formatText(unsigned short* dest, const unsigned short* format, ...);
 
 extern cPadCache gPadCache;
 extern int mb_default; // the current memory class
-extern int _gp; // the value of $gp
 
 // The front end (fe/fe3dmodule). Size 0x4F8.
 struct tAppColour {
@@ -64,7 +62,6 @@ char* copyWords(char* dest, const char* source, int size);
 void copyBytes(char* dest, const char* source, int size);
 // The big files' handles
 extern int gAnimBigFile, gModelBigFile, gTextureBigFile, gAudioBigFile, gMusicBigFile, gSpeechBigFile;
-
 
 extern cGameData gGameData;
 

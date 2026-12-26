@@ -20,8 +20,6 @@ cAnimBankMan gAnimBankMan;
 #include "ai/ridersequenceinfo.h"
 #include "ai/boarder.h"
 
-extern cBXAudio* gpBXAudio; // the sound system object
-
 extern "C" void collectClipEvents(tSequenceEvents* flags, tSequenceAnim* clip, float from, float to);
 
 extern cGameData gGameData;

@@ -16,10 +16,8 @@
 // The sound library (unnamed here). By their use SNDmastervol is Tricky's SNDmastervol and SNDpitchbend its
 // SNDpitchbend.
 extern "C" {
-int SNDmastervol(int vol);
 int SNDpitchbend(int handle, int bend);
 int SPCH_GetEventCount(int value); // (unnamed)
-int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
 int sprintf(char* out, const char* format, ...); // libc
 void* libc__memcpy(void* dest, const void* src, int size);
 }
@@ -106,7 +104,6 @@ struct tAudioUnknown2044C8 {
     /* 0x0 */ int Unknown00;
     /* 0x4 */ char* Unknown04;
 };
-
 
 // Descriptive names: a sound box's bank from the first of these on is one of the course's SWAP banks, by its number in
 // BankNames.

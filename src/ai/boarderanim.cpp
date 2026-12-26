@@ -12,7 +12,6 @@
 #include "math/quat.h"
 #include "sound/bxaudio.h"
 
-extern cBXAudio* gpBXAudio; // the sound system object
 #include "ui/overlaycolours.h"
 
 // The hair's clips, by what the hair does (descriptive names, after the functions that start them).
@@ -60,7 +59,6 @@ static inline void setClipPosition(cBoarderSequence* state, int layer, float par
     state->Frames[layer] = frame < 0.0f ? 0.0f : frame;
 }
 
-extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip);
 extern "C" void advanceClipState(cBoarderSequence* state, float weight);
 extern "C" void writeClipStates(void* states, cBxReplayFrame* frame);

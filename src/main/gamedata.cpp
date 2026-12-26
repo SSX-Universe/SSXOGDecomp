@@ -32,13 +32,11 @@ struct tAudioVolumes {
 };
 
 extern tTip gTips[70];
-extern cBXAudio* gpBXAudio;
 extern "C" int sprintf(char* out, const char* format, ...);
 tRecordEntry* addEntry(struct tRecordTable* part, int value, const struct tRecordEntry* source);
 extern int D_002C4680;
 extern "C" int MEM_checksum(const void* data, int size);
 int libc__strlen(const char* text);
-extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 int compareTips(const tTip* first, const tTip* second);
 extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 #include "ai/ai.h"

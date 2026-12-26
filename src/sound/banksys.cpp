@@ -9,7 +9,6 @@
 #include "sound/controller.h"
 
 // The sound library's call that plays a bank's patch (unnamed here; Tricky's SNDBANK_play by its use).
-extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
 extern float gSfxVolumeScale;

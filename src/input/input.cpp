@@ -20,8 +20,6 @@ extern tPadButtonName kPadButtonNames[49];
 // C string functions (unnamed).
 int libc__strlen(const char* text);
 extern "C" int libc__strncmp(const char* a, const char* b, int length);
-extern "C" int sprintf(char* out, const char* format, ...);
-extern "C" int FILE_exists(const char* path);                   // whether the file exists
 
 INCLUDE_ASM("input/input", setDefaults);
 #ifdef SKIP_ASM

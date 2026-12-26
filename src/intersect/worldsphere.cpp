@@ -3,7 +3,6 @@
 #include "intersect/tree.h"
 #include "math/eamath.h"
 
-bool gIsPointInsideTri(const t4Vector& a, const t4Vector& b, const t4Vector& c, const t4Vector& point, float tolerance);
 bool gIsBoxSphereInt(const t3Vector& bMin, const t3Vector& bMax, const t4Vector& cen, float rad, t4Vector& ipos,
                      t4Vector& inorm, float& param);
 

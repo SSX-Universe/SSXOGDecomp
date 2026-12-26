@@ -35,7 +35,6 @@ struct tFenceShort3 {
 };
 extern "C" void lessonManApplyView(cGraphicsMan* graphics);
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
-extern c2DRender gShapeRenderer;
 
 #include "object/objnodes.h"
 #include "world/coursedata.h"
@@ -58,8 +57,6 @@ public:
     virtual ~cSkyBoxObjNode();
     virtual void render();
 };
-
-
 
 // Three node classes that add nothing (their vtables are at 0x002B6D60, 0x002B6E00 and 0x002B6E50).
 // The first draws the flares of the course's lights. Its allocation is "LensFlares"; the class's name is descriptive.

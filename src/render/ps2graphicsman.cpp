@@ -41,8 +41,6 @@ void EnableDmac(int channel);
 void SetDisplayMode(class cPS2GraphicsMan* graphics, int index);
 }
 int RenderThreadEntry(void* arg);
-int GSInterruptHandler(int cause, void* arg, void* addr);
-int DMAInterruptHandler(int channel, void* arg, void* addr);
 void sendGifChain(void* packet, int channel);         // sends a packet by DMA
 
 extern int gScreenWidth; // the screen's width and height
@@ -52,7 +50,6 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
 extern char Vu1DrawPointStrip[]; // the VU1 program that draws a strip
-
 
 // The bits of a float (SSX Tricky's floatBits).
 static inline int floatBits(float value)
@@ -1283,7 +1280,6 @@ void cPS2GraphicsMan::func_001C5350() {}
 #endif
 
 #ifdef SKIP_ASM
-void fSinCos(float angle, float* sine, float* cosine);
 extern "C" float tanf(float angle);
 
 // Descriptive name: keeps a scissor's side within the screen.
@@ -2939,8 +2935,6 @@ void cPS2GraphicsMan::SetUpFlares()
 
 #endif
 
-
-
 INCLUDE_ASM("render/ps2graphicsman", SetUpSunFlare);
 #ifdef SKIP_ASM
 extern const float kSunRayAngles[]; // the angles round the sun at which a ray is drawn, ascending
@@ -3231,7 +3225,6 @@ gFinishGifPacket[6] = static_cast<unsigned long>(static_cast<unsigned int>(ZBuff
 }
 #endif
 
-
 INCLUDE_ASM("render/ps2graphicsman", BuildFlarePacket);
 #ifdef SKIP_ASM
 // Builds the packet that draws the flares of each view from what ReadFlareDepth and BuildSunFlarePacket read of the z buffer:
@@ -3418,7 +3411,6 @@ extern "C" void BuildFlarePacket(cPS2GraphicsMan* graphics)
 
 #endif
 
-
 INCLUDE_ASM("render/ps2graphicsman", BuildSunFlarePacket);
 #ifdef SKIP_ASM
 // The sun's flare of one view: reads a 16 by 16 block of the z buffer under it, and adds to the packet the streaks and
@@ -3580,10 +3572,7 @@ extern "C" void BuildSunFlarePacket(cPS2GraphicsMan* graphics, unsigned long** p
         EA::Math::floatToInt(centre->Vector.Y + size->Vector.Y - skew->Vector.Y), 1);
 }
 
-
-
 #endif
-
 
 INCLUDE_ASM("render/ps2graphicsman", _$_12cLineBuilder);
 #ifdef SKIP_ASM

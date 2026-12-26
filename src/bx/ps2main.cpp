@@ -50,12 +50,10 @@ extern "C" {
 // Not named yet, in units that are not split.
 void initGraphics(cGraphicsMan* graphics);
 void purgeGraphics(cGraphicsMan* graphics);
-int REAL__inittimer(int rate);
 void FILE_setcurrentpath(const char* path); // the file system's current path
 void FILESYS_init(int a, int b, int c);
 void MEM_initadr(void* start, int size); // the heap
 void REAL_exit();
-int SYNCTASK_run(int value);
 void THREAD_init(int value);
 void* sceDmaGetChan(int value); // the registers of a DMA channel
 void scePadInit(int value);
@@ -70,7 +68,6 @@ int sceSifSyncIop(); // whether the processor has restarted
 int sceSifRebootIop(const char* path); // restarts it with an image
 int libc__vprintf_(const char* format, va_list args);
 int libc__vsprintf(char* dest, const char* format, va_list args);
-void* libc__malloc(unsigned int size);
 void libc__free(void* block);
 }
 #endif

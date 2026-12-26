@@ -42,10 +42,6 @@ extern cMenuSys gMenuSystem;
 #include "render/bxps2tex.h"
 extern cGameData gGameData;
 
-extern "C" {
-extern "C" void restartView(cBxCamera* camera);
-}
-
 // The classes of the two camera objects, as far as their destructors go (their vtable pointers follow their data).
 class cGameCamera {
 public:
@@ -58,11 +54,6 @@ public:
     virtual ~cGameCamControl();
 };
 
-extern "C" {
-// Not named yet, in units that are not split.
-extern "C" void stopScript(cBxCamera* camera);
-void holdPicture();
-}
 extern tRaceRoster gRoster;
 extern int kUpdateBuckets[11]; // the buckets updated each frame, then merged, and those updated while paused
 extern int kPausedUpdateBuckets[3];
@@ -96,10 +87,8 @@ struct tUnknownCamera {
 
 void addPlayerCamera(void* control, void* camera);
 extern "C" {
-void setCameraRider(cBxCamera* camera, cBoarder* rider);
 void update__7cReplay(cReplay* replay);
 void clearFlareCounts(cPS2GraphicsMan* state);
-int SYNCTASK_run(int value);
 }
 void renderGame(cGame* game);
 extern cPadCache gPadCache;

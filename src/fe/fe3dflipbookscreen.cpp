@@ -15,8 +15,6 @@ extern cGameData gGameData;
 #include "realmem.h"
 #include "main/loadmodules.h"
 #include "render/2drender.h"
-extern cGraphicsMan gGraphicsMan;
-extern c2DRender gShapeRenderer;
 extern int gLoadScreenEntries[];
 extern int gTrickMarkObjects[];
 extern int kRiderTrickIndex[];
@@ -43,7 +41,6 @@ struct tFE3DTrickName { // descriptive name
 };
 #include "world/coursedata.h"
 #include "render/mdrmodel.h"
-extern cBXAudio* gpBXAudio;
 extern tFE3DTrickMark gTrickNameSymbols[13];
 extern tFE3DTrickName gTrickBookNames[];
 extern int kRiderTrickTextBase[];

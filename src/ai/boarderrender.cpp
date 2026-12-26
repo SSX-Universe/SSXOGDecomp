@@ -2053,7 +2053,6 @@ cBoarderRender::~cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", update__14cBoarderRender);
 #ifdef SKIP_ASM
-void debug_printf(const char* format, ...);
 
 // Descriptive name: the vector scaled to unit length, or itself when it has none.
 static inline t3vect normalized(const t3vect& v)
@@ -2169,8 +2168,6 @@ void cBoarderRender::update()
 
 INCLUDE_ASM("ai/boarderrender", updateLights__14cBoarderRender);
 #ifdef SKIP_ASM
-void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
-    tBoarderRenderVector* colours, tBoarderRenderVector* directions);
 
 // Takes the light at the rider from the world: an ambient colour and three lights, and their sum in Unknown470.
 void cBoarderRender::updateLights()
@@ -2225,7 +2222,6 @@ void cBoarderRender::updateStreamers()
 
 INCLUDE_ASM("ai/boarderrender", updateLOD__14cBoarderRender);
 #ifdef SKIP_ASM
-void fSinCos(float angle, float* sine, float* cosine);
 
 // Picks the rider's two levels of detail from how large he is on the screen.
 void cBoarderRender::updateLOD()
@@ -2489,9 +2485,7 @@ void resetHandlerEffects(cBoarderHandler* object)
 
 INCLUDE_ASM("ai/boarderrender", _GLOBAL_$I$__11cSnowStrips);
 
-
 INCLUDE_ASM("ai/boarderrender", _$_11cBoardSpray);
-
 
 INCLUDE_ASM("ai/boarderrender", RestoreFrameLock__12cGraphicsMan);
 #ifdef SKIP_ASM
@@ -2711,7 +2705,6 @@ void tBoarderValue::func_0011EE18(float value)
 }
 #endif
 
-
 INCLUDE_ASM("ai/boarderrender", scaleVector);
 #ifdef SKIP_ASM
 // A header inline's copy, out of line.
@@ -2720,7 +2713,6 @@ extern "C" t4Vector scaleVector(const t4Vector& a, float scale)
     return a * scale;
 }
 #endif
-
 
 INCLUDE_ASM("ai/boarderrender", __dv__C6t3vectf);
 #ifdef SKIP_ASM
@@ -2736,7 +2728,6 @@ t3vect t3vect::operator/(float scale) const return result;
 }
 #endif
 
-
 INCLUDE_ASM("ai/boarderrender", __ml__C6t3vectRC6t3vect);
 #ifdef SKIP_ASM
 float t3vect::operator*(const t3vect& v) const
@@ -2744,7 +2735,6 @@ float t3vect::operator*(const t3vect& v) const
     return Vector.X * v.Vector.X + Vector.Y * v.Vector.Y + Vector.Z * v.Vector.Z;
 }
 #endif
-
 
 INCLUDE_ASM("ai/boarderrender", boarderRenderFreeBlock__FPv);
 #ifdef SKIP_ASM

@@ -17,8 +17,6 @@
 #include "render/font.h"
 #include "sound/bxaudio.h"
 #include "util/menu.h"
-extern "C" {
-}
 #include "realmem.h"
 
 // This file's copies of cScreenOverlay's inline functions, which the overlays without their own have in their tables.
@@ -62,7 +60,6 @@ void drawDialogue(void* menu, const unsigned short* title, const unsigned short*
                   int arg);
 int MEM_checksum(const void* data, int size);
 }
-void divideScreen(cGame* game);
 void startReplayCamera(int on);
 void getReplayCamera(float* yaw, float* pitch, float* distance, float* fieldOfView, int* rider);
 // Descriptive name: the part of a picture's record this unit reads.

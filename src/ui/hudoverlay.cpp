@@ -23,8 +23,6 @@
 #include "main/textids.h"
 #include "ui/overlaypictures.h"
 
-extern cBXAudio* gpBXAudio;
-
 extern cGameData gGameData;
 extern cPathSys gPaths;
 // A piece of the boost meter (descriptive names, Tricky's).
@@ -36,8 +34,6 @@ struct tHUDMeterPart {
     /* 0x10 */ float Y;
 };
 extern tHUDMeterPart gHUDMeterParts[];
-
-float fSin(float angle);
 
 // Descriptive names (header inlines of the original, inferred).
 static inline int slideTo(int current, int target, int rate)
@@ -65,7 +61,6 @@ void drawWrappedText(const char* text, float x, float y, float width, float scal
 void USTR_asciisprintf(unsigned short* dest, const char* format, ...);
 extern "C" int sprintf(char* out, const char* format, ...);
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern int gHUDLayout; // the layout in use
 extern "C" {
 void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
 void drawNumber(cScreenOverlay* overlay, int font, int value, int flags, float x, float y, float width,

@@ -7,8 +7,6 @@
 // SSX Tricky's _Unknown/tu_00250428: tPose and tquat's out-of-line functions and EA::Math's trigonometry. This game's
 // file has no static initialiser (Tricky's builds the identity matrices here).
 
-float fSin(float x);
-
 #ifdef SKIP_ASM
 // The coefficients of the arc sine's polynomial, for fASin and fATan (SSX 3 has the same values). They are in small
 // data (0x2C58B8, $gp - 0x3738): retail reads them relative to $gp, which -G8 does for an object of this size only

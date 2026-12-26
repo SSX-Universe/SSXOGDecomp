@@ -18,7 +18,6 @@
 // destructor calls the tail's copy of cPatchGroupList's.
 extern "C" {
 void* FILE_loadpack(const char* name, int flags);                // loads a file whole; Tricky's FILE_loadpack
-char* SHAPE_name(void* file, int index, char* name);           // Tricky's SHAPE_name
 }
 
 #include "main/gametable.h"
@@ -31,8 +30,6 @@ extern tRaceRoster gRoster;
 #include "render/ps2bezierman.h"
 #include "sound/soundbox.h"
 extern "C" {
-int FILE_unpacksize(const char* path);                          // the size of a file in a big file
-int FILE_size(const char* path);                          // the size of a file
 void setupCourseTables(tPS2TGroup* group, int nodes);
 }
 struct tMdrModelFile;
@@ -42,7 +39,6 @@ void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
-extern cPS2GraphicsMan gPS2GraphicsMan;
 
 // A script of the .wfx file.
 struct tWorldScriptEntry {

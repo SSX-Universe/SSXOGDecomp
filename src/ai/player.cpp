@@ -20,7 +20,6 @@
 #include "ai/boardercmd.h"
 #include "ui/overlayman.h"
 
-
 class cBoarder;
 
 // The words of the rider's roster entry that pick his buttons (descriptive name).
@@ -32,10 +31,6 @@ struct tPadRecord {
     eMotionState Motion;
     tControlCmd Cmd;
 };
-extern "C" int inputCheckExact(cInput* input, int button);
-extern "C" int isAny(cInput* input, int button);
-extern "C" int inputCheckExactPressed(cInput* input, int button);
-extern "C" int isAnyPressed(cInput* input, int button);
 
 // The replay, asked through the game with its check.
 static inline cReplay* getReplay()
@@ -45,7 +40,6 @@ static inline cReplay* getReplay()
     ASSERT(game != 0);
     return replay;
 }
-
 
 float fCos(float angle); // the cosine
 

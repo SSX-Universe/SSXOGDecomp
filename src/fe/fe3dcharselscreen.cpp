@@ -44,7 +44,6 @@ extern void* gMovieStream;
 extern char* gMovieFeedBuffer;
 extern char* gMovieFeedUncached;
 extern int gCharSelCursor;
-extern cBXAudio* gpBXAudio;
 extern int gCharSelEntries[];
 extern int gCharSelHelp[];
 struct tFE3DRiderItem { // descriptive name
@@ -87,7 +86,6 @@ struct tFE3DSlot { // descriptive name
     int Object;
 };
 extern tFE3DSlot gTrickBookMarks[8];
-extern "C" int SYNCTASK_run(int mode);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
 void shiftTweenTime(float delta, float period);

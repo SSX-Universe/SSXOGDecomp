@@ -22,7 +22,6 @@ extern char gDebugMenuCaption[]; // the caption of the debug menu's second line
 extern cGameData gGameData;
 
 void bxLogPrint(const char* format, ...); // an empty log function; this file's copy
-void divideScreen(cGame* game);
 
 extern "C" {
 int sprintf(char* out, const char* format, ...);

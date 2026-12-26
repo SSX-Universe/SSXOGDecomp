@@ -13,12 +13,10 @@
 #include "render/2drender.h"
 extern int gEntryIcons[];
 extern float gPulseColour[];
-float getTweenValue();
 #include "main/memcard.h"
 #include "main/textids.h"
 #include "bx/appman.h"
 #include "sound/bxaudio.h"
-extern cBXAudio* gpBXAudio;
 static inline const t4Matrix& checkAligned(const t4Matrix* m)
 {
     ASSERT((reinterpret_cast<int>(m) & 0xF) == 0);
@@ -33,7 +31,6 @@ void drawTextAligned(cFont* font, float scale, int x, int y, const char* text, i
 void drawWideTextAligned(cFont* font, float scale, int x, int y, const unsigned short* text, int align);
 float tweenFloat(float from, float to);
 int findIconObject(int number, int bits);
-extern cApplication gApplication;
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
 int textLength(const unsigned short* text);
@@ -49,12 +46,10 @@ float fSin(float angle);
 #include "render/ps2graphicsman.h"
 #include "world/coursedata.h"
 extern cPadCache gPadCache;
-extern cCourseData gCourseData;
 extern int gSelectPrompt[];
 extern int gPreviousPrompt[];
 extern int gOptionsPrompt[];
 struct tInstanceRecord;
-tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);

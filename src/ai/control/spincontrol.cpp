@@ -59,7 +59,6 @@ static inline float arcTangent(float y, float x)
 
 // Descriptive name.
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
-tquat multiplyQuats(const tquat& a, const tquat& b); // the quaternion product, out of line
 
 // The inverse rotation in line, the form this game's tquat::xform has (math/quat.h's invxform calls out of line).
 static inline t4Vector unrotate(const tquat& q, const t4Vector& v)
@@ -639,7 +638,6 @@ void cAirControl::readFromReplayFrame(cBxReplayFrame* frame)
 #endif
 
 INCLUDE_ASM("ai/control/spincontrol", _GLOBAL_$I$update__18cNaturalAirControlRC11tControlCmd);
-
 
 INCLUDE_ASM("ai/control/spincontrol", spinControlMultiply);
 #ifdef SKIP_ASM

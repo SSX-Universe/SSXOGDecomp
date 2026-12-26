@@ -7,7 +7,6 @@ extern void* gDefaultHeap;       // the memory the classes were set up in
 extern char end;                // the end of the program (the linker's symbol; the assembler never puts it on $gp)
 extern "C" {
 void* EndOfHeap(void); // the end of memory
-void* libc__malloc(unsigned int size);
 void REAL_addexit(void (*function)(void));
 void MEM_shutdown(void);
 int func_0023B458(void);

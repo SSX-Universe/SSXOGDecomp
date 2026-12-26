@@ -8,7 +8,6 @@
 #include "math/eamath.h"
 
 extern cGameData gGameData;
-extern "C" int libc__strcmp(const char* first, const char* second);
 
 // What a rider wears: the files its model and textures are loaded from (descriptive names).
 struct tRiderEquipment {
@@ -42,7 +41,6 @@ extern tBoardDef* gBoardsByThreshold[8];
 extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
 int compareByName(tBoardDef** first, tBoardDef** second);
 int compareByPoints(tBoardDef** first, tBoardDef** second);
-extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 
 #endif
 

@@ -23,7 +23,6 @@ void setTrackSelectMode(class cFE3DScreen* screen, int mode);
 #include "sound/bxaudio.h"
 extern cGameData gGameData;
 extern tRaceRoster gRoster; // gGameData.Roster by its own symbol
-extern cBXAudio* gpBXAudio;
 #include "input/padcache.h"
 #include "math/matrix.h"
 #include "render/ps2graphicsman.h"
@@ -38,13 +37,11 @@ struct tFE3DCourse { // descriptive name
     int Id;
 };
 extern tFE3DCourse kTrackSelectCourses[8];
-float getTweenValue();
 bool isInTweenWindow(float x, float length, float rate);
 void getTweenTime(float* value, float* period);
 void restoreTweenTime(float value, float period);
 void shiftTweenTime(float delta, float period);
 float tweenFloat(float a, float b);
-float fSin(float angle);
 float fCos(float angle);
 extern "C" float fabsf(float value);
 unsigned short* getUnquotedString(int id);
@@ -61,7 +58,6 @@ extern t4Vector gPreviewRiderHome;
 extern tRGB gPreviewColour0;
 extern tRGB gPreviewColour1;
 extern tRGB gPreviewColour2;
-extern cAnimBankMan gAnimBankMan;
 void clearLightMats(tLightMats* lights);
 void setLightMats(tLightMats* lights, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
@@ -76,8 +72,6 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 unsigned int BXrand();
 int isMemoryCardOverlayLoaded(const int* object);
 // The parts' flags (animation/riderload), passed to the loader by value.
-extern tRiderDef gRiderRecords[];
-extern tRiderBoards gBoardInfo[];
 extern int gCharSelCursor;
 extern int gCharCustomEntries[];
 extern int kCharCustomHelp[];

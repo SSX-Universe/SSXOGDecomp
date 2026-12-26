@@ -18,7 +18,6 @@ extern cGameData gGameData;
 #include "main/textids.h"
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id);
-extern c2DRender gShapeRenderer;
 extern "C" {
 void drawMenuLine(cFE3DMCOverlay* overlay, const unsigned short* text, float x, float y, float w, float h, float scale,
                    float height, int a, int b, int c);

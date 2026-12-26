@@ -11,12 +11,9 @@
 class cCourseData;
 class cWorldIntersectType;
 struct tIntersectInfo;
-extern cCourseData gCourseData;
 // The number of an instance's script of a kind, below zero for none.
-int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
 float instanceIntersect(cCourseData* table, cWorldIntersectType* test, tIntersectInfo* info, tInstanceRecord* inst);
 // Starts a script on an instance (object/scriptnode).
-void startScript(int script, void* unknown);
 
 // Read an instance's reference from the replay and write it (the replay code's).
 struct tInstanceRecord;

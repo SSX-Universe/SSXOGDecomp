@@ -65,7 +65,6 @@ struct SNDGRAPH {
 
 extern SNDGRAPH* gSndGraphs[8];
 extern "C" {
-char* libc__strcpy_newlib_(char* to, const char* from);
 int SNDSTRM_replacefile(int stream, int holdtime, const char* name, int offset);
 void SNDGRAPH_queuenext(int index);
 void SNDGRAPH_server(void);

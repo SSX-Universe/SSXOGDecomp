@@ -9,7 +9,6 @@
 #include "main/textids.h"
 extern cGameData gGameData;
 #include "sound/bxaudio.h"
-extern cBXAudio* gpBXAudio;
 extern int gPlayerScreenIcons;
 extern cPadCache gPadCache;
 extern int gPlayerScreenEntries[];

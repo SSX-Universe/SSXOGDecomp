@@ -14,9 +14,7 @@
 #include "render/ps2graphicsman.h"
 #include "world/coursedata.h"
 class cCourseData;
-extern cCourseData gCourseData;
 #include "object/animobject.h"
-tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId id);
 extern "C" void playNextAnim(cFE3DObject* object);
 // The model record of the instance the object was made from (descriptive names).
 static inline tMdrModelFile* modelOf(cFE3DObject* object)

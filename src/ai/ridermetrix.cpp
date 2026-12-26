@@ -38,7 +38,6 @@ extern "C" int sprintf(char* buffer, const char* format, ...);
 extern unsigned char gKickerSpecial[][7][4];
 extern unsigned char gWallSpecial[][7][4];
 // What the list of tricks reads of the rider's roster entry (descriptive name).
-extern cBXAudio* gpBXAudio;
 extern float D_002C4308[];
 
 // tTrickNameDef's fields as one 64-bit word, which the writes here take it for (descriptive name).

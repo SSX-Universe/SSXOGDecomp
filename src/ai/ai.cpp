@@ -37,13 +37,9 @@ extern cGameData gGameData;
 extern cPadCache gPadCache;
 extern cPathSys gPaths;
 class cCourseData;
-extern cCourseData gCourseData;
-void restartScript(cCourseData* table, int script);
-void seedAIRandom(unsigned int seed);
 
 void streamStartGateBanks(void* self);
 extern "C" void streamFinishBanks(void* self);
-extern "C" int SYNCTASK_run(int arg);
 
 // The rows of gRaceCameraScripts: cPreRaceHandler::chooseScriptSet picks one by the mode, the round and the players
 // (descriptive names).
@@ -65,23 +61,13 @@ struct tAIRaceCameras {
 };
 extern tAIRaceCameras gRaceCameraScripts[]; // descriptive name
 
-
 // The flags of a rider's parts, passed to the loader by value (_Unknown/tu_001E9xxx).
-void debug_printf(const char* format, ...);
 extern "C" void UpdateGroupAI(cRaceHandler* handler, cAI& ai);
-extern "C" int getCircuitRound(cGameData* table);
 int getShowoffMedal(int arg, int track);
 int getRaceMedal(int place);
-extern "C" void setDefaults(cInput* input, cPadDevice* pad);
-extern "C" int inputCheckExact(cInput* input, int button);
-extern "C" int inputCheckExactPressed(cInput* input, int button);
-extern "C" int isScriptPlaying(cBxCamera* camera);
-extern "C" void stopScript(cBxCamera* camera);
-extern "C" void holdPicture();
 extern "C" void clearAllNew__9cGameData(cGameData* table);
 extern "C" int MEM_totalunused();
 int MEM_largestunused();
-extern "C" void setCameraRider(cBxCamera* camera, cBoarder* rider);
 
 enum { kCharacterBankSize = 0x41000 }; // of cAI::SoundBuffer (descriptive name)
 // Whether the bank with the riders' voices is loaded (descriptive name).

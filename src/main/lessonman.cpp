@@ -55,7 +55,6 @@ int getUnquotedString(int id);
 void setLightMats(tLightMats* mats, const t4Vector& ambient, const t4Vector& direction0, const t4Vector& colour0,
                    const t4Vector& direction1, const t4Vector& colour1, const t4Vector& direction2,
                    const t4Vector& colour2);
-void resetWorld(cAIWorld* world);
 
 // Descriptive names, all these inlines.
 static inline int characterOf(cBoarder* rider)

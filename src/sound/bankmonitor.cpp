@@ -10,15 +10,6 @@
 // The sound library (unnamed here). By their use against Tricky's code: SNDover is SNDover, SND3dpos
 // SND3dpos, SNDpitchmult SNDpitchmult, SNDstop SNDstop, SNDvol SNDvol, SNDautovol SNDautovol and
 // SNDBANK_play SNDBANK_play.
-extern "C" {
-int SNDover(int handle);
-int SND3dpos(int handle, int azimuth, int elevation);
-int SNDpitchmult(int handle, int pitch);
-int SNDstop(int handle);
-int SNDvol(int handle, int volume);
-int SNDautovol(int handle, int fadetime, int volume);
-int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
-}
 
 void bxLogPrint(const char* format, ...); // a print (unnamed)
 

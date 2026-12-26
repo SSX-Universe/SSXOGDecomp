@@ -21,8 +21,6 @@
 #include "object/rigidbody.h"
 #include "object/railmannode.h"
 #include "intersect/bxtree.h"
-tInstanceRecord* findCourseInstance(cCourseData* table, tInstanceId ref);
-extern cCourseData gCourseData;
 #include "ai/riderscore.h"
 
 extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, const t4Vector& direction,

@@ -43,10 +43,7 @@ struct tOutfitStep {
     /* 0x8 */ int Threshold;
 };
 extern tOutfitStep* gBoardsByThreshold[8];
-extern tRiderDef gRiderRecords[];
 extern tRaceRoster gRoster;
-
-
 
 // Descriptive name; a macro, for retail reads the count again after a value's call.
 #define ADD_NEWS(player, type, value)                                                                                  \
@@ -71,8 +68,6 @@ struct tUnlockList {
 // The bit sets of what a rider has done (main/gamedata's tTrickBook).
 struct tTrickBook;
 extern "C" int isTrickPageComplete(const tTrickBook* set, int id);
-extern tBoardDef kBoardDefs[];
-extern tRiderBoards gBoardInfo[];
 
 extern tHeatKey gHeatResultKeys[][6];
 int advanceHeatKeys(cWorldCircuit* self);
@@ -526,8 +521,6 @@ const tBoardInfo* def = &gBoardInfo[rider].Boards[k];
         ADD_NEWS(self->Slot->Index, kNewsLevel, level);
     }
 }
-
-
 
 #endif
 

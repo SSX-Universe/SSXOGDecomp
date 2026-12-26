@@ -27,15 +27,11 @@ extern const char* kDiscPrefix; // "cd:"
 extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
-int sceLseek(int fd, int offset, int whence);
 int sceRead(int fd, void* data, int size);
-int libc__strncmp(const char* a, const char* b, int n);
 char* libc__strncpy(char* dest, const char* src, int n); // strncpy
-void MEM_fill(void* dest, unsigned int value, int size);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
 void REAL__MEM_free(void* block);
 int MEM_size(void* block); // an allocated block's size
-int createThreadLock(void);
 int initDiscFileSystem__FiiP9tDiscFilePFi_v(int maxopen, int names, void* files, void (*callback)(int));
 int FILESYS_overhead(int handles, int names, int ops);
 int FILESYS_initadr(int handles, int names, int ops, void* buffer);
@@ -892,7 +888,6 @@ void iFILESYS_CommandCompleteCallback(int success)
     }
 }
 #endif
-
 
 INCLUDE_ASM("realcore/file/ps2/filesys", iFILE_perror);
 #ifdef SKIP_ASM

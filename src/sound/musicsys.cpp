@@ -21,10 +21,6 @@ extern "C" int sprintf(char* out, const char* format, ...); // libc
 // SNDGRAPH_destroy PATH_destroy, SNDGRAPH_play PATH_createstream and SNDGRAPH_overhead the memory a player needs.
 extern "C" {
 int SNDGRAPH_getstream(int player);
-int SNDSTRM_pitchmult(int stream, int pitch);
-int SNDSTRM_vol(int stream, int volume);
-int SNDSTRM_autovol(int stream, int fadetime, int volume);
-int SNDSTRM_status(int stream, SNDSTREAMSTATUS* status);
 int SNDGRAPH_jump(int player, int value, int flag);
 int SNDGRAPH_gotokey(int player, int value);
 int SNDGRAPH_setkey(int player, int value);

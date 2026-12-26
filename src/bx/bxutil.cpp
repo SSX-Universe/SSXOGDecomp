@@ -7,7 +7,6 @@ extern "C" {
 extern int mb_default; // the current memory class
 const char* MEM_name(void* data); // the block's debug name, or 0
 int MEM_checksum(const void* data, int size); // a checksum
-int MEM_checkblock(MEMBLOCK* block); // checks the block: 0 bad, 1 good, 2 not checked
 }
 void debug_printf(const char* format, ...); // this game's printf
 

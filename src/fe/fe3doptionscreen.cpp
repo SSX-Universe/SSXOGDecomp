@@ -23,9 +23,6 @@ struct tFE3DChoice { // descriptive name
     int Id;   // a tMenuObject
 };
 extern tFE3DChoice gModeChoices[2];
-extern cBXAudio* gpBXAudio;
-extern c2DRender gShapeRenderer;
-extern cGraphicsMan gGraphicsMan;
 extern int gModeScreenEntries[];
 extern int gModeScreenHelpBeside[];
 extern int gModeScreenHelpUnder[];
@@ -119,7 +116,6 @@ extern char gCreditsText[];
 int isMemoryCardOverlayLoaded(const int* object);
 extern "C" int checkCheatCodes(int* out);
 void toggleCheat(int arg);
-float getTweenValue();
 extern "C" void PopViewport(cGraphicsMan* manager); // goes back to the view before
 extern float gPulseColour[];
 extern "C" void lessonManSetViewportPerspective(cGraphicsMan* graphics, float fov, float zNear, float zFar);
@@ -1079,7 +1075,6 @@ void cFE3DPopup::draw(cFont* font)
 INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedText);
 #ifdef SKIP_ASM
 // drawShadowedText with white.
-extern "C" void drawShadowedText(void* widget, int x, int y, const tARGB& colour, const char* text, int align, float scale);
 extern "C" void drawWhiteShadowedText(void* self, int x, int y, const char* text, int align, float scale)
 {
     float colour[4];
@@ -1124,7 +1119,6 @@ extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& co
 INCLUDE_ASM("fe/fe3doptionscreen", drawWhiteShadowedWideText);
 #ifdef SKIP_ASM
 // drawShadowedWideText with white.
-extern "C" void drawShadowedWideText(void* widget, int x, int y, const tARGB& colour, const unsigned short* text, int align, float scale);
 extern "C" void drawWhiteShadowedWideText(void* self, int x, int y, const unsigned short* text, int align, float scale)
 {
     float colour[4];

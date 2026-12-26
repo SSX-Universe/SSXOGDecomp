@@ -19,7 +19,6 @@ extern "C" int MEM_checksum(const void* data, int size); // a checksum of the bl
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 unsigned short* copyText(unsigned short* dest, const unsigned short* src); // copies a 16-bit string
-extern "C" char* libc__strcpy_newlib_(char* dest, const char* src);
 // What the save holds: its last two words mark and check it.
 struct tMemCardSettingsBlock {
     char Unknown0000[0x126C];

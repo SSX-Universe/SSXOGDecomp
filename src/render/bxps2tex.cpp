@@ -17,7 +17,6 @@ extern "C" void SORT_radix(int count, int* keys, int* temp);
 // memmove
 extern "C" void MEM_move(void* dest, const void* source, int size);
 // The game's printf.
-void debug_printf(const char* format, ...);
 extern "C" char* libc__strncpy(char* dest, const char* src, int count); // strncpy
 extern "C" float logf(float x); // the natural logarithm
 extern "C" int libc__strncmp(const char* a, const char* b, int length);
