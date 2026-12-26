@@ -173,7 +173,6 @@ void formatTime(int time, unsigned short* out)
 
 INCLUDE_ASM("ui/overlayman", drawWrappedText__FPCcffffRC5tARGBi);
 #ifdef SKIP_ASM
-// 91.0%: checked against the assembly; 20 bytes longer, in the loop that looks for the next space
 // Draws a text in lines of at most width, broken at the spaces and centred on x, in the title font (flag 4: the
 // menu font). Flag 1: a text that fits in one line is centred too; flag 2: y is the bottom of the text.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
