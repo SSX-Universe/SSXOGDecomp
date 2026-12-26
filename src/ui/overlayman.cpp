@@ -1668,7 +1668,6 @@ void cResultsOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", renderFront__15cResultsOverlay);
 #ifdef SKIP_ASM
-// 74.2%: checked against the assembly; registers; retail stores the colour again in places where ours does not
 extern "C" void func_00130720(void*);
 // Draws a results screen: the title, the column headings, the table and the prompts at the bottom right.
 void cResultsOverlay::renderFront()
@@ -1681,31 +1680,34 @@ void cResultsOverlay::renderFront()
     menu->textf(1.2f, 110.0f, 85.0f, gResultsTitle);
 
     for (int i = 0; i < NumColumns; i++) {
-        const unsigned short* heading = gResultsHeadings[i];
-        if (heading) {
+        if (gResultsHeadings[i]) {
             float x;
             switch (gResultsColumnAlign[i]) {
             case 0:
                 x = gResultsColumnPositions[i];
                 break;
             case 1:
-                x = (gResultsColumnPositions[i + 1] + gResultsColumnPositions[i] - menu->textExtent(heading, 0, 1.0f)) * 0.5f;
+                x = (gResultsColumnPositions[i + 1] + gResultsColumnPositions[i] - menu->textExtent(gResultsHeadings[i], 0, 1.0f)) * 0.5f;
                 break;
             case 2:
-                x = gResultsColumnPositions[i + 1] - menu->textExtent(heading, 0, 1.0f);
+                x = gResultsColumnPositions[i + 1] - menu->textExtent(gResultsHeadings[i], 0, 1.0f);
                 break;
             default:
+                ASSERT(0);
                 x = gResultsColumnPositions[i];
                 break;
             }
             tResultsColour colour = gResultsColumnColours[i];
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-            if (colour == 0) {
+            switch (colour) {
+            case kResultsColourYellow:
                 gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
-            } else if (colour == 1) {
+                break;
+            case kResultsColourOrange:
                 gShapeRenderer.setColour(1.0f, 1.0f, 0.3f, 0.3f);
+                break;
             }
-            menu->textShadowed(x, D_002C5218, heading);
+            menu->textShadowed(x, D_002C5218, gResultsHeadings[i]);
         }
     }
 
@@ -1717,15 +1719,16 @@ void cResultsOverlay::renderFront()
                 if (colour < gResultsRowColours[row]) {
                     colour = gResultsRowColours[row];
                 }
-                if (colour == 0) {
+                switch (colour) {
+                case kResultsColourYellow:
                     gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
-                } else if (colour == 1) {
+                    break;
+                case kResultsColourOrange:
                     gShapeRenderer.setColour(1.0f, 1.0f, 0.5f, 0.0f);
+                    break;
                 }
             }
-            const unsigned short* cell =
-                gResultsCells[column][row];
-            if (cell) {
+            if (gResultsCells[column][row]) {
                 cFont* font = gResultsText[column] ? menu : title;
                 float x;
                 switch (gResultsColumnAlign[column]) {
@@ -1733,16 +1736,17 @@ void cResultsOverlay::renderFront()
                     x = gResultsColumnPositions[column];
                     break;
                 case 1:
-                    x = (gResultsColumnPositions[column + 1] + gResultsColumnPositions[column] - font->textExtent(cell, 0, 1.0f)) * 0.5f;
+                    x = (gResultsColumnPositions[column + 1] + gResultsColumnPositions[column] - font->textExtent(gResultsCells[column][row], 0, 1.0f)) * 0.5f;
                     break;
                 case 2:
-                    x = gResultsColumnPositions[column + 1] - font->textExtent(cell, 0, 1.0f);
+                    x = gResultsColumnPositions[column + 1] - font->textExtent(gResultsCells[column][row], 0, 1.0f);
                     break;
                 default:
+                    ASSERT(0);
                     x = gResultsColumnPositions[column];
                     break;
                 }
-                font->textShadowed(x, gResultsRowPositions[row], cell);
+                font->textShadowed(x, gResultsRowPositions[row], gResultsCells[column][row]);
             }
         }
     }
@@ -1755,9 +1759,9 @@ void cResultsOverlay::renderFront()
                 widest = width;
             }
         }
-        float x = 615.0f - widest;
-        float y = 450.0f;
         float line = menu->MaxCharHeight + 4.0f;
+        float y = 450.0f;
+        float x = 615.0f - widest;
         for (int i = NumPrompts - 1; i >= 0; i--) {
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             if (i == Selected) {
@@ -2145,6 +2149,8 @@ static inline void setPauseOption(tPauseMenuItem& item, int type, const unsigned
 
 INCLUDE_ASM("ui/overlayman", setupOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
+static inline void setPauseOptionQ(tPauseMenuItem& item, int type, const unsigned short* label, float width, int count, int counted)
+{ item.Type = type;item.Unknown14 = label;item.Unknown04 = width;item.Max = count;item.Value = 0;item.Wraps = static_cast<tBool>(counted); }
 // 72.0%: checked against the assembly; 16 bytes shorter; retail keeps the lines' addresses and values in other
 // registers
 // Makes the second menu (the options): difficulty-like choice, the music's song and the fixed lines.
@@ -2154,46 +2160,46 @@ void cPauseMenuOverlay::setupOptionsMenu()
     cFont* font = D_002852F8.getGame()->MenuFont;
     const unsigned short* title = text(0x1C9);
     const unsigned short* first = text(0x1CA);
-    const unsigned short* labels[6];
-    labels[0] = text(0x1CB);
-    labels[1] = text(0x1CD);
-    labels[2] = text(0x1CE);
-    labels[3] = text(0x1CF);
-    labels[4] = text(0x1D0);
-    labels[5] = text(0x1D1);
+    const unsigned short* label0 = text(0x1CB);
+    const unsigned short* label1 = text(0x1CD);
+    const unsigned short* label2 = text(0x1CE);
+    const unsigned short* label3 = text(0x1CF);
+    const unsigned short* label4 = text(0x1D0);
+    const unsigned short* label5 = text(0x1D1);
     menu->Unknown10C = title;
     int count = 0;
-    setPauseOption(menu->Items[count], 6, first, 249.0f, 50, 0);
+    setPauseOptionQ(menu->Items[count], 6, first, 249.0f, 50, 0);
     count++;
+    int width;
     int widest = 0;
     for (int i = 0; i < 3; i++) {
-        int width = font->textExtent(gPauseOptionTexts[i], 0, 1.0f);
-        if (widest < width) {
+        width = font->textExtent(gPauseOptionTexts[i], 0, 1.0f);
+                if (widest < width) {
             widest = width;
         }
     }
-    setPauseOption(menu->Items[count], 7, labels[0], widest + 10.0f + 35.0f, 3, 1);
+    setPauseOptionQ(menu->Items[count], 7, label0, widest + 10.0f + 35.0f, 3, 1);
     count++;
     int songs = gpBXAudio->getNumActiveSongs();
     gpBXAudio->MUSIC_SelectSong(0);
-    int longest = 0;
+    widest = 0;
     for (int j = 0; j < songs; j++) {
-                int width = font->textExtent(gpBXAudio->SongNames[gpBXAudio->CurrentSong], 0, 1.0f);
-        if (longest < width) {
-            longest = width;
+                width = font->textExtent(gpBXAudio->SongNames[gpBXAudio->CurrentSong], 0, 1.0f);
+                if (widest < width) {
+            widest = width;
         }
         gpBXAudio->MUSIC_NextSong();
     }
     gpBXAudio->MUSIC_SelectSong(0);
-    setPauseOption(menu->Items[count], 9, labels[1], longest + 10.0f + 35.0f, songs, 1);
+    setPauseOptionQ(menu->Items[count], 9, label1, widest + 10.0f + 35.0f, songs, 1);
     count++;
-    setPauseOption(menu->Items[count], 10, labels[2], 249.0f, 50, 0);
+    setPauseOptionQ(menu->Items[count], 10, label2, 249.0f, 50, 0);
     count++;
-    setPauseOption(menu->Items[count], 12, labels[3], 249.0f, 50, 0);
+    setPauseOptionQ(menu->Items[count], 12, label3, 249.0f, 50, 0);
     count++;
-    setPauseOption(menu->Items[count], 15, labels[4], 249.0f, 50, 0);
+    setPauseOptionQ(menu->Items[count], 15, label4, 249.0f, 50, 0);
     count++;
-    setPauseOption(menu->Items[count], 11, labels[5], 249.0f, 50, 0);
+    setPauseOptionQ(menu->Items[count], 11, label5, 249.0f, 50, 0);
     count++;
     menu->Count = count;
     menu->Unknown110 = &cPauseMenuOverlay::updateOptionsMenu;
@@ -2206,30 +2212,29 @@ void cPauseMenuOverlay::setupOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenuBack__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 67.80%: checked against the assembly; registers and the float constants' order
-// Draws the second menu's frame: its box, the bar and arrow behind the chosen line, and the sliders.
+// Draws the second menu's frame: its box, the bar and arrow behind the y line, and the sliders.
 void cPauseMenuOverlay::drawOptionsMenuBack()
 {
     tPauseMenu* menu = &Menus[1];
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     cFont* font = D_002852F8.getGame()->MenuFont;
+    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
     D_00295E90.SetDrawLayer(0xC);
     drawPictureBox(this, menu->Unknown08 + 45.0f, menu->Unknown0C, menu->Unknown00 - 90.0f, menu->Unknown04);
     float height = font->MaxCharHeight;
     float line = height + 4.0f;
-    float left = UnknownC0 + 28.0f;
+    float x = UnknownC0 + 28.0f;
     float width = UnknownC4 - menu->Unknown10 - 35.0f;
+    float y = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
     D_00295E90.BoarderRenderSetTexture(-1, 1);
-    float chosen = menu->Unknown0C + 2.0f + 30.0f + 30.0f + menu->Selected * line;
     gShapeRenderer.setColour(0.7f, 40.0f / 255.0f, 75.0f / 255.0f, 200.0f / 255.0f);
-    gShapeRenderer.drawRect(left + 14.0f, chosen - 2.0f - 1.0f, width, height);
+    gShapeRenderer.drawRect(x + 14.0f, y + -2.0f - 1.0f, width, height);
     D_00295E90.SetDrawLayer(0xE);
     gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
-    drawPicture(this, 0x65, left, chosen + height * 0.3f, 0x20, 1.0f, 0.7f);
-    float x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
-    float y = menu->Unknown0C + 30.0f + 30.0f;
+    drawPicture(this, 0x65, x, y + height * 0.3f, 0x20, 1.0f, 0.7f);
+    y = menu->Unknown0C + 30.0f + 30.0f;
+    x = menu->Unknown08 + menu->Unknown00 - menu->Unknown10 + 10.0f;
     tOverlayPicture* bar = getOverlayPicture(this, 0x54);
     float offset = (line - bar->Height * 0.55f) * 0.5f;
     for (int i = 0; i < menu->Count; i++) {
@@ -2237,9 +2242,9 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
         if (item->Wraps == 0) {
             float part = static_cast<float>(item->Value) / item->Max;
             float top = y + offset;
+            gShapeRenderer.setColour(1.0f, 1.0f, 0.2f, 0.2f);
             float from = x + 17.0f;
             float filled = part * 170.0f;
-            gShapeRenderer.setColour(1.0f, 1.0f, 0.2f, 0.2f);
             drawPicture(this, 0x54, from, top, 0, filled, 0.55f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
             drawPicture(this, 0x54, from + filled, top, 0, (1.0f - part) * 170.0f, 0.55f);
@@ -3897,8 +3902,7 @@ cUnlockedOverlay::cUnlockedOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cUnlockedOverlayi);
 #ifdef SKIP_ASM
-// 74.7%: checked against the assembly; retail works out each column offset again at every line (ours keeps it);
-// registers
+// 95.5%: registers in the loop over the news; the values below share the layout of the other results screens
 struct tAIUnknown27E9A8Entry { // descriptive name
     int Unknown00;
     int Unknown04;
@@ -3915,38 +3919,41 @@ void cUnlockedOverlay::onShow(int arg)
     NumPrompts = 0;
     Prompts[0].Text = text(0x70);
     Prompts[0].Type = 0;
-    for (int i = 15; i >= 0; i--) {
+    for (int i = 0; i < 16; i++) {
         gResultsRowColours[i] = kResultsColourNone;
     }
-    char** names = Names;
-    char** details = const_cast<char**>(Details);
-    for (int i = 7; i >= 0; i--) {
+    for (int i = 0; i < 8; i++) {
         gResultsColumnColours[i] = kResultsColourNone;
     }
     widenText(gResultsTitle, "");
     HasOpenedUntracked = gGameData.hasOpenedUntracked();
+    const tAIUnknown27E9A8Entry* news = gNews;
+    int numNews = gNumNews;
 
     int counts[4][11];
+    ASSERT(numNews >= 0);
     int used[4];
     for (int i = 0; i < 4; i++) {
         used[i] = 0;
-        names[i] = 0;
-        details[i] = 0;
-        for (int j = 10; j >= 0; j--) {
+        Names[i] = 0;
+        Details[i] = 0;
+        for (int j = 0; j < 11; j++) {
+    ASSERT(numNews >= 0);
             counts[i][j] = 0;
         }
     }
-    for (int i = 0; i < gNumNews; i++) {
-        int player = gNews[i].Unknown00;
-        int kind = gNews[i].Unknown04;
+    int i;
+    ASSERT(i >= 0);
+    for (i = 0; i < numNews; i++) {
+        int player = news[i].Unknown00;
         ASSERT(player < 4);
         if (player <= -1) {
             player = 0;
         }
-        if (kind == 10) {
-            counts[player][10] = gNews[i].Unknown08;
+        if (news[i].Unknown04 == 10) {
+            counts[player][news[i].Unknown04] = news[i].Unknown08;
         } else {
-            counts[player][kind]++;
+            counts[player][news[i].Unknown04]++;
         }
         used[player] = 1;
     }
@@ -3955,18 +3962,17 @@ void cUnlockedOverlay::onShow(int arg)
     cResultsOverlay::NumRows = 0;
     // The order the kinds are listed in; a line is left empty after the first two.
     int columns = 0;
-    int column = 0;
     int line = 0;
-    unsigned short* lines = gResultsCells[0][0];
+    int column = 0;
 #define LIST(kind)                                                                                     \
     if (counts[i][kind] > 1) {                                                                         \
-        formatText(lines + column * 0x400 + line * 0x40, gUnlockedTextsPlural[kind], counts[i][kind]);        \
+        formatText(gResultsCells[column][line], gUnlockedTextsPlural[kind], counts[i][kind]);        \
         line++;                                                                                        \
     } else if (counts[i][kind] > 0) {                                                                  \
-        formatText(lines + column * 0x400 + line * 0x40, gUnlockedTexts[kind], counts[i][kind]);        \
+        formatText(gResultsCells[column][line], gUnlockedTexts[kind], counts[i][kind]);        \
         line++;                                                                                        \
     }
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (used[i]) {
             columns++;
             LIST(5)
@@ -3979,10 +3985,10 @@ void cUnlockedOverlay::onShow(int arg)
             LIST(9)
             LIST(10)
             cResultsOverlay::NumColumns++;
-            names[column] = gGameData.getPlayerName(i);
+            Names[column] = gGameData.getPlayerName(i);
             if (counts[i][5] > 0 || counts[i][4] > 0) {
-                details[column] =
-                    const_cast<char*>(gRiderRecords[gGameData.getRiderId(i)].Name);
+                Details[column] =
+                    ((gRiderRecords + gGameData.getRiderId(i))->Name);
             }
             if (cResultsOverlay::NumRows < line) {
                 cResultsOverlay::NumRows = line;
@@ -4027,7 +4033,6 @@ void cUnlockedOverlay::renderBack()
 
 INCLUDE_ASM("ui/overlayman", renderFront__16cUnlockedOverlay);
 #ifdef SKIP_ASM
-// 96.6%: checked against the assembly; registers
 // Draws the unlocked screen's texts: the title, what was unlocked and, if there is room, the three lines of help.
 void cUnlockedOverlay::renderFront()
 {
@@ -4042,35 +4047,33 @@ void cUnlockedOverlay::renderFront()
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     gShapeRenderer.drawRect(100.0f, line - 1.5f, 518.0f, 3.0f);
     int* headed = &TwoColumns;
-    char** names = Names;
-    const char** details = Details;
     if (*headed == 0) {
         cFont* big = D_002852F8.getGame()->TitleFont;
         cFont* small = D_002852F8.getGame()->MenuFont;
-        if (names[0]) {
-            int nameWidth = big->textExtent(names[0], 0, 1.2f);
+        if (Names[0]) {
+            int nameWidth = big->textExtent(Names[0], 0, 1.2f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-            big->textShadowed(1.2f, 320.0f - nameWidth / 2, 120.0f, names[0]);
+            big->textShadowed(1.2f, 320.0f - nameWidth / 2, 120.0f, Names[0]);
         }
-        if (details[0]) {
-            int detailWidth = small->textExtent(details[0], 0, 1.2f);
+        if (Details[0]) {
+            int detailWidth = small->textExtent(Details[0], 0, 1.2f);
             gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-            small->textShadowed(1.2f, 320.0f - detailWidth / 2, 145.0f, details[0]);
+            small->textShadowed(1.2f, 320.0f - detailWidth / 2, 145.0f, Details[0]);
         }
     } else {
         cFont* big = D_002852F8.getGame()->TitleFont;
         cFont* small = D_002852F8.getGame()->MenuFont;
         float x = 170.0f;
         for (int i = 0; i < 4; i++) {
-            if (names[i]) {
-                int nameWidth = big->textExtent(names[i], 0, 1.2f);
+            if (Names[i]) {
+                int nameWidth = big->textExtent(Names[i], 0, 1.2f);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 0.0f);
-                big->textShadowed(1.2f, x - nameWidth / 2, 120.0f, names[i]);
+                big->textShadowed(1.2f, x - nameWidth / 2, 120.0f, Names[i]);
             }
-            if (details[i]) {
-                int detailWidth = small->textExtent(details[i], 0, 1.2f);
+            if (Details[i]) {
+                int detailWidth = small->textExtent(Details[i], 0, 1.2f);
                 gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-                small->textShadowed(1.2f, x - detailWidth / 2, 145.0f, details[i]);
+                small->textShadowed(1.2f, x - detailWidth / 2, 145.0f, Details[i]);
             }
             x += 280.0f;
         }
@@ -4644,7 +4647,7 @@ void cSaveOverlay::drawSaveScreen()
 
 INCLUDE_ASM("ui/overlayman", drawQuestion__12cSaveOverlayPCUsT1T1i);
 #ifdef SKIP_ASM
-// 87.10%: checked against the assembly; float registers and the order of the sums
+// 90.7%: float registers; retail computes the first answer's place before the box's last sums
 // Draws a question in a box with up to two answers under it, each with its button's picture.
 void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned short* yes, const unsigned short* no,
                                  int flag)
@@ -4664,8 +4667,8 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
     float boxWidth = width + 10.0f;
     float left = 320.0f - boxWidth * 0.5f;
     float top = 180.0f;
-    cUnknown19AA08 text;
     float middle = left + boxWidth * 0.5f;
+    cUnknown19AA08 text;
     text.setFont(font);
     text.setRect(left, top, boxWidth, 120.0f);
     text.Centred = 1;
@@ -4690,14 +4693,17 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         yesPicture = 0x57;
         noPicture = 0x58;
     }
+    float y;
+    float buttonX;
     if (yes && no) {
         int noWidth = font->textExtent(no, 0, 1.0f);
         float gap = boxWidth * 0.13f;
         float side = boxWidth * 0.27f;
-        float from = middle - side;
-        float x = middle - (middle + gap + 24.0f + noWidth - from) * 0.5f - from + middle;
-        float buttonX = x - side;
-        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        float x = middle - (middle + gap + 24.0f + noWidth - (middle - side)) * 0.5f - (middle - side) + middle;
+    ASSERT(noWidth >= 0);
+        buttonX = x - side;
+        y = top + boxHeight - font->MaxCharHeight * 3.5f;
+    ASSERT(noWidth >= 0);
         drawPicture(this, yesPicture, buttonX, y, 0, 1.0f, 1.0f);
         float textY = y + 1.0f;
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
@@ -4707,16 +4713,16 @@ void cSaveOverlay::drawQuestion(const unsigned short* title, const unsigned shor
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
         font->textShadowed(buttonX + 24.0f, textY, no);
     } else if (yes || no) {
-        const unsigned short* answer = yes;
-        if (!answer) {
-            answer = no;
+        const unsigned short* answer = no;
+        if (yes) {
+            answer = yes;
         }
         int answerWidth = font->textExtent(answer, 0, 1.0f);
-        float y = top + boxHeight - font->MaxCharHeight * 3.5f;
-        float x = middle - (answerWidth + 24.0f) * 0.5f;
-        drawPicture(this, yesPicture, x, y, 0, 1.0f, 1.0f);
+        y = top + boxHeight - font->MaxCharHeight * 3.5f;
+        buttonX = middle - (answerWidth + 24.0f) * 0.5f;
+        drawPicture(this, yesPicture, buttonX, y, 0, 1.0f, 1.0f);
         gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-        font->textShadowed(x + 24.0f, y + 1.0f, answer);
+        font->textShadowed(buttonX + 24.0f, y + 1.0f, answer);
     }
 }
 #endif

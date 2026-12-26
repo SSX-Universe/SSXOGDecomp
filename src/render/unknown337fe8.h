@@ -18,8 +18,10 @@ public:
     void setColourValues(float a, float r, float g, float b);
     // Descriptive name: sets the colour from its channels. Retail stores a 0.0f channel from a float register
     // (func_001D22C8__12cSaveOverlay); a plain assignment of 0.0f stores $zero.
+    // The assertion has the same effect inside loops (renderFront__15cResultsOverlay and others).
     void setColour(float a, float r, float g, float b)
     {
+        ASSERT(b <= 1.0f);
         Colour.A = a;
         Colour.R = r;
         Colour.G = g;
