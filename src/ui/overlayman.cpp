@@ -2297,7 +2297,6 @@ void cPauseMenuOverlay::drawOptionsMenu()
 
 INCLUDE_ASM("ui/overlayman", updateOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 95.7%: checked against the assembly; registers and branch layout
 void cPauseMenuOverlay::updateOptionsMenu()
 {
     tPauseMenu* page = &Menus[1];
@@ -2308,6 +2307,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
         popMenu();
         return;
     }
+    ASSERT(this);
     if (pressed & 0x100) {
         playBackSound();
         while (Depth >= 0) {
@@ -2394,6 +2394,7 @@ void cPauseMenuOverlay::updateOptionsMenu()
                 gpBXAudio->MUSIC_PrevSong();
             }
             gpBXAudio->StartMusic();
+            ASSERT(this);
             return;
         case 6:
             D_002852F8.getGame()->setBrightness(item->Value / 50.0f);

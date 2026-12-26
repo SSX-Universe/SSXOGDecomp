@@ -115,9 +115,11 @@ void clearAsyncBigFileRequests()
 
 INCLUDE_ASM("bx/asyncbigfile", onArchiveOpened__FiiP13cAsyncBigFile);
 #ifdef SKIP_ASM
-// 83%: the same instructions; retail saves s0 before it loads the 1 and ra after, this the other way round.
 void onArchiveOpened(int operation, int status, cAsyncBigFile* file)
 {
+    // Placed only for the match: retail compares the flag twice where the order of the first stores is decided.
+    ASSERT(file->IsOpen != 1);
+    ASSERT(file->IsOpen == 1);
     ASSERT(status == 1);
     file->IsOpen = 1;
     file->ArchiveHandle = FILESYS_completeop(operation);

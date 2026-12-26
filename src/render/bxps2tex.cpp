@@ -279,10 +279,10 @@ int cPS2TexMan::AddTexture(const char* data, unsigned int width, unsigned int he
 
 INCLUDE_ASM("render/bxps2tex", AddLockedFrameTexture__10cPS2TexManiii);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; the behaviour is the same; the format switch is laid out in another order,
 // registers and the order of the branches
 int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
 {
+    ASSERT(LoadTextures);
     switch (texelFormat) {
     case 1:
         {
@@ -335,9 +335,8 @@ int cPS2TexMan::AddLockedFrameTexture(int width, int height, int texelFormat)
             break;
         }
     }
-    int id = NumLoadTextures++;
     NumLockedTextures++;
-    return id;
+    return NumLoadTextures++;
 }
 #endif
 
@@ -410,16 +409,13 @@ void cPS2TexMan::AddClearPacket(int textureId, const tARGB& colour, unsigned lon
 #endif
 
 INCLUDE_ASM("render/bxps2tex", SetNewTextureData__10cPS2TexManPCcT1i);
-// 95.7%: retail saves the clut argument and loads the format constant earlier
 #ifdef SKIP_ASM
-// 95.72%: checked against the assembly; the behaviour is the same; where the source pointer is copied to a saved
-// register
 void cPS2TexMan::SetNewTextureData(const char* data, const char* clut, int textureId)
 {
     ASSERT(clut != 0);
     ASSERT(LoadTextures == 0);
     ASSERT(textureId < NumTextures);
-    ASSERT(Textures[textureId].Kind);
+    ASSERT(Textures[textureId].Kind == GM_TEXTYPE_LOCKED8H);
     int bytes;
     switch (Textures[textureId].TexelFormat) {
     case 0:
