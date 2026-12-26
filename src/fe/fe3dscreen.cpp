@@ -1821,8 +1821,6 @@ void cFE3DScreen::sayEntry(int index)
 
 INCLUDE_ASM("fe/fe3dscreen", navigate__11cFE3DScreeniii);
 #ifdef SKIP_ASM
-// 22.23%: checked against the assembly; the behaviour is the same; the loop and the switch are laid out another
-// way, with the same calls and tests
 void cFE3DScreen::navigate(int buttons, int player, int skip)
 {
     int current = getCursorId(player);
@@ -1830,27 +1828,18 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
     int steps = 0;
     int next = 0;
     for (;;) {
-        switch (buttons) {
-        case 8:
-        case 0x100000:
+        if (buttons == 8 || buttons == 0x100000) {
             next = getCursorObject(player)->UnknownC4;
-            break;
-        case 4:
-        case 0x80000:
+        } else if (buttons == 4 || buttons == 0x80000) {
             next = getCursorObject(player)->UnknownC8;
-            break;
-        case 1:
-        case 0x20000:
+        } else if (buttons == 1 || buttons == 0x20000) {
             next = getCursorObject(player)->UnknownCC;
-            break;
-        case 2:
-        case 0x40000:
+        } else if (buttons == 2 || buttons == 0x40000) {
             next = getCursorObject(player)->UnknownD0;
-            break;
         }
         if (next) {
             if (next == current) {
-                return;
+                break;
             }
             if (!steps) {
                 gpBXAudio->PlayCharacterMove();
@@ -1864,9 +1853,7 @@ void cFE3DScreen::navigate(int buttons, int player, int skip)
             }
         }
         if (!(buttons & 0x18000C)) {
-            if (getCursorObject(player)->Flags & 8) {
-                buttons = 4;
-            } else if (getCursorObject(player)->Flags & 0x10) {
+            if ((getCursorObject(player)->Flags & 8) || (getCursorObject(player)->Flags & 0x10)) {
                 buttons = 4;
             }
         }
