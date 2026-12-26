@@ -1309,7 +1309,6 @@ void cEndRaceHandler::goOn(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 89.70%: checked against the assembly; the behaviour is the same; registers differ.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
     clearTargets(ai);
@@ -1318,16 +1317,18 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     gpBXAudio->MUSIC_Event(9);
     gGameData.endRace();
     FirstScene = 0;
-    tRaceSettingsAll& settings = raceSettings(gGameData);
+    tRaceRoster* roster = gGameData.getRoster();
+    int mode = roster->Mode;
     if (ai.NumberOfPlayersAllocated == 1) {
-        int mode = settings.Race.Mode;
         if (static_cast<unsigned int>(mode - 2) < 4) {
             int result = 3;
-            if (mode == 3 || mode == 5) {
-                result = getShowoffMedal(reinterpret_cast<int*>(&settings)[0x49C / 4], settings.Race.Track);
+            if (mode == 5 || mode == 3) {
+                result = getShowoffMedal(gGameData.Results[0].Score, roster->Track);
             } else {
-                for (int i = 0; i < settings.Race.Count; i++) {
-                    if (settings.Race.Riders[settings.Results.Places[i]].Pad >= 0) {
+                for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
+                    tRaceRoster* race = gGameData.getRoster();
+                    ASSERT(race);
+                    if (race->Players[gGameData.Heat.Places[i]].Rider >= 0) {
                         result = getRaceMedal(i);
                         break;
                     }
@@ -1335,12 +1336,10 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             }
             if (result == 3) {
                 FirstScene = 2;
+            } else if (gGameData.isLastCourse()) {
+                FirstScene = 3;
             } else {
-                if (gGameData.isLastCourse()) {
-                    FirstScene = 3;
-                } else {
-                    FirstScene = 1;
-                }
+                FirstScene = 1;
             }
             if (static_cast<unsigned int>(mode - 2) < 2 && result != 0) {
                 FirstScene = 0;
@@ -1356,8 +1355,9 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         D_002852F8.getGame()->OverlayMan->showOverlay(2, -1);
     } else {
         int found = 0;
+        tAIUnknown27E9A8* news = gNews;
         for (int i = 0; i < gNumNews; i++) {
-            if (static_cast<unsigned int>(gNews[i].Unknown04 - 6) >= 3) {
+            if (static_cast<unsigned int>(news[i].Unknown04 - 6) >= 3) {
                 found++;
             }
         }
@@ -1371,14 +1371,12 @@ void cEndRaceHandler::OnGainState(cAI& ai)
         Step = kEndRaceStep0;
         return;
     }
-    {
-        cBxCamera* camera = gameCamera();
-        camera->startScript("EndRaceLoad");
-    }
+    gameCamera()->startScript("EndRaceLoad");
+    if (true) { }
     for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
         if (riderSettings(ai.Boarders[i])->Pad >= 0) {
             ASSERT(ai.LoadingSlot);
-            ASSERT(ai.NumberOfPlayersAllocated);
+            ASSERT(ai.NumberOfPlayersAllocated == 1);
             ai.Boarders[i]->stopRider(1);
             ai.Boarders[i]->dropModel();
             tPartFlags flags;
@@ -1401,8 +1399,6 @@ void cEndRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 98.4%: differing rows checked against the assembly; the step is held in v1 where retail keeps it in s0, and
-// loaded before the time.
 void cEndRaceHandler::OnUpdate(cAI& ai)
 {
     tEndRaceStep step = Step;
@@ -1426,6 +1422,7 @@ void cEndRaceHandler::OnUpdate(cAI& ai)
                     camera->startScript("EndRacePos");
                 }
             }
+        ASSERT(step);
             Step = kEndRaceStep2;
             debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
         }

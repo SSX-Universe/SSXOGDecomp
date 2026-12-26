@@ -78,6 +78,10 @@ enum tGameRider {
 enum tRiderStance { kStanceRegular, kStanceGoofy };
 // Which of three kinds a board is (descriptive name; the values are only numbered).
 enum tBoardKind { tBoardKind_0, tBoardKind_1, tBoardKind_2 };
+// Descriptive names; enums because retail's stores of these members don't wait for loads of ints (setupRacePlayer).
+enum tSpecialBoard { kSpecialBoard0, kSpecialBoardNone = 8 };
+enum tTrickInputs { kTrickInputs0 }; // the table of kTrickInputs a rider's tricks use
+enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 }; // the options screen's "Controller 1P" and "Controller 2P"
 enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
 enum tRiderModel { kRiderModelNone = -1, kRiderModel0 };
 enum tRiderVoice { kRiderVoiceNone = -1, kRiderVoice0 }; // what the member is isn't known
@@ -112,7 +116,7 @@ struct tRiderCareer {
     /* 0x08 */ int Unknown08;
     /* 0x0C */ unsigned char Unknown0C[4];
     /* 0x10 */ unsigned char Unknown10[4];
-    /* 0x14 */ int SpecialBoard; // the board override, 8 for none // descriptive name
+    /* 0x14 */ tSpecialBoard SpecialBoard; // the board override, 8 for none // descriptive name
     /* 0x18 */ int Unknown18;
     /* 0x1C */ int Unknown1C;
     /* 0x20 */ int Unknown20;
@@ -417,6 +421,7 @@ public:
     void resetTrickBooks();
 
     // defined in main/riderstats
+    bool isShowoffMode(); // descriptive name
     void setupRacePlayer(tRiderSlot* slot, tRacePlayer* player);
     void setupRacePlayer(tRiderDef* rider, const char* name, tRacePlayer* player);
     int getBoardTextureId(int rider, int board, int value);

@@ -1626,7 +1626,7 @@ void cGameData::setSpecialBoard(int player, int value)
 {
     tRiderCareer* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
-    career->SpecialBoard = value;
+    career->SpecialBoard = static_cast<tSpecialBoard>(value);
 }
 #endif
 
@@ -2026,7 +2026,7 @@ void cGameData::resetProgress(int rider)
     }
     (*(career->Unknown30 + 0)).D = 1;
     ASSERT(this);
-    career->SpecialBoard = 8;
+    career->SpecialBoard = kSpecialBoardNone;
     career->Unknown30[0].C = 1;
     career->Unknown04 = 0;
     career->Unknown08 = 0;

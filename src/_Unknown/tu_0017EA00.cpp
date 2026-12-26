@@ -329,8 +329,42 @@ void cFE3DCharFlipbookScreen::updateTrickMarks()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", addScreenEntries__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 96.7%: checked against the assembly; retail forms the address of gCourseData in the loop over the pages, ours before
-// it, and the registers that follow from that
+// Descriptive names: a model of the course, its materials, and the parts of the course the flipbook reads.
+struct tFlipbookModel {
+    /* 0x00 */ char Unknown00[0x24];
+    /* 0x24 */ char* Meshes[1];
+};
+struct tFlipbookModelEntry {
+    /* 0x0 */ tFlipbookModel* Model;
+    /* 0x4 */ int Unknown4;
+};
+struct tFlipbookMaterial {
+    /* 0x0 */ int Flags;
+    /* 0x4 */ short Texture;
+    /* 0x6 */ short TexFlip;
+    /* 0x8 */ int Unknown8;
+};
+struct tFlipbookCourse {
+    /* 0x00 */ char Unknown00[0x18];
+    /* 0x18 */ tFlipbookModelEntry* Models;
+    /* 0x1C */ int Unknown1C;
+    /* 0x20 */ tFlipbookMaterial* Materials;
+};
+static inline tFlipbookModel* getInstanceModel(int index)
+{
+    return reinterpret_cast<tFlipbookCourse&>(gCourseData).Models[index].Model;
+}
+static inline char* getMesh(tFlipbookModel* model, int i)
+{
+    char** meshes = model->Meshes;
+    ASSERT(meshes);
+    return meshes[i];
+}
+static inline tFlipbookMaterial* getWorldMaterial(int i)
+{
+    return &reinterpret_cast<tFlipbookCourse&>(gCourseData).Materials[i];
+}
+
 // Sets the flipbook up: the ten tricks shown, the file of the pages' pictures being read, and every other object of
 // the screen put away.
 void cFE3DCharFlipbookScreen::addScreenEntries()
@@ -356,15 +390,13 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
     UnknownC98 = 0.0f;
     for (int j = 0; j < 10; j++) {
         cFE3DObject* object = findObject(D_00284DC8[j]);
+        ASSERT(object);
         int index = object->Instance->UnknownCC;
-        char* data = reinterpret_cast<char*>(&gCourseData);
-        ASSERT(data);
-        char* entry = *reinterpret_cast<char**>(*reinterpret_cast<char**>(data + 0x18) + index * 8);
-        char** materials = reinterpret_cast<char**>(entry + 0x24);
-        ASSERT(materials);
-        char* material = materials[0];
-        int texture = *reinterpret_cast<int*>(material + 0x24);
-        gTrickPageTextureIds[j] = *reinterpret_cast<short*>(*reinterpret_cast<char**>(data + 0x20) + texture * 0xC + 4);
+        ASSERT(index >= 0);
+        tFlipbookModel* model = getInstanceModel(index);
+        ASSERT(model);
+        char* mesh = getMesh(model, 0);
+        gTrickPageTextureIds[j] = getWorldMaterial(*reinterpret_cast<int*>(mesh + 0x24))->Texture;
     }
     for (int k = 0; k < 50; k++) {
         PageOfTrick[k] = k % 10;

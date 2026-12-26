@@ -1158,9 +1158,9 @@ inline cFE3DWidget::cFE3DWidget(const char* label)
 inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text)
     : cFE3DWidget(label)
 {
-    Text = text;
     ExtentFont = 0;
     ValueFont = 0;
+    Text = text;
     WideText = 0;
 }
 inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFont* valueFont)
