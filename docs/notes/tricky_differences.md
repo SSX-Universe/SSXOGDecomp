@@ -980,3 +980,7 @@ these first when a ported function is a near-match.
 280. **Assertions on a local pointer**, `ASSERT(slot); ASSERT(slot->Frame);` (`cHighlightPlaylist`), or two conditions in one
      assertion (`loadPaths`); and the reverse, an `ASSERT(this)` or `ASSERT(data)` of ours that retail doesn't have (`setMessage`,
      `readScrollData`). `textCentredShadowed` takes its format last (point 273 again).
+281. **Counters declared at the top of the function, or one counter for all its loops**, decide spill slots, frame size and registers
+     (`drawCourseModels`, `UpdateRankingPlacement`). A pointer worked out from the index each time instead of advanced
+     (`scaleModel`); a read inside the `while` condition (`addDiscDirectory`); a comparison against a constructed `t3Vector(0, 0, 0)`
+     through an inline (`keepCameraClear`).

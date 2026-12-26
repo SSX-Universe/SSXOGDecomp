@@ -708,8 +708,8 @@ void cUnknownClip::setChild(int index, cUnknownClip* child)
 
 INCLUDE_ASM("animation/animbank", sampleClipFrame);
 #ifdef SKIP_ASM
-// 68.1%: differing rows checked against the assembly; the behaviour is the same; the vector arithmetic goes through memory in
-// another order
+// 75%: differing rows checked against the assembly; the behaviour is the same; 96.9% with three assertions and FrameSize read
+// through state->Unknown08, which leaves retail's copy of the info pointer and the reload of z
 extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut, char** rootOut, char** extraOut)
 {
     tUnknownClipInfo* info = state->Unknown08;
@@ -731,7 +731,8 @@ extern "C" void sampleClipFrame(cUnknownClip* state, float time, char** frameOut
         MEM_copy(state->Unknown2C, root, count * 6);
         blendAngleList(state->Unknown2C, next + 0xC, state->Unknown08->JointCount, t);
         t3Vector* from = reinterpret_cast<t3Vector*>(*frameOut);
-        t3Vector position = *from + (*reinterpret_cast<t3Vector*>(next) - *from) * t;
+        t3Vector* to = reinterpret_cast<t3Vector*>(next);
+        t3Vector position = (*to - *from) * t + *from;
         t3Vector* out = reinterpret_cast<t3Vector*>(state->UnknownB0);
         *rootOut = state->Unknown2C;
         *frameOut = state->UnknownB0;
