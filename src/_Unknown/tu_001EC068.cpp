@@ -754,15 +754,15 @@ tUnknown1EE3E8::~tUnknown1EE3E8()
 
 INCLUDE_ASM("_Unknown/tu_001EC068", reset__14tUnknown1EE3E8);
 #ifdef SKIP_ASM
-// 51.5%: checked against the assembly; retail keeps the object in a0 and loads the pool into v0 first, ours the other way round
 // Empties it and resets its pool (Unknown00 is the pool's number).
 void tUnknown1EE3E8::reset()
 {
     int pool = Unknown00;
-    Owners = 0;
     NumOwners = 0;
     Unknown6614 = 0;
     InUse = 0;
+    Owners = 0;
+    ASSERT(pool >= 0);
     func_001EAE80(pool);
 }
 #endif
