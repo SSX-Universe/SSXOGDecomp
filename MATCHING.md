@@ -17,8 +17,8 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Code matching | 1,281,784 of 1,483,352 bytes of `.text` (86.41%); 1,325,264 bytes (89.34%) are split into source files |
 | Data in C++ | 287,671 of 290,179 bytes of `.data`, `.rodata` and `.sdata` (99.14%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
-| Named functions | 5,584 of 5,769 (96.79%): 2,314 original names, 3,270 created (`scripts/name_progress.py`) |
-| Named variables | 1,034 of 1,094 (94.52%): 330 original names, 704 created (`scripts/name_progress.py`) |
+| Named functions | 5,605 of 5,769 (97.16%): 2,314 original names, 3,291 created (`scripts/name_progress.py`) |
+| Named variables | 1,036 of 1,095 (94.61%): 330 original names, 706 created (`scripts/name_progress.py`) |
 | Named files | 240 of 287 (83.62%): 181 original names, 59 created (`scripts/name_progress.py`) |
 
 29 of the matching functions are compiled under another name (a `// compiled as:` line in the source): their code is retail's.
@@ -1596,7 +1596,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `animation/animbank` | `animBankFreeArray__FPv` | 104 | MATCH |
 | `ai/boarderanim` | `initSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 576 | MATCH |
 | `ai/boarderanim` | `addSequence__14cSequenceStartP16cBoarderSequenceP17cSkelSequenceListiPC18tRiderSequenceInfoi` | 456 | MATCH |
-| `ai/boarderanim` | `start__11cStartAnim0P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
+| `ai/boarderanim` | `start__15cStartGateStartP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
 | `ai/boarderanim` | `start__12cStartCruiseP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 112 | MATCH |
 | `ai/boarderanim` | `start__15cStartFromFrameP16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 264 | MATCH |
 | `ai/boarderanim` | `start__15cStartRandomOf3P16cBoarderSequenceP17cSkelSequenceListiiiPC18tRiderSequenceInfo` | 176 | MATCH |
@@ -1619,19 +1619,19 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `update__11cUpdateRailP16cBoarderSequence` | 568 | MATCH |
 | `ai/boarderanim` | `update__11cUpdateNoneP16cBoarderSequence` | 8 | MATCH |
 | `ai/boarderanim` | `update__14cUpdateTakeoffP16cBoarderSequence` | 96 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto37P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto10P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto05P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto02P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__22cExpireIntoFakieCruiseP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__22cExpireIntoGateBreatheP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__20cExpireIntoGateReadyP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__20cExpireIntoGate2BaseP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
 | `ai/boarderanim` | `expire__22cExpireIntoCruiseResetP16cBoarderSequenceP17cSkelSequenceListi` | 112 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto50P16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__18cExpireIntoJump2GoP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
 | `ai/boarderanim` | `expire__20cExpireIntoSpinCycleP16cBoarderSequenceP17cSkelSequenceListi` | 424 | MATCH |
 | `ai/boarderanim` | `expire__14cExpireIntoAirP16cBoarderSequenceP17cSkelSequenceListi` | 80 | MATCH |
 | `ai/boarderanim` | `expire__11cExpireUberP16cBoarderSequenceP17cSkelSequenceListi` | 464 | MATCH |
 | `ai/boarderanim` | `expire__11cExpireFadeP16cBoarderSequenceP17cSkelSequenceListi` | 192 | MATCH |
 | `ai/boarderanim` | `expire__24cExpireIntoCruiseByBoardP16cBoarderSequenceP17cSkelSequenceListi` | 80 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto7CP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
-| `ai/boarderanim` | `expire__13cExpireInto7BP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__22cExpireIntoCrunchCycleP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
+| `ai/boarderanim` | `expire__23cExpireIntoFallingCycleP16cBoarderSequenceP17cSkelSequenceListi` | 64 | MATCH |
 | `ai/boarderanim` | `expire__10cExpireNopP16cBoarderSequenceP17cSkelSequenceListi` | 56 | MATCH |
 | `ai/boarderanim` | `writeToReplayFrame__11cAnimPlayerP14cBxReplayFrame` | 88 | MATCH |
 | `ai/boarderanim` | `readFromReplayFrame__11cAnimPlayerP14cBxReplayFrame` | 88 | MATCH |
@@ -1652,7 +1652,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `ai/boarderanim` | `reset__10cRiderAnim` | 80 | MATCH |
 | `ai/boarderanim` | `getClipProgress__11cAnimPlayer` | 40 | MATCH |
 | `ai/boarderanim` | `isAtClipStart__11cAnimPlayer` | 64 | MATCH |
-| `ai/boarderanim` | `isCurrentAnimTweak__11cAnimPlayer` | 48 | MATCH |
+| `ai/boarderanim` | `isGrabReached__11cAnimPlayer` | 48 | MATCH |
 | `ai/boarderanim` | `isClipFinished__11cAnimPlayer` | 96 | MATCH |
 | `ai/boarderanim` | `isCurrentAnimEventSet__11cAnimPlayeri` | 256 | MATCH |
 | `ai/boarderanim` | `isCurrentAnimEventJustSet__11cAnimPlayeri` | 256 | MATCH |
@@ -4496,56 +4496,56 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxspeech` | `addSweetTakeoffEvent` | 104 | MATCH |
 | `sound/bxspeech` | `addLandEvent` | 112 | MATCH |
 | `sound/bxspeech` | `addRepeatedTrickEvent` | 72 | MATCH |
-| `sound/bxspeech` | `func_001EFB68` | 72 | MATCH |
-| `sound/bxspeech` | `addTrickRemarkEvent` | 112 | MATCH |
+| `sound/bxspeech` | `addUnknownTrickEvent` | 72 | MATCH |
+| `sound/bxspeech` | `addLandingRemarkEvent` | 112 | MATCH |
 | `sound/bxspeech` | `addGoEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addRoundEvent` | 104 | MATCH |
-| `sound/bxspeech` | `addFirstRoundEvent` | 104 | MATCH |
-| `sound/bxspeech` | `func_001EFD38` | 72 | MATCH |
+| `sound/bxspeech` | `addVenueIntroEvent` | 104 | MATCH |
+| `sound/bxspeech` | `addHoleshotEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addPassEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addPositioningEvent` | 80 | MATCH |
-| `sound/bxspeech` | `addPunchEvent` | 72 | MATCH |
-| `sound/bxspeech` | `func_001EFE60` | 72 | MATCH |
+| `sound/bxspeech` | `addRideCloseEvent` | 72 | MATCH |
+| `sound/bxspeech` | `addRideApproachEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addWipeoutEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addSlowEvent` | 72 | MATCH |
-| `sound/bxspeech` | `func_001EFF38` | 72 | MATCH |
-| `sound/bxspeech` | `func_001EFF80` | 72 | MATCH |
-| `sound/bxspeech` | `func_001EFFC8` | 72 | MATCH |
+| `sound/bxspeech` | `addBigAirEvent` | 72 | MATCH |
+| `sound/bxspeech` | `addComboTrickEvent` | 72 | MATCH |
+| `sound/bxspeech` | `addBigComboTrickEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addTurboDenyEvent` | 80 | MATCH |
 | `sound/bxspeech` | `addCheckpointEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addCheckpointRecordEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addTenSecondsLeftEvent` | 72 | MATCH |
 | `sound/bxspeech` | `addTimeUpEvent` | 72 | MATCH |
-| `sound/bxspeech` | `func_001F0180` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F01D8` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F0230` | 80 | MATCH |
-| `sound/bxspeech` | `func_001F0280` | 88 | MATCH |
-| `sound/bxspeech` | `addMedalResultEvent` | 104 | MATCH |
-| `sound/bxspeech` | `addNoMedalResultEvent` | 88 | MATCH |
-| `sound/bxspeech` | `addUnlockedTrackEvent` | 88 | MATCH |
-| `sound/bxspeech` | `addUnlockedEvent` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F0448` | 72 | MATCH |
-| `sound/bxspeech` | `addRankingResultEvent` | 88 | MATCH |
-| `sound/bxspeech` | `addRankingEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addRecordTimeEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addRecordScoreEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addReplayEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addRaceStatusEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addAdvanceEvent` | 104 | MATCH |
+| `sound/bxspeech` | `addLoseEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addNextVenueEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addUnlockEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addExperienceEvent` | 72 | MATCH |
+| `sound/bxspeech` | `addMedalRewardEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addPositionEvent` | 88 | MATCH |
 | `sound/bxspeech` | `addTurboUseEvent` | 80 | MATCH |
 | `sound/bxspeech` | `addSpeedBoostEvent` | 80 | MATCH |
 | `sound/bxspeech` | `addTrickBoostEvent` | 80 | MATCH |
-| `sound/bxspeech` | `func_001F0630` | 88 | MATCH |
-| `sound/bxspeech` | `func_001F0688` | 80 | MATCH |
+| `sound/bxspeech` | `addPassingEvent` | 88 | MATCH |
+| `sound/bxspeech` | `addPassedByEvent` | 80 | MATCH |
 | `sound/bxspeech` | `addBumpedEvent` | 80 | MATCH |
-| `sound/bxspeech` | `addLiftEvent` | 80 | MATCH |
-| `sound/bxspeech` | `addCelebrationEvent` | 80 | MATCH |
-| `sound/bxspeech` | `addCollisionEvent` | 80 | MATCH |
-| `sound/bxspeech` | `addHurtEvent` | 80 | MATCH |
-| `sound/bxspeech` | `func_001F0868` | 80 | MATCH |
-| `sound/bxspeech` | `addLessonLineEvent` | 96 | MATCH |
+| `sound/bxspeech` | `addHugeAirEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addSuccessfulTrickEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addObjectCollisionEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addPostWipeoutEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addSpinGruntEvent` | 80 | MATCH |
+| `sound/bxspeech` | `addWarmUpEvent` | 96 | MATCH |
 | `sound/bxspeech` | `func_001F0918` | 80 | MATCH |
 | `sound/bxspeech` | `func_001F0968` | 88 | MATCH |
 | `sound/bxspeech` | `func_001F09C0` | 88 | MATCH |
 | `sound/bxspeech` | `func_001F0A18` | 104 | MATCH |
 | `sound/bxspeech` | `func_001F0A80` | 80 | MATCH |
 | `sound/bxspeech` | `func_001F0AD0` | 88 | MATCH |
-| `sound/bxspeech` | `SayTrick__8cBXAudioP12tSpeechTricki` | 2360 | MATCH |
+| `sound/bxspeech` | `SayTrick__8cBXAudioPC13tTrickNameDefi` | 2360 | MATCH |
 | `sound/bxspeech` | `SetRoundBits` | 240 | MATCH |
 | `sound/bxspeech` | `SetRoundResultBits` | 184 | MATCH |
 | `sound/bxspeech` | `SetTrackBits` | 144 | MATCH |
@@ -4571,10 +4571,10 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxspeech` | `SayResultsScreen__8cBXAudio` | 840 | MATCH |
 | `sound/bxspeech` | `getSpeakerRiderBit` | 120 | MATCH |
 | `sound/bxspeech` | `SayBumped__8cBXAudioP8cBoarderf` | 192 | MATCH |
-| `sound/bxspeech` | `SayLift__8cBXAudioP8cBoarder` | 144 | MATCH |
-| `sound/bxspeech` | `SayCelebration__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `SayHugeAir__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `SaySuccessfulTrick__8cBXAudioP8cBoarder` | 144 | MATCH |
 | `sound/bxspeech` | `SayCollision__8cBXAudioP8cBoarder` | 144 | MATCH |
-| `sound/bxspeech` | `SayHurt__8cBXAudioP8cBoarder` | 144 | MATCH |
+| `sound/bxspeech` | `SayPostWipeout__8cBXAudioP8cBoarder` | 144 | MATCH |
 | `sound/bxspeech` | `SayLessonLine__8cBXAudioi` | 128 | MATCH |
 | `sound/bxspeech` | `func_001F28D0` | 168 | MATCH |
 | `sound/bxspeech` | `func_001F2978` | 168 | MATCH |
@@ -4608,7 +4608,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bankmanager` | `__13cBankInstance` | 24 | MATCH |
 | `sound/bankmanager` | `_$_13cBankInstance` | 32 | MATCH |
 | `sound/bankmanager` | `OnBeginAsyncLoad__13cBankInstance` | 48 | MATCH |
-| `sound/bankmanager` | `func_001F44F8__13cBankInstance` | 8 | MATCH |
+| `sound/bankmanager` | `GetChecksum__13cBankInstance` | 8 | MATCH |
 | `sound/bankmanager` | `AddBank__13cBankInstancePvii` | 232 | MATCH |
 | `sound/bankmanager` | `OnEndAsyncLoad__13cBankInstancePvi` | 16 | MATCH |
 | `sound/bankmanager` | `SyncLoad__13cBankInstancePci` | 176 | MATCH |
@@ -4752,7 +4752,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `StartEvent__8cBXAudio` | 200 | MATCH |
 | `sound/bxaudio` | `OnAnimStarted__8cBXAudioi` | 8 | MATCH |
 | `sound/bxaudio` | `PlayRiderPatch__8cBXAudioP8cBoarderUc` | 1152 | MATCH |
-| `sound/bxaudio` | `func_001FD340__8cBXAudio` | 24 | MATCH |
+| `sound/bxaudio` | `StopCharacterSound__8cBXAudio` | 24 | MATCH |
 | `sound/bxaudio` | `PauseAudio__8cBXAudio` | 112 | MATCH |
 | `sound/bxaudio` | `PlayPauseSound__8cBXAudio` | 56 | MATCH |
 | `sound/bxaudio` | `ResumeAudio__8cBXAudio` | 112 | MATCH |
@@ -4767,7 +4767,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `WallCollision__8cBXAudioP8cBoarder` | 720 | MATCH |
 | `sound/bxaudio` | `SayRiderWipeout__8cBXAudioP8cBoarder` | 8 | MATCH |
 | `sound/bxaudio` | `WorldSound__8cBXAudioP15tInstanceRecordi` | 744 | MATCH |
-| `sound/bxaudio` | `func_001FEAF8__8cBXAudioP15tInstanceRecordi` | 56 | MATCH |
+| `sound/bxaudio` | `AskInstanceBounds__8cBXAudioP15tInstanceRecordi` | 56 | MATCH |
 | `sound/bxaudio` | `CountdownBeep__8cBXAudio` | 56 | MATCH |
 | `sound/bxaudio` | `Punch__8cBXAudioP8cBoarderT1` | 616 | MATCH |
 | `sound/bxaudio` | `CollisionSound__8cBXAudioP8cBoarderP15tInstanceRecord` | 1056 | MATCH |
@@ -4796,7 +4796,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `CheerFinish__8cBXAudioP8cBoarder` | 8 | MATCH |
 | `sound/bxaudio` | `ClearBankUse__8cBXAudio` | 56 | MATCH |
 | `sound/bxaudio` | `FillBankNames__8cBXAudioPc` | 232 | MATCH |
-| `sound/bxaudio` | `PlayEmitterSound__8cBXAudioP13tAudioEmitter` | 1552 | MATCH |
+| `sound/bxaudio` | `PlayEmitterSound__8cBXAudioP9tSoundBox` | 1552 | MATCH |
 | `sound/bxaudio` | `GetSlipSpeed__FP8cBoarder` | 72 | MATCH |
 | `sound/bxaudio` | `GetDigForce__FP8cBoarder` | 32 | MATCH |
 | `sound/bxaudio` | `GetLeanAmount__FP8cBoarder` | 48 | MATCH |
@@ -4810,7 +4810,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `sound/bxaudio` | `HandleAIGlide__8cBXAudioP20cBankMonitorInstancef` | 376 | MATCH |
 | `sound/bxaudio` | `HandleCarve__8cBXAudioP20cBankMonitorInstancef` | 216 | MATCH |
 | `sound/bxaudio` | `UpdateJumpFade__8cBXAudio` | 784 | MATCH |
-| `sound/bxaudio` | `Unknown_2__8cBXAudioiPCcT2i` | 8 | MATCH |
+| `sound/bxaudio` | `SndAssert__8cBXAudioiPCcT2i` | 8 | MATCH |
 | `sound/bxaudio` | `PrevPreset__8cBXAudio` | 64 | MATCH |
 | `sound/bxaudio` | `NextPreset__8cBXAudio` | 56 | MATCH |
 | `sound/bxaudio` | `SetPreset__8cBXAudioi` | 432 | MATCH |
@@ -5499,8 +5499,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `intersect/worldsphere` | `IsSphTreeInt__C12cWorldSphereP12bxSphereTreeP8t4VectorT2Pf` | 184 | MATCH |
 | `intersect/worldsphere` | `IsBoxInt__C12cWorldSphereRC8t3VectorT1P8t4VectorT3Pf` | 48 | MATCH |
 | `intersect/worldsphere` | `GetIdealParam__C12cWorldSphere` | 40 | MATCH |
-| `intersect/worldsphere` | `func_002240F0__12cWorldSphere` | 8 | MATCH |
-| `intersect/worldsphere` | `func_002240F8__12cWorldSphereRC8t4Vectorf` | 8 | MATCH |
+| `intersect/worldsphere` | `copyOfIntersectSubPatch__12cWorldSphere` | 8 | MATCH |
+| `intersect/worldsphere` | `copyOfIsIgnored__12cWorldSphereRC8t4Vectorf` | 8 | MATCH |
 | `intersect/worldsphere` | `worldSphereScaleVector__FRC8t4Vectorf` | 48 | MATCH |
 | `intersect/worldsphtree` | `__13cWorldSphTreeP12bxSphereTreeb` | 200 | MATCH |
 | `intersect/worldsphtree` | `Transform__13cWorldSphTreeRC8t4Matrix` | 96 | MATCH |
@@ -5511,8 +5511,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `intersect/worldsphtree` | `IsBoxInt__C13cWorldSphTreeRC8t3VectorT1P8t4VectorT3Pf` | 176 | MATCH |
 | `intersect/worldsphtree` | `GetIdealParam__C13cWorldSphTree` | 56 | MATCH |
 | `intersect/worldsphtree` | `_$_13cWorldSphTree` | 96 | MATCH |
-| `intersect/worldsphtree` | `func_002245C0__13cWorldSphTree` | 8 | MATCH |
-| `intersect/worldsphtree` | `func_002245C8__13cWorldSphTreeRC8t4Vectorf` | 8 | MATCH |
+| `intersect/worldsphtree` | `copyOfIntersectSubPatch__13cWorldSphTree` | 8 | MATCH |
+| `intersect/worldsphtree` | `copyOfIsIgnored__13cWorldSphTreeRC8t4Vectorf` | 8 | MATCH |
 | `intersect/worldsphtree` | `worldSphTreeFreeBlock__FPv` | 104 | MATCH |
 | `snd/cmn/ssysinit` | `SNDSYSI_init` | 776 | MATCH |
 | `snd/cmn/ssysinit` | `SNDSYS_restore` | 224 | MATCH |
