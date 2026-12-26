@@ -2289,7 +2289,6 @@ void cBoarderRender::updateLOD()
 
 INCLUDE_ASM("ai/boarderrender", renderEffects__15cBoarderHandler);
 #ifdef SKIP_ASM
-// 99.4%: one branch-likely in the tilt of the view, and the order of two additions before it
 // Descriptive names: two small inlines of the original, inferred.
 static inline void useLights(cPS2GraphicsMan* graphics, const tLightMats* mats)
 {
@@ -2314,9 +2313,10 @@ void cBoarderHandler::renderEffects()
     bool paused = D_002852F8.getGame()->isPaused();
     bool countdown = D_002852F8.getGame()->AI->CurrentAIState == 1;
     if (!paused && !early && !countdown && !cBoarderState::ViewIndex && D_002852F8.getGame()->NumViews == 1) {
-        cGame* game = D_002852F8.getGame(); // never read; retail loads it here
-        tGameView* view = game->parseButtons();
+        cGame* game = D_002852F8.getGame();
+        tGameView* view = reinterpret_cast<tGameView*>(game->CurrentView * sizeof(tGameView) + reinterpret_cast<unsigned int>(game) + 0x90);
         if (view->View.Unknown58 < AnimLean.X) {
+            ASSERT(view);
             view->View.Unknown58 = AnimLean.X;
         }
     }
