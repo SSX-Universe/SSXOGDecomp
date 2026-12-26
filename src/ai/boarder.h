@@ -96,7 +96,6 @@ public:
     // function in line that returns them does.
     tRiderResult& getRaceStats() { return *reinterpret_cast<tRiderResult*>(RiderMetrix.Unknown60); } // descriptive name
 
-    cBoarderAnim& getUnknown46C0() { return *reinterpret_cast<cBoarderAnim*>(UnknownPad46C0); }
 
     // Descriptive name: the scoring state at 0x8370 (SSX Tricky's member RiderMetrix).
     cRiderMetrix* getScoring() { return &RiderMetrix; }
@@ -272,9 +271,7 @@ public:
     /* 0x6CF4 */ cRiderAnim* RiderAnim; // checked. the body's player (writeBoarderAnimStates writes it to the replay)
     /* 0x6CF8 */ cHairAnim* HairAnim;  // checked. the hair's; descriptive name
     /* 0x6CFC */ tUnknown1EB0C0 Textures; // checked; descriptive name
-    char UnknownPad6D5C[sizeof(cBoarderTextures) - sizeof(tUnknown1EB0C0)];
-    /* ...... */ char UnknownPad46C0[sizeof(cBoarderAnim)]; // SSX Tricky's animation sequences: not here, or unknown
-    char UnknownPad72A0[0x75B0 - 0x6CFC - sizeof(cBoarderTextures) - sizeof(cBoarderAnim)];
+    char UnknownPad6D5C[0x75B0 - 0x6D5C]; // nothing read here so far
     /* 0x75B0 */ t4Matrix BoardMatrix; // checked (place); descriptive name
     /* 0x75F0 */ t4Matrix RiderMatrix; // unchecked; descriptive name
     /* 0x7630 */ t4Matrix DefaultBones[50]; // checked; descriptive name

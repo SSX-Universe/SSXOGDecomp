@@ -79,7 +79,6 @@ static inline void clampColour(tBoarderRenderVector& colour, float lo, float hi)
 #include "render/lightman.h"
 #include "render/ps2graphicsman.h"
 #include "render/particleman.h"
-#include "_Unknown/tu_00203E98.h"
 #include "main/game.h"
 #include "object/objunknown346488.h"
 #include "render/bxshadow.h"

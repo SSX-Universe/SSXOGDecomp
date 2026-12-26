@@ -9,6 +9,7 @@
 // end. The inline members have out-of-line copies in ai/aistate and _Unknown/tu_00114C00 (#pragma implementation there).
 #pragma interface
 
+#include "ai/asyncbigfile.h"
 #include "animation/riderload.h"
 
 // The AI manager, this game's layout (size 0x448): a cBxObjNode, then the state the replay saves (cAIState).
