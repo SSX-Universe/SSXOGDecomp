@@ -438,7 +438,10 @@ INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 // The assertion on the state leaves its constant behind in each of these six functions.
 int cUnknown146910::streamFrontEndBanks()
 {
-ASSERT(State != 1); if (State == 2) { return 1; }
+    ASSERT(State != 1);
+    if (State == 2) {
+        return 1;
+    }
     gAnimBankMan.unloadBanks(0);
     State = 2;
     Archive.openAsync("data/char/anm.big", 0x10);
@@ -521,7 +524,6 @@ int cUnknown146910::loadLessonBanks()
     loadBank(2);
     loadBank(3);
     loadBank(33);
-
 }
 #endif
 
