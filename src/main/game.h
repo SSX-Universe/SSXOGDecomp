@@ -196,7 +196,7 @@ public:
     /* 0x44 */ bool IsLeaving; // set to leave the race
     /* 0x48 */ tRGB ClearColour; // the colour the screen is cleared to
     /* 0x54 */ int LeaderView; // the view showLeaderFirst swapped with the first
-    /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/title.sfn and menu.sfn (in the application in
+    /* 0x58 */ cFont* TitleFont; // descriptive names: data/fonts/hemi.sfn and locale.sfn (in the application in
     /* 0x5C */ cFont* MenuFont;  // SSX Tricky)
     /* 0x60 */ int LastDrawTick;
     /* 0x64 */ float FrameRate;

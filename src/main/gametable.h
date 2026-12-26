@@ -555,7 +555,7 @@ public:
     int raiseStat(int player, int stat);
     int lowerStat(int player, int stat);
     void getStats(int player, tRiderStat* stat);
-    void getStatsWithBoard(int player, int course, tRiderStat* stat);
+    void getStatsWithBoard(int player, int ownBoard, tRiderStat* stat);
     void getStatsWithSpecialBoard(int player, int board, tRiderStat* stat);
     const unsigned short* getRankText(int player);
     int getRank(int player); // a tRank
@@ -590,7 +590,7 @@ public:
     void setSpecialBoard(int player, int value);
     void endRace();
     void clearNew(int player);
-    void fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course, tRiderStat* stat);
+    void fillStats(tPlayerSlot* slot, tBoardDef* specialBoard, tBoardInfo* board, tRiderStat* stat);
     void setupEvent();
     void resetRecord(tRiderDef* rider, tRiderRecord* record);
     void setupFirstPlayer();

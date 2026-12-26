@@ -1941,7 +1941,7 @@ tLessonCueList kLessonCueLists[kNumLessonCues] = {
 #endif
 
 #ifdef SKIP_ASM
-// The clips he picks from at the start (animation ids without a known name).
+// The clips he picks from at the start.
 int gMacIntroClips[2] = { kAID_MacLessonIntro1, kAID_MacLessonIntro2 };
 int gMobyIntroClips[2] = { kAID_MobyLessonIntro1, kAID_MobyLessonIntro2 };
 int gJPIntroClips[2] = { kAID_JPLessonIntro1, kAID_JPLessonIntro2 };
@@ -1949,7 +1949,7 @@ int gJurgenIntroClips[2] = { kAID_JurgenLessonIntro1, kAID_JurgenLessonIntro2 };
 #endif
 
 #ifdef SKIP_ASM
-// The clips the rider in the corner picks from at the finish (animation ids without a known name).
+// The clips the rider in the corner picks from at the finish.
 const int kMacFinishClips[3] = { kAID_MacLessonFinish1, kAID_MacLessonFinish2, kAID_MacLessonFinish3 };
 const int kMobyFinishClips[3] = { kAID_MobyLessonFinish1, kAID_MobyLessonFinish2, kAID_MobyLessonFinish3 };
 const int kJPFinishClips[3] = { kAID_JPLessonFinish1, kAID_JPLessonFinish2, kAID_JPLessonFinish3 };

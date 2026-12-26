@@ -81,7 +81,7 @@ struct tUnlockedBits {
 };
 #define UNLOCKED(circuit) (reinterpret_cast<tUnlockedBits*>((circuit)->Options)->Words)
 
-// The items a gold medal unlocks, in order (descriptive names).
+// The riders that gold medals open, one each, in this order (descriptive names).
 struct tUnlockList {
     int Items[8];
 };
@@ -295,7 +295,8 @@ static inline void giveRewards(cWorldCircuit* circuit, int old, int now, int pla
     }
 }
 
-// The end of a race or heat: the medal for the place, the money for a better medal and the unlocks.
+// The end of a race or heat. After a showoff or the final of a race: the medal for the score or the place, the rank and
+// stat points for a better one than before, and what they open; otherwise only the news of the trick books.
 void cWorldCircuit::endRace()
 {
     gNumNews = 0;
@@ -390,7 +391,7 @@ INCLUDE_ASM("main/raceprogress", recordRaceRewards);
 #ifdef SKIP_ASM
 // 98.7%: checked against the assembly; the behaviour is the same; only the order of one news entry (course 9) differs
 // Records what the race or heat just won: news entries for the trick goals, the next venue, the outfits, boards and
-// levels that the money reaches, and the mode's unlocks.
+// ranks that the points reach, and the mode's unlocks.
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal)
 {
     ASSERT(after >= before);
@@ -620,7 +621,7 @@ int setupRace(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", getHeatKeyRow__FP13cWorldCircuitUi);
 #ifdef SKIP_ASM
-// Which six riders a heat has: the first four heats, then the two halves again, then the final.
+// Which row of six riders a heat has: 0 to 3 for the first four heats, 0 and 1 for the semi-finals, 0 for the final.
 unsigned int getHeatKeyRow(cWorldCircuit* self, unsigned int heat)
 {
     ASSERT(heat >= kNumCircuitRiders);
@@ -671,7 +672,8 @@ void onNextShowoff(cWorldCircuit* self)
 
 INCLUDE_ASM("main/raceprogress", advanceHeatKeys__FP13cWorldCircuit);
 #ifdef SKIP_ASM
-// Puts the heat's finishing order into its keys and sorts them for the next one; returns 0 after the last heat.
+// Puts the heat's finishing order into its keys and, at the end of a round, sorts them for the next: the first three of
+// each heat go on. Returns 0 after the final and when the player came fourth or worse (nothing uses it).
 int advanceHeatKeys(cWorldCircuit* self)
 {
     ASSERT(self->Race->Mode == kGameModeCircuitRace);
