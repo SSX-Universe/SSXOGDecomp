@@ -10,9 +10,9 @@
 
 extern "C" {
 int libc__strlen__FPCc(const char* text); // strlen
-char* func_0025B910(const char* text, int ch); // strchr
+char* libc__strchr(const char* text, int ch);
 }
-extern "C" int func_0025BF10(const char* a, const char* b, int length); // strncmp
+extern "C" int libc__strncmp(const char* a, const char* b, int length);
 #endif
 
 #ifdef SKIP_ASM
@@ -37,9 +37,9 @@ extern const char* kDiscPrefix; // "cd:"
 extern const char* REAL_filedevice; // "host0:"
 
 extern "C" {
-int func_00267C80(int fd, int offset, int whence);      // sceLseek
-int func_00267DF0(int fd, void* data, int size);        // sceRead
-int func_0025BF10(const char* a, const char* b, int n); // strncmp
+int sceLseek(int fd, int offset, int whence);
+int sceRead(int fd, void* data, int size);
+int libc__strncmp(const char* a, const char* b, int n);
 char* libc__strncpy(char* dest, const char* src, int n); // strncpy
 void MEM_fill(void* dest, unsigned int value, int size);
 void* REAL__MEM_alloc(const char* name, int size, int flags);
@@ -172,9 +172,9 @@ extern "C" int FILEDEV_readexec(void)
 {
     if (gReadRequest.pending != 0) {
         if (hostreadfd != gReadRequest.fd || gHostReadPos != gReadRequest.offset) {
-            func_00267C80(gReadRequest.fd, gReadRequest.offset, 0);
+            sceLseek(gReadRequest.fd, gReadRequest.offset, 0);
         }
-        int ok = func_00267DF0(gReadRequest.fd, gReadRequest.data, gReadRequest.size) == gReadRequest.size;
+        int ok = sceRead(gReadRequest.fd, gReadRequest.data, gReadRequest.size) == gReadRequest.size;
         hostreadfd = gReadRequest.fd;
         gHostReadPos = gReadRequest.offset + gReadRequest.size;
         gReadRequest.pending = 0;
@@ -286,7 +286,7 @@ extern "C" int FILESYS_addbig(const char* name, int flags, int priority, void* u
     fop->userdata = userdata;
     fop->priority = priority;
     for (; big != 0; big = big->next) {
-        if (func_0025BF10(name, big->handle->name, 0x40) == 0) {
+        if (libc__strncmp(name, big->handle->name, 0x40) == 0) {
             fop->handle = big->handle;
             iFILESYS_ExecCommand(fop);
             return reinterpret_cast<int>(fop); // the original returns the pointer here, not the operation's handle
@@ -364,13 +364,13 @@ INCLUDE_ASM("realcore/file/ps2/filesys", FILESYS_setcurrentpath);
 // that device can't be used. A '/' is added at the end when there is none.
 void FILESYS_setcurrentpath(const char* path)
 {
-    if (func_0025BF10(path, kDiscPrefix, 3) == 0) {
+    if (libc__strncmp(path, kDiscPrefix, 3) == 0) {
         if ((availablefilesystems & 3) == 2) {
             return;
         }
         currentfilesystem = 1;
         path += 3;
-    } else if (func_0025BF10(path, REAL_filedevice, 6) == 0) {
+    } else if (libc__strncmp(path, REAL_filedevice, 6) == 0) {
         if (!(availablefilesystems & 2)) {
             return;
         }
@@ -451,17 +451,17 @@ void iFILESYS_ExecCommand(FILEOPERATION_def* command)
         int type;
         FILEBIG_def* big;
         memberName[0] = 0;
-        if (func_0025B910(command->handle->name, '|') != 0) {
+        if (libc__strchr(command->handle->name, '|') != 0) {
             if (static_cast<unsigned char>(command->handle->name[0]) == '|') {
                 type = 2;
             } else {
-                int length = func_0025B910(command->handle->name, '|') - command->handle->name;
+                int length = libc__strchr(command->handle->name, '|') - command->handle->name;
                 type = 4;
                 bigName[0] = 0;
                 libc__strncpy(bigName, command->handle->name, length);
                 bigName[length] = 0;
             }
-            libc__strcpy_newlib_(memberName, func_0025B910(command->handle->name, '|') + 1);
+            libc__strcpy_newlib_(memberName, libc__strchr(command->handle->name, '|') + 1);
         } else {
             type = 1;
             if (command->value & 1) {

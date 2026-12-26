@@ -16,10 +16,6 @@
 
 unsigned int _AIrand(); // a random number
 // The byte of a rider's roster entry that is read here.
-struct tRiderValueView {
-    char Unknown00[0x1A];
-    unsigned char Unknown1A;
-};
 // What the handler keeps for a spin (at 0x750).
 struct tRiderSpin {
     char Unknown00[0x2C];
@@ -28,10 +24,6 @@ struct tRiderSpin {
 };
 static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[clip].AnimCategory == type; }
 // The byte of a rider's roster entry that sets how fast a grab is played.
-struct tRiderTrickView {
-    char Unknown00[0x14];
-    unsigned char Unknown14;
-};
 // An entry of the trick list the scoring state holds (0x8370 + 0x100).
 struct tRiderTrick {
     int Kind;
@@ -56,9 +48,9 @@ void cBoarder::setupLean(float turn)
         turn = Clamp(turn, -0.9051856f, 0.9051856f);
     }
     float full = 1138.2727f;
-    if (BoardKind != 2) {
+    if (BoardKind != kBoard_Alpine) {
         full = 1119.0095f;
-        if (BoardKind == 0) {
+        if (BoardKind == kBoard_BX) {
             full = 1134.9739f;
         }
     }
@@ -159,11 +151,11 @@ void cBoarder::releaseJump()
         PrewindFlip.X = -PrewindFlip.X;
         break;
     }
-    float scale = (reinterpret_cast<tRiderValueView*>(Entry)->Unknown1A * 0.6741781f * (1.0f / 255.0f) +
+    float scale = (Entry->Stats[kAbility_Spin] * 0.6741781f * (1.0f / 255.0f) +
                    0.5449139f) * 11.5171995f;
     float forward = scale * PrewindSpin.X;
     float side = scale * (2.0f / 3.0f) * PrewindFlip.X;
-    if (BoardKind == 2) {
+    if (BoardKind == kBoard_Alpine) {
         forward *= 2.0f / 3.0f;
     }
     if (IsRidingFakie) {
@@ -235,7 +227,7 @@ bool cBoarder::updateTweak(int hold, int trick)
     } else if (trick != kIS_NoGrab) {
         player = RiderAnim;
         if (!isClipType(player->CurrentAnimID, kAnimCategory_Tweak)) {
-            player->FrameRateFactor = reinterpret_cast<const tRiderTrickView*>(Entry)->Unknown14 * 0.80578339f *
+            player->FrameRateFactor = Entry->Stats[kAbility_GrabSpeed] * 0.80578339f *
                                         0.003921569f +
                                     0.78212035f;
             int anim = kAID_None;

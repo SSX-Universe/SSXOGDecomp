@@ -21,7 +21,7 @@ int SNDpitchbend(int handle, int bend);
 int SPCH_GetEventCount(int value); // (unnamed)
 int SYNCTASK_run(int value); // Tricky's SYNCTASK_run by its use
 int sprintf(char* out, const char* format, ...); // libc
-void* func_0025A55C(void* dest, const void* src, int size); // libc's memcpy by its use
+void* libc__memcpy(void* dest, const void* src, int size);
 }
 
 #include "main/gametable.h"
@@ -810,7 +810,7 @@ void cBXAudio::InGameInit()
         char* section;
         while ((section = file.FindNextSection()) != 0) {
             makeLower(section);
-            if (func_0025C288(course, section)) {
+            if (libc__strstr(course, section)) {
                 while (!file.IsEOF()) {
                     char* name = file.GetName();
                     if (stricmp_(name, "MAIN") == 0) {
@@ -1288,7 +1288,7 @@ void cBXAudio::StartAmbience(int flag)
     char* section;
     while ((section = file.FindNextSection()) != 0) {
         makeLower(section);
-        if (func_0025C288(name, section) && !file.IsEOF()) {
+        if (libc__strstr(name, section) && !file.IsEOF()) {
             if (stricmp_(file.GetName(), "SONG") == 0) {
                 file.AssignString("SONG", value);
                 SongFileFound = 1;
@@ -1656,7 +1656,7 @@ INCLUDE_ASM("sound/bxaudio", Punch__8cBXAudioP8cBoarderT1);
 void cBXAudio::Punch(cBoarder* puncher, cBoarder* victim)
 {
     if (GetFocusRider() == puncher) {
-        int now = gApplication.Unknown6DC;
+        int now = gApplication.TimerTick;
         if (now - gLastPunchSoundTick > 120) {
             SFX_Begin(1, 0x5B);
             OPTS_VolControl(&SFXVolume);
@@ -2251,7 +2251,7 @@ tBoardProg* CompileBoardProgram(tBoardProg* program, FileParser* file, const cha
     }
     program->Code[program->CodePos++] = 0x7F;
     unsigned char* block = new ("BoardProg", 0) unsigned char[program->CodePos];
-    func_0025A55C(block, code, program->CodePos);
+    libc__memcpy(block, code, program->CodePos);
     program->Code = block;
     return program;
 }

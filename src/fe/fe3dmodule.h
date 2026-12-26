@@ -25,7 +25,7 @@ struct tFE3DModule {
     /* 0x00C */ float FrameRate; // the frame rate
     /* 0x010 */ cMemoryBigFile ModelFile; // the riders' models
     /* 0x028 */ cMemoryBigFile TextureFile; // their textures
-    /* 0x040 */ tUnknown1E8970 RiderLoader; // the riders' loader
+    /* 0x040 */ cAsyncBdrLoad RiderLoader; // the riders' loader
     /* 0x350 */ char Unknown350;
     /* 0x351 */ char Unknown351;
     /* 0x354 */ int MusicEvent;

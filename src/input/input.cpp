@@ -19,7 +19,7 @@ extern tPadButtonName kPadButtonNames[49];
 
 // C string functions (unnamed).
 int libc__strlen(const char* text);
-extern "C" int func_0025BF10(const char* a, const char* b, int length);
+extern "C" int libc__strncmp(const char* a, const char* b, int length);
 extern "C" int sprintf(char* out, const char* format, ...);
 extern "C" int FILE_exists(const char* path);                   // whether the file exists
 
@@ -298,11 +298,11 @@ int cPadConfigParser::findEntry(const char* name)
         if (!skipSpace()) {
             break;
         }
-        if (func_0025BF10(Text, name, libc__strlen(name)) == 0) {
+        if (libc__strncmp(Text, name, libc__strlen(name)) == 0) {
             if (!nextLine() || !skipSpace()) {
                 break;
             }
-            if (func_0025BF10(Text, "{", 1) == 0) {
+            if (libc__strncmp(Text, "{", 1) == 0) {
                 if (!nextLine()) {
                     break;
                 }
@@ -324,7 +324,7 @@ int cPadConfigParser::parseButtons(const char* names)
     while (*names != 0) {
         int i;
         for (i = 0; i < 49; i++) {
-            if (func_0025BF10(names, kPadButtonNames[i].Name, libc__strlen(kPadButtonNames[i].Name)) == 0) {
+            if (libc__strncmp(names, kPadButtonNames[i].Name, libc__strlen(kPadButtonNames[i].Name)) == 0) {
                 mask |= kPadButtonNames[i].Mask;
                 names += libc__strlen(kPadButtonNames[i].Name);
                 break;
@@ -452,7 +452,7 @@ int cPadConfigParser::isAtEnd()
         return 0;
     }
     if (skipSpace()) {
-        if (func_0025BF10(Text, "};", 2) != 0) {
+        if (libc__strncmp(Text, "};", 2) != 0) {
             return 0;
         }
         nextLine();

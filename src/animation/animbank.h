@@ -152,8 +152,8 @@ struct tClipCode {
 };
 
 // A clip being played (constructor 0x149138, vtable pointer at 0x1D0). The members up to 0x1D0 are those of the
-// unsplit base classes (tUnknown1EAAF0, tUnknown1EAC20).
-class cBoarderSequence : public tUnknown1EAAF0, public cSequenceRecord {
+// unsplit base classes (cSkelSequence, tSequenceNode).
+class cBoarderSequence : public cSkelSequence, public cSequenceRecord {
 public:
     cBoarderSequence() { init(); }
     // Its virtual table is at 0x2AC230.
@@ -163,7 +163,7 @@ public:
     virtual void readFromReplayFrame(cBxReplayFrame* frame);
     void init(); // descriptive: what the constructor does after its members
     // As a node of its list's ring (ai/sequencelist.h).
-    tUnknown1EAC20* ring() { return reinterpret_cast<tUnknown1EAC20*>(this); }
+    tSequenceNode* ring() { return reinterpret_cast<tSequenceNode*>(this); }
     int isEvent14JustSet();
     int isEvent14Set();
     int isEvent13JustSet();

@@ -100,14 +100,6 @@ static inline tRaceSettingsAll& raceSettings(cGameData& table)
     return reinterpret_cast<tGameSettingsView&>(table).Race;
 }
 
-// A record of the table of courses at gVenueRecords.
-struct tAICourse {
-    /* 0x00 */ char Unknown00[0xC];
-    /* 0x0C */ int Unknown0C; // the time limit, in hundredths
-    /* 0x10 */ char Unknown10[8];
-};
-extern tAICourse gVenueRecords[];
-
 // The names of the camera animations of each set the pre-race handler picks from.
 struct tAIRaceCameras {
     const char* Names[6];
@@ -209,12 +201,14 @@ void cAI::InitPlayers()
         if (rider->Pad < 0) {
             ASSERT(NumberOfComputersAllocated < 6);
             Computers[NumberOfComputersAllocated] = new ("Computer", 0x80000000) cComputer(kBucket_Riders);
-            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Computers[NumberOfComputersAllocated]->setEntry(NumberOfRidersAllocated,
+                                                            reinterpret_cast<tRosterEntry*>(rider));
             Boarders[NumberOfRidersAllocated++] = Computers[NumberOfComputersAllocated++];
         } else {
             setDefaults(Inputs[NumberOfPlayersAllocated], gPadCache.GetPad(rider->Pad));
             Players[NumberOfPlayersAllocated] = new ("Player", 0x80000000) cPlayer(kBucket_Riders);
-            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated, reinterpret_cast<tRosterEntry*>(rider));
+            Players[NumberOfPlayersAllocated]->setEntry(NumberOfRidersAllocated,
+                                                        reinterpret_cast<tRosterEntry*>(rider));
             Players[NumberOfPlayersAllocated]->setInput(Inputs[NumberOfPlayersAllocated]);
             Boarders[NumberOfRidersAllocated++] = Players[NumberOfPlayersAllocated++];
         }
@@ -222,7 +216,7 @@ void cAI::InitPlayers()
     ASSERT(NumberOfRidersAllocated);
     AsyncFile1.open("data/char/texps2.big", 0x10);
     AsyncFile0.open("data/char/mdlps2.big", 0x10);
-    BoarderLoad.setFileManagers(&AsyncFile0, &AsyncFile1);
+    BoarderLoad.setArchives(&AsyncFile0, &AsyncFile1);
 }
 #endif
 
@@ -296,7 +290,7 @@ void cAI::resetRace(int load, int restart)
             IsLoading = 1;
             if (!HasNewEntries && !IsRestart) {
                 for (int i = 0; i < settings.Race.Count; i++) {
-                    BoarderLoad.initRiderTextures(Boarders[i], 1);
+                    BoarderLoad.createTextures(Boarders[i], 1);
                 }
             }
         } else {
@@ -306,11 +300,11 @@ void cAI::resetRace(int load, int restart)
                 mirrored = PreRaceHandler.usesStartSpeech();
             }
             for (int i = 0; i < settings.Race.Count; i++) {
-                tPartFlags flags;
+                tBoarderLoadFlags flags;
                 if (mirrored && riderSettings(Boarders[i])->Pad >= 0) {
-                    flags.func_001E93D8();
+                    flags.setForStartSpeech();
                 } else {
-                    flags.func_001E9428();
+                    flags.setForRace();
                 }
                 if (HasNewEntries || IsRestart) {
                     loadRiderNow(&BoarderLoad, Boarders[i], 1, flags);
@@ -668,16 +662,16 @@ void cAI::updateModelLoad(int arg)
     int started = 0;
     if (LoadingRider == -2) {
         LoadingRider = 0;
-        tPartFlags flags;
+        tBoarderLoadFlags flags;
         if (arg && riderSettings(Boarders[0])->Pad >= 0) {
-            flags.func_001E93D8();
+            flags.setForStartSpeech();
         } else {
-            flags.func_001E9428();
+            flags.setForRace();
         }
         LoadingSlot = queueRiderLoad(&BoarderLoad, Boarders[LoadingRider], 1, flags);
     }
     if (LoadingSlot >= 0) {
-        tUnknown1E8970* loader = &BoarderLoad;
+        cAsyncBdrLoad* loader = &BoarderLoad;
         started = 1;
         if (!loader->isSlotLoaded(LoadingSlot)) {
             done = 0;
@@ -685,11 +679,11 @@ void cAI::updateModelLoad(int arg)
             loader->finishLoad(LoadingSlot);
             loader->freeSlot(LoadingSlot);
             if (++LoadingRider < NumberOfRidersAllocated) {
-                tPartFlags flags;
+                tBoarderLoadFlags flags;
                 if (arg && riderSettings(Boarders[LoadingRider])->Pad >= 0) {
-                    flags.func_001E93D8();
+                    flags.setForStartSpeech();
                 } else {
-                    flags.func_001E9428();
+                    flags.setForRace();
                 }
                 done = 0;
                 LoadingSlot = queueRiderLoad(&BoarderLoad, Boarders[LoadingRider], 1, flags);
@@ -705,7 +699,7 @@ void cAI::updateModelLoad(int arg)
         gApplication.getGame()->OverlayMan->hideOverlay(8, -1);
         if (started) {
             if (LoadingSlot >= 0) {
-                tUnknown1E8970* loader = &BoarderLoad;
+                cAsyncBdrLoad* loader = &BoarderLoad;
                 ASSERT(LoadingSlot);
                 loader->isSlotLoaded(LoadingSlot);
                 loader->finishLoad(LoadingSlot);
@@ -959,8 +953,8 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
             if (riderSettings(rider)->Pad >= 0) {
                 ASSERT(ai.LoadingSlot < 0);
                 rider->dropModel();
-                tPartFlags flags;
-                flags.func_001E93F0();
+                tBoarderLoadFlags flags;
+                flags.setForRaceModels();
                 ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
                 break;
             }
@@ -1106,7 +1100,7 @@ void cRaceHandler::OnGainState(cAI& ai)
     }
     tRaceSettingsAll& settings = raceSettings(gGameData);
     if (settings.Race.Mode == 3 || settings.Race.Mode == 5) {
-        ai.EventTimer = (gVenueRecords + settings.Race.Track)->Unknown0C / 100.0f;
+        ai.EventTimer = (gVenueRecords + settings.Race.Track)->ShowoffTime / 100.0f;
     } else {
         ai.EventTimer = 0.0f;
     }
@@ -1234,8 +1228,8 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
             ASSERT(ai.LoadingSlot);
             ASSERT(ai.NumberOfPlayersAllocated == 1);
             ai.Boarders[i]->dropModel();
-            tPartFlags flags;
-            flags.func_001E9428();
+            tBoarderLoadFlags flags;
+            flags.setForRace();
             ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         }
     }
@@ -1369,8 +1363,8 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             ASSERT(ai.NumberOfPlayersAllocated == 1);
             ai.Boarders[i]->stopRider(1);
             ai.Boarders[i]->dropModel();
-            tPartFlags flags;
-            flags.func_001E9448();
+            tBoarderLoadFlags flags;
+            flags.setForEndRace();
             ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
         } else {
             ai.Boarders[i]->stopRider(0);

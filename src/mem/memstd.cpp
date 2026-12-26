@@ -3,7 +3,7 @@
 #ifdef SKIP_ASM
 #include "memclass.h"
 extern void* gDefaultHeap;
-extern "C" void func_00259AE8(void* memory);
+extern "C" void libc__free(void* memory);
 #endif
 
 INCLUDE_ASM("mem/memstd", MEM_shutdown);
@@ -17,7 +17,7 @@ extern "C" void MEM_shutdown(void)
         }
     }
     if (gDefaultHeap != 0) {
-        func_00259AE8(gDefaultHeap);
+        libc__free(gDefaultHeap);
     }
     gDefaultHeap = 0;
 }

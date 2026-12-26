@@ -134,7 +134,7 @@ bool FileParser::FindPartialSection(const char* name)
 {
     char* section;
     while (*mCursor && (section = FindNextSection()) != 0) {
-        if (func_0025C288(name, section) || func_0025C288(section, name)) {
+        if (libc__strstr(name, section) || libc__strstr(section, name)) {
             return true;
         }
     }

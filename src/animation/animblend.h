@@ -6,12 +6,6 @@
 
 class cBxReplayFrame;
 
-// An entry with an empty constructor (tRiderModelPose).
-struct tUnknownListEntry {
-    tUnknownListEntry() {}
-    int Unknown0;
-};
-
 // One joint's three angles, as a clip's frames hold them (descriptive names).
 struct tJointAngles {
     short X;
@@ -19,11 +13,12 @@ struct tJointAngles {
     short Z;
 };
 
-// The base of an animation sequence (vtable D_002BBD98, size 0x1D4): what it blends and where it is in its list.
+// The base of an animation sequence (size 0x1D4; SSX Tricky's name, its members differ): what it blends and where it
+// is in its list.
 // The animation player's sequences are cBoarderSequence (animation/animbank.h); the sentinels of its list and the
 // rider model's two lists are this class itself. The calls retail makes directly are written qualified.
-struct tUnknown1EAAF0 {
-    tUnknown1EAAF0(); // in line (ai/sequencelist.h)
+struct cSkelSequence {
+    cSkelSequence(); // in line (ai/sequencelist.h)
     virtual void release();                                  // empty here
     virtual void reset();                                    // resets the state
     virtual void writeToReplayFrame(cBxReplayFrame* frame);  // writes its first 0x30 bytes to a replay
@@ -39,7 +34,7 @@ struct tUnknown1EAAF0 {
     /* 0x01C */ char JointCount;
     /* 0x020 */ int IsLooping;
     /* 0x024 */ int HasExpired;
-    /* 0x028 */ int Unknown28;
+    /* 0x028 */ int IsPlaying;    // descriptive name: set when a clip starts; the nodes at a list's ends have 0
     /* 0x02C */ int HasExtras; // descriptive name
     /* 0x030 */ class cBoarderSequence* Previous; // descriptive name
     /* 0x034 */ class cBoarderSequence* Next;     // descriptive name
@@ -47,5 +42,33 @@ struct tUnknown1EAAF0 {
     /* 0x0BC */ t3Vector Extras[22];              // descriptive name: the joints' offsets
     /* 0x1C4 */ t3Vector Position;                // descriptive name: the root's
 };
+
+struct tPartSequences; // _Unknown/tu_001EC068.h
+
+// The pose of a part of a rider's model, blended from the sequences being played (0x250 bytes; descriptive names).
+struct tBlendedPose {
+    tBlendedPose(); // in line where a rider's model is made (ai/boarder)
+    void clearBlend();
+    void applyBlend(); // mixes in what the last grafted sequence gave
+    void setSequences(tPartSequences* sequences) { Sequences = sequences; }
+
+    /* 0x000 */ char Unknown000[8];            // nothing reads it
+    /* 0x008 */ tJointAngles Joints[22];
+    /* 0x08C */ t3Vector Extras[22];           // the joints' offsets, times the scale
+    /* 0x194 */ tJointAngles GraftedJoints[22]; // of a sequence that only moves some of the joints
+    /* 0x218 */ int NumBlended;                // how many sequences are in it
+    /* 0x21C */ int NumGrafted;                // how many gave GraftedJoints; only the last one counts
+    /* 0x220 */ unsigned int GraftingMask;     // the joints that the grafted sequence moves
+    /* 0x224 */ float Weight;                  // the sequences' weights added up
+    /* 0x228 */ int NumGraftedJoints;
+    /* 0x22C */ float GraftedWeight;
+    /* 0x230 */ t3Vector Position;             // the root's
+    /* 0x23C */ int HasExtras;
+    /* 0x240 */ t3Vector Scale;
+    /* 0x24C */ tPartSequences* Sequences;
+};
+
+// Adds a sequence to a pose with its weight; one that only moves some of the joints is kept for applyBlend.
+extern "C" void addAnimToPose(tBlendedPose* pose, cSkelSequence* sequence);
 
 #endif

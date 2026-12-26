@@ -276,7 +276,7 @@ int tFE3DModule::run()
     gApplication.endLoadModule();
     gGraphicsMan.ModuleUploadTextures();
     gApplication.func_001839D0(1);
-    LastFrame = gApplication.Unknown6DC;
+    LastFrame = gApplication.TimerTick;
     int first = 1;
     while (1) {
         gAnimBankMan.updateStreaming();
@@ -432,8 +432,8 @@ static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 // things, the flat layer over it, and the fade in, out, or the flash of the screen change.
 extern "C" void renderFrontEnd(tFE3DModule* module)
 {
-    int frames = gApplication.Unknown6DC - module->LastFrame;
-    module->LastFrame = gApplication.Unknown6DC;
+    int frames = gApplication.TimerTick - module->LastFrame;
+    module->LastFrame = gApplication.TimerTick;
     float& rate = module->FrameRate;
     if (frames > 0) {
         rate = rate * 0.95f + 60.0f / frames * 0.05f;
@@ -512,7 +512,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
             debug_printf("Load Next Screen called\n");
             module->FadeState = kFEFade_Restart;
             module->switchScreen();
-            module->LastFrame = gApplication.Unknown6DC;
+            module->LastFrame = gApplication.TimerTick;
         }
         module->Fade = bracket(0.0f, module->Fade, 1.0f);
         if (module->FadesToWhite) {
@@ -748,9 +748,9 @@ extern "C" void loadFrontEnd(tFE3DModule* module)
         gGraphicsMan.AddTexture(reinterpret_cast<SHAPE*>(SHAPE_findentry(file, "blay")), "blay", 0);
     REAL__MEM_free(file);
     for (int n = 0; n < 2; n++) {
-        tUnknown1E9478 loader;
+        cBdrLoad loader;
         module->Riders[n] = __8cBoarder(operator new(0x8590, "FeBdr", 0x10));
-        loader.initRiderTextures(module->Riders[n], 0);
+        loader.createTextures(module->Riders[n], 0);
     }
     module->Objects.remAll();
     t4Vector position(0.0f, 0.0f, 0.0f, 1.0f);
@@ -1248,7 +1248,7 @@ void cGraphicsMan::ModuleDrawFrame()
 #endif
 
 // The destructor of the riders' loader's base: inline in its class.
-INCLUDE_ASM("fe/fe3dmodule", _$_14tUnknown1E9478);
+INCLUDE_ASM("fe/fe3dmodule", _$_8cBdrLoad);
 
 INCLUDE_ASM("fe/fe3dmodule", moduleFreeBlock__FPv);
 #ifdef SKIP_ASM

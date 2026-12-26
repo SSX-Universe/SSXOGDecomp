@@ -8,9 +8,7 @@
 #pragma interface
 
 #include "math/vector.h"
-#include "ai/animbank.h"
 #include "path/pathsys.h"
-#include "ai/skelsequence.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "object/broadphasebox.h"
@@ -21,7 +19,6 @@ struct tARGB;
 class cPS2GraphicsMan;
 union tControlCmd;
 struct tAIUnknownWipeOut;
-struct tCharModel;
 
 // The AI manager and its state handlers. Only what decompiled code uses is declared; the members and layouts
 // are Tricky's (older than SSX 3's: states 1-11, the node header of a cBxObjNode in front).
@@ -29,10 +26,8 @@ struct tCharModel;
 #include "bx/bxobjnode.h"
 #include "bx/appman.h"
 #include "util/menu.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "ui/overlayman.h"
-#include "_Unknown/tu_00201B50.h"
-#include "_Unknown/tu_00203E98.h"
 #include "_Unknown/tu_001FECC8.h"
 #include "ai/boarderstate.h"
 #include "ai/trickname.h"
@@ -77,170 +72,6 @@ class tRosterEntry;
 class cBxCamera; // camera/camera.h
 class cBoarderHandler;
 
-// Descriptive names: whether an animation is played mirrored.
-enum tAnimMirror {
-    ANIM_NORMAL = 0,
-    ANIM_MIRRORED = 1,
-};
-
-// One of the skeletons the rider's sequences move (unnamed): it takes up to ten animations at a time.
-class cBoarderSkeleton {
-public:
-    // Descriptive name. By value: cSpinControl::loseFocus makes a copy before it takes the height.
-    t3Vector getUnknown108() const { return Unknown108[0]; }
-
-    void func_00267F08();
-    cBoarderSkeleton() : Unknown380(1.0f), Unknown384(-1), Unknown390(0) {}
-    void func_00202868();
-    void func_00202930(tSequenceAnim* anim, float frame, float weight, int arg, float value, int count);
-    void func_00202990();
-    void func_002029D8();
-    void func_00202B00();
-    // Descriptive name.
-    int getNumJoints() { return Unknown388 ? Unknown38C : 0; }
-    t3Vector getMiddle() const { return Unknown108[0]; } // descriptive name
-
-    /* 0x000 */ t3Vector Unknown000[22]; // the joints' angles
-    /* 0x108 */ t3Vector Unknown108[22]; // the joints' positions; the first is the middle of the rider's turns
-    /* 0x210 */ float Unknown210[30];    // the morph targets' weights
-    /* 0x288 */ int Unknown288;          // set once the weights are filled
-    /* 0x28C */ int Unknown28C; // the count of the animations
-    /* 0x290 */ tSequenceAnim* Unknown290[10];
-    /* 0x2B8 */ float Unknown2B8[10];
-    /* 0x2E0 */ float Unknown2E0[10];
-    /* 0x308 */ float Unknown308[10];
-    /* 0x330 */ tAnimMirror Unknown330[10]; // an enum: func_00202930 stores one without reading the count again
-    /* 0x358 */ int Unknown358[10];
-    /* 0x380 */ float Unknown380;
-    /* 0x384 */ int Unknown384; // which of an animation's children it takes (tSequenceFrames's Unknown08)
-    /* 0x388 */ tAnimJoint* Unknown388; // the joints; 0 for a skeleton with weights only
-    /* 0x38C */ int Unknown38C;         // how many joints or weights there are
-    /* 0x390 */ int Unknown390; // the number of its first joint's bit in cBoarderAnim's Unknown01C
-};
-
-// What the rider keeps at 0x79C: a pair of timers first (0x3F24 bytes, up to the next member).
-class cBoarderModel {
-public:
-    cBoarderModel();
-    ~cBoarderModel();
-    void func_00123060(int first, int second);
-    void func_002070A8();
-    void func_00207F18(cPlayerShadow* shadow, const tARGB& colour, const tARGB& colour2);
-    void func_002083D8(t4Matrix* matrix);
-    void func_002083E8(t4Matrix* matrix);
-    void func_002083F8(t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
-    t4Vector func_00208398(int part, int index, t4Matrix* matrices);
-    void func_00207C30(int index);
-    void func_00207E50(int index);
-    void func_00208010(int index);
-    void func_00208400();
-    // Descriptive name. cFE3DCharacter's func_002663F8 needs it for the order of the address (w11).
-    cBoarderSkeleton* getSkeleton(int index) { return &Skeletons[index]; }
-    // Descriptive name. In line six times in func_00127D08 and about 50 times in the controls at 0x1000B8-0x108378: the bit of one
-    // of the skeleton's bones in cBoarderAnim's Unknown01C.
-    int getMask(int index, int bit) const
-    {
-        if (index < 0) {
-            return 0;
-        }
-        return 1 << ((Skeletons + index)->Unknown390 + bit);
-    }
-    // Descriptive name. In line in functions 0x116AB8 and 0x2021F8, which read it through a pointer to this object.
-    int isLoaded() const { return Unknown3F14; }
-    void func_00207198(t4Matrix* matrices, float value);
-    void func_00207B58(int count); // makes that many models
-    void func_00208220(float value);
-    void func_002082B8(cBoarderTextures* textures);
-    void func_00208328(cBoarderTextures* textures);
-    // Descriptive names: the rider loader has both inlined (without them its code differs).
-    tCharModel* getModels() { return Unknown3F18; }
-    void setLoaded(int loaded) { Unknown3F14 = loaded; }
-    t4Matrix* getBoneMatrices() { return Unknown3D80; }
-    cBoarderSkeleton* getSkeletons() { return Skeletons; }
-
-    /* 0x00 */ cMdfMemBank First;
-    /* 0x10 */ cMdfMemBank Second;
-    /* 0x0020 */ int Unknown20; // the count of Skeletons
-    /* 0x0024 */ cBoarderSkeleton Skeletons[17];
-    /* 0x3CF8 */ cBoarderModelPart* Unknown3CF8[17]; // the parts by their ID, 0 for the ones he doesn't have
-    /* 0x3D3C */ int PartSkeletons[17]; // which of Skeletons each part is posed with, by its ID, -1 for none
-    /* 0x3D80 */ t4Matrix* Unknown3D80; // the bones' matrices
-    /* 0x3D84 */ char Unknown3D84[0x190];
-    /* 0x3F14 */ int Unknown3F14;
-    /* 0x3F18 */ tCharModel* Unknown3F18; // the models, most detailed first
-    /* 0x3F1C */ int Unknown3F1C;         // how many there are
-    /* 0x3F20 */ tCharModel* Unknown3F20; // the shadow's
-};
-// What a rider holds at 0x46C0 (unnamed); func_0015F7C8 walks its world at 0x24. The rider's constructor builds
-// the next object at 0x4838, so it is at most 0x178 bytes.
-class cBoarderAnim {
-public:
-    cBoarderAnim();
-    void setGraftingMask(unsigned int mask) { Unknown01C = mask; } // descriptive name
-    void setFrameRateFactor(float factor) { Unknown018 = factor; } // SSX 3's name
-    void setHeadingOffset(float angle) { HeadingOffset = minradian(angle); } // SSX 3's name
-    // Descriptive name. In line in cRailSlideControl::gainFocus and function 0x107730, which take the address first.
-    void setUnknown014(int value) { IsFlipped = value; }
-    void clearGraftingMask() { Unknown01C = 0xFFFFFFFF; } // SSX 3's name
-    void func_0015F7C8();
-    void func_0015EE30();
-    void startReplayCamera();
-    void func_0015F300(cBoarderSequence* sequence);
-    void func_0015F390(float value);
-    void func_0015F440(cBoarderSequence* sequence, float delta);
-    void func_00160058(cBxReplayFrame* frame);
-    void isReplayCameraOn(cBxReplayFrame* frame);
-    float func_0015FE70(int arg);
-
-    void func_0015F020();
-    int func_0015EEC0(int layer);
-    void func_0015EEF8(float delta);
-    void func_0015EF48(int value);
-    void func_0015EF98(int kind);
-    void func_0015F050();
-    int func_0015F060(cBoarderSequence* sequence, tSkelSequenceList* list, int id, int offset, int start);
-    void func_0015F5B8(cBoarderSequence* sequence);
-    t4Vector func_0015FA40(int layer);
-    int func_0015FB08(int id);
-    void func_0015FBB8(int id, int mark);
-    int startBackwardFast(int id, int arg, int frames);
-    int startIdle(int layer);
-    float func_0015FDE0(int mark, int layer);
-    float func_0015FEC8(int layer);
-    int func_0015FF40(int layer);
-    int func_0015FFB8(int bit, int layer);
-    int func_00160008(int bit, int layer);
-    void func_00161340(cBoarderSequence* sequence, float delta);
-    void func_00161348(cBoarderSequence* sequence, float delta);
-    void func_00161350(cBoarderSequence* sequence, float delta);
-    void func_00161358(cBoarderSequence* sequence, float delta);
-    void func_00160680(cBoarderSequence* sequence, float delta);
-    void func_001605A0(cBoarderSequence* sequence, float delta);
-    void func_00161300(cBoarderSequence* sequence);
-    void func_00161118(cBoarderSequence* sequence, float delta);
-    void func_00160140(cBoarderSequence* sequence);
-    void func_001601D0(cBoarderSequence* sequence);
-    void func_00160B20(cBoarderSequence* sequence);
-    void func_00160AF0(cBoarderSequence* sequence);
-    int func_00161360(cBoarderSequence* sequence);
-    int func_001613A0(cBoarderSequence* sequence);
-    int func_00161400(cBoarderSequence* sequence);
-    int func_00161528(cBoarderSequence* sequence);
-    int func_00161568(cBoarderSequence* sequence);
-    int func_001615A8(cBoarderSequence* sequence);
-    int func_001615E8(cBoarderSequence* sequence);
-    int func_00161640(cBoarderSequence* sequence, int id);
-
-    /* 0x000 */ int StateSize;
-    /* 0x004 */ int StateMarker;
-    /* 0x008 */ int SequenceIds[3];
-    /* 0x014 */ int IsFlipped;
-    /* 0x018 */ float Unknown018;
-    /* 0x01C */ unsigned int Unknown01C; // SSX 3's GraftingMask
-    /* 0x020 */ float HeadingOffset;
-    /* 0x024 */ cBoarder* Unknown24; // the rider
-    /* 0x028 */ tSkelSequenceList Layers[3];
-};
 #include "ai/boarder.h"
 #include "ai/boarderhandler.h"
 

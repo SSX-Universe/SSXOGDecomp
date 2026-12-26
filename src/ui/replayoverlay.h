@@ -61,7 +61,7 @@ public:
     /* 0x3F4 */ int ViewStart; // descriptive name
     /* 0x3F8 */ int ScrollTicks; // descriptive name
     /* 0x3FC */ int MarkStartTick; // descriptive name
-    /* 0x400 */ int FrameCount; // descriptive name
+    /* 0x400 */ int TimerTick; // descriptive name
     /* 0x404 */ int ScrollOffset; // descriptive name
     /* 0x408 */ float MessageAlpha; // descriptive name
     /* 0x40C */ int MessageFrames; // descriptive name

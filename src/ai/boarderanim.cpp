@@ -57,7 +57,7 @@ unsigned int _AIrand(); // a random number
 static tJointAngles gBlendJointAngles[22];
 
 // The rider's model object (_Unknown/tu_001EC068): its two methods that bracket the posing.
-class tUnknown1EE3E8 {
+class cBoarderModel {
 public:
     void resetPoses();
     void applyPoseBlends();
@@ -68,11 +68,8 @@ public:
         return reinterpret_cast<const int*>(this + 1)[part];
     }
 
-    struct tJoint {
-        char Unknown000[0x250];
-    };
     /* 0x0000 */ char Unknown0000[0x3E30];
-    /* 0x3E30 */ tJoint Joints[17];
+    /* 0x3E30 */ tBlendedPose Poses[17];
     /* 0x6580 */ char Unknown6580[0x65CC - 0x6580];
 };
 
@@ -110,7 +107,7 @@ public:
     /* 0x01F8 */ char Unknown01F8[0x344 - 0x1F8];
     /* 0x0344 */ int BoardKind;
     /* 0x0348 */ char Unknown0348[0x6CC - 0x348];
-    /* 0x06CC */ tUnknown1EE3E8 Model;
+    /* 0x06CC */ cBoarderModel Model;
     /* 0x6C98 */ int JointMap[(0x6CF4 - 0x6C98) / 4]; // descriptive name
     /* 0x6CF4 */ cRiderAnim* Anim;
     int findJoint(int part) const
@@ -121,8 +118,6 @@ public:
 };
 
 
-extern "C" void addAnimToPose(void* joint, cBoarderSequence* state);
-
 // What updateBoarderPose hands the pose blend: a state and its layers' clips.
 static inline int getPart(cUnknownClip* clip)
 {
@@ -130,7 +125,7 @@ static inline int getPart(cUnknownClip* clip)
     return clip->Unknown08->Unknown0C24;
 }
 struct tPoseBlend {
-    /* 0x00 */ tUnknown1EAAF0* State; // a cBoarderSequence
+    /* 0x00 */ cSkelSequence* State; // a cBoarderSequence
     /* 0x04 */ cBoarderSequence* Previous;
     /* 0x08 */ cBoarderSequence* Next;
     /* 0x0C */ int Count;
@@ -156,7 +151,7 @@ int cSequenceStart::initSequence(cBoarderSequence* state, cSkelSequenceList* lis
 {
     state->HasExpireRule = 1;
     state->Id = id;
-    state->Unknown28 = 1;
+    state->IsPlaying = 1;
     state->Category = desc->AnimCategory;
     setStateClip(state, 0, desc->Anim);
     state->Count = 1;
@@ -1154,7 +1149,7 @@ void cAnimPlayer::updateAnimation(float delta)
             } else {
                 advanceClipState(state, delta);
             }
-            reinterpret_cast<tUnknown1EAAF0*>(state)->tUnknown1EAAF0::advanceBlend();
+            reinterpret_cast<cSkelSequence*>(state)->cSkelSequence::advanceBlend();
         }
         setupAnimation();
     }
@@ -1361,16 +1356,16 @@ void cAnimPlayer::setupAnimation()
                 blend.Next = state->Next;
                 blend.Count = 0;
                 int part = getPart(state->Anims[0]->getChild(layer));
-                tUnknown1EE3E8* model = &Rider->Model;
+                cBoarderModel* model = &Rider->Model;
                 int index = Rider->findJoint(part);
                 if (index >= 0) {
-                    void* joint = &model->Joints[index];
+                    tBlendedPose* joint = &model->Poses[index];
                     for (int i = 0; i < clips; i++) {
                         blend.add(state->Anims[i]->getChild(layer));
                     }
                     blendBoarderPose(&blend);
                     addAnimToPose(joint, state);
-                    tUnknown1EAAF0* blended = blend.State;
+                    cSkelSequence* blended = blend.State;
                     blended->Previous = blend.Previous;
                     blended->Next = blend.Next;
                 }

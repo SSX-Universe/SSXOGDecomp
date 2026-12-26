@@ -3,13 +3,25 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "ui/overlays.h"
+#include "main/textids.h"
 #include "ssort.h"
 #include "memfill.h"
 #include "sound/bxaudio.h"
 
+// Descriptive names: when a tip is shown, by the player's rank and the mode.
+enum tTipMask {
+    kTip_LowRank = 0x1,
+    kTip_MiddleRank = 0x2,
+    kTip_HighRank = 0x4,
+    kTip_Race = 0x10,
+    kTip_Showoff = 0x20,
+    kTip_OtherMode = 0x40,
+    kTip_AnyMode = kTip_Race | kTip_Showoff | kTip_OtherMode
+};
 struct tTip {
     /* 0x0 */ const unsigned short* Text;
-    /* 0x4 */ int Mask;
+    /* 0x4 */ int Mask; // of tTipMask
     /* 0x8 */ int Order; // the sort key, then whether the tip has been shown
 };
 
@@ -18,22 +30,18 @@ struct tAudioVolumes {
     /* 0x8B6D8 */ float Volume[4];
 };
 
-struct tUnknown27DDC0 {
-    /* 0x0 */ int Unknown00;
-    /* 0x4 */ int Unknown04;
-};
-
 extern tTip gTips[70];
-extern tUnknown27DDC0 D_0027DDC0[][4];
 extern cBXAudio* gpBXAudio;
 extern "C" int sprintf(char* out, const char* format, ...);
-tCourseEntry* addEntry(struct tCoursePart* part, int value, const struct tCourseEntry* source);
+tRecordEntry* addEntry(struct tRecordTable* part, int value, const struct tRecordEntry* source);
 extern int D_002C4680;
 extern "C" int MEM_checksum(const void* data, int size);
 int libc__strlen(const char* text);
 extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
-int compareTips(const struct tUnknown27BFE8* first, const struct tUnknown27BFE8* second);
-extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(const void*, const void*));
+int compareTips(const tTip* first, const tTip* second);
+extern "C" void qsort(void* base, int count, int size, int (*compare)(const void*, const void*));
+#include "ai/ai.h"
+#include "ai/boarder.h"
 #include "bx/appman.h"
 #include "main/game.h"
 #include "replay/replay.h"
@@ -46,11 +54,8 @@ extern "C" void func_0025A770(void* base, int count, int size, int (*compare)(co
 class cTextTable;
 const unsigned short* LOCALE_getstr(cTextTable* table, int id); // the text of a string id
 
-extern tRiderDef gRiderRecords[];
-extern tBoardDef kBoardDefs[];
-extern tRiderCourseDefs gBoardInfo[];
 extern int gCheatUnlockAll; // a flag that unlocks everything
-extern int D_002C4670;
+extern int gMaxStats;
 
 cGameData gGameData;
 
@@ -66,18 +71,12 @@ static inline const unsigned short* getTextOf(cApplication* app, int id)
 
 #endif
 
-INCLUDE_ASM("main/gamedata", compareTips__FPC14tUnknown27BFE8T0);
+INCLUDE_ASM("main/gamedata", compareTips__FPC4tTipT0);
 #ifdef SKIP_ASM
-// The order of two of the records at gTips, as a sort wants it.
-struct tUnknown27BFE8 {
-    /* 0x0 */ int Unknown0;
-    /* 0x4 */ int Unknown4;
-    /* 0x8 */ int Unknown8;
-};
-
-int compareTips(const tUnknown27BFE8* first, const tUnknown27BFE8* second)
+// The order of two of the tips, as a sort wants it.
+int compareTips(const tTip* first, const tTip* second)
 {
-    return first->Unknown8 - second->Unknown8;
+    return first->Order - second->Order;
 }
 #endif
 
@@ -97,232 +96,100 @@ cGameData::~cGameData()
 
 INCLUDE_ASM("main/gamedata", init__9cGameData);
 #ifdef SKIP_ASM
+// Sets the table up as the game starts, before any save is loaded.
 void cGameData::init()
 {
     resetOptions();
     initStatPoints();
-    NextModule = 1;
-    EventKind = 2;
+    NextModule = kNext_Start;
+    EventKind = kEventKind_None;
     ReplayPad = 0;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
+// Fills the list of the loading screen's tips, sorts it by random numbers and marks all as not shown. The texts are the
+// strings 0x1E8 to 0x22F.
+#define SET_TIP(i, text, mask)                             \
+    gTips[i].Text = getTextOf(&gApplication, text);        \
+    gTips[i].Mask = mask;                                  \
+    gTips[i].Order = BXrand()
+
 void cGameData::shuffleTips()
 {
-    gTips[0].Text = getTextOf(&gApplication, 0x1EB);
-    gTips[0].Mask = 0x71;
-    gTips[0].Order = BXrand();
-    gTips[1].Text = getTextOf(&gApplication, 0x1FB);
-    gTips[1].Mask = 0x71;
-    gTips[1].Order = BXrand();
-    gTips[2].Text = getTextOf(&gApplication, 0x202);
-    gTips[2].Mask = 0x71;
-    gTips[2].Order = BXrand();
-    gTips[3].Text = getTextOf(&gApplication, 0x1F6);
-    gTips[3].Mask = 0x71;
-    gTips[3].Order = BXrand();
-    gTips[4].Text = getTextOf(&gApplication, 0x1FF);
-    gTips[4].Mask = 0x71;
-    gTips[4].Order = BXrand();
-    gTips[5].Text = getTextOf(&gApplication, 0x206);
-    gTips[5].Mask = 0x71;
-    gTips[5].Order = BXrand();
-    gTips[6].Text = getTextOf(&gApplication, 0x207);
-    gTips[6].Mask = 0x71;
-    gTips[6].Order = BXrand();
-    gTips[7].Text = getTextOf(&gApplication, 0x208);
-    gTips[7].Mask = 0x71;
-    gTips[7].Order = BXrand();
-    gTips[8].Text = getTextOf(&gApplication, 0x209);
-    gTips[8].Mask = 0x71;
-    gTips[8].Order = BXrand();
-    gTips[9].Text = getTextOf(&gApplication, 0x20A);
-    gTips[9].Mask = 0x71;
-    gTips[9].Order = BXrand();
-    gTips[10].Text = getTextOf(&gApplication, 0x20B);
-    gTips[10].Mask = 0x71;
-    gTips[10].Order = BXrand();
-    gTips[11].Text = getTextOf(&gApplication, 0x20C);
-    gTips[11].Mask = 0x71;
-    gTips[11].Order = BXrand();
-    gTips[12].Text = getTextOf(&gApplication, 0x20D);
-    gTips[12].Mask = 0x71;
-    gTips[12].Order = BXrand();
-    gTips[13].Text = getTextOf(&gApplication, 0x20E);
-    gTips[13].Mask = 0x71;
-    gTips[13].Order = BXrand();
-    gTips[14].Text = getTextOf(&gApplication, 0x20F);
-    gTips[14].Mask = 0x71;
-    gTips[14].Order = BXrand();
-    gTips[15].Text = getTextOf(&gApplication, 0x210);
-    gTips[15].Mask = 0x71;
-    gTips[15].Order = BXrand();
-    gTips[16].Text = getTextOf(&gApplication, 0x211);
-    gTips[16].Mask = 0x71;
-    gTips[16].Order = BXrand();
-    gTips[17].Text = getTextOf(&gApplication, 0x212);
-    gTips[17].Mask = 0x71;
-    gTips[17].Order = BXrand();
-    gTips[18].Text = getTextOf(&gApplication, 0x213);
-    gTips[18].Mask = 0x71;
-    gTips[18].Order = BXrand();
-    gTips[19].Text = getTextOf(&gApplication, 0x214);
-    gTips[19].Mask = 0x71;
-    gTips[19].Order = BXrand();
-    gTips[20].Text = getTextOf(&gApplication, 0x215);
-    gTips[20].Mask = 0x71;
-    gTips[20].Order = BXrand();
-    gTips[21].Text = getTextOf(&gApplication, 0x216);
-    gTips[21].Mask = 0x71;
-    gTips[21].Order = BXrand();
-    gTips[22].Text = getTextOf(&gApplication, 0x205);
-    gTips[22].Mask = 0x71;
-    gTips[22].Order = BXrand();
-    gTips[23].Text = getTextOf(&gApplication, 0x1FD);
-    gTips[23].Mask = 0x71;
-    gTips[23].Order = BXrand();
-    gTips[24].Text = getTextOf(&gApplication, 0x1FC);
-    gTips[24].Mask = 0x71;
-    gTips[24].Order = BXrand();
-    gTips[25].Text = getTextOf(&gApplication, 0x1FA);
-    gTips[25].Mask = 0x71;
-    gTips[25].Order = BXrand();
-    gTips[26].Text = getTextOf(&gApplication, 0x1F8);
-    gTips[26].Mask = 0x71;
-    gTips[26].Order = BXrand();
-    gTips[27].Text = getTextOf(&gApplication, 0x217);
-    gTips[27].Mask = 0x21;
-    gTips[27].Order = BXrand();
-    gTips[28].Text = getTextOf(&gApplication, 0x1E8);
-    gTips[28].Mask = 0x21;
-    gTips[28].Order = BXrand();
-    gTips[29].Text = getTextOf(&gApplication, 0x21F);
-    gTips[29].Mask = 0x72;
-    gTips[29].Order = BXrand();
-    gTips[30].Text = getTextOf(&gApplication, 0x1F5);
-    gTips[30].Mask = 0x72;
-    gTips[30].Order = BXrand();
-    gTips[31].Text = getTextOf(&gApplication, 0x1F7);
-    gTips[31].Mask = 0x72;
-    gTips[31].Order = BXrand();
-    gTips[32].Text = getTextOf(&gApplication, 0x218);
-    gTips[32].Mask = 0x72;
-    gTips[32].Order = BXrand();
-    gTips[33].Text = getTextOf(&gApplication, 0x21A);
-    gTips[33].Mask = 0x72;
-    gTips[33].Order = BXrand();
-    gTips[34].Text = getTextOf(&gApplication, 0x21B);
-    gTips[34].Mask = 0x72;
-    gTips[34].Order = BXrand();
-    gTips[35].Text = getTextOf(&gApplication, 0x21C);
-    gTips[35].Mask = 0x72;
-    gTips[35].Order = BXrand();
-    gTips[36].Text = getTextOf(&gApplication, 0x21D);
-    gTips[36].Mask = 0x72;
-    gTips[36].Order = BXrand();
-    gTips[37].Text = getTextOf(&gApplication, 0x21E);
-    gTips[37].Mask = 0x72;
-    gTips[37].Order = BXrand();
-    gTips[38].Text = getTextOf(&gApplication, 0x220);
-    gTips[38].Mask = 0x22;
-    gTips[38].Order = BXrand();
-    gTips[39].Text = getTextOf(&gApplication, 0x200);
-    gTips[39].Mask = 0x22;
-    gTips[39].Order = BXrand();
-    gTips[40].Text = getTextOf(&gApplication, 0x203);
-    gTips[40].Mask = 0x22;
-    gTips[40].Order = BXrand();
-    gTips[41].Text = getTextOf(&gApplication, 0x1F9);
-    gTips[41].Mask = 0x74;
-    gTips[41].Order = BXrand();
-    gTips[42].Text = getTextOf(&gApplication, 0x1FE);
-    gTips[42].Mask = 0x74;
-    gTips[42].Order = BXrand();
-    gTips[43].Text = getTextOf(&gApplication, 0x201);
-    gTips[43].Mask = 0x74;
-    gTips[43].Order = BXrand();
-    gTips[44].Text = getTextOf(&gApplication, 0x204);
-    gTips[44].Mask = 0x74;
-    gTips[44].Order = BXrand();
-    gTips[45].Text = getTextOf(&gApplication, 0x221);
-    gTips[45].Mask = 0x74;
-    gTips[45].Order = BXrand();
-    gTips[46].Text = getTextOf(&gApplication, 0x222);
-    gTips[46].Mask = 0x74;
-    gTips[46].Order = BXrand();
-    gTips[47].Text = getTextOf(&gApplication, 0x223);
-    gTips[47].Mask = 0x74;
-    gTips[47].Order = BXrand();
-    gTips[48].Text = getTextOf(&gApplication, 0x224);
-    gTips[48].Mask = 0x74;
-    gTips[48].Order = BXrand();
-    gTips[49].Text = getTextOf(&gApplication, 0x225);
-    gTips[49].Mask = 0x74;
-    gTips[49].Order = BXrand();
-    gTips[50].Text = getTextOf(&gApplication, 0x226);
-    gTips[50].Mask = 0x74;
-    gTips[50].Order = BXrand();
-    gTips[51].Text = getTextOf(&gApplication, 0x227);
-    gTips[51].Mask = 0x74;
-    gTips[51].Order = BXrand();
-    gTips[52].Text = getTextOf(&gApplication, 0x228);
-    gTips[52].Mask = 0x74;
-    gTips[52].Order = BXrand();
-    gTips[53].Text = getTextOf(&gApplication, 0x229);
-    gTips[53].Mask = 0x74;
-    gTips[53].Order = BXrand();
-    gTips[54].Text = getTextOf(&gApplication, 0x22A);
-    gTips[54].Mask = 0x74;
-    gTips[54].Order = BXrand();
-    gTips[55].Text = getTextOf(&gApplication, 0x22B);
-    gTips[55].Mask = 0x74;
-    gTips[55].Order = BXrand();
-    gTips[56].Text = getTextOf(&gApplication, 0x22C);
-    gTips[56].Mask = 0x74;
-    gTips[56].Order = BXrand();
-    gTips[57].Text = getTextOf(&gApplication, 0x22D);
-    gTips[57].Mask = 0x74;
-    gTips[57].Order = BXrand();
-    gTips[58].Text = getTextOf(&gApplication, 0x22E);
-    gTips[58].Mask = 0x74;
-    gTips[58].Order = BXrand();
-    gTips[59].Text = getTextOf(&gApplication, 0x22F);
-    gTips[59].Mask = 0x74;
-    gTips[59].Order = BXrand();
-    gTips[60].Text = getTextOf(&gApplication, 0x1EC);
-    gTips[60].Mask = 0x74;
-    gTips[60].Order = BXrand();
-    gTips[61].Text = getTextOf(&gApplication, 0x1ED);
-    gTips[61].Mask = 0x74;
-    gTips[61].Order = BXrand();
-    gTips[62].Text = getTextOf(&gApplication, 0x1EE);
-    gTips[62].Mask = 0x74;
-    gTips[62].Order = BXrand();
-    gTips[63].Text = getTextOf(&gApplication, 0x1EF);
-    gTips[63].Mask = 0x74;
-    gTips[63].Order = BXrand();
-    gTips[64].Text = getTextOf(&gApplication, 0x1F0);
-    gTips[64].Mask = 0x74;
-    gTips[64].Order = BXrand();
-    gTips[65].Text = getTextOf(&gApplication, 0x1F1);
-    gTips[65].Mask = 0x74;
-    gTips[65].Order = BXrand();
-    gTips[66].Text = getTextOf(&gApplication, 0x1F2);
-    gTips[66].Mask = 0x74;
-    gTips[66].Order = BXrand();
-    gTips[67].Text = getTextOf(&gApplication, 0x219);
-    gTips[67].Mask = 0x74;
-    gTips[67].Order = BXrand();
-    gTips[68].Text = getTextOf(&gApplication, 0x1F3);
-    gTips[68].Mask = 0x14;
-    gTips[68].Order = BXrand();
-    gTips[69].Text = getTextOf(&gApplication, 0x1F4);
-    gTips[69].Mask = 0x44;
-    gTips[69].Order = BXrand();
+    SET_TIP(0, 0x1EB, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(1, 0x1FB, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(2, 0x202, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(3, 0x1F6, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(4, 0x1FF, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(5, 0x206, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(6, 0x207, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(7, 0x208, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(8, 0x209, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(9, 0x20A, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(10, 0x20B, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(11, 0x20C, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(12, 0x20D, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(13, 0x20E, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(14, 0x20F, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(15, 0x210, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(16, 0x211, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(17, 0x212, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(18, 0x213, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(19, 0x214, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(20, 0x215, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(21, 0x216, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(22, 0x205, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(23, 0x1FD, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(24, 0x1FC, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(25, 0x1FA, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(26, 0x1F8, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(27, 0x217, kTip_LowRank | kTip_Showoff);
+    SET_TIP(28, 0x1E8, kTip_LowRank | kTip_Showoff);
+    SET_TIP(29, 0x21F, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(30, 0x1F5, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(31, 0x1F7, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(32, 0x218, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(33, 0x21A, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(34, 0x21B, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(35, 0x21C, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(36, 0x21D, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(37, 0x21E, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(38, 0x220, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(39, 0x200, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(40, 0x203, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(41, 0x1F9, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(42, 0x1FE, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(43, 0x201, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(44, 0x204, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(45, 0x221, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(46, 0x222, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(47, 0x223, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(48, 0x224, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(49, 0x225, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(50, 0x226, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(51, 0x227, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(52, 0x228, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(53, 0x229, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(54, 0x22A, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(55, 0x22B, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(56, 0x22C, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(57, 0x22D, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(58, 0x22E, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(59, 0x22F, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(60, 0x1EC, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(61, 0x1ED, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(62, 0x1EE, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(63, 0x1EF, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(64, 0x1F0, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(65, 0x1F1, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(66, 0x1F2, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(67, 0x219, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(68, 0x1F3, kTip_HighRank | kTip_Race);
+    SET_TIP(69, 0x1F4, kTip_HighRank | kTip_OtherMode);
     int* order = &gTips[69].Order;
-    func_0025A770(gTips, 70, sizeof(tTip),
+    qsort(gTips, 70, sizeof(tTip),
                   reinterpret_cast<int (*)(const void*, const void*)>(compareTips));
     for (int i = 69; i >= 0; i--) {
         *order = 0;
@@ -333,27 +200,28 @@ void cGameData::shuffleTips()
 
 INCLUDE_ASM("main/gamedata", getNextTip__9cGameData);
 #ifdef SKIP_ASM
+// The next tip not shown yet for the first player's rank and the mode; starts again when all have been.
 const unsigned short* cGameData::getNextTip()
 {
     int level = 0;
     int group;
-    if (Roster.Mode == 2 || Roster.Mode == 4) {
-        group = 0x10;
-    } else if (Roster.Mode == 3 || Roster.Mode == 5) {
-        group = 0x20;
+    if (Roster.Mode == kGameModePracticeRace || Roster.Mode == kGameModeCircuitRace) {
+        group = kTip_Race;
+    } else if (Roster.Mode == kGameModePracticeShowoff || Roster.Mode == kGameModeCircuitShowoff) {
+        group = kTip_Showoff;
     } else {
-        group = 0x40;
+        group = kTip_OtherMode;
     }
     int i;
     for (i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int rank = getRank(Slots[i].Index);
-            if (rank >= 6) {
-                level = 1;
-            } else if (rank >= 3) {
-                level = 2;
+            if (rank >= kRank_Contender) {
+                level = kTip_LowRank;
+            } else if (rank >= kRank_Veteran) {
+                level = kTip_MiddleRank;
             } else {
-                level = 4;
+                level = kTip_HighRank;
             }
             break;
         }
@@ -377,17 +245,19 @@ const unsigned short* cGameData::getNextTip()
 
 INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 #ifdef SKIP_ASM
+// Leaves a race for the menus: the circuit starts again, and what was won in the race isn't new any more. In the
+// circuit the rider's screen comes first when there are points to give.
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
-    NextModule = 2;
-    if (Roster.Mode == 4 || Roster.Mode == 5) {
+    NextModule = kNext_FrontEnd;
+    if (Roster.Mode == kGameModeCircuitRace || Roster.Mode == kGameModeCircuitShowoff) {
         int i = 0;
         do {
             if (Slots[i].Index >= 0) {
                 ASSERT(Slots[i].Career);
-                if (Slots[i].Career->Unknown00 > 0) {
-                    NextModule = 8;
+                if (Slots[i].Career->ScaledPoints > 0) {
+                    NextModule = kNext_CharCustom;
                     initStatPoints();
                     break;
                 }
@@ -402,6 +272,7 @@ void cGameData::clearAllNew()
 
 INCLUDE_ASM("main/gamedata", isLastCourse__9cGameData);
 #ifdef SKIP_ASM
+// Whether the circuit's course is the last one.
 int cGameData::isLastCourse()
 {
     return Circuit.isLastCourse();
@@ -410,6 +281,7 @@ int cGameData::isLastCourse()
 
 INCLUDE_ASM("main/gamedata", hasOpenedUntracked__9cGameData);
 #ifdef SKIP_ASM
+// Whether the last race opened Untracked.
 int cGameData::hasOpenedUntracked()
 {
     return Circuit.hasOpenedUntracked();
@@ -418,6 +290,7 @@ int cGameData::hasOpenedUntracked()
 
 INCLUDE_ASM("main/gamedata", hasCareer__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether a player has a rider whose progress is kept.
 bool cGameData::hasCareer(int player)
 {
     return Slots[findSlot(player)].Career != 0;
@@ -426,6 +299,7 @@ bool cGameData::hasCareer(int player)
 
 INCLUDE_ASM("main/gamedata", takeSoundOptions__9cGameData);
 #ifdef SKIP_ASM
+// Copies the volumes from the audio into the settings; returns whether there is something to save.
 int cGameData::takeSoundOptions()
 {
     tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
@@ -451,6 +325,7 @@ int cGameData::takeSoundOptions()
 
 INCLUDE_ASM("main/gamedata", applyOptions__9cGameData);
 #ifdef SKIP_ASM
+// Gives the settings' volumes to the audio.
 void cGameData::applyOptions()
 {
     gpBXAudio->SetMasterVolume(MasterVolume);
@@ -464,9 +339,10 @@ void cGameData::applyOptions()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
+// Puts the settings, the riders' progress and the records of all courses back to those of a new game.
 void cGameData::resetOptions()
 {
-    MEM_fill(&Unknown0004, 0, 0x1274);
+    MEM_fill(&OpenCourses, 0, 0x1274);
     IsMono = 0;
     Vibration1 = 1;
     Vibration2 = 1;
@@ -476,7 +352,7 @@ void cGameData::resetOptions()
     Unknown0754 = 0;
     Unknown0758 = 0;
     AutoLoad = 1;
-    Unknown0760 = 0;
+    HUDDetail = 0;
     Brightness = 0.5f;
     MaxBoarders = 6;
     AdvancedReplay = 0;
@@ -486,226 +362,226 @@ void cGameData::resetOptions()
     }
     for (int j = 0; j < 4; j++) {
         Slots[j].Index = -1;
-        Slots[j].Unknown08 = -1;
+        Slots[j].LastIndex = -1;
         Slots[j].Record = 0;
         Slots[j].Career = 0;
-        Slots[j].Unknown04 = 0;
+        Slots[j].PadConfig = 0;
         Slots[j].Name = 0;
     }
     for (int k = 0; k < 8; k++) {
         resetProgress(k);
     }
     for (int c = 0; c < 11; c++) {
-        Courses[c].A.resetPart(0, 1);
-        Courses[c].B.resetPart(1, 0);
+        Courses[c].Race.init(0, 1);
+        Courses[c].Showoff.init(1, 0);
     }
-    Courses[0].A.Entries[0].Value = 12000;
-    Courses[0].B.Entries[0].Value = 100000;
-    strcpy(Courses[0].A.Entries[0].Name, "KAHN");
-    strcpy(Courses[0].B.Entries[0].Name, "KAHN");
-    Courses[0].A.Entries[1].Value = 13000;
-    Courses[0].B.Entries[1].Value = 70000;
-    strcpy(Courses[0].A.Entries[1].Name, "JUANCHO");
-    strcpy(Courses[0].B.Entries[1].Name, "JUANCHO");
-    Courses[0].A.Entries[2].Value = 15000;
-    Courses[0].B.Entries[2].Value = 50000;
-    strcpy(Courses[0].A.Entries[2].Name, "TRIANIM");
-    strcpy(Courses[0].B.Entries[2].Name, "TRIANIM");
-    Courses[0].A.Entries[3].Value = 19000;
-    Courses[0].B.Entries[3].Value = 30000;
-    strcpy(Courses[0].A.Entries[3].Name, "I Z M");
-    strcpy(Courses[0].B.Entries[3].Name, "I Z M");
-    Courses[0].A.Entries[4].Value = 21000;
-    Courses[0].B.Entries[4].Value = 10000;
-    strcpy(Courses[0].A.Entries[4].Name, "POUTINE");
-    strcpy(Courses[0].B.Entries[4].Name, "POUTINE");
-    Courses[1].A.Entries[0].Value = 20000;
-    Courses[1].B.Entries[0].Value = 120000;
-    strcpy(Courses[1].A.Entries[0].Name, "HAMMER");
-    strcpy(Courses[1].B.Entries[0].Name, "HAMMER");
-    Courses[1].A.Entries[1].Value = 21500;
-    Courses[1].B.Entries[1].Value = 80000;
-    strcpy(Courses[1].A.Entries[1].Name, "JUNGLEMAN");
-    strcpy(Courses[1].B.Entries[1].Name, "JUNGLEMAN");
-    Courses[1].A.Entries[2].Value = 23000;
-    Courses[1].B.Entries[2].Value = 60000;
-    strcpy(Courses[1].A.Entries[2].Name, "ASH");
-    strcpy(Courses[1].B.Entries[2].Name, "ASH");
-    Courses[1].A.Entries[3].Value = 25000;
-    Courses[1].B.Entries[3].Value = 30000;
-    strcpy(Courses[1].A.Entries[3].Name, "YAKIMO");
-    strcpy(Courses[1].B.Entries[3].Name, "YAKIMO");
-    Courses[1].A.Entries[4].Value = 27000;
-    Courses[1].B.Entries[4].Value = 15000;
-    strcpy(Courses[1].A.Entries[4].Name, "T-REV");
-    strcpy(Courses[1].B.Entries[4].Name, "T-REV");
-    Courses[2].A.Entries[0].Value = 18000;
-    Courses[2].B.Entries[0].Value = 200000;
-    strcpy(Courses[2].A.Entries[0].Name, "MAXNAMLEN");
-    strcpy(Courses[2].B.Entries[0].Name, "MAXNAMLEN");
-    Courses[2].A.Entries[1].Value = 19000;
-    Courses[2].B.Entries[1].Value = 190000;
-    strcpy(Courses[2].A.Entries[1].Name, "MAXNAMLEN");
-    strcpy(Courses[2].B.Entries[1].Name, "MAXNAMLEN");
-    Courses[2].A.Entries[2].Value = 20000;
-    Courses[2].B.Entries[2].Value = 180000;
-    strcpy(Courses[2].A.Entries[2].Name, "MAXNAMLEN");
-    strcpy(Courses[2].B.Entries[2].Name, "MAXNAMLEN");
-    Courses[2].A.Entries[3].Value = 21000;
-    Courses[2].B.Entries[3].Value = 170000;
-    strcpy(Courses[2].A.Entries[3].Name, "MAXNAMLEN");
-    strcpy(Courses[2].B.Entries[3].Name, "MAXNAMLEN");
-    Courses[2].A.Entries[4].Value = 22000;
-    Courses[2].B.Entries[4].Value = 160000;
-    strcpy(Courses[2].A.Entries[4].Name, "MAXNAMLEN");
-    strcpy(Courses[2].B.Entries[4].Name, "MAXNAMLEN");
-    Courses[3].A.Entries[0].Value = 7500;
-    Courses[3].B.Entries[0].Value = 200000;
-    strcpy(Courses[3].A.Entries[0].Name, "PIPEDRAGN");
-    strcpy(Courses[3].B.Entries[0].Name, "PIPEDRAGN");
-    Courses[3].A.Entries[1].Value = 9000;
-    Courses[3].B.Entries[1].Value = 166000;
-    strcpy(Courses[3].A.Entries[1].Name, "SPINATACK");
-    strcpy(Courses[3].B.Entries[1].Name, "SPINATACK");
-    Courses[3].A.Entries[2].Value = 10000;
-    Courses[3].B.Entries[2].Value = 111000;
-    strcpy(Courses[3].A.Entries[2].Name, "TAZ");
-    strcpy(Courses[3].B.Entries[2].Name, "TAZ");
-    Courses[3].A.Entries[3].Value = 11000;
-    Courses[3].B.Entries[3].Value = 99000;
-    strcpy(Courses[3].A.Entries[3].Name, "J J F");
-    strcpy(Courses[3].B.Entries[3].Name, "J J F");
-    Courses[3].A.Entries[4].Value = 12000;
-    Courses[3].B.Entries[4].Value = 55000;
-    strcpy(Courses[3].A.Entries[4].Name, "MIXMASTER");
-    strcpy(Courses[3].B.Entries[4].Name, "MIXMASTER");
-    Courses[4].A.Entries[0].Value = 20000;
-    Courses[4].B.Entries[0].Value = 200000;
-    strcpy(Courses[4].A.Entries[0].Name, "COWBOY");
-    strcpy(Courses[4].B.Entries[0].Name, "COWBOY");
-    Courses[4].A.Entries[1].Value = 21500;
-    Courses[4].B.Entries[1].Value = 150000;
-    strcpy(Courses[4].A.Entries[1].Name, "AGENT 84");
-    strcpy(Courses[4].B.Entries[1].Name, "AGENT 84");
-    Courses[4].A.Entries[2].Value = 23000;
-    Courses[4].B.Entries[2].Value = 130000;
-    strcpy(Courses[4].A.Entries[2].Name, "THE WORM");
-    strcpy(Courses[4].B.Entries[2].Name, "THE WORM");
-    Courses[4].A.Entries[3].Value = 25500;
-    Courses[4].B.Entries[3].Value = 90000;
-    strcpy(Courses[4].A.Entries[3].Name, "ACIDBURN");
-    strcpy(Courses[4].B.Entries[3].Name, "ACIDBURN");
-    Courses[4].A.Entries[4].Value = 27500;
-    Courses[4].B.Entries[4].Value = 60000;
-    strcpy(Courses[4].A.Entries[4].Name, "LOVE");
-    strcpy(Courses[4].B.Entries[4].Name, "LOVE");
-    Courses[5].A.Entries[0].Value = 26000;
-    Courses[5].B.Entries[0].Value = 100000;
-    strcpy(Courses[5].A.Entries[0].Name, "CAPTAIN");
-    strcpy(Courses[5].B.Entries[0].Name, "CAPTAIN");
-    Courses[5].A.Entries[1].Value = 28000;
-    Courses[5].B.Entries[1].Value = 75000;
-    strcpy(Courses[5].A.Entries[1].Name, "TAZ");
-    strcpy(Courses[5].B.Entries[1].Name, "TAZ");
-    Courses[5].A.Entries[2].Value = 30000;
-    Courses[5].B.Entries[2].Value = 50000;
-    strcpy(Courses[5].A.Entries[2].Name, "PRETTYBOY");
-    strcpy(Courses[5].B.Entries[2].Name, "PRETTYBOY");
-    Courses[5].A.Entries[3].Value = 33000;
-    Courses[5].B.Entries[3].Value = 30000;
-    strcpy(Courses[5].A.Entries[3].Name, "JUANCHO");
-    strcpy(Courses[5].B.Entries[3].Name, "JUANCHO");
-    Courses[5].A.Entries[4].Value = 36000;
-    Courses[5].B.Entries[4].Value = 10000;
-    strcpy(Courses[5].A.Entries[4].Name, "AIONIC");
-    strcpy(Courses[5].B.Entries[4].Name, "AIONIC");
-    Courses[6].A.Entries[0].Value = 12000;
-    Courses[6].B.Entries[0].Value = 200000;
-    strcpy(Courses[6].A.Entries[0].Name, "SCARFACE");
-    strcpy(Courses[6].B.Entries[0].Name, "SCARFACE");
-    Courses[6].A.Entries[1].Value = 16000;
-    Courses[6].B.Entries[1].Value = 160000;
-    strcpy(Courses[6].A.Entries[1].Name, "RACERX");
-    strcpy(Courses[6].B.Entries[1].Name, "RACERX");
-    Courses[6].A.Entries[2].Value = 20000;
-    Courses[6].B.Entries[2].Value = 120000;
-    strcpy(Courses[6].A.Entries[2].Name, "J MONTOYA");
-    strcpy(Courses[6].B.Entries[2].Name, "J MONTOYA");
-    Courses[6].A.Entries[3].Value = 25000;
-    Courses[6].B.Entries[3].Value = 80000;
-    strcpy(Courses[6].A.Entries[3].Name, "SLINKY");
-    strcpy(Courses[6].B.Entries[3].Name, "SLINKY");
-    Courses[6].A.Entries[4].Value = 28000;
-    Courses[6].B.Entries[4].Value = 40000;
-    strcpy(Courses[6].A.Entries[4].Name, "SPUD");
-    strcpy(Courses[6].B.Entries[4].Name, "SPUD");
-    Courses[7].A.Entries[0].Value = 18000;
-    Courses[7].B.Entries[0].Value = 200000;
-    strcpy(Courses[7].A.Entries[0].Name, "MAXNAMLEN");
-    strcpy(Courses[7].B.Entries[0].Name, "MAXNAMLEN");
-    Courses[7].A.Entries[1].Value = 19000;
-    Courses[7].B.Entries[1].Value = 190000;
-    strcpy(Courses[7].A.Entries[1].Name, "MAXNAMLEN");
-    strcpy(Courses[7].B.Entries[1].Name, "MAXNAMLEN");
-    Courses[7].A.Entries[2].Value = 20000;
-    Courses[7].B.Entries[2].Value = 180000;
-    strcpy(Courses[7].A.Entries[2].Name, "MAXNAMLEN");
-    strcpy(Courses[7].B.Entries[2].Name, "MAXNAMLEN");
-    Courses[7].A.Entries[3].Value = 21000;
-    Courses[7].B.Entries[3].Value = 170000;
-    strcpy(Courses[7].A.Entries[3].Name, "MAXNAMLEN");
-    strcpy(Courses[7].B.Entries[3].Name, "MAXNAMLEN");
-    Courses[7].A.Entries[4].Value = 22000;
-    Courses[7].B.Entries[4].Value = 160000;
-    strcpy(Courses[7].A.Entries[4].Name, "MAXNAMLEN");
-    strcpy(Courses[7].B.Entries[4].Name, "MAXNAMLEN");
-    Courses[8].A.Entries[0].Value = 18000;
-    Courses[8].B.Entries[0].Value = 200000;
-    strcpy(Courses[8].A.Entries[0].Name, "QUANTUM");
-    strcpy(Courses[8].B.Entries[0].Name, "QUANTUM");
-    Courses[8].A.Entries[1].Value = 20000;
-    Courses[8].B.Entries[1].Value = 150000;
-    strcpy(Courses[8].A.Entries[1].Name, "NIMBUS");
-    strcpy(Courses[8].B.Entries[1].Name, "NIMBUS");
-    Courses[8].A.Entries[2].Value = 22000;
-    Courses[8].B.Entries[2].Value = 120000;
-    strcpy(Courses[8].A.Entries[2].Name, "WHATEVER");
-    strcpy(Courses[8].B.Entries[2].Name, "WHATEVER");
-    Courses[8].A.Entries[3].Value = 24000;
-    Courses[8].B.Entries[3].Value = 75000;
-    strcpy(Courses[8].A.Entries[3].Name, "EASE2");
-    strcpy(Courses[8].B.Entries[3].Name, "EASE2");
-    Courses[8].A.Entries[4].Value = 30000;
-    Courses[8].B.Entries[4].Value = 50000;
-    strcpy(Courses[8].A.Entries[4].Name, "WHARLGOUL");
-    strcpy(Courses[8].B.Entries[4].Name, "WHARLGOUL");
-    Courses[9].A.Entries[0].Value = 30000;
-    Courses[9].B.Entries[0].Value = 200000;
-    strcpy(Courses[9].A.Entries[0].Name, "PRETTYBOY");
-    strcpy(Courses[9].B.Entries[0].Name, "PRETTYBOY");
-    Courses[9].A.Entries[1].Value = 39000;
-    Courses[9].B.Entries[1].Value = 160000;
-    strcpy(Courses[9].A.Entries[1].Name, "JESTER");
-    strcpy(Courses[9].B.Entries[1].Name, "JESTER");
-    Courses[9].A.Entries[2].Value = 43000;
-    Courses[9].B.Entries[2].Value = 140000;
-    strcpy(Courses[9].A.Entries[2].Name, "SILVERSRF");
-    strcpy(Courses[9].B.Entries[2].Name, "SILVERSRF");
-    Courses[9].A.Entries[3].Value = 44000;
-    Courses[9].B.Entries[3].Value = 120000;
-    strcpy(Courses[9].A.Entries[3].Name, "SICKBOY");
-    strcpy(Courses[9].B.Entries[3].Name, "SICKBOY");
-    Courses[9].A.Entries[4].Value = 45500;
-    Courses[9].B.Entries[4].Value = 100000;
-    strcpy(Courses[9].A.Entries[4].Name, "NEOPOLITN");
-    strcpy(Courses[9].B.Entries[4].Name, "NEOPOLITN");
-    Unknown0004 = 0x421;
-    OpenRiders = 0x9A;
+    Courses[0].Race.Entries[0].Value = 12000;
+    Courses[0].Showoff.Entries[0].Value = 100000;
+    strcpy(Courses[0].Race.Entries[0].Name, "KAHN");
+    strcpy(Courses[0].Showoff.Entries[0].Name, "KAHN");
+    Courses[0].Race.Entries[1].Value = 13000;
+    Courses[0].Showoff.Entries[1].Value = 70000;
+    strcpy(Courses[0].Race.Entries[1].Name, "JUANCHO");
+    strcpy(Courses[0].Showoff.Entries[1].Name, "JUANCHO");
+    Courses[0].Race.Entries[2].Value = 15000;
+    Courses[0].Showoff.Entries[2].Value = 50000;
+    strcpy(Courses[0].Race.Entries[2].Name, "TRIANIM");
+    strcpy(Courses[0].Showoff.Entries[2].Name, "TRIANIM");
+    Courses[0].Race.Entries[3].Value = 19000;
+    Courses[0].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[0].Race.Entries[3].Name, "I Z M");
+    strcpy(Courses[0].Showoff.Entries[3].Name, "I Z M");
+    Courses[0].Race.Entries[4].Value = 21000;
+    Courses[0].Showoff.Entries[4].Value = 10000;
+    strcpy(Courses[0].Race.Entries[4].Name, "POUTINE");
+    strcpy(Courses[0].Showoff.Entries[4].Name, "POUTINE");
+    Courses[1].Race.Entries[0].Value = 20000;
+    Courses[1].Showoff.Entries[0].Value = 120000;
+    strcpy(Courses[1].Race.Entries[0].Name, "HAMMER");
+    strcpy(Courses[1].Showoff.Entries[0].Name, "HAMMER");
+    Courses[1].Race.Entries[1].Value = 21500;
+    Courses[1].Showoff.Entries[1].Value = 80000;
+    strcpy(Courses[1].Race.Entries[1].Name, "JUNGLEMAN");
+    strcpy(Courses[1].Showoff.Entries[1].Name, "JUNGLEMAN");
+    Courses[1].Race.Entries[2].Value = 23000;
+    Courses[1].Showoff.Entries[2].Value = 60000;
+    strcpy(Courses[1].Race.Entries[2].Name, "ASH");
+    strcpy(Courses[1].Showoff.Entries[2].Name, "ASH");
+    Courses[1].Race.Entries[3].Value = 25000;
+    Courses[1].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[1].Race.Entries[3].Name, "YAKIMO");
+    strcpy(Courses[1].Showoff.Entries[3].Name, "YAKIMO");
+    Courses[1].Race.Entries[4].Value = 27000;
+    Courses[1].Showoff.Entries[4].Value = 15000;
+    strcpy(Courses[1].Race.Entries[4].Name, "T-REV");
+    strcpy(Courses[1].Showoff.Entries[4].Name, "T-REV");
+    Courses[2].Race.Entries[0].Value = 18000;
+    Courses[2].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[2].Race.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[2].Showoff.Entries[0].Name, "MAXNAMLEN");
+    Courses[2].Race.Entries[1].Value = 19000;
+    Courses[2].Showoff.Entries[1].Value = 190000;
+    strcpy(Courses[2].Race.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[2].Showoff.Entries[1].Name, "MAXNAMLEN");
+    Courses[2].Race.Entries[2].Value = 20000;
+    Courses[2].Showoff.Entries[2].Value = 180000;
+    strcpy(Courses[2].Race.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[2].Showoff.Entries[2].Name, "MAXNAMLEN");
+    Courses[2].Race.Entries[3].Value = 21000;
+    Courses[2].Showoff.Entries[3].Value = 170000;
+    strcpy(Courses[2].Race.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[2].Showoff.Entries[3].Name, "MAXNAMLEN");
+    Courses[2].Race.Entries[4].Value = 22000;
+    Courses[2].Showoff.Entries[4].Value = 160000;
+    strcpy(Courses[2].Race.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[2].Showoff.Entries[4].Name, "MAXNAMLEN");
+    Courses[3].Race.Entries[0].Value = 7500;
+    Courses[3].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[3].Race.Entries[0].Name, "PIPEDRAGN");
+    strcpy(Courses[3].Showoff.Entries[0].Name, "PIPEDRAGN");
+    Courses[3].Race.Entries[1].Value = 9000;
+    Courses[3].Showoff.Entries[1].Value = 166000;
+    strcpy(Courses[3].Race.Entries[1].Name, "SPINATACK");
+    strcpy(Courses[3].Showoff.Entries[1].Name, "SPINATACK");
+    Courses[3].Race.Entries[2].Value = 10000;
+    Courses[3].Showoff.Entries[2].Value = 111000;
+    strcpy(Courses[3].Race.Entries[2].Name, "TAZ");
+    strcpy(Courses[3].Showoff.Entries[2].Name, "TAZ");
+    Courses[3].Race.Entries[3].Value = 11000;
+    Courses[3].Showoff.Entries[3].Value = 99000;
+    strcpy(Courses[3].Race.Entries[3].Name, "J J F");
+    strcpy(Courses[3].Showoff.Entries[3].Name, "J J F");
+    Courses[3].Race.Entries[4].Value = 12000;
+    Courses[3].Showoff.Entries[4].Value = 55000;
+    strcpy(Courses[3].Race.Entries[4].Name, "MIXMASTER");
+    strcpy(Courses[3].Showoff.Entries[4].Name, "MIXMASTER");
+    Courses[4].Race.Entries[0].Value = 20000;
+    Courses[4].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[4].Race.Entries[0].Name, "COWBOY");
+    strcpy(Courses[4].Showoff.Entries[0].Name, "COWBOY");
+    Courses[4].Race.Entries[1].Value = 21500;
+    Courses[4].Showoff.Entries[1].Value = 150000;
+    strcpy(Courses[4].Race.Entries[1].Name, "AGENT 84");
+    strcpy(Courses[4].Showoff.Entries[1].Name, "AGENT 84");
+    Courses[4].Race.Entries[2].Value = 23000;
+    Courses[4].Showoff.Entries[2].Value = 130000;
+    strcpy(Courses[4].Race.Entries[2].Name, "THE WORM");
+    strcpy(Courses[4].Showoff.Entries[2].Name, "THE WORM");
+    Courses[4].Race.Entries[3].Value = 25500;
+    Courses[4].Showoff.Entries[3].Value = 90000;
+    strcpy(Courses[4].Race.Entries[3].Name, "ACIDBURN");
+    strcpy(Courses[4].Showoff.Entries[3].Name, "ACIDBURN");
+    Courses[4].Race.Entries[4].Value = 27500;
+    Courses[4].Showoff.Entries[4].Value = 60000;
+    strcpy(Courses[4].Race.Entries[4].Name, "LOVE");
+    strcpy(Courses[4].Showoff.Entries[4].Name, "LOVE");
+    Courses[5].Race.Entries[0].Value = 26000;
+    Courses[5].Showoff.Entries[0].Value = 100000;
+    strcpy(Courses[5].Race.Entries[0].Name, "CAPTAIN");
+    strcpy(Courses[5].Showoff.Entries[0].Name, "CAPTAIN");
+    Courses[5].Race.Entries[1].Value = 28000;
+    Courses[5].Showoff.Entries[1].Value = 75000;
+    strcpy(Courses[5].Race.Entries[1].Name, "TAZ");
+    strcpy(Courses[5].Showoff.Entries[1].Name, "TAZ");
+    Courses[5].Race.Entries[2].Value = 30000;
+    Courses[5].Showoff.Entries[2].Value = 50000;
+    strcpy(Courses[5].Race.Entries[2].Name, "PRETTYBOY");
+    strcpy(Courses[5].Showoff.Entries[2].Name, "PRETTYBOY");
+    Courses[5].Race.Entries[3].Value = 33000;
+    Courses[5].Showoff.Entries[3].Value = 30000;
+    strcpy(Courses[5].Race.Entries[3].Name, "JUANCHO");
+    strcpy(Courses[5].Showoff.Entries[3].Name, "JUANCHO");
+    Courses[5].Race.Entries[4].Value = 36000;
+    Courses[5].Showoff.Entries[4].Value = 10000;
+    strcpy(Courses[5].Race.Entries[4].Name, "AIONIC");
+    strcpy(Courses[5].Showoff.Entries[4].Name, "AIONIC");
+    Courses[6].Race.Entries[0].Value = 12000;
+    Courses[6].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[6].Race.Entries[0].Name, "SCARFACE");
+    strcpy(Courses[6].Showoff.Entries[0].Name, "SCARFACE");
+    Courses[6].Race.Entries[1].Value = 16000;
+    Courses[6].Showoff.Entries[1].Value = 160000;
+    strcpy(Courses[6].Race.Entries[1].Name, "RACERX");
+    strcpy(Courses[6].Showoff.Entries[1].Name, "RACERX");
+    Courses[6].Race.Entries[2].Value = 20000;
+    Courses[6].Showoff.Entries[2].Value = 120000;
+    strcpy(Courses[6].Race.Entries[2].Name, "J MONTOYA");
+    strcpy(Courses[6].Showoff.Entries[2].Name, "J MONTOYA");
+    Courses[6].Race.Entries[3].Value = 25000;
+    Courses[6].Showoff.Entries[3].Value = 80000;
+    strcpy(Courses[6].Race.Entries[3].Name, "SLINKY");
+    strcpy(Courses[6].Showoff.Entries[3].Name, "SLINKY");
+    Courses[6].Race.Entries[4].Value = 28000;
+    Courses[6].Showoff.Entries[4].Value = 40000;
+    strcpy(Courses[6].Race.Entries[4].Name, "SPUD");
+    strcpy(Courses[6].Showoff.Entries[4].Name, "SPUD");
+    Courses[7].Race.Entries[0].Value = 18000;
+    Courses[7].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[7].Race.Entries[0].Name, "MAXNAMLEN");
+    strcpy(Courses[7].Showoff.Entries[0].Name, "MAXNAMLEN");
+    Courses[7].Race.Entries[1].Value = 19000;
+    Courses[7].Showoff.Entries[1].Value = 190000;
+    strcpy(Courses[7].Race.Entries[1].Name, "MAXNAMLEN");
+    strcpy(Courses[7].Showoff.Entries[1].Name, "MAXNAMLEN");
+    Courses[7].Race.Entries[2].Value = 20000;
+    Courses[7].Showoff.Entries[2].Value = 180000;
+    strcpy(Courses[7].Race.Entries[2].Name, "MAXNAMLEN");
+    strcpy(Courses[7].Showoff.Entries[2].Name, "MAXNAMLEN");
+    Courses[7].Race.Entries[3].Value = 21000;
+    Courses[7].Showoff.Entries[3].Value = 170000;
+    strcpy(Courses[7].Race.Entries[3].Name, "MAXNAMLEN");
+    strcpy(Courses[7].Showoff.Entries[3].Name, "MAXNAMLEN");
+    Courses[7].Race.Entries[4].Value = 22000;
+    Courses[7].Showoff.Entries[4].Value = 160000;
+    strcpy(Courses[7].Race.Entries[4].Name, "MAXNAMLEN");
+    strcpy(Courses[7].Showoff.Entries[4].Name, "MAXNAMLEN");
+    Courses[8].Race.Entries[0].Value = 18000;
+    Courses[8].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[8].Race.Entries[0].Name, "QUANTUM");
+    strcpy(Courses[8].Showoff.Entries[0].Name, "QUANTUM");
+    Courses[8].Race.Entries[1].Value = 20000;
+    Courses[8].Showoff.Entries[1].Value = 150000;
+    strcpy(Courses[8].Race.Entries[1].Name, "NIMBUS");
+    strcpy(Courses[8].Showoff.Entries[1].Name, "NIMBUS");
+    Courses[8].Race.Entries[2].Value = 22000;
+    Courses[8].Showoff.Entries[2].Value = 120000;
+    strcpy(Courses[8].Race.Entries[2].Name, "WHATEVER");
+    strcpy(Courses[8].Showoff.Entries[2].Name, "WHATEVER");
+    Courses[8].Race.Entries[3].Value = 24000;
+    Courses[8].Showoff.Entries[3].Value = 75000;
+    strcpy(Courses[8].Race.Entries[3].Name, "EASE2");
+    strcpy(Courses[8].Showoff.Entries[3].Name, "EASE2");
+    Courses[8].Race.Entries[4].Value = 30000;
+    Courses[8].Showoff.Entries[4].Value = 50000;
+    strcpy(Courses[8].Race.Entries[4].Name, "WHARLGOUL");
+    strcpy(Courses[8].Showoff.Entries[4].Name, "WHARLGOUL");
+    Courses[9].Race.Entries[0].Value = 30000;
+    Courses[9].Showoff.Entries[0].Value = 200000;
+    strcpy(Courses[9].Race.Entries[0].Name, "PRETTYBOY");
+    strcpy(Courses[9].Showoff.Entries[0].Name, "PRETTYBOY");
+    Courses[9].Race.Entries[1].Value = 39000;
+    Courses[9].Showoff.Entries[1].Value = 160000;
+    strcpy(Courses[9].Race.Entries[1].Name, "JESTER");
+    strcpy(Courses[9].Showoff.Entries[1].Name, "JESTER");
+    Courses[9].Race.Entries[2].Value = 43000;
+    Courses[9].Showoff.Entries[2].Value = 140000;
+    strcpy(Courses[9].Race.Entries[2].Name, "SILVERSRF");
+    strcpy(Courses[9].Showoff.Entries[2].Name, "SILVERSRF");
+    Courses[9].Race.Entries[3].Value = 44000;
+    Courses[9].Showoff.Entries[3].Value = 120000;
+    strcpy(Courses[9].Race.Entries[3].Name, "SICKBOY");
+    strcpy(Courses[9].Showoff.Entries[3].Name, "SICKBOY");
+    Courses[9].Race.Entries[4].Value = 45500;
+    Courses[9].Showoff.Entries[4].Value = 100000;
+    strcpy(Courses[9].Race.Entries[4].Name, "NEOPOLITN");
+    strcpy(Courses[9].Showoff.Entries[4].Name, "NEOPOLITN");
+    OpenCourses = 1 << kVenueSnowdream | 1 << kVenueElysiumAlps | 1 << kVenueWarmUp;
+    OpenRiders = 1 << kRiderKaori | 1 << kRiderMac | 1 << kRiderMoby | 1 << kRiderElise;
     ReplayBuffer = 0;
-    NextModule = 2;
+    NextModule = kNext_FrontEnd;
     takeSoundOptions();
     applyOptions();
-    Roster.Unknown28C = 0;
+    Roster.Difficulty = kDifficulty_SemiPro;
     shuffleTips();
     resetTrickBooks();
 }
@@ -713,13 +589,14 @@ void cGameData::resetOptions()
 
 INCLUDE_ASM("main/gamedata", getRecords__9cGameDataii);
 #ifdef SKIP_ASM
-tCoursePart* cGameData::getRecords(int type, int course)
+// A course's list of records: 0 for the races' times, 1 for the showoffs' scores.
+tRecordTable* cGameData::getRecords(int type, int course)
 {
     if (type == 0) {
-        return &Courses[course].A;
+        return &Courses[course].Race;
     }
     if (type == 1) {
-        return &Courses[course].B;
+        return &Courses[course].Showoff;
     }
     return 0;
 }
@@ -727,37 +604,38 @@ tCoursePart* cGameData::getRecords(int type, int course)
 
 INCLUDE_ASM("main/gamedata", getPlaceText__9cGameDatai);
 #ifdef SKIP_ASM
-const unsigned short* cGameData::getPlaceText(int place)
+// The name of a rank.
+const unsigned short* cGameData::getPlaceText(int rank)
 {
-    if (place == 0) {
-        return getText(0x1A4);
+    if (rank == kRank_Master) {
+        return getText(kText_RankMaster);
     }
-    if (place == 1) {
-        return getText(0x1A5);
+    if (rank == kRank_Superstar) {
+        return getText(kText_RankSuperstar);
     }
-    if (place == 2) {
-        return getText(0x1A6);
+    if (rank == kRank_Champ) {
+        return getText(kText_RankChamp);
     }
-    if (place == 3) {
-        return getText(0x1A8);
+    if (rank == kRank_Veteran) {
+        return getText(kText_RankVeteran);
     }
-    if (place == 4) {
-        return getText(0x1A9);
+    if (rank == kRank_Star) {
+        return getText(kText_RankStar);
     }
-    if (place == 5) {
-        return getText(0x1AA);
+    if (rank == kRank_Natural) {
+        return getText(kText_RankNatural);
     }
-    if (place == 6) {
-        return getText(0x1AB);
+    if (rank == kRank_Contender) {
+        return getText(kText_RankContender);
     }
-    if (place == 7) {
-        return getText(0x1AC);
+    if (rank == kRank_Sensei) {
+        return getText(kText_RankSensei);
     }
-    if (place == 8) {
-        return getText(0x1AD);
+    if (rank == kRank_Rookie) {
+        return getText(kText_RankRookie);
     }
-    if (place == 9) {
-        return getText(0x1C0);
+    if (rank == kRank_Newbie) {
+        return getText(kText_RankNewbie);
     }
     return 0;
 }
@@ -768,7 +646,7 @@ INCLUDE_ASM("main/gamedata", getCircuitRound);
 // 1, 2 or 3 for a heat number up to 3, 4 or 5, or beyond.
 extern "C" int getCircuitRound(cGameData* table)
 {
-    int heat = static_cast<unsigned short>(table->Roster.Unknown284);
+    int heat = static_cast<unsigned short>(table->Roster.HeatAndCourse);
     if (heat < 4) return 1;
     if (heat <= 5) return 2;
     return 3;
@@ -777,6 +655,7 @@ extern "C" int getCircuitRound(cGameData* table)
 
 INCLUDE_ASM("main/gamedata", setupSlot__9cGameDataii);
 #ifdef SKIP_ASM
+// Gives a player one of the eight riders, as last set up in this session or as saved.
 void cGameData::setupSlot(int player, int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
@@ -790,9 +669,9 @@ void cGameData::setupSlot(int player, int rider)
     Slots[index].Career = &Careers[rider];
     Slots[index].Index = player;
     Slots[index].Name = Names[index];
-    Slots[index].Unknown04 = PadConfigs[player];
-    Slots[index].Unknown10[0] = 0;
-    Slots[index].Unknown10[1] = 0;
+    Slots[index].PadConfig = PadConfigs[player];
+    Slots[index].NewTricks[0] = 0;
+    Slots[index].NewTricks[1] = 0;
     Circuit.init(&Slots[index]);
     initStatPoints();
 }
@@ -800,6 +679,7 @@ void cGameData::setupSlot(int player, int rider)
 
 INCLUDE_ASM("main/gamedata", clearSlot__9cGameDatai);
 #ifdef SKIP_ASM
+// Takes a player's rider away.
 void cGameData::clearSlot(int player)
 {
     int index = findSlot(player);
@@ -811,6 +691,7 @@ void cGameData::clearSlot(int player)
 
 INCLUDE_ASM("main/gamedata", saveRecords__9cGameData);
 #ifdef SKIP_ASM
+// Keeps the set-up of the riders that the players have; for a rider two players have, the first player's.
 void cGameData::saveRecords()
 {
     int best[8];
@@ -844,40 +725,42 @@ void cGameData::saveRecords()
 
 INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 #ifdef SKIP_ASM
+// Sets the roster up for the race that was chosen, and keeps the players' set-up for getLastRider.
 void cGameData::setupRoster()
 {
-    if (Roster.Track == 10) {
+    if (Roster.Track == kVenueWarmUp) {
         Roster.Mode = kGameModeLesson;
     }
     setupEvent();
     int i;
     for (i = 0; i < Roster.NumPlayers; i++) {
-        Roster.Players[i].Unknown00 = i;
+        Roster.Players[i].Index = i;
     }
     for (; i < 6; i++) {
-        Roster.Players[i].Unknown00 = -1;
+        Roster.Players[i].Index = -1;
     }
     saveRecords();
     for (i = 0; i < 4; i++) {
-        Slots[i].Unknown08 = Slots[i].Index;
+        Slots[i].LastIndex = Slots[i].Index;
         Slots[i].Saved = Slots[i].Copy;
     }
-    Roster.Unknown280 = BXrand();
-    Roster.Unknown27C = BXrand();
+    Roster.AIRandomSeed = BXrand();
+    Roster.RandomSeed = BXrand();
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", chooseNextScreen__9cGameData);
 #ifdef SKIP_ASM
+// Chooses what comes after a race: the next race of the circuit, or the front end.
 void cGameData::chooseNextScreen()
 {
-    if (Roster.Mode == 4 || Roster.Mode == 5) {
+    if (Roster.Mode == kGameModeCircuitRace || Roster.Mode == kGameModeCircuitShowoff) {
         NextModule = Circuit.nextRace();
     } else {
-        if (Roster.Mode == 6) {
+        if (Roster.Mode == kGameModeLesson) {
             Roster.Mode = kGameModeCircuitRace;
         }
-        NextModule = 2;
+        NextModule = kNext_FrontEnd;
     }
     initStatPoints();
 }
@@ -885,6 +768,7 @@ void cGameData::chooseNextScreen()
 
 INCLUDE_ASM("main/gamedata", isRiderOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether one of the eight riders may be chosen.
 int cGameData::isRiderOpen(int bit)
 {
     if (gCheatUnlockAll) {
@@ -896,6 +780,7 @@ int cGameData::isRiderOpen(int bit)
 
 INCLUDE_ASM("main/gamedata", isCourseExcluded__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether the mode doesn't offer a course. One bit set of courses a mode.
 int cGameData::isCourseExcluded(int bit)
 {
     int bits[9] = { 0x400, 0x400, 0x608, 0x640, 0x608, 0x640, 0x37B, 0x400, 0 };
@@ -905,43 +790,45 @@ int cGameData::isCourseExcluded(int bit)
 
 INCLUDE_ASM("main/gamedata", isCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether a course may be chosen in the mode: in the circuit, whether the rider has opened it.
 int cGameData::isCourseOpen(int course)
 {
     int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
     if (gCheatUnlockAll) {
         return (bits[Roster.Mode] >> course) & 1;
     }
-    if (Roster.Mode >= 4 && Roster.Mode <= 6) {
-        if (course == 10) {
+    if (Roster.Mode >= kGameModeCircuitRace && Roster.Mode <= kGameModeLesson) {
+        if (course == kVenueWarmUp) {
             return 1;
         }
         if (Slots[0].Index < 0) {
             return 0;
         }
-        if (Roster.Mode == 4) {
-            return Slots[0].Career->Unknown30[course].C;
+        if (Roster.Mode == kGameModeCircuitRace) {
+            return Slots[0].Career->Courses[course].IsRaceOpen;
         }
-        return Slots[0].Career->Unknown30[course].D;
+        return Slots[0].Career->Courses[course].IsShowoffOpen;
     }
-    return (Unknown0004 & (1 << course) & bits[Roster.Mode]) != 0;
+    return (OpenCourses & (1 << course) & bits[Roster.Mode]) != 0;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", isThisCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether the course of the last race may be ridden in a mode.
 int cGameData::isThisCourseOpen(int mode)
 {
     if (gCheatUnlockAll) {
         return 1;
     }
-    if (mode == 4 || mode == 5) {
+    if (mode == kGameModeCircuitRace || mode == kGameModeCircuitShowoff) {
         if (Slots[0].Index < 0) {
             return 0;
         }
-        if (mode == 4) {
-            return Slots[0].Career->Unknown30[Roster.Track].C;
+        if (mode == kGameModeCircuitRace) {
+            return Slots[0].Career->Courses[Roster.Track].IsRaceOpen;
         }
-        return Slots[0].Career->Unknown30[Roster.Track].D;
+        return Slots[0].Career->Courses[Roster.Track].IsShowoffOpen;
     }
     return 1;
 }
@@ -949,6 +836,7 @@ int cGameData::isThisCourseOpen(int mode)
 
 INCLUDE_ASM("main/gamedata", hasBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether a player's rider has opened a board.
 int cGameData::hasBoard(int player, int bit)
 {
     if (gCheatUnlockAll) {
@@ -963,6 +851,7 @@ int cGameData::hasBoard(int player, int bit)
 
 INCLUDE_ASM("main/gamedata", hasOutfit__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether a player's rider has opened an outfit.
 int cGameData::hasOutfit(int player, int bit)
 {
     if (gCheatUnlockAll) {
@@ -977,6 +866,7 @@ int cGameData::hasOutfit(int player, int bit)
 
 INCLUDE_ASM("main/gamedata", hasSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether the rank points of a player's rider reach a special board.
 int cGameData::hasSpecialBoard(int player, int board)
 {
     if (gCheatUnlockAll) {
@@ -985,32 +875,34 @@ int cGameData::hasSpecialBoard(int player, int board)
     int index = findSlot(player);
     ASSERT(Slots[index].Index == player);
     ASSERT(board < 8);
-    tRiderCareer* career = Slots[index].Career;
-    return career->Unknown04 + career->Unknown08 >= kBoardDefs[board].Unknown08;
+    tRiderProgress* career = Slots[index].Career;
+    return career->RacePoints + career->ShowoffPoints >= kBoardDefs[board].PointsToOpen;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", isSingleEvent__9cGameData);
 #ifdef SKIP_ASM
+// Whether the mode isn't part of the circuit or the lessons.
 bool cGameData::isSingleEvent()
 {
-    return Roster.Mode != 6 && Roster.Mode != 4 && Roster.Mode != 5;
+    return Roster.Mode != kGameModeLesson && Roster.Mode != kGameModeCircuitRace && Roster.Mode != kGameModeCircuitShowoff;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getMedal__9cGameDatai);
 #ifdef SKIP_ASM
+// The medal the first player's rider has for a course in the mode of the circuit, kMedalNone for none.
 int cGameData::getMedal(int course)
 {
     if (Slots[0].Index < 0) {
     none:
-        return 3;
+        return kMedalNone;
     }
-    if (Roster.Mode == 4) {
-        return Slots[0].Career->Unknown30[course].B;
+    if (Roster.Mode == kGameModeCircuitRace) {
+        return Slots[0].Career->Courses[course].RaceMedal;
     }
-    if (Roster.Mode == 5) {
-        return Slots[0].Career->Unknown30[course].A;
+    if (Roster.Mode == kGameModeCircuitShowoff) {
+        return Slots[0].Career->Courses[course].ShowoffMedal;
     }
     goto none;
 }
@@ -1018,6 +910,7 @@ int cGameData::getMedal(int course)
 
 INCLUDE_ASM("main/gamedata", resetRider__9cGameDatai);
 #ifdef SKIP_ASM
+// Clears the progress of a player's rider.
 void cGameData::resetRider(int player)
 {
     int index = findSlot(player);
@@ -1030,33 +923,36 @@ void cGameData::resetRider(int player)
 
 INCLUDE_ASM("main/gamedata", getTrickBook__9cGameDatai);
 #ifdef SKIP_ASM
-int* cGameData::getTrickBook(int player)
+// The trick book of a player's rider.
+tTrickBook* cGameData::getTrickBook(int player)
 {
-    tRiderCareer* career = Slots[findSlot(player)].Career;
+    tRiderProgress* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
-    return &career->Unknown18;
+    return &career->TrickBook;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getNewTricks__9cGameDatai);
 #ifdef SKIP_ASM
+// The tricks a player's rider did first in this race: two words, as tTrickBook::New.
 int* cGameData::getNewTricks(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Career != 0);
-    return Slots[index].Unknown10;
+    return Slots[index].NewTricks;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", countNew__9cGameDatai);
 #ifdef SKIP_ASM
+// How many tricks a player's rider did first in this race.
 int cGameData::countNew(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
     int count = 0;
     for (int i = 0; i < 2; i++) {
-        unsigned int bits = Slots[index].Unknown10[i];
+        unsigned int bits = Slots[index].NewTricks[i];
         while (bits != 0) {
             count += bits & 1;
             bits >>= 1;
@@ -1068,23 +964,17 @@ int cGameData::countNew(int player)
 
 INCLUDE_ASM("main/gamedata", getProgress__9cGameDatai);
 #ifdef SKIP_ASM
-tRiderCareer* cGameData::getProgress(int player)
+// The progress of a player's rider.
+tRiderProgress* cGameData::getProgress(int player)
 {
-    tRiderCareer* career = Slots[findSlot(player)].Career;
+    tRiderProgress* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
     return career;
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00154B78);
+INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
-// by 50 in another arrangement
-// The two bit sets of what a rider has done, 30 bits to a word (descriptive names).
-struct tRiderDoneSet {
-    /* 0x00 */ int Rider;
-    /* 0x04 */ int Unknown04[2];
-    /* 0x0C */ int Unknown0C[2];
-};
 
 extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 struct tUnknown284128 {
@@ -1103,14 +993,14 @@ static inline bool isClear(const int* set, int bit)
     return !((*set >> bit) & 1);
 }
 
-extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
+extern "C" int isTrickPageComplete(const tTrickBook* set, int id)
 {
     ASSERT(set);
     int group = kRiderTrickIndex[set->Rider];
     for (int i = group * 50; i < (group + 1) * 50; i++) {
         if (gTrickBookNames[i].Unknown4 == id) {
             int bit = i % 50;
-            if (isClear(set->Unknown0C, bit) && isClear(set->Unknown04, bit)) {
+            if (isClear(set->New, bit) && isClear(set->Seen, bit)) {
                 return 0;
             }
         }
@@ -1121,6 +1011,7 @@ extern "C" int func_00154B78(const tRiderDoneSet* set, int id)
 
 INCLUDE_ASM("main/gamedata", getRiderId__9cGameDatai);
 #ifdef SKIP_ASM
+// Which rider a player has, a tGameRider.
 int cGameData::getRiderId(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1131,29 +1022,31 @@ int cGameData::getRiderId(int player)
 
 INCLUDE_ASM("main/gamedata", getPoints__9cGameDatai);
 #ifdef SKIP_ASM
+// The points a player may still give to stats, as the menus show them.
 int cGameData::getPoints(int player)
 {
-    return Unknown1970[findSlot(player)];
+    return AvailablePoints[findSlot(player)];
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", raiseStat__9cGameDataii);
 #ifdef SKIP_ASM
+// Gives a point to one of the four stats (tShownStat); returns whether it could.
 int cGameData::raiseStat(int player, int stat)
 {
     int index = findSlot(player);
-    tRiderCareer* career = Slots[index].Career;
+    tRiderProgress* career = Slots[index].Career;
     ASSERT(this);
-    if (Unknown1970[index] > 0 && Unknown1990[index][stat] < Unknown19D0[index][stat]) {
-        Unknown1970[index]--;
-        Unknown1990[index][stat]++;
-        career->Unknown10[stat]++;
+    if (AvailablePoints[index] > 0 && CurrentStats[index][stat] < MaxStats[index][stat]) {
+        AvailablePoints[index]--;
+        CurrentStats[index][stat]++;
+        career->Stats[stat]++;
         int rider = Slots[index].Record->Rider;
-        float ratio = static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]);
-        Slots[index].Career->Unknown00 = static_cast<int>(ratio * static_cast<float>(Unknown1960[index]));
-        ratio = static_cast<float>(Unknown1990[index][stat]) /
-            static_cast<float>(Unknown19D0[index][stat]);
-        Slots[index].Career->Unknown0C[stat] = static_cast<int>(ratio * gRiderRecords[rider].Unknown18[stat]);
+        float ratio = static_cast<float>(AvailablePoints[index]) / static_cast<float>(MaxPoints[index]);
+        Slots[index].Career->ScaledPoints = static_cast<int>(ratio * static_cast<float>(PointScale[index]));
+        ratio = static_cast<float>(CurrentStats[index][stat]) /
+            static_cast<float>(MaxStats[index][stat]);
+        Slots[index].Career->ScaledStats[stat] = static_cast<int>(ratio * gRiderRecords[rider].StatScale[stat]);
         return 1;
     }
     return 0;
@@ -1162,104 +1055,109 @@ int cGameData::raiseStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", lowerStat__9cGameDataii);
 #ifdef SKIP_ASM
+// Takes a point back that was given on this visit to the screen; returns whether it could.
 int cGameData::lowerStat(int player, int stat)
 {
     int index = findSlot(player);
-    tRiderCareer* career = Slots[index].Career;
+    tRiderProgress* career = Slots[index].Career;
     ASSERT(this);
-    if (Unknown1A10[index][stat] < Unknown1990[index][stat]) {
-        Unknown1970[index]++;
-        Unknown1990[index][stat]--;
-        career->Unknown10[stat]--;
+    if (MinStats[index][stat] < CurrentStats[index][stat]) {
+        AvailablePoints[index]++;
+        CurrentStats[index][stat]--;
+        career->Stats[stat]--;
         int rider = Slots[index].Record->Rider;
-        float ratio = static_cast<float>(Unknown1970[index]) / static_cast<float>(Unknown1980[index]);
-        Slots[index].Career->Unknown00 = static_cast<int>(ratio * static_cast<float>(Unknown1960[index]));
-        ratio = static_cast<float>(Unknown1990[index][stat]) /
-            static_cast<float>(Unknown19D0[index][stat]);
-        Slots[index].Career->Unknown0C[stat] = static_cast<int>(ratio * gRiderRecords[rider].Unknown18[stat]);
+        float ratio = static_cast<float>(AvailablePoints[index]) / static_cast<float>(MaxPoints[index]);
+        Slots[index].Career->ScaledPoints = static_cast<int>(ratio * static_cast<float>(PointScale[index]));
+        ratio = static_cast<float>(CurrentStats[index][stat]) /
+            static_cast<float>(MaxStats[index][stat]);
+        Slots[index].Career->ScaledStats[stat] = static_cast<int>(ratio * gRiderRecords[rider].StatScale[stat]);
         return 1;
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", getStats__9cGameDataiP14tAIUnknownStat);
+INCLUDE_ASM("main/gamedata", getStats__9cGameDataiP10tRiderStat);
 #ifdef SKIP_ASM
-void cGameData::getStats(int player, tAIUnknownStat* stat)
+// The four stats of a player's rider with their set-up.
+void cGameData::getStats(int player, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
-    tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
+    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
     fillStats(&Slots[index], def, course, stat);
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP14tAIUnknownStat);
+INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
-void cGameData::getStatsWithBoard(int player, int course, tAIUnknownStat* stat)
+// The four stats of a player's rider, had they another of the rider's boards.
+void cGameData::getStatsWithBoard(int player, int course, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
-    __typeof__(&gBoardInfo[record->Rider].Courses[course]) courseInfo = &gBoardInfo[record->Rider].Courses[course];
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
+    __typeof__(&gBoardInfo[record->Rider].Boards[course]) courseInfo = &gBoardInfo[record->Rider].Boards[course];
     fillStats(&Slots[index], def, courseInfo, stat);
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", getStatsWithSpecialBoard__9cGameDataiiP14tAIUnknownStat);
+INCLUDE_ASM("main/gamedata", getStatsWithSpecialBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
-void cGameData::getStatsWithSpecialBoard(int player, int board, tAIUnknownStat* stat)
+// The four stats of a player's rider, had they another special board.
+void cGameData::getStatsWithSpecialBoard(int player, int board, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
-    tRiderCourseDef* course = &gBoardInfo[record->Rider].Courses[record->Board];
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
+    tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, course, stat);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getRankText__9cGameDatai);
 #ifdef SKIP_ASM
+// The name of the rank of a player's rider.
 const unsigned short* cGameData::getRankText(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    int points = Slots[index].Career->Unknown04 + Slots[index].Career->Unknown08;
-    if (points >= 180) {
-        return getText(0x1A4);
+    int points = Slots[index].Career->RacePoints + Slots[index].Career->ShowoffPoints;
+    if (points >= kRankPoints_Master) {
+        return getText(kText_RankMaster);
     }
-    if (points >= 120) {
-        return getText(0x1A5);
+    if (points >= kRankPoints_Superstar) {
+        return getText(kText_RankSuperstar);
     }
-    if (points >= 90) {
-        return getText(0x1A6);
+    if (points >= kRankPoints_Champ) {
+        return getText(kText_RankChamp);
     }
-    if (points >= 60) {
-        return getText(0x1A8);
+    if (points >= kRankPoints_Veteran) {
+        return getText(kText_RankVeteran);
     }
-    if (points >= 45) {
-        return getText(0x1A9);
+    if (points >= kRankPoints_Star) {
+        return getText(kText_RankStar);
     }
-    if (points >= 35) {
-        return getText(0x1AA);
+    if (points >= kRankPoints_Natural) {
+        return getText(kText_RankNatural);
     }
-    if (points >= 20) {
-        return getText(0x1AB);
+    if (points >= kRankPoints_Contender) {
+        return getText(kText_RankContender);
     }
-    if (points >= 10) {
-        return getText(0x1AC);
+    if (points >= kRankPoints_Sensei) {
+        return getText(kText_RankSensei);
     }
-    if (points >= 5) {
-        return getText(0x1AD);
+    if (points >= kRankPoints_Rookie) {
+        return getText(kText_RankRookie);
     }
-    if (points >= 0) {
-        return getText(0x1C0);
+    if (points >= kRankPoints_Newbie) {
+        return getText(kText_RankNewbie);
     }
     return 0;
 }
@@ -1267,40 +1165,41 @@ const unsigned short* cGameData::getRankText(int player)
 
 INCLUDE_ASM("main/gamedata", getRank__9cGameDatai);
 #ifdef SKIP_ASM
+// The rank of a player's rider, by the points of the medals in the circuit.
 int cGameData::getRank(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
-    int points = Slots[index].Career->Unknown04 + Slots[index].Career->Unknown08;
-    if (points >= 180) {
-        return 0;
+    int points = Slots[index].Career->RacePoints + Slots[index].Career->ShowoffPoints;
+    if (points >= kRankPoints_Master) {
+        return kRank_Master;
     }
-    if (points >= 120) {
-        return 1;
+    if (points >= kRankPoints_Superstar) {
+        return kRank_Superstar;
     }
-    if (points >= 90) {
-        return 2;
+    if (points >= kRankPoints_Champ) {
+        return kRank_Champ;
     }
-    if (points >= 60) {
-        return 3;
+    if (points >= kRankPoints_Veteran) {
+        return kRank_Veteran;
     }
-    if (points >= 45) {
-        return 4;
+    if (points >= kRankPoints_Star) {
+        return kRank_Star;
     }
-    if (points >= 35) {
-        return 5;
+    if (points >= kRankPoints_Natural) {
+        return kRank_Natural;
     }
-    if (points >= 20) {
-        return 6;
+    if (points >= kRankPoints_Contender) {
+        return kRank_Contender;
     }
-    if (points >= 10) {
-        return 7;
+    if (points >= kRankPoints_Sensei) {
+        return kRank_Sensei;
     }
-    if (points >= 5) {
-        return 8;
+    if (points >= kRankPoints_Rookie) {
+        return kRank_Rookie;
     }
-    if (points >= 0) {
-        return 9;
+    if (points >= kRankPoints_Newbie) {
+        return kRank_Newbie;
     }
     ASSERT(0);
     return 0;
@@ -1309,6 +1208,7 @@ int cGameData::getRank(int player)
 
 INCLUDE_ASM("main/gamedata", getPlayerName__9cGameDatai);
 #ifdef SKIP_ASM
+// A player's name.
 char* cGameData::getPlayerName(int player)
 {
     return Slots[findSlot(player)].Name;
@@ -1317,6 +1217,7 @@ char* cGameData::getPlayerName(int player)
 
 INCLUDE_ASM("main/gamedata", setPlayerName__9cGameDataiPCc);
 #ifdef SKIP_ASM
+// Sets a player's name, unless the new one is empty or only spaces.
 char* cGameData::setPlayerName(int player, const char* name)
 {
     ASSERT(libc__strlen(name) < 10);
@@ -1354,6 +1255,8 @@ char* cGameData::setPlayerName(int player, const char* name)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDatai);
 #ifdef SKIP_ASM
+// The board texture of a player's rider; the next two functions are the same for another board and another special
+// board, and the four groups after them for the suit, the body, the head's texture and the head.
 int cGameData::getSlotBoardTextureId(int player)
 {
     int index = findSlot(player);
@@ -1364,6 +1267,8 @@ int cGameData::getSlotBoardTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDataii);
 #ifdef SKIP_ASM
+// The board texture of a player's rider; the next two functions are the same for another board and another special
+// board, and the four groups after them for the suit, the body, the head's texture and the head.
 int cGameData::getSlotBoardTextureId(int player, int value)
 {
     int index = findSlot(player);
@@ -1524,6 +1429,7 @@ void cGameData::func_00155A68(int player, unsigned char value)
 
 INCLUDE_ASM("main/gamedata", getOutfit__9cGameDatai);
 #ifdef SKIP_ASM
+// The outfit of a player's rider, and its setter.
 int cGameData::getOutfit(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1544,6 +1450,7 @@ void cGameData::setOutfit(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getBoard__9cGameDatai);
 #ifdef SKIP_ASM
+// Which of the rider's boards a player has, and its setter.
 int cGameData::getBoard(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1562,51 +1469,54 @@ void cGameData::setBoard(int player, int value)
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00155BB0__9cGameDatai);
+INCLUDE_ASM("main/gamedata", getBloodType__9cGameDatai);
 #ifdef SKIP_ASM
-int cGameData::func_00155BB0(int player)
+// The blood type of a player's rider, and its setter.
+int cGameData::getBloodType(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    return record->Unknown0C;
+    return record->BloodType;
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00155BE8__9cGameDataii);
+INCLUDE_ASM("main/gamedata", setBloodType__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::func_00155BE8(int player, int value)
+void cGameData::setBloodType(int player, int value)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Unknown0C = static_cast<tRiderVoice>(value);
+    record->BloodType = static_cast<tBloodType>(value);
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00155C30__9cGameDatai);
+INCLUDE_ASM("main/gamedata", getStance__9cGameDatai);
 #ifdef SKIP_ASM
-int cGameData::func_00155C30(int player)
+// Which foot a player's rider has in front, and its setter.
+int cGameData::getStance(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    return record->Unknown08;
+    return record->Stance;
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00155C68__9cGameDataii);
+INCLUDE_ASM("main/gamedata", setStance__9cGameDataii);
 #ifdef SKIP_ASM
-void cGameData::func_00155C68(int player, int value)
+void cGameData::setStance(int player, int value)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
     ASSERT(record != 0);
-    record->Unknown08 = static_cast<tRiderStance>(value);
+    record->Stance = static_cast<tRiderStance>(value);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getSpecialBoard__9cGameDatai);
 #ifdef SKIP_ASM
+// The special board of a player's rider, kSpecialBoardNone for none, and its setter.
 int cGameData::getSpecialBoard(int player)
 {
-    tRiderCareer* career = Slots[findSlot(player)].Career;
+    tRiderProgress* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
     return career->SpecialBoard;
 }
@@ -1616,7 +1526,7 @@ INCLUDE_ASM("main/gamedata", setSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
 void cGameData::setSpecialBoard(int player, int value)
 {
-    tRiderCareer* career = Slots[findSlot(player)].Career;
+    tRiderProgress* career = Slots[findSlot(player)].Career;
     ASSERT(career != 0);
     career->SpecialBoard = static_cast<tSpecialBoard>(value);
 }
@@ -1629,20 +1539,19 @@ enum tRecordListKind { kRecordList_Race, kRecordList_Showoff };
 struct tNewRecord {
     /* 0x0 */ int Index; // the rider, -1 when unused
     /* 0x4 */ tRecordListKind Unknown4; // set for the lists of the second kind
-    /* 0x8 */ tCoursePart* Records;
-    /* 0xC */ tCourseEntry* New;
+    /* 0x8 */ tRecordTable* Records;
+    /* 0xC */ tRecordEntry* New;
 };
 extern tNewRecord gNewRecords[5];
 
-// 82.9%: registers and the frame; 8 bytes longer
 // Descriptive name: enters a player's result in a record table, and in the list of new records if it is one.
-#define ENTER_RECORD(rider, stat, table, kind, value, entry, count) \
+#define ENTER_RECORD(rider, board, table, kind, value, entry, count) \
     {                                                               \
         int slot = findSlot(rider);                                 \
         libc__strcpy_newlib_((entry).Name, getPlayerName(rider));   \
-        (entry).Unknown0C = (stat);                                 \
+        (entry).SpecialBoard = (board);                                 \
         (entry).Rider = Slots[slot].Record->Rider;              \
-        tCourseEntry* added = addEntry(table, value, &(entry));     \
+        tRecordEntry* added = addEntry(table, value, &(entry));     \
         if (added) {                                                \
             gNewRecords[count].Index = (rider);                     \
             gNewRecords[count].Unknown4 = static_cast<tRecordListKind>(kind);                   \
@@ -1655,11 +1564,11 @@ extern tNewRecord gNewRecords[5];
 void cGameData::endRace()
 {
     int i;
-    tRacePlayer* player;
-    if (getMode() == 3 || getMode() == 5) {
+    tRosterEntry* player;
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
-                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(gApplication.getGame()->getRider(i)) + 0x348) <= 0) {
+                if (gApplication.getGame()->getRider(i)->FinishTime <= 0) {
                     clearNew(Roster.Players[i].Rider);
                 }
             }
@@ -1668,10 +1577,10 @@ void cGameData::endRace()
     Circuit.endRace();
     for (i = 0; i < 4; i++) {
         for (int j = 0; j < 2; j++) {
-            if (Slots[i].Unknown10[j]) {
+            if (Slots[i].NewTricks[j]) {
                 HasUnsavedChanges = 1;
             }
-            Slots[i].Unknown10[j] = 0;
+            Slots[i].NewTricks[j] = 0;
         }
     }
     for (i = 0; i < 5; i++) {
@@ -1680,25 +1589,27 @@ void cGameData::endRace()
     int count = 0;
     tCourseRecords* records = &Courses[Roster.Track];
     switch (Roster.Mode) {
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
             player = &Roster.Players[place];
             if (player->Rider >= 0) {
-                tCourseEntry entry;
-                ENTER_RECORD(player->Rider, player->Unknown50, &records->B, 1, Results.Records[place].Score, entry, count);
+                tRecordEntry entry;
+                ENTER_RECORD(player->Rider, player->SpecialBoard, &records->Showoff, 1, Results.Records[place].Score, entry,
+                             count);
             }
         }
         break;
-    case 2:
-    case 4:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
             player = &Roster.Players[place];
             if (player->Rider >= 0) {
-                tCourseEntry entry;
-                ENTER_RECORD(player->Rider, player->Unknown50, &records->A, 0, Results.Times[place], entry, count);
+                tRecordEntry entry;
+                ENTER_RECORD(player->Rider, player->SpecialBoard, &records->Race, 0, Results.Times[place], entry,
+                             count);
             }
         }
         break;
@@ -1711,37 +1622,39 @@ void cGameData::endRace()
 
 INCLUDE_ASM("main/gamedata", clearNew__9cGameDatai);
 #ifdef SKIP_ASM
+// Forgets the tricks a player's rider did first in this race, for a race that doesn't count.
 void cGameData::clearNew(int player)
 {
     int index = findSlot(player);
     if (Slots[index].Index >= 0) {
         for (int i = 0; i < 2; i++) {
-            Slots[index].Career->Unknown24[i] &= ~Slots[index].Unknown10[i];
-            Slots[index].Unknown10[i] = 0;
+            Slots[index].Career->TrickBook.New[i] &= ~Slots[index].NewTricks[i];
+            Slots[index].NewTricks[i] = 0;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", fillStats__9cGameDataP10tRiderSlotP9tBoardDefP15tRiderCourseDefP14tAIUnknownStat);
+INCLUDE_ASM("main/gamedata", fillStats__9cGameDataP11tPlayerSlotP9tBoardDefP10tBoardInfoP10tRiderStat);
 #ifdef SKIP_ASM
-void cGameData::fillStats(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* course,
-                                    tAIUnknownStat* stat)
+// Fills the four stats from the points given, the board's bonus and the special board's.
+void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course,
+                                    tRiderStat* stat)
 {
     int index = findSlot(slot->Index);
     for (int i = 0; i < 4; i++) {
-        int fromCourse = static_cast<int>(course->Unknown10[i] * 0.0600000024f);
+        int fromCourse = static_cast<int>(course->Bonuses[i] * 0.0600000024f);
         int fromBoard = 0;
         if (board != 0) {
-            fromBoard = static_cast<int>(board->Unknown0C[i] * 0.0400000028f);
+            fromBoard = static_cast<int>(board->Bonuses[i] * 0.0400000028f);
         }
-        stat[i].Unknown00 = Unknown1A10[index][i];
-        stat[i].Unknown04 = slot->Career->Unknown10[i];
-        stat[i].Unknown08 = fromBoard;
-        stat[i].Unknown0C = fromCourse;
-        stat[i].Unknown10 = Unknown19D0[index][i] + fromCourse + fromBoard;
-        if (D_002C4670) {
-            stat[i].Unknown04 = Unknown19D0[index][i];
+        stat[i].Min = MinStats[index][i];
+        stat[i].Current = slot->Career->Stats[i];
+        stat[i].SpecialBoardBonus = fromBoard;
+        stat[i].BoardBonus = fromCourse;
+        stat[i].Total = MaxStats[index][i] + fromCourse + fromBoard;
+        if (gMaxStats) {
+            stat[i].Current = MaxStats[index][i];
         }
     }
 }
@@ -1749,34 +1662,35 @@ void cGameData::fillStats(tRiderSlot* slot, tBoardDef* board, tRiderCourseDef* c
 
 INCLUDE_ASM("main/gamedata", setupEvent__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster by the mode.
 void cGameData::setupEvent()
 {
     MEM_fill(&Results, 0, 0x2E8);
     switch (Roster.Mode) {
-    case 4:
-    case 5:
+    case kGameModeCircuitRace:
+    case kGameModeCircuitShowoff:
         Circuit.setup();
         break;
-    case 2:
+    case kGameModePracticeRace:
         setupRace();
         break;
-    case 6:
+    case kGameModeLesson:
         setupLesson();
         break;
-    case 7:
+    case kGameModePracticeTimedRace:
         setupRandomRoster();
         break;
-    case 8:
+    case kGameModeDemo:
         setupComputers();
         break;
-    case 0:
+    case kGameModePracticeKnockdown:
         Roster.NumPlayers = 6;
         setupRace();
         break;
-    case 3:
+    case kGameModePracticeShowoff:
         setupVersus();
         break;
-    case 1:
+    case kGameModePracticeFreeride:
     default:
         setupVersus();
         break;
@@ -1786,24 +1700,26 @@ void cGameData::setupEvent()
 
 INCLUDE_ASM("main/gamedata", resetRecord__9cGameDataP9tRiderDefP12tRiderRecord);
 #ifdef SKIP_ASM
+// A rider's set-up as it is in a new game.
 void cGameData::resetRecord(tRiderDef* rider, tRiderRecord* record)
 {
-    record->Rider = rider->Unknown00;
+    record->Rider = rider->Rider;
     record->Unknown04 = rider->Unknown1C;
     record->Board = 0;
-    record->Unknown08 = rider->Unknown24;
-    record->Unknown0C = rider->Unknown34;
+    record->Stance = rider->Stance;
+    record->BloodType = rider->BloodType;
     record->Outfit = 0;
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", func_00156388__9cGameData);
+INCLUDE_ASM("main/gamedata", setupFirstPlayer__9cGameData);
 #ifdef SKIP_ASM
-void cGameData::func_00156388()
+// Sets the race up for the first player that has a rider, alone. Nothing calls it.
+void cGameData::setupFirstPlayer()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
+            Slots[i].PadConfig = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             Roster.NumPlayers = 1;
             break;
@@ -1814,28 +1730,29 @@ void cGameData::func_00156388()
 
 INCLUDE_ASM("main/gamedata", setupLesson__9cGameData);
 #ifdef SKIP_ASM
+// Sets the race up for a lesson: the player, and as a second rider the one who demonstrates, by the language.
 void cGameData::setupLesson()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
+            Slots[i].PadConfig = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], Roster.Players);
             break;
         }
     }
     switch (gApplication.Language) {
-    case 1:
+    case kLanguageBritish:
     default:
-        setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[kRiderKaori], 0, &Roster.Players[1]);
         break;
-    case 3:
-        setupRacePlayer(&gRiderRecords[6], 0, &Roster.Players[1]);
+    case kLanguageFrench:
+        setupRacePlayer(&gRiderRecords[kRiderJP], 0, &Roster.Players[1]);
         break;
-    case 2:
-        setupRacePlayer(&gRiderRecords[2], 0, &Roster.Players[1]);
+    case kLanguageGerman:
+        setupRacePlayer(&gRiderRecords[kRiderJurgen], 0, &Roster.Players[1]);
         break;
-    case 0:
-        setupRacePlayer(&gRiderRecords[3], 0, &Roster.Players[1]);
+    case kLanguageAmerican:
+        setupRacePlayer(&gRiderRecords[kRiderMac], 0, &Roster.Players[1]);
         break;
     }
     Roster.NumPlayers = 1;
@@ -1844,6 +1761,7 @@ void cGameData::setupLesson()
 
 INCLUDE_ASM("main/gamedata", setupRandomRoster__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with six riders at random.
 void cGameData::setupRandomRoster()
 {
     int order[24];
@@ -1864,6 +1782,7 @@ void cGameData::setupRandomRoster()
 
 INCLUDE_ASM("main/gamedata", setupComputers__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with riders at random, as many as the settings allow.
 void cGameData::setupComputers()
 {
     int order[24];
@@ -1897,7 +1816,7 @@ static inline const tRiderDef& riderRecord(int k)
 void cGameData::setupRace()
 {
     ASSERT(Roster.NumPlayers);
-    tRiderCareer* career = 0;
+    tRiderProgress* career = 0;
     int used = 0;
     int count = 0;
     int i = 0;
@@ -1916,7 +1835,7 @@ void cGameData::setupRace()
             }
             used |= 1 << Slots[i].Record->Rider;
             career = Slots[i].Career;
-            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
+            Slots[i].PadConfig = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             count++;
             Slots[i].Record->Outfit = saved;
@@ -1926,9 +1845,9 @@ void cGameData::setupRace()
         }
     }
     for (int k = 0; k < 24; k++) {
-        if ((used & (1 << riderRecord(k).Unknown00)) == 0) {
+        if ((used & (1 << riderRecord(k).Rider)) == 0) {
             if (career) {
-                setupRacePlayer(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Unknown64[k]),
+                setupRacePlayer(&gRiderRecords[k], reinterpret_cast<const char*>(&career->Rivals[k]),
                               &Roster.Players[count]);
             } else {
                 setupRacePlayer(&gRiderRecords[k], 0, &Roster.Players[count]);
@@ -1944,6 +1863,7 @@ void cGameData::setupRace()
 
 INCLUDE_ASM("main/gamedata", setupVersus__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with the players' riders. Two with the same rider and outfit get different outfits for the race.
 void cGameData::setupVersus()
 {
     int count = 0;
@@ -1960,7 +1880,7 @@ void cGameData::setupVersus()
                     }
                 }
             }
-            Slots[i].Unknown04 = PadConfigs[Slots[i].Index];
+            Slots[i].PadConfig = PadConfigs[Slots[i].Index];
             setupRacePlayer(&Slots[i], &Roster.Players[count]);
             Slots[i].Record->Outfit = saved;
             count++;
@@ -1972,11 +1892,12 @@ void cGameData::setupVersus()
 
 INCLUDE_ASM("main/gamedata", getLastRider__9cGameDatai);
 #ifdef SKIP_ASM
+// The rider a player had in the last race, -1 for none.
 int cGameData::getLastRider(int player)
 {
     ASSERT(player >= 0);
     int index = findSlot(player);
-    if (Slots[index].Unknown08 == player) {
+    if (Slots[index].LastIndex == player) {
         ASSERT(player >= 0);
         ASSERT(static_cast<unsigned int>(Slots[index].Saved.Rider) < 8);
         return Slots[index].Saved.Rider;
@@ -1987,6 +1908,7 @@ int cGameData::getLastRider(int player)
 
 INCLUDE_ASM("main/gamedata", findSlot__9cGameDatai);
 #ifdef SKIP_ASM
+// The number of a player's slot: the player's own.
 int cGameData::findSlot(int player)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
@@ -1996,43 +1918,44 @@ int cGameData::findSlot(int player)
 
 INCLUDE_ASM("main/gamedata", resetProgress__9cGameDatai);
 #ifdef SKIP_ASM
+// A rider's progress as it is in a new game: the first course, and the boards and outfits that need no points.
 void cGameData::resetProgress(int rider)
 {
     resetRecord(&gRiderRecords[rider], &Records[rider]);
-    tRiderCareer* career = &Careers[rider];
+    tRiderProgress* career = &Careers[rider];
     for (int i = 0; i < 11; i++) {
-        career->Unknown30[i].C = kFalse;
-        career->Unknown30[i].D = kFalse;
-        career->Unknown30[i].B = 3;
-        career->Unknown30[i].A = 3;
+        career->Courses[i].IsRaceOpen = kFalse;
+        career->Courses[i].IsShowoffOpen = kFalse;
+        career->Courses[i].RaceMedal = kMedalNone;
+        career->Courses[i].ShowoffMedal = kMedalNone;
     }
-    career->Unknown30[0].C = kTrue;
-    career->Unknown30[0].D = kTrue;
+    career->Courses[0].IsRaceOpen = kTrue;
+    career->Courses[0].IsShowoffOpen = kTrue;
     career->SpecialBoard = kSpecialBoardNone;
-    career->Unknown04 = 0;
-    career->Unknown08 = 0;
-    career->Unknown00 = 0;
+    career->RacePoints = 0;
+    career->ShowoffPoints = 0;
+    career->ScaledPoints = 0;
     career->OpenBoards = 0;
     career->OpenOutfits = 0;
     for (int i = 0; i < 11; i++) {
-        const tRiderCourseDef* def = &gBoardInfo[rider].Courses[i];
-        if (def->Unknown00[3] == 0) {
+        const tBoardInfo* def = &gBoardInfo[rider].Boards[i];
+        if (def->PointsToOpen == 0) {
             career->OpenBoards |= 1 << i;
         }
     }
     for (int i = 0; i < 4; i++) {
-        const tUnknown27DDC0* outfit = &D_0027DDC0[rider][i];
-        if (outfit->Unknown04 == 0) {
+        const tOutfitDef* outfit = &kOutfits[rider][i];
+        if (outfit->PointsToOpen == 0) {
             career->OpenOutfits |= 1 << i;
         }
     }
-    averageStats(career->Unknown0C, &gRiderRecords[rider].Unknown08);
+    averageStats(career->ScaledStats, gRiderRecords[rider].Stats);
     for (int i = 0; i < 4; i++) {
-        career->Unknown10[i] = static_cast<int>(career->Unknown0C[i] * 0.3f + 0.5f);
+        career->Stats[i] = static_cast<int>(career->ScaledStats[i] * 0.3f + 0.5f);
     }
     for (int i = 0; i < 24; i++) {
-        career->Unknown64[i].B = 0;
-        career->Unknown64[i].A = 8;
+        career->Rivals[i].PointsWon = 0;
+        career->Rivals[i].SpecialBoard = kSpecialBoardNone;
     }
     HasUnsavedChanges = 1;
 }
@@ -2040,6 +1963,7 @@ void cGameData::resetProgress(int rider)
 
 INCLUDE_ASM("main/gamedata", allocReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Makes the buffer that a replay is loaded into from the memory card.
 void cGameData::allocReplayFile()
 {
     ASSERT(ReplayBuffer == 0);
@@ -2049,6 +1973,7 @@ void cGameData::allocReplayFile()
 
 INCLUDE_ASM("main/gamedata", freeReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Frees it.
 void cGameData::freeReplayFile()
 {
     REAL__MEM_free(ReplayBuffer);
@@ -2058,6 +1983,7 @@ void cGameData::freeReplayFile()
 
 INCLUDE_ASM("main/gamedata", loadReplayRoster__9cGameData);
 #ifdef SKIP_ASM
+// Takes the roster from the start of a loaded replay.
 void cGameData::loadReplayRoster()
 {
     int size;
@@ -2069,6 +1995,7 @@ void cGameData::loadReplayRoster()
 
 INCLUDE_ASM("main/gamedata", loadReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Gives the rest of a loaded replay to the game's replay, and frees the buffer.
 void cGameData::loadReplayFile()
 {
     if (ReplayBuffer != 0) {
@@ -2079,28 +2006,30 @@ void cGameData::loadReplayFile()
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", resetPart__11tCoursePartii);
+INCLUDE_ASM("main/gamedata", init__12tRecordTableii);
 #ifdef SKIP_ASM
-void tCoursePart::resetPart(int lowest, int unknown)
+// Clears the list, with random riders and no values.
+void tRecordTable::init(int highestIsBest, int areTimes)
 {
-    Unknown78 = lowest;
-    IsTime = unknown;
+    HighestIsBest = highestIsBest;
+    IsTime = areTimes;
     for (int i = 0; i < 5; i++) {
         Entries[i].Name[0] = 0;
         Entries[i].Value = 0;
-        Entries[i].Unknown0C = 8;
+        Entries[i].SpecialBoard = kSpecialBoardNone;
         Entries[i].Rider = BXrand() & 7;
     }
 }
 #endif
 
-INCLUDE_ASM("main/gamedata", addEntry__FP11tCoursePartiPC12tCourseEntry);
+INCLUDE_ASM("main/gamedata", addEntry__FP12tRecordTableiPC12tRecordEntry);
 #ifdef SKIP_ASM
-tCourseEntry* addEntry(tCoursePart* part, int value, const tCourseEntry* source)
+// Enters a value in a course's list; returns the new entry, 0 when the value isn't good enough.
+tRecordEntry* addEntry(tRecordTable* part, int value, const tRecordEntry* source)
 {
     for (int i = 0; i < 5; i++) {
-        tCourseEntry* entry = &part->Entries[i];
-        if (part->Unknown78) {
+        tRecordEntry* entry = &part->Entries[i];
+        if (part->HighestIsBest) {
             if (entry->Value < value) {
                 goto insert;
             }
@@ -2128,25 +2057,25 @@ void cGameData::initStatPoints()
 {
     for (int i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
-            tRiderCareer* career = Slots[i].Career;
-            Unknown1960[i] = career->Unknown00;
-            Unknown1980[i] = Unknown1970[i] = static_cast<int>(career->Unknown00 * 0.3f + 0.5f);
-            if (D_002C4670) {
-                Unknown1980[i] = Unknown1970[i] = 0;
+            tRiderProgress* career = Slots[i].Career;
+            PointScale[i] = career->ScaledPoints;
+            MaxPoints[i] = AvailablePoints[i] = static_cast<int>(career->ScaledPoints * 0.3f + 0.5f);
+            if (gMaxStats) {
+                MaxPoints[i] = AvailablePoints[i] = 0;
             }
             int left = 0;
             for (int j = 0; j < 4; j++) {
-                Unknown1A10[i][j] = Unknown1990[i][j] = career->Unknown10[j];
-                Unknown19D0[i][j] = static_cast<int>(gRiderRecords[Slots[i].Record->Rider].Unknown18[j] * 0.3f + 0.5f);
-                if (D_002C4670) {
-                    Unknown1990[i][j] = Unknown19D0[i][j];
-                    Unknown1A10[i][j] = Unknown19D0[i][j];
+                MinStats[i][j] = CurrentStats[i][j] = career->Stats[j];
+                MaxStats[i][j] = static_cast<int>(gRiderRecords[Slots[i].Record->Rider].StatScale[j] * 0.3f + 0.5f);
+                if (gMaxStats) {
+                    CurrentStats[i][j] = MaxStats[i][j];
+                    MinStats[i][j] = MaxStats[i][j];
                 }
-                left += Unknown19D0[i][j] - Unknown1990[i][j];
+                left += MaxStats[i][j] - CurrentStats[i][j];
             }
-            if (left < Unknown1980[i]) {
-                Unknown1980[i] = left;
-                Unknown1970[i] = left;
+            if (left < MaxPoints[i]) {
+                MaxPoints[i] = left;
+                AvailablePoints[i] = left;
             }
         }
     }
@@ -2155,14 +2084,15 @@ void cGameData::initStatPoints()
 
 INCLUDE_ASM("main/gamedata", resetTrickBooks__9cGameData);
 #ifdef SKIP_ASM
+// Clears the trick books of all riders.
 void cGameData::resetTrickBooks()
 {
     for (int i = 0; i < 8; i++) {
-        Careers[i].Unknown18 = i;
-        Careers[i].Unknown1C = 0;
-        Careers[i].Unknown20 = 0;
-        Careers[i].Unknown24[0] = 0;
-        Careers[i].Unknown24[1] = 0;
+        Careers[i].TrickBook.Rider = i;
+        Careers[i].TrickBook.Seen[0] = 0;
+        Careers[i].TrickBook.Seen[1] = 0;
+        Careers[i].TrickBook.New[0] = 0;
+        Careers[i].TrickBook.New[1] = 0;
     }
 }
 #endif
@@ -2172,15 +2102,6 @@ INCLUDE_ASM("main/gamedata", _GLOBAL_$D$gGameData);
 INCLUDE_ASM("main/gamedata", _GLOBAL_$I$gGameData);
 
 #ifdef SKIP_ASM
-// A course, as gVenueRecords lists them (descriptive names).
-struct tVenueRecord {
-    /* 0x00 */ int Id;
-    /* 0x04 */ const char* Name;
-    /* 0x08 */ const char* ShortName;
-    /* 0x0C */ int TimeLimit; // in hundredths
-    /* 0x10 */ const char* ModelName;
-    /* 0x14 */ const char* FileName;
-};
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
 tTip gTips[70] = { 0 };
 
@@ -2188,69 +2109,198 @@ tNewRecord gNewRecords[5] = { 0 };
 
 // The riders.
 tRiderDef gRiderRecords[24] = {
-    { kRiderHiro, "Hiro", 676354096, 1075325464, 707278868, 405815323, { 0x5A, 0x63, 0x40, 0x3C }, 0, { -93, 80, 0 }, 0x3F4CCCCD, kStanceRegular, 2, 0, 0, static_cast<tRiderVoice>(0), 5 },
-    { kRiderKaori, "Kaori", 341717016, 1210851358, 543049768, 607268910, { 0x49, 0x4C, 0x3F, 0x63 }, 0, { -106, 60, 0 }, 0x3F333333, kStanceRegular, 1, 11, 1, static_cast<tRiderVoice>(1), 2 },
-    { kRiderJurgen, "Jurgen", 793782292, 1075189038, 607135772, 425680409, { 0x48, 0x52, 0x63, 0x32 }, 0, { -61, 95, 0 }, 0x3F800000, kStanceRegular, 0, 22, 2, static_cast<tRiderVoice>(2), 8 },
-    { kRiderMac, "Mac", 542652444, 674176032, 441998896, 792209449, { 0x44, 0x46, 0x55, 0x63 }, 0, { -91, 65, 0 }, 0x3F570A3D, kStanceRegular, 1, 33, 3, static_cast<tRiderVoice>(3), 7 },
-    { kRiderMoby, "Moby", 608722732, 1025254442, 441462806, 424952348, { 0x41, 0x4E, 0x4A, 0x5D }, 0, { -84, 75, 0 }, 0x3F5EB852, kStanceGoofy, 0, 44, 4, static_cast<tRiderVoice>(4), 1 },
-    { kRiderZoe, "Zoe", 473712672, 1378101288, 608059940, 676476972, { 0x54, 0x54, 0x4E, 0x50 }, 0, { -88, 65, 0 }, 0x3F59999A, kStanceRegular, 0, 55, 5, static_cast<tRiderVoice>(5), 4 },
-    { kRiderJP, "JP", 339228452, 1479021596, 641224754, 742936618, { 0x4D, 0x48, 0x4B, 0x5E }, 0, { -79, 85, 0 }, 0x3F666666, kStanceGoofy, 1, 66, 6, static_cast<tRiderVoice>(6), 3 },
-    { kRiderElise, "Elise", 741359656, 806890524, 674775084, 457201700, { 0x63, 0x5B, 0x40, 0x4B }, 0, { -76, 70, 0 }, 0x3F70A3D7, kStanceGoofy, 0, 77, 7, static_cast<tRiderVoice>(7), 6 },
-    { kRiderLuther, "Luther", 505287700, 169743380, 673057310, 503974430, { 0x41, 0x41, 0x41, 0x41 }, 0, { -96, 50, 0 }, 0x3F400000, kStanceGoofy, 0, 96, 1, static_cast<tRiderVoice>(7), 0 },
-    { kRiderAnton, "Anton", 336862750, 505290270, 503979550, 504634890, { 0x41, 0x3C, 0x41, 0x41 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, kStanceRegular, 0, 97, 7, static_cast<tRiderVoice>(7), 0 },
-    { kRiderClaude, "Claude", 505290260, 169743380, 673062430, 503979550, { 0x41, 0x37, 0x41, 0x41 }, 0, { -116, 40, 0 }, 0x3F733333, kStanceRegular, 2, 98, 7, static_cast<tRiderVoice>(7), 0 },
-    { kRiderMoses, "Moses", 505290270, 336862750, 505290270, 503979550, { 0x3C, 0x37, 0x41, 0x41 }, 0, { -79, 80, 0 }, 0x3F400000, kStanceGoofy, 1, 99, 5, static_cast<tRiderVoice>(7), 0 },
-    { kRiderGuy, "Guy", 503979550, 337518090, 840176660, 168435230, { 0x3C, 0x37, 0x3C, 0x41 }, 0, { -81, 60, 0 }, 0x3F4CCCCD, kStanceRegular, 2, 100, 4, static_cast<tRiderVoice>(7), 0 },
-    { kRiderSpike, "Spike", 337518110, 337518100, 840179210, 169090590, { 0x32, 0x37, 0x41, 0x41 }, 0, { -101, 85, 0 }, 0x3F733333, kStanceRegular, 0, 101, 6, static_cast<tRiderVoice>(7), 0 },
-    { kRiderMike, "Mike", 169745960, 168435230, 1008601630, 503979530, { 0x37, 0x3C, 0x41, 0x41 }, 0, { -61, 105, 0 }, 0x3F800000, kStanceGoofy, 0, 102, 2, static_cast<tRiderVoice>(7), 0 },
-    { kRiderRon, "Ron", 505290270, 505290270, 505290270, 503979550, { 0x37, 0x41, 0x3C, 0x32 }, 0, { -76, 103, 0 }, 0x3F400000, kStanceRegular, 2, 103, 5, static_cast<tRiderVoice>(7), 0 },
-    { kRiderTroy, "Troy", 336860180, 336860180, 672404500, 336860180, { 0x3C, 0x41, 0x37, 0x32 }, 0, { -81, 83, 0 }, 0x3F4CCCCD, kStanceGoofy, 0, 104, 7, static_cast<tRiderVoice>(7), 0 },
-    { kRiderWilly, "Willy", 336860180, 336860180, 840176660, 336860180, { 0x3C, 0x3C, 0x37, 0x37 }, 0, { -61, 105, 0 }, 0x3F666666, kStanceGoofy, 1, 105, 2, static_cast<tRiderVoice>(7), 0 },
-    { kRiderPolly, "Polly", 336204820, 169088020, 336204820, 336204820, { 0x37, 0x37, 0x37, 0x37 }, 0, { -56, 88, 0 }, 0x3F400000, kStanceRegular, 2, 106, 1, static_cast<tRiderVoice>(7), 0 },
-    { kRiderMacy, "Macy", 336860190, 336204810, 504629780, 336204820, { 0x32, 0x3C, 0x3C, 0x37 }, 0, { -81, 99, 0 }, 0x3F666666, kStanceRegular, 0, 107, 0, static_cast<tRiderVoice>(7), 0 },
-    { kRiderMolly, "Molly", 336204830, 336204810, 336202260, 336204810, { 0x37, 0x41, 0x32, 0x32 }, 0, { -76, 88, 0 }, 0x3F400000, kStanceGoofy, 0, 108, 1, static_cast<tRiderVoice>(7), 0 },
-    { kRiderChase, "Chase", 169085460, 168432650, 336857610, 336202260, { 0x32, 0x37, 0x32, 0x37 }, 0, { -81, 73, 0 }, 0x3F4CCCCD, kStanceRegular, 1, 109, 5, static_cast<tRiderVoice>(7), 0 },
-    { kRiderSaskia, "Saskia", 168430110, 169085450, 336202260, 168432650, { 0x37, 0x32, 0x32, 0x32 }, 0, { -96, 55, 0 }, 0x3F666666, kStanceRegular, 2, 110, 5, static_cast<tRiderVoice>(7), 0 },
-    { kRiderRuby, "Ruby", 168430120, 168430090, 503974410, 168430090, { 0x32, 0x32, 0x32, 0x32 }, 0, { -106, 55, 0 }, 0x3F4CCCCD, kStanceGoofy, 1, 111, 7, static_cast<tRiderVoice>(7), 0 },
+    { kRiderHiro, "Hiro", { 48, 88, 80, 40, 24, 42, 24, 64, 20, 56, 40, 42, 27, 64, 48, 24 },
+      { 90, 99, 64, 60 }, 0, 163, 80, 0.8f, kStanceRegular, kBoard_Alpine, 0, static_cast<tTrickInputs>(0),
+      kBloodType_APlus, 5 },
+    { kRiderKaori, "Kaori", { 24, 48, 94, 20, 30, 32, 44, 72, 40, 72, 94, 32, 46, 48, 50, 36 },
+      { 73, 76, 63, 99 }, 0, 150, 60, 0.7f, kStanceRegular, kBoard_Freestyle, 11, static_cast<tTrickInputs>(1),
+      kBloodType_BPlus, 2 },
+    { kRiderJurgen, "Jurgen", { 20, 40, 80, 47, 46, 21, 22, 64, 28, 40, 48, 36, 25, 94, 95, 25 },
+      { 72, 82, 99, 50 }, 0, 195, 95, 1.0f, kStanceRegular, kBoard_BX, 22, static_cast<tTrickInputs>(2),
+      kBloodType_ABPlus, 8 },
+    { kRiderMac, "Mac", { 28, 56, 88, 32, 32, 28, 47, 40, 48, 94, 88, 26, 41, 40, 56, 47 },
+      { 68, 70, 85, 99 }, 0, 165, 65, 0.84f, kStanceRegular, kBoard_Freestyle, 33, static_cast<tTrickInputs>(3),
+      kBloodType_OPlus, 7 },
+    { kRiderMoby, "Moby", { 44, 95, 72, 36, 42, 36, 28, 61, 22, 48, 80, 26, 28, 66, 84, 25 },
+      { 65, 78, 74, 93 }, 0, 172, 75, 0.87f, kStanceGoofy, kBoard_BX, 44, static_cast<tTrickInputs>(4),
+      kBloodType_AMinus, 1 },
+    { kRiderZoe, "Zoe", { 32, 72, 60, 28, 40, 40, 36, 82, 36, 66, 62, 36, 44, 56, 82, 40 },
+      { 84, 84, 78, 80 }, 0, 168, 65, 0.85f, kStanceRegular, kBoard_BX, 55, static_cast<tTrickInputs>(5),
+      kBloodType_BMinus, 4 },
+    { kRiderJP, "JP", { 36, 55, 56, 20, 28, 20, 40, 88, 50, 80, 56, 38, 42, 80, 72, 44 },
+      { 77, 72, 75, 94 }, 0, 177, 85, 0.9f, kStanceGoofy, kBoard_Freestyle, 66, static_cast<tTrickInputs>(6),
+      kBloodType_ABMinus, 3 },
+    { kRiderElise, "Elise", { 40, 64, 48, 44, 28, 44, 24, 48, 44, 64, 56, 40, 36, 88, 64, 27 },
+      { 99, 91, 64, 75 }, 0, 180, 70, 0.94f, kStanceGoofy, kBoard_BX, 77, static_cast<tTrickInputs>(7),
+      kBloodType_OMinus, 6 },
+    { kRiderLuther, "Luther", { 20, 20, 30, 30, 20, 20, 30, 10, 30, 10, 30, 40, 30, 10, 10, 30 },
+      { 65, 65, 65, 65 }, 0, 160, 50, 0.75f, kStanceGoofy, kBoard_BX, 96, static_cast<tTrickInputs>(1),
+      kBloodType_OMinus, 0 },
+    { kRiderAnton, "Anton", { 30, 30, 20, 20, 30, 30, 30, 30, 30, 30, 10, 30, 10, 30, 20, 30 },
+      { 65, 60, 65, 65 }, 0, 150, 55, 0.8f, kStanceRegular, kBoard_BX, 97, static_cast<tTrickInputs>(7),
+      kBloodType_OMinus, 0 },
+    { kRiderClaude, "Claude", { 20, 30, 30, 30, 20, 20, 30, 10, 30, 30, 30, 40, 30, 30, 10, 30 },
+      { 65, 55, 65, 65 }, 0, 140, 40, 0.95f, kStanceRegular, kBoard_Alpine, 98, static_cast<tTrickInputs>(7),
+      kBloodType_OMinus, 0 },
+    { kRiderMoses, "Moses", { 30, 30, 30, 30, 30, 30, 20, 20, 30, 30, 30, 30, 30, 30, 10, 30 },
+      { 60, 55, 65, 65 }, 0, 177, 80, 0.75f, kStanceGoofy, kBoard_Freestyle, 99, static_cast<tTrickInputs>(5),
+      kBloodType_OMinus, 0 },
+    { kRiderGuy, "Guy", { 30, 30, 10, 30, 10, 30, 30, 20, 20, 20, 20, 50, 30, 30, 10, 10 },
+      { 60, 55, 60, 65 }, 0, 175, 60, 0.8f, kStanceRegular, kBoard_Alpine, 100, static_cast<tTrickInputs>(4),
+      kBloodType_OMinus, 0 },
+    { kRiderSpike, "Spike", { 30, 30, 30, 20, 20, 30, 30, 20, 10, 30, 20, 50, 30, 30, 20, 10 },
+      { 50, 55, 65, 65 }, 0, 155, 85, 0.95f, kStanceRegular, kBoard_BX, 101, static_cast<tTrickInputs>(6),
+      kBloodType_OMinus, 0 },
+    { kRiderMike, "Mike", { 40, 30, 30, 10, 30, 30, 10, 10, 30, 10, 30, 60, 10, 30, 10, 30 },
+      { 55, 60, 65, 65 }, 0, 195, 105, 1.0f, kStanceGoofy, kBoard_BX, 102, static_cast<tTrickInputs>(2),
+      kBloodType_OMinus, 0 },
+    { kRiderRon, "Ron", { 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 10, 30 },
+      { 55, 65, 60, 50 }, 0, 180, 103, 0.75f, kStanceRegular, kBoard_Alpine, 103, static_cast<tTrickInputs>(5),
+      kBloodType_OMinus, 0 },
+    { kRiderTroy, "Troy", { 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 40, 20, 20, 20, 20 },
+      { 60, 65, 55, 50 }, 0, 175, 83, 0.8f, kStanceGoofy, kBoard_BX, 104, static_cast<tTrickInputs>(7),
+      kBloodType_OMinus, 0 },
+    { kRiderWilly, "Willy", { 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 50, 20, 20, 20, 20 },
+      { 60, 60, 55, 55 }, 0, 195, 105, 0.9f, kStanceGoofy, kBoard_Freestyle, 105, static_cast<tTrickInputs>(2),
+      kBloodType_OMinus, 0 },
+    { kRiderPolly, "Polly", { 20, 20, 10, 20, 20, 20, 20, 10, 20, 20, 10, 20, 20, 20, 10, 20 },
+      { 55, 55, 55, 55 }, 0, 200, 88, 0.75f, kStanceRegular, kBoard_Alpine, 106, static_cast<tTrickInputs>(1),
+      kBloodType_OMinus, 0 },
+    { kRiderMacy, "Macy", { 30, 20, 20, 20, 10, 20, 10, 20, 20, 10, 20, 30, 20, 20, 10, 20 },
+      { 50, 60, 60, 55 }, 0, 175, 99, 0.9f, kStanceRegular, kBoard_BX, 107, static_cast<tTrickInputs>(0),
+      kBloodType_OMinus, 0 },
+    { kRiderMolly, "Molly", { 30, 20, 10, 20, 10, 20, 10, 20, 20, 10, 10, 20, 10, 20, 10, 20 },
+      { 55, 65, 50, 50 }, 0, 180, 88, 0.75f, kStanceGoofy, kBoard_BX, 108, static_cast<tTrickInputs>(1),
+      kBloodType_OMinus, 0 },
+    { kRiderChase, "Chase", { 20, 10, 20, 10, 10, 20, 10, 10, 10, 10, 20, 20, 20, 10, 10, 20 },
+      { 50, 55, 50, 55 }, 0, 175, 73, 0.8f, kStanceRegular, kBoard_Freestyle, 109, static_cast<tTrickInputs>(5),
+      kBloodType_OMinus, 0 },
+    { kRiderSaskia, "Saskia", { 30, 10, 10, 10, 10, 10, 20, 10, 20, 10, 10, 20, 10, 20, 10, 10 },
+      { 55, 50, 50, 50 }, 0, 160, 55, 0.9f, kStanceRegular, kBoard_Alpine, 110, static_cast<tTrickInputs>(5),
+      kBloodType_OMinus, 0 },
+    { kRiderRuby, "Ruby", { 40, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 30, 10, 10, 10, 10 },
+      { 50, 50, 50, 50 }, 0, 150, 55, 0.8f, kStanceGoofy, kBoard_Freestyle, 111, static_cast<tTrickInputs>(7),
+      kBloodType_OMinus, 0 },
 };
 
 // The boards each rider can have.
-tRiderCourseDefs gBoardInfo[24] = {
-    { { { { reinterpret_cast<int>("Absolute Zero (Alpine)"), 0, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Titanium TX (Alpine)"), 1, 2, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Graphiter (Alpine)"), 2, 2, 5 }, { 0x37, 0x39, 0x25, 0x23 } }, { { reinterpret_cast<int>("Shogun Slinger (Alpine)"), 3, 2, 10 }, { 0x49, 0x4A, 0x30, 0x2D } }, { { reinterpret_cast<int>("Magnate Split (Freestyle)"), 4, 1, 20 }, { 0x26, 0x31, 0x3B, 0x58 } }, { { reinterpret_cast<int>("SSX Chromium (Alpine)"), 5, 2, 35 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Corporate (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Hiranimo C-Type (Alpine)"), 7, 2, 60 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Metal Opus (Alpine)"), 8, 2, 90 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Technician AK (Alpine)"), 9, 2, 120 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Sunflakez (Alpine)"), 10, 2, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("Neo-Vixen (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Lady Love Bug (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Skyhopper (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Moo Moo 22 (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Alpha (BX)"), 4, 0, 20 }, { 0x43, 0x4A, 0x3C, 0x2B } }, { { reinterpret_cast<int>("Princes Pie (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Corporate (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Kaori-animai (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Banana Peeler (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Sumo Trick Stick (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Perpa Traitor (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("RedBase (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("German Scissor (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Otis (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Metaplate (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Alpenshusser (Alpine)"), 4, 2, 20 }, { 0x4B, 0x4D, 0x25, 0x2D } }, { { reinterpret_cast<int>("Chaotic Crippler (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Corporate (Alpine)"), 6, 2, 45 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Jurganim (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Aionic (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("The Boot (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("HairSuit (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("Weiner (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Devilstick (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("Razorwire (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Boo Boo (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Spirit (Alpine)"), 4, 2, 20 }, { 0x37, 0x4D, 0x43, 0x23 } }, { { reinterpret_cast<int>("Benjamin (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Buzzsaw (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("AnimMac (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("VeloCity (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("WildWest (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Interrupting Pirate (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("Plasmatic (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Patriot (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Cutting (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Entomology (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Essence (Freestyle)"), 4, 1, 20 }, { 0x4E, 0x31, 0x45, 0x58 } }, { { reinterpret_cast<int>("Greenblade (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Kinoptic (Alpine)"), 6, 2, 45 }, { 0x58, 0x32, 0x3A, 0x56 } }, { { reinterpret_cast<int>("AnimMoby (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Datum (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Sloppy Bite (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("BlooGoo (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("Seratonin Screwball (BX)"), 0, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Anarchy (BX)"), 1, 0, 0 }, { 0x22, 0x1F, 0x24, 0x1F } }, { { reinterpret_cast<int>("Bad Girl (BX)"), 2, 0, 5 }, { 0x2F, 0x2C, 0x32, 0x2B } }, { { reinterpret_cast<int>("Lethium Surprise (BX)"), 3, 0, 10 }, { 0x3E, 0x39, 0x41, 0x38 } }, { { reinterpret_cast<int>("Plastic You (Freestyle)"), 4, 1, 20 }, { 0x30, 0x45, 0x4F, 0x58 } }, { { reinterpret_cast<int>("Alien Blues (BX)"), 5, 0, 35 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("Chaos (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Zoanim (BX)"), 7, 0, 60 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Atomic Crush (BX)"), 8, 0, 90 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Bomb Dropper (BX)"), 9, 0, 120 }, { 0x63, 0x5F, 0x63, 0x5D } }, { { reinterpret_cast<int>("Righteous Path (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("ShowStopper (Freestyle)"), 0, 1, 0 }, { 0x1B, 0x1C, 0x23, 0x2A } }, { { reinterpret_cast<int>("JetSetter (Freestyle)"), 1, 1, 0 }, { 0x1B, 0x26, 0x23, 0x2A } }, { { reinterpret_cast<int>("Magnate Split (Freestyle)"), 2, 1, 5 }, { 0x26, 0x27, 0x31, 0x3A } }, { { reinterpret_cast<int>("Eurotech (Freestyle)"), 3, 1, 10 }, { 0x31, 0x33, 0x40, 0x4C } }, { { reinterpret_cast<int>("Suave (BX)"), 4, 0, 20 }, { 0x4D, 0x2C, 0x32, 0x49 } }, { { reinterpret_cast<int>("Resonance (Freestyle)"), 5, 1, 35 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Chaos Crippler (BX)"), 6, 0, 45 }, { 0x4B, 0x45, 0x50, 0x44 } }, { { reinterpret_cast<int>("JP Ego-anim (Freestyle)"), 7, 1, 60 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Hucker Special (Freestyle)"), 8, 1, 90 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Big Poppa (Freestyle)"), 9, 1, 120 }, { 0x51, 0x55, 0x63, 0x63 } }, { { reinterpret_cast<int>("Crazy Ates (Freestyle)"), 10, 1, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { reinterpret_cast<int>("Kamoniwana (BX)"), 0, 0, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("Angel (BX)"), 1, 0, 0 }, { 0x28, 0x29, 0x1A, 0x19 } }, { { reinterpret_cast<int>("SmoothMaker (BX)"), 2, 0, 5 }, { 0x37, 0x39, 0x25, 0x23 } }, { { reinterpret_cast<int>("Butterfly High (BX)"), 3, 0, 10 }, { 0x49, 0x4A, 0x30, 0x2D } }, { { reinterpret_cast<int>("True Colours (Alpine)"), 4, 2, 20 }, { 0x2F, 0x5E, 0x32, 0x21 } }, { { reinterpret_cast<int>("Buttercup (BX)"), 5, 0, 35 }, { 0x58, 0x5A, 0x3A, 0x38 } }, { { reinterpret_cast<int>("Baby Doll (Freestyle)"), 6, 1, 45 }, { 0x3B, 0x3E, 0x4E, 0x5D } }, { { reinterpret_cast<int>("Eliseanime (BX)"), 7, 0, 60 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("First Date (BX)"), 8, 0, 90 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Last Date (BX)"), 9, 0, 120 }, { 0x63, 0x63, 0x50, 0x4C } }, { { reinterpret_cast<int>("Snobubbles (BX)"), 10, 0, 180 }, { 0x63, 0x63, 0x63, 0x63 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
-    { { { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } } },
+tRiderBoards gBoardInfo[24] = {
+    { {
+        { "Absolute Zero (Alpine)", 0, kBoard_Alpine, 0, { 40, 41, 26, 25 } },
+        { "Titanium TX (Alpine)", 1, kBoard_Alpine, 0, { 40, 41, 26, 25 } },
+        { "Graphiter (Alpine)", 2, kBoard_Alpine, 5, { 55, 57, 37, 35 } },
+        { "Shogun Slinger (Alpine)", 3, kBoard_Alpine, 10, { 73, 74, 48, 45 } },
+        { "Magnate Split (Freestyle)", 4, kBoard_Freestyle, 20, { 38, 49, 59, 88 } },
+        { "SSX Chromium (Alpine)", 5, kBoard_Alpine, 35, { 88, 90, 58, 56 } },
+        { "Corporate (Freestyle)", 6, kBoard_Freestyle, 45, { 59, 62, 78, 93 } },
+        { "Hiranimo C-Type (Alpine)", 7, kBoard_Alpine, 60, { 99, 99, 80, 76 } },
+        { "Metal Opus (Alpine)", 8, kBoard_Alpine, 90, { 99, 99, 80, 76 } },
+        { "Technician AK (Alpine)", 9, kBoard_Alpine, 120, { 99, 99, 80, 76 } },
+        { "Sunflakez (Alpine)", 10, kBoard_Alpine, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "Neo-Vixen (Freestyle)", 0, kBoard_Freestyle, 0, { 27, 28, 35, 42 } },
+        { "Lady Love Bug (Freestyle)", 1, kBoard_Freestyle, 0, { 27, 28, 35, 42 } },
+        { "Skyhopper (Freestyle)", 2, kBoard_Freestyle, 5, { 38, 39, 49, 58 } },
+        { "Moo Moo 22 (Freestyle)", 3, kBoard_Freestyle, 10, { 49, 51, 64, 76 } },
+        { "Alpha (BX)", 4, kBoard_BX, 20, { 67, 74, 60, 43 } },
+        { "Princes Pie (Freestyle)", 5, kBoard_Freestyle, 35, { 59, 62, 78, 93 } },
+        { "Corporate (BX)", 6, kBoard_BX, 45, { 75, 69, 80, 68 } },
+        { "Kaori-animai (Freestyle)", 7, kBoard_Freestyle, 60, { 81, 85, 99, 99 } },
+        { "Banana Peeler (Freestyle)", 8, kBoard_Freestyle, 90, { 81, 85, 99, 99 } },
+        { "Sumo Trick Stick (Freestyle)", 9, kBoard_Freestyle, 120, { 81, 85, 99, 99 } },
+        { "Perpa Traitor (Freestyle)", 10, kBoard_Freestyle, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "RedBase (BX)", 0, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "German Scissor (BX)", 1, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "Otis (BX)", 2, kBoard_BX, 5, { 47, 44, 50, 43 } },
+        { "Metaplate (BX)", 3, kBoard_BX, 10, { 62, 57, 65, 56 } },
+        { "Alpenshusser (Alpine)", 4, kBoard_Alpine, 20, { 75, 77, 37, 45 } },
+        { "Chaotic Crippler (BX)", 5, kBoard_BX, 35, { 75, 69, 80, 68 } },
+        { "Corporate (Alpine)", 6, kBoard_Alpine, 45, { 88, 90, 58, 56 } },
+        { "Jurganim (BX)", 7, kBoard_BX, 60, { 99, 95, 99, 93 } },
+        { "Aionic (BX)", 8, kBoard_BX, 90, { 99, 95, 99, 93 } },
+        { "The Boot (BX)", 9, kBoard_BX, 120, { 99, 95, 99, 93 } },
+        { "HairSuit (BX)", 10, kBoard_BX, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "Weiner (Freestyle)", 0, kBoard_Freestyle, 0, { 27, 28, 35, 42 } },
+        { "Devilstick (Freestyle)", 1, kBoard_Freestyle, 0, { 27, 28, 35, 42 } },
+        { "Razorwire (Freestyle)", 2, kBoard_Freestyle, 5, { 38, 39, 49, 58 } },
+        { "Boo Boo (Freestyle)", 3, kBoard_Freestyle, 10, { 49, 51, 64, 76 } },
+        { "Spirit (Alpine)", 4, kBoard_Alpine, 20, { 55, 77, 67, 35 } },
+        { "Benjamin (Freestyle)", 5, kBoard_Freestyle, 35, { 59, 62, 78, 93 } },
+        { "Buzzsaw (BX)", 6, kBoard_BX, 45, { 75, 69, 80, 68 } },
+        { "AnimMac (Freestyle)", 7, kBoard_Freestyle, 60, { 81, 85, 99, 99 } },
+        { "VeloCity (Freestyle)", 8, kBoard_Freestyle, 90, { 81, 85, 99, 99 } },
+        { "WildWest (Freestyle)", 9, kBoard_Freestyle, 120, { 81, 85, 99, 99 } },
+        { "Interrupting Pirate (Freestyle)", 10, kBoard_Freestyle, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "Plasmatic (BX)", 0, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "Patriot (BX)", 1, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "Cutting (BX)", 2, kBoard_BX, 5, { 47, 44, 50, 43 } },
+        { "Entomology (BX)", 3, kBoard_BX, 10, { 62, 57, 65, 56 } },
+        { "Essence (Freestyle)", 4, kBoard_Freestyle, 20, { 78, 49, 69, 88 } },
+        { "Greenblade (BX)", 5, kBoard_BX, 35, { 75, 69, 80, 68 } },
+        { "Kinoptic (Alpine)", 6, kBoard_Alpine, 45, { 88, 50, 58, 86 } },
+        { "AnimMoby (BX)", 7, kBoard_BX, 60, { 99, 95, 99, 93 } },
+        { "Datum (BX)", 8, kBoard_BX, 90, { 99, 95, 99, 93 } },
+        { "Sloppy Bite (BX)", 9, kBoard_BX, 120, { 99, 95, 99, 93 } },
+        { "BlooGoo (BX)", 10, kBoard_BX, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "Seratonin Screwball (BX)", 0, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "Anarchy (BX)", 1, kBoard_BX, 0, { 34, 31, 36, 31 } },
+        { "Bad Girl (BX)", 2, kBoard_BX, 5, { 47, 44, 50, 43 } },
+        { "Lethium Surprise (BX)", 3, kBoard_BX, 10, { 62, 57, 65, 56 } },
+        { "Plastic You (Freestyle)", 4, kBoard_Freestyle, 20, { 48, 69, 79, 88 } },
+        { "Alien Blues (BX)", 5, kBoard_BX, 35, { 75, 69, 80, 68 } },
+        { "Chaos (Freestyle)", 6, kBoard_Freestyle, 45, { 59, 62, 78, 93 } },
+        { "Zoanim (BX)", 7, kBoard_BX, 60, { 99, 95, 99, 93 } },
+        { "Atomic Crush (BX)", 8, kBoard_BX, 90, { 99, 95, 99, 93 } },
+        { "Bomb Dropper (BX)", 9, kBoard_BX, 120, { 99, 95, 99, 93 } },
+        { "Righteous Path (BX)", 10, kBoard_BX, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "ShowStopper (Freestyle)", 0, kBoard_Freestyle, 0, { 27, 28, 35, 42 } },
+        { "JetSetter (Freestyle)", 1, kBoard_Freestyle, 0, { 27, 38, 35, 42 } },
+        { "Magnate Split (Freestyle)", 2, kBoard_Freestyle, 5, { 38, 39, 49, 58 } },
+        { "Eurotech (Freestyle)", 3, kBoard_Freestyle, 10, { 49, 51, 64, 76 } },
+        { "Suave (BX)", 4, kBoard_BX, 20, { 77, 44, 50, 73 } },
+        { "Resonance (Freestyle)", 5, kBoard_Freestyle, 35, { 59, 62, 78, 93 } },
+        { "Chaos Crippler (BX)", 6, kBoard_BX, 45, { 75, 69, 80, 68 } },
+        { "JP Ego-anim (Freestyle)", 7, kBoard_Freestyle, 60, { 81, 85, 99, 99 } },
+        { "Hucker Special (Freestyle)", 8, kBoard_Freestyle, 90, { 81, 85, 99, 99 } },
+        { "Big Poppa (Freestyle)", 9, kBoard_Freestyle, 120, { 81, 85, 99, 99 } },
+        { "Crazy Ates (Freestyle)", 10, kBoard_Freestyle, 180, { 99, 99, 99, 99 } },
+    } },
+    { {
+        { "Kamoniwana (BX)", 0, kBoard_BX, 0, { 40, 41, 26, 25 } },
+        { "Angel (BX)", 1, kBoard_BX, 0, { 40, 41, 26, 25 } },
+        { "SmoothMaker (BX)", 2, kBoard_BX, 5, { 55, 57, 37, 35 } },
+        { "Butterfly High (BX)", 3, kBoard_BX, 10, { 73, 74, 48, 45 } },
+        { "True Colours (Alpine)", 4, kBoard_Alpine, 20, { 47, 94, 50, 33 } },
+        { "Buttercup (BX)", 5, kBoard_BX, 35, { 88, 90, 58, 56 } },
+        { "Baby Doll (Freestyle)", 6, kBoard_Freestyle, 45, { 59, 62, 78, 93 } },
+        { "Eliseanime (BX)", 7, kBoard_BX, 60, { 99, 99, 80, 76 } },
+        { "First Date (BX)", 8, kBoard_BX, 90, { 99, 99, 80, 76 } },
+        { "Last Date (BX)", 9, kBoard_BX, 120, { 99, 99, 80, 76 } },
+        { "Snobubbles (BX)", 10, kBoard_BX, 180, { 99, 99, 99, 99 } },
+    } },
+    // The riders nobody plays have none.
 };
 
 tBoardDef kBoardDefs[8] = {
-    { 0, reinterpret_cast<int>("Rammstein"), 5, { 0, 0, 0x63, 0 } },
-    { 1, reinterpret_cast<int>("Volt"), 20, { 0, 0x27, 0, 0 } },
-    { 2, reinterpret_cast<int>("Vite 2"), 35, { 0, 0, 0, 0x27 } },
-    { 3, reinterpret_cast<int>("Jacked"), 50, { 0, 0, 0, 0x63 } },
-    { 4, reinterpret_cast<int>("Kikomota"), 65, { 0x27, 0, 0, 0 } },
-    { 5, reinterpret_cast<int>("Omatic"), 80, { 0, 0, 0x27, 0 } },
-    { 6, reinterpret_cast<int>("Peel"), 95, { 0x63, 0, 0, 0 } },
-    { 7, reinterpret_cast<int>("Merqury Wax"), 100, { 0, 0x63, 0, 0 } },
+    { 0, "Rammstein", 5, { 0, 0, 99, 0 } },
+    { 1, "Volt", 20, { 0, 39, 0, 0 } },
+    { 2, "Vite 2", 35, { 0, 0, 0, 39 } },
+    { 3, "Jacked", 50, { 0, 0, 0, 99 } },
+    { 4, "Kikomota", 65, { 39, 0, 0, 0 } },
+    { 5, "Omatic", 80, { 0, 0, 39, 0 } },
+    { 6, "Peel", 95, { 99, 0, 0, 0 } },
+    { 7, "Merqury Wax", 100, { 0, 99, 0, 0 } },
 };
 
 // The courses (other units read the same table through their own views of it).
@@ -2268,27 +2318,59 @@ tVenueRecord gVenueRecords[11] = {
     { 10, "Warm Up", "WARMUP", 30000, "warmup", "warmup" },
 };
 
-// The button rows of the tricks, by board kind and control layout.
+// The grabs of the button combinations, by trick set (tRosterEntry::TrickSet) and board kind.
 int kTrickInputs[8][3][15] = {
-    { { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 21, 0, 2, 16, 4 }, { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 2, 0, 6, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
-    { { 7, 11, 12, 22, 13, 25, 17, 15, 5, 0, 24, 10, 8, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 5, 21, 10, 0, 8, 2, 16, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
-    { { 11, 7, 22, 12, 25, 13, 14, 5, 21, 9, 2, 8, 19, 16, 4 }, { 7, 11, 12, 22, 13, 25, 20, 21, 6, 9, 16, 1, 2, 8, 19 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
-    { { 7, 11, 12, 22, 13, 25, 0, 21, 15, 16, 2, 9, 14, 8, 4 }, { 11, 7, 22, 12, 25, 13, 24, 5, 21, 23, 20, 19, 9, 2, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
-    { { 11, 7, 22, 12, 25, 13, 1, 5, 21, 23, 0, 16, 2, 8, 4 }, { 7, 11, 12, 22, 13, 25, 23, 15, 5, 8, 2, 10, 19, 9, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
-    { { 11, 7, 22, 12, 25, 13, 15, 5, 21, 10, 2, 19, 8, 24, 4 }, { 7, 11, 12, 22, 13, 25, 17, 0, 5, 24, 6, 10, 2, 23, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
-    { { 7, 11, 12, 22, 13, 25, 20, 14, 15, 8, 1, 9, 2, 16, 19 }, { 11, 7, 22, 12, 25, 13, 15, 5, 21, 9, 2, 16, 6, 8, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 } },
-    { { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 }, { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 } },
+    {
+        { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 21, 0, 2, 16, 4 },
+        { 7, 11, 12, 22, 13, 25, 14, 9, 5, 8, 2, 0, 6, 16, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 },
+    },
+    {
+        { 7, 11, 12, 22, 13, 25, 17, 15, 5, 0, 24, 10, 8, 16, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 5, 21, 10, 0, 8, 2, 16, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 },
+    },
+    {
+        { 11, 7, 22, 12, 25, 13, 14, 5, 21, 9, 2, 8, 19, 16, 4 },
+        { 7, 11, 12, 22, 13, 25, 20, 21, 6, 9, 16, 1, 2, 8, 19 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 },
+    },
+    {
+        { 7, 11, 12, 22, 13, 25, 0, 21, 15, 16, 2, 9, 14, 8, 4 },
+        { 11, 7, 22, 12, 25, 13, 24, 5, 21, 23, 20, 19, 9, 2, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 },
+    },
+    {
+        { 11, 7, 22, 12, 25, 13, 1, 5, 21, 23, 0, 16, 2, 8, 4 },
+        { 7, 11, 12, 22, 13, 25, 23, 15, 5, 8, 2, 10, 19, 9, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 },
+    },
+    {
+        { 11, 7, 22, 12, 25, 13, 15, 5, 21, 10, 2, 19, 8, 24, 4 },
+        { 7, 11, 12, 22, 13, 25, 17, 0, 5, 24, 6, 10, 2, 23, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 },
+    },
+    {
+        { 7, 11, 12, 22, 13, 25, 20, 14, 15, 8, 1, 9, 2, 16, 19 },
+        { 11, 7, 22, 12, 25, 13, 15, 5, 21, 9, 2, 16, 6, 8, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 16, 3 },
+    },
+    {
+        { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 },
+        { 7, 11, 12, 22, 13, 25, 16, 21, 6, 8, 2, 0, 9, 15, 4 },
+        { 11, 7, 22, 12, 25, 13, 14, 8, 5, 9, 4, 18, 2, 6, 21 },
+    },
 };
 
-tUnknown27DDC0 D_0027DDC0[24][4] = {
-    { { reinterpret_cast<int>("Vapour"), 0 }, { reinterpret_cast<int>("Archtype"), 0 }, { reinterpret_cast<int>("Stealth"), 50 }, { reinterpret_cast<int>("Nemesis"), 120 } },
-    { { reinterpret_cast<int>("Blush"), 0 }, { reinterpret_cast<int>("Tango"), 0 }, { reinterpret_cast<int>("Day-Z"), 50 }, { reinterpret_cast<int>("BumbleBee"), 120 } },
-    { { reinterpret_cast<int>("November"), 0 }, { reinterpret_cast<int>("Fallout"), 0 }, { reinterpret_cast<int>("Tracker"), 50 }, { reinterpret_cast<int>("Autumn"), 120 } },
-    { { reinterpret_cast<int>("Sunday Best"), 0 }, { reinterpret_cast<int>("Camorade"), 0 }, { reinterpret_cast<int>("Macjacket"), 50 }, { reinterpret_cast<int>("G.I.Mojo"), 120 } },
-    { { reinterpret_cast<int>("Emperor"), 0 }, { reinterpret_cast<int>("Entomolo"), 0 }, { reinterpret_cast<int>("Anarchist"), 50 }, { reinterpret_cast<int>("EagleEye"), 120 } },
-    { { reinterpret_cast<int>("Vivid"), 0 }, { reinterpret_cast<int>("Livid"), 0 }, { reinterpret_cast<int>("Viper"), 50 }, { reinterpret_cast<int>("Olio"), 120 } },
-    { { reinterpret_cast<int>("Atlantic"), 0 }, { reinterpret_cast<int>("FlyBoy"), 0 }, { reinterpret_cast<int>("Bandit"), 50 }, { reinterpret_cast<int>("Revolution"), 120 } },
-    { { reinterpret_cast<int>("Venus"), 0 }, { reinterpret_cast<int>("Aphrodite"), 0 }, { reinterpret_cast<int>("DoubleTake"), 50 }, { reinterpret_cast<int>("2nd Skin"), 120 } },
+tOutfitDef kOutfits[24][4] = {
+    { { "Vapour", 0 }, { "Archtype", 0 }, { "Stealth", 50 }, { "Nemesis", 120 } },
+    { { "Blush", 0 }, { "Tango", 0 }, { "Day-Z", 50 }, { "BumbleBee", 120 } },
+    { { "November", 0 }, { "Fallout", 0 }, { "Tracker", 50 }, { "Autumn", 120 } },
+    { { "Sunday Best", 0 }, { "Camorade", 0 }, { "Macjacket", 50 }, { "G.I.Mojo", 120 } },
+    { { "Emperor", 0 }, { "Entomolo", 0 }, { "Anarchist", 50 }, { "EagleEye", 120 } },
+    { { "Vivid", 0 }, { "Livid", 0 }, { "Viper", 50 }, { "Olio", 120 } },
+    { { "Atlantic", 0 }, { "FlyBoy", 0 }, { "Bandit", 50 }, { "Revolution", 120 } },
+    { { "Venus", 0 }, { "Aphrodite", 0 }, { "DoubleTake", 50 }, { "2nd Skin", 120 } },
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
@@ -2302,13 +2384,13 @@ tUnknown27DDC0 D_0027DDC0[24][4] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int D_002C4660 = 1;
+int gFillEquipment = 1;
 int gCheatUnlockAll = 0;
-int D_002C4668 = 0;
-int D_002C466C = 0;
-int D_002C4670 = 0;
-int D_002C4674 = 0;
-int D_002C4678 = 0;
-int D_002C467C = 0;
+int gRidersWalk = 0;
+int gUnusedRiderFlag = 0;
+int gMaxStats = 0;
+int gCheatBoard = 0;
+int gCheatCharacterA = 0;
+int gCheatCharacterB = 0;
 int D_002C4680 = 0;
 #endif

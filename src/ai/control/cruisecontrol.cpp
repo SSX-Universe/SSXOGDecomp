@@ -310,8 +310,8 @@ void cChangeFakieControl::gainFocus(int previous)
     rotateOrientation(Up, 3.1415927f);
     RiderAnim->setHeadingOffset(IsRidingFakie ? 3.1415927f : 0.0f);
     cRiderAnim* player = RiderAnim;
-    if (BoardKind == 2) {
-        if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+    if (BoardKind == kBoard_Alpine) {
+        if (IsRidingFakie != Entry->Goofy) {
             RiderAnim->play(kAID_R_SWITCH, 0, 5);
         } else {
             RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
@@ -457,7 +457,7 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
                 player->setHeadingOffset(3.1415927f);
                 player->IsFlipped = kTrue;
             }
-            if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
+            if (Entry->Goofy) {
                 turn = -turn;
             }
             if (turn > 0.5f) {

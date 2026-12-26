@@ -19,13 +19,13 @@ extern int currentfilesystem;          // the device a path with no prefix is on
 extern int availablefilesystems;          // the devices that can be used
 
 extern "C" {
-int func_0025BF10(const char* a, const char* b, int count); // strncmp
-char* func_0025B910(const char* text, int ch);              // strchr
+int libc__strncmp(const char* a, const char* b, int count);
+char* libc__strchr(const char* text, int ch);
 char* libc__strcat(char* dest, const char* src);
-int func_00267A70(const char* name, int flags);              // sceOpen
-int func_00267BC8(int fd);                                   // sceClose
-int func_00267C80(int fd, int offset, int whence);           // sceLseek
-int func_00267F20(int fd, const void* data, int size);       // sceWrite
+int sceOpen(const char* name, int flags);
+int sceClose(int fd);
+int sceLseek(int fd, int offset, int whence);
+int sceWrite(int fd, const void* data, int size);
 void FILESYS_setcurrentpath(const char* path);
 void FILESYS_getcurrentpath(void);
 int FILEDEV_readexec(void);
@@ -64,11 +64,11 @@ extern "C" void FILEDEV_resolvename(const char* path, char* out, int* kind)
 
     *out = 0;
     device = currentfilesystem;
-    if (func_0025B910(path, ':') != 0) {
-        if (func_0025BF10(path, kCdPrefix, 3) == 0) {
+    if (libc__strchr(path, ':') != 0) {
+        if (libc__strncmp(path, kCdPrefix, 3) == 0) {
             device = 1;
             path += 3;
-        } else if (func_0025BF10(path, kHostPrefix, 6) == 0) {
+        } else if (libc__strncmp(path, kHostPrefix, 6) == 0) {
             device = 2;
             path += 6;
         } else {
@@ -154,7 +154,7 @@ extern "C" int FILEDEV_open(const char* path, unsigned int mode, int* handle)
         *handle = -1;
         return 0;
     }
-    *handle = func_00267A70(name, flags);
+    *handle = sceOpen(name, flags);
     if (*handle >= 0) {
         *handle |= device << 24;
         return 1;
@@ -172,7 +172,7 @@ extern "C" int FILEDEV_close(int handle)
     int fd = handle & 0xFFFFFF;
 
     if (device == 2) {
-        func_00267BC8(fd);
+        sceClose(fd);
         if (hostreadfd == fd) {
             hostreadfd = -1;
         }
@@ -209,8 +209,8 @@ INCLUDE_ASM("realcore/file/ps2/filedev", FILEDEV_write);
 extern "C" int FILEDEV_write(int fd, void* data, int offset, int size)
 {
     fd &= 0xFFFFFF;
-    func_00267C80(fd, offset, 0);
-    func_00267F20(fd, data, size);
+    sceLseek(fd, offset, 0);
+    sceWrite(fd, data, size);
     iFILESYS_CommandCompleteCallback(1);
     return 0;
 }
@@ -227,7 +227,7 @@ extern "C" int FILEDEV_getsize(int handle)
     if (device == 1) {
         size = getDiscFileInfo__FiPcPi(fd, 0, 0);
     } else if (device == 2) {
-        size = func_00267C80(fd, 0, 2);
+        size = sceLseek(fd, 0, 2);
     }
     return size;
 }

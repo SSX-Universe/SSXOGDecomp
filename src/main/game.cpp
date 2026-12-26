@@ -344,7 +344,7 @@ void cGame::Init()
     DynamicLOD = false;
     Unknown6C = 1.0f;
     FrameRate = -1.0f;
-    seedAIRandom(gGameData.getRoster()->Unknown280);
+    seedAIRandom(gGameData.getRoster()->AIRandomSeed);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, D_002B37C0);
@@ -354,7 +354,7 @@ void cGame::Init()
     AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
     AI = new ("AI", kZeroFill) cAI(kBucket_AI);
     PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
-    if (gRoster.Mode != 6) {
+    if (gRoster.Mode != kGameModeLesson) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
         Replay->init();
@@ -407,11 +407,11 @@ void cGame::Init()
     loadCourse(&gCourseData, CourseIndex);
     int patchSet = *reinterpret_cast<int*>(reinterpret_cast<char*>(&gCourseData) + 0xAE0);
     if (patchSet >= 0) {
-        gApplication.Unknown6D8->mLmapStart = patchSet;
-        gApplication.Unknown6D8->Unknown24 = 1;
-        gApplication.Unknown6D8->Unknown20 = 1;
+        gApplication.BezierMan->mLmapStart = patchSet;
+        gApplication.BezierMan->Unknown24 = 1;
+        gApplication.BezierMan->Unknown20 = 1;
     } else {
-        gApplication.Unknown6D8->Unknown24 = 0;
+        gApplication.BezierMan->Unknown24 = 0;
     }
     char name[0x40];
     int i = 0;
@@ -420,7 +420,7 @@ void cGame::Init()
         name[i] = toUpper(name[i]);
     }
     gpBXAudio->SetSectionSongs(name);
-    if (gRoster.Mode == 6) {
+    if (gRoster.Mode == kGameModeLesson) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;
@@ -514,7 +514,7 @@ INCLUDE_ASM("main/game", getHUDDetail__5cGame);
 #ifdef SKIP_ASM
 int cGame::getHUDDetail()
 {
-    return gGameData.getOptions()->Unknown75C;
+    return gGameData.getOptions()->HUDDetail;
 }
 #endif
 
@@ -522,8 +522,8 @@ INCLUDE_ASM("main/game", setHUDDetail__5cGamei);
 #ifdef SKIP_ASM
 void cGame::setHUDDetail(int value)
 {
-    if (value != gGameData.getOptions()->Unknown75C) {
-        gGameData.getOptions()->Unknown75C = value;
+    if (value != gGameData.getOptions()->HUDDetail) {
+        gGameData.getOptions()->HUDDetail = value;
         gGameData.HasUnsavedChanges = 1;
     }
 }
@@ -533,7 +533,7 @@ INCLUDE_ASM("main/game", getBrightness__5cGame);
 #ifdef SKIP_ASM
 float cGame::getBrightness()
 {
-    return gGameData.getOptions()->Unknown760;
+    return gGameData.getOptions()->Brightness;
 }
 #endif
 
@@ -545,8 +545,8 @@ void cGame::setBrightness(float brightness)
     tRGB colour = gPS2GraphicsMan.GetRGBScale();
     gPS2GraphicsMan.SetFilterBrightness(brightness + 0.5f);
     gPS2GraphicsMan.SetRGBScale(colour);
-    if (brightness != gGameData.getOptions()->Unknown760) {
-        gGameData.getOptions()->Unknown760 = brightness;
+    if (brightness != gGameData.getOptions()->Brightness) {
+        gGameData.getOptions()->Brightness = brightness;
         gGameData.HasUnsavedChanges = 1;
     }
 }
@@ -556,7 +556,7 @@ INCLUDE_ASM("main/game", getSplitMode__5cGame);
 #ifdef SKIP_ASM
 bool cGame::getSplitMode()
 {
-    return gGameData.getOptions()->Unknown73C != 0;
+    return gGameData.getOptions()->SplitHorizontal != 0;
 }
 #endif
 
@@ -566,8 +566,8 @@ void cGame::setSplitMode(int value)
 {
     SideBySide = value ^ 1;
     divideScreen(this);
-    if (value != gGameData.getOptions()->Unknown73C) {
-        gGameData.getOptions()->Unknown73C = value;
+    if (value != gGameData.getOptions()->SplitHorizontal) {
+        gGameData.getOptions()->SplitHorizontal = value;
         gGameData.HasUnsavedChanges = 1;
     }
 }
@@ -767,7 +767,7 @@ INCLUDE_ASM("main/game", getLeader__5cGame);
 int cGame::getLeader()
 {
     int leader = -1;
-    if (gRoster.Mode == 5 || gRoster.Mode == 3) {
+    if (gRoster.Mode == kGameModeCircuitShowoff || gRoster.Mode == kGameModePracticeShowoff) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
             float score = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->getScore().Unknown0D0;
@@ -890,7 +890,7 @@ void cGame::run()
     gGraphicsMan.ModuleUploadTextures();
     setClearColour(&gPS2GraphicsMan, ClearColour);
     divideScreen(this);
-    LastDrawTick = gApplication.Unknown6DC;
+    LastDrawTick = gApplication.TimerTick;
     gApplication.func_001839D0(1);
 
     while (!IsLeaving) {

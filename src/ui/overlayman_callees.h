@@ -8,13 +8,12 @@
 // strings of the locale tables).
 #include "ai/trickname.h"
 #include "bx/appman.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "render/2drender.h"
 
 class cTextTable;
 
 class cScreenOverlay;
-class tTrickyTable;
 class cLessonMan;
 class cGame;
 class cBXAudio;

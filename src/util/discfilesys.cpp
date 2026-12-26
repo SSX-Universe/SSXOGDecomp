@@ -104,26 +104,26 @@ extern "C" {
 // Not named yet, in units that are not split.
 void SYNCTASK_add(void* handler, int a, int b);
 void SYNCTASK_del(void* handler);
-int func_002479D0(void (*handler)(int reason));
-int func_00247B40(int type, void* stack, int size);
-int func_002486D0(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
-int func_002489E8(void* clock);
-int func_00248E00();
-int func_00248F88(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
-int func_00249218(int mode);
-int func_00249410(int mode); // waits for the drive
-int func_00249690();          // the kind of disc
-int func_002497E0();          // the drive's error
-int func_00264600(int semaphore);
+int sceCdCallback(void (*handler)(int reason));
+int sceCdInitEeCB(int type, void* stack, int size);
+int sceCdRead(int sector, int sectors, void* dest, tDiscMode* mode); // starts a read
+int sceCdGetToc(void* toc);
+int sceCdStop();
+int sceCdSync(int mode);  // waits for, or (mode 1) asks after, the last command: nonzero while busy
+int sceCdInit(int mode);
+int sceCdDiskReady(int mode); // waits for the drive
+int sceCdGetDiskType();          // the kind of disc
+int sceCdGetError();          // the drive's error
+int SignalSema(int semaphore);
 void iSignalSema(int semaphore);
 void WaitSema(int semaphore); // waits for it
 int CreateSema(tSemaParam* param);
 int CreateThread(tThreadParam* param);
 void StartThread(int thread, void* arg);
 void FlushCache(int operation);
-int func_0025A55C(void* dest, const void* src, int size);                                           // memcpy
-void* func_002599D8(const void* key, const void* base, int count, int size, tDiscCompare compare); // bsearch
-void func_0025A770(void* base, int count, int size, tDiscCompare compare);                         // qsort
+int libc__memcpy(void* dest, const void* src, int size);
+void* libc__bsearch(const void* key, const void* base, int count, int size, tDiscCompare compare);
+void qsort(void* base, int count, int size, tDiscCompare compare);                         // qsort
 char* libc__strncpy(char* dest, const char* src, int count);                                       // strncpy
 }
 
@@ -151,14 +151,14 @@ unsigned char* readDiscSector()
     int done;
     do {
         if (!tries) {
-            func_00249218(0);
+            sceCdInit(0);
             tries = 10;
         }
-        func_00249410(0);
-        done = func_002486D0(gDisc.Read.Sector, 1, gDiscSectorBuffer, &gDisc.Mode);
-        func_00248F88(0);
+        sceCdDiskReady(0);
+        done = sceCdRead(gDisc.Read.Sector, 1, gDiscSectorBuffer, &gDisc.Mode);
+        sceCdSync(0);
         if (done) {
-            done = func_002497E0() == 0;
+            done = sceCdGetError() == 0;
         }
         if (!done) {
             tries--;
@@ -204,7 +204,7 @@ void addDiscDirectory(int sector, int sectors, int maxFiles)
         if (record[0x19] & 2) {
             char name[0x10];
             char path[0x40];
-            func_0025A55C(name, record + 0x21, static_cast<signed char>(record[0x20]));
+            libc__memcpy(name, record + 0x21, static_cast<signed char>(record[0x20]));
             name[static_cast<signed char>(record[0x20])] = '/';
             name[static_cast<signed char>(record[0x20]) + 1] = 0;
             libc__strcpy_newlib_(path, gDiscDirectory);
@@ -284,7 +284,7 @@ void startDiscTransfer()
     void* dest = gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer) : static_cast<void*>(read->Dest);
     bool started = false;
     for (int i = 0; i < 3; i++) {
-        if (func_002486D0(read->Sector, read->Sectors, dest, &gDisc.Mode)) {
+        if (sceCdRead(read->Sector, read->Sectors, dest, &gDisc.Mode)) {
             if (gDisc.Timeout == -1) {
                 gDisc.Timeout = libticks + TIMERhz * 1000;
             }
@@ -308,7 +308,7 @@ void discReadThread()
     tDiscRead* read = &gDisc.Read;
     for (;;) {
         WaitSema(gDisc.Semaphore);
-        if (func_002497E0()) {
+        if (sceCdGetError()) {
             if (gDisc.Timeout > 0) {
                 if (--gDisc.Retries > 0) {
                     startDiscTransfer();
@@ -368,27 +368,27 @@ int recoverDiscRead()
         delay <<= 1;
         for (i = 0; i < delay; i++) {}
         FlushCache(0);
-        func_002479D0(0);
-        func_00249218(0);
-        func_00249410(0);
-        if (func_002486D0(0x10, 1, gDisc.Buffer, &gDisc.Mode)) {
-            func_00248F88(0);
-            int error = func_002497E0();
+        sceCdCallback(0);
+        sceCdInit(0);
+        sceCdDiskReady(0);
+        if (sceCdRead(0x10, 1, gDisc.Buffer, &gDisc.Mode)) {
+            sceCdSync(0);
+            int error = sceCdGetError();
             FlushCache(0);
             if (!error) {
                 for (i = 0; i < delay; i++) {}
                 while (gDisc.Read.Sectors) {
-                    func_00249410(0);
-                    func_002486D0(gDisc.Read.Sector, 1,
+                    sceCdDiskReady(0);
+                    sceCdRead(gDisc.Read.Sector, 1,
                                   gDisc.Flags & 1 ? static_cast<void*>(gDisc.Buffer)
                                                        : static_cast<void*>(gDisc.Read.Dest),
                                   &gDisc.Mode);
                     int busy = 0;
                     do {
-                        busy = func_00248F88(1);
+                        busy = sceCdSync(1);
                         for (i = 0; i < 0x100000; i++) {}
                     } while (busy);
-                    if (func_002497E0()) {
+                    if (sceCdGetError()) {
                         break;
                     }
                     gDisc.Read.Sector++;
@@ -398,14 +398,14 @@ int recoverDiscRead()
                 }
             }
         }
-        if (!func_002497E0()) {
+        if (!sceCdGetError()) {
             break;
         }
     }
     SYNCTASK_del(recoverDiscRead);
-    func_00247B40(0xB, gDiscInterruptStack, 0x800);
-    func_002479D0(onDiscInterrupt);
-    func_00264600(gDisc.Semaphore);
+    sceCdInitEeCB(0xB, gDiscInterruptStack, 0x800);
+    sceCdCallback(onDiscInterrupt);
+    SignalSema(gDisc.Semaphore);
     return 0;
 }
 #endif
@@ -431,7 +431,7 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
 {
     tThreadParam thread;
     tSemaParam sema;
-    char clock[0x800];
+    char toc[0x800];
     int found = 0;
     int id;
     unsigned char* descriptor;
@@ -439,18 +439,18 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     MEM_fill(files, 0, maxFiles * sizeof(tDiscFile));
     MEM_fill(gDiscThreadStack, 0xAEAEAEAE, sizeof(gDiscThreadStack));
     MEM_fill(gDiscInterruptStack, 0xAEAEAEAE, sizeof(gDiscInterruptStack));
-    if (!func_00249218(0)) {
+    if (!sceCdInit(0)) {
         return 0;
     }
-    func_00249410(0);
-    if (func_00249690() == 0x12 || func_00249690() == 0x14) {
+    sceCdDiskReady(0);
+    if (sceCdGetDiskType() == 0x12 || sceCdGetDiskType() == 0x14) {
         found = 1;
     }
     if (!found) {
         goto failed;
     }
-    func_00249410(0);
-    func_002489E8(clock);
+    sceCdDiskReady(0);
+    sceCdGetToc(toc);
     gDisc.Mode.SpindleControl = 1;
     gDisc.Read.Sector = 0x10;
     gDisc.Mode.TryCount = 0;
@@ -462,10 +462,10 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     addDiscDirectory(getInt(descriptor + 0x9E),
                   getUnsigned(descriptor + 0xA6) >> 11, maxFiles);
     gDisc.Compare = reinterpret_cast<tDiscCompare>(compareHashToDiscFile);
-    func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
+    qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile),
                   reinterpret_cast<tDiscCompare>(compareDiscFiles));
     if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareDiscPaths)) {
-        func_0025A770(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
+        qsort(gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare);
     }
     sema.InitCount = 0;
     sema.MaxCount = 0x20;
@@ -479,12 +479,12 @@ int initDiscFileSystem(int unused, int maxFiles, tDiscFile* files, void (*callba
     id = CreateThread(&thread);
     if (id <= 0) {
     failed:
-        func_00248E00();
+        sceCdStop();
         return 0;
     }
     StartThread(id, 0);
-    func_00247B40(0xB, gDiscInterruptStack, 0x800);
-    func_002479D0(onDiscInterrupt);
+    sceCdInitEeCB(0xB, gDiscInterruptStack, 0x800);
+    sceCdCallback(onDiscInterrupt);
     gDisc.Buffer = gDiscSectorBuffer;
     gDisc.Timeout = -1;
     gDisc.Callback = callback;
@@ -519,10 +519,10 @@ int findDiscFileIndex(const char* name, int unused, int* index)
     if (gDisc.Compare == reinterpret_cast<tDiscCompare>(compareHashToDiscFile)) {
         unsigned int hash = hashDiscPath(path);
         file = static_cast<tDiscFile*>(
-            func_002599D8(&hash, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
+            libc__bsearch(&hash, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
     } else {
         file = static_cast<tDiscFile*>(
-            func_002599D8(path, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
+            libc__bsearch(path, gDisc.Files, gDisc.NumFiles, sizeof(tDiscFile), gDisc.Compare));
     }
     if (!file) {
         *index = 0;

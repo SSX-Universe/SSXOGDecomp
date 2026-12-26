@@ -26,15 +26,15 @@ inline void cAnimObjectNode::createFrames()
 {
     ASSERT(Instance);
     tAnimModel* model = getModel(Instance->UnknownCC);
-    FrameCount = 0;
+    TimerTick = 0;
     tAnimMesh** mesh = model->Meshes;
     for (int i = 0; i < model->NumMeshes; i++, mesh++) {
         if ((*mesh)->Anim) {
-            FrameCount++;
+            TimerTick++;
         }
     }
-    if (FrameCount) {
-        Frames = new ("AnimFrames", 0x50000000) cUnknown1D7DF0[FrameCount];
+    if (TimerTick) {
+        Frames = new ("AnimFrames", 0x50000000) cUnknown1D7DF0[TimerTick];
     } else {
         Frames = 0;
     }
@@ -107,8 +107,8 @@ cAnimObjectNode::cAnimObjectNode(int bucket, cBxReplayFrame* data) : cController
         data->read(reinterpret_cast<char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
     createFrames();
-    if (FrameCount) {
-        for (int i = 0; i < FrameCount; i++) {
+    if (TimerTick) {
+        for (int i = 0; i < TimerTick; i++) {
             Frames[i].readFromReplayFrame(data);
         }
     }
@@ -238,7 +238,7 @@ void cAnimObjectNode::cacheFrame()
                 frame++;
             }
         }
-        ASSERT(frame == FrameCount);
+        ASSERT(frame == TimerTick);
     }
 }
 #endif
@@ -374,7 +374,7 @@ tFrameMatrix* cAnimObjectNode::getFrameMatrix(int index)
     if (!Frames) {
         return 0;
     }
-    ASSERT(index < FrameCount);
+    ASSERT(index < TimerTick);
     return &Frames[index].FrameMatrix;
 }
 #endif
@@ -394,8 +394,8 @@ void cAnimObjectNode::writeToReplayFrame(cBxReplayFrame* data)
         data->write(reinterpret_cast<const char*>(&Bounds->Center), sizeof(t4Vector));
         data->write(reinterpret_cast<const char*>(&Bounds->Rotation), sizeof(t3Vector));
     }
-    if (FrameCount > 0) {
-        for (int i = 0; i < FrameCount; i++) {
+    if (TimerTick > 0) {
+        for (int i = 0; i < TimerTick; i++) {
             Frames[i].writeToReplayFrame(data);
         }
     }
@@ -551,7 +551,7 @@ cAnimComboNode::cAnimComboNode(int bucket, tInstanceRecord* instance, tAnimObjec
     AnimSpeed2 = combo->ComboSpeed * (1.0f / 60.0f) * 30.0f;
     Stop = combo->StopAtEnd != 0;
     StopInPlace = combo->StopAtEnd < 0;
-    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[FrameCount];
+    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[TimerTick];
     AnimActive2 = 0;
     AnimComplete2 = 0;
     CurrTime2 = 0.0f;
@@ -565,8 +565,8 @@ cAnimComboNode::cAnimComboNode(int bucket, cBxReplayFrame* data) : cAnimObjectNo
 {
     data->read(reinterpret_cast<char*>(static_cast<cAnimComboNodeState*>(this)), sizeof(cAnimComboNodeState));
     ASSERT(cAnimComboNodeState::StateSize == sizeof(cAnimComboNodeState));
-    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[FrameCount];
-    data->read(reinterpret_cast<char*>(ComboXform), FrameCount * sizeof(t4Matrix));
+    ComboXform = new ("ComboXform", 0x40000000) tFrameMatrix[TimerTick];
+    data->read(reinterpret_cast<char*>(ComboXform), TimerTick * sizeof(t4Matrix));
 }
 #endif
 
@@ -616,7 +616,7 @@ void cAnimComboNode::signal(int signal, float arg)
 {
     if (signal == 3) {
         if (!AnimActive2 && !AnimComplete2) {
-            if (FrameCount > 0) {
+            if (TimerTick > 0) {
                 int frame = 0;
                 ASSERT(this);
                 tAnimModel* model = getModel(Instance->UnknownCC);
@@ -660,7 +660,7 @@ void cAnimComboNode::writeToReplayFrame(cBxReplayFrame* data)
     state->StateSize = sizeof(cAnimComboNodeState);
     state->StateMarker = 0xDEADBEF4;
     data->write(reinterpret_cast<const char*>(state), sizeof(cAnimComboNodeState));
-    data->write(reinterpret_cast<const char*>(ComboXform), FrameCount * sizeof(t4Matrix));
+    data->write(reinterpret_cast<const char*>(ComboXform), TimerTick * sizeof(t4Matrix));
 }
 #endif
 
@@ -684,7 +684,7 @@ void cAnimComboNode::cacheFrame()
                 frame++;
             }
         }
-        ASSERT(frame == FrameCount);
+        ASSERT(frame == TimerTick);
     } else {
         cAnimObjectNode::cacheFrame();
     }

@@ -7,7 +7,7 @@
 #include "bxassert.h"
 #include "ai/ai.h"
 #include "string.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 // The table main/gamedata.h still declares under SSX Tricky's address.
 extern cGameData gGameData;
 #include "main/loadmodules.h"
@@ -65,7 +65,7 @@ static inline float getJumpTime(int fixed, const tRosterEntry* entry)
     if (fixed) {
         return 0.3f;
     }
-    return getSkillTime(entry->Stats[6]);
+    return getSkillTime(entry->Stats[kAbility_GrabSpeed]);
 }
 
 // The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
@@ -87,10 +87,6 @@ static inline tComputerRace& computerRace(cGameData& table)
 }
 
 // The byte of a rider's roster entry that is read here.
-struct tComputerEntry {
-    char Unknown00[0x1C];
-    unsigned char Unknown1C;
-};
 #endif
 
 // ---- from SSX Tricky's src/ai/player.cpp ----
@@ -101,7 +97,7 @@ struct tComputerEntry {
 #include "ai/player.h"
 #include "ai/ai.h"
 #include "input/input.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "main/lessonman.h"
 #include "main/loadmodules.h"
 #include "replay/replay.h"
@@ -362,7 +358,7 @@ void cComputer::getAirControlCmd(tControlCmd* cmd)
         if (mIsGonnaMessUp) {
             needed = 0.3f;
         } else {
-            needed = getSkillTime(Entry->Stats[6]);
+            needed = getSkillTime(Entry->Stats[kAbility_GrabSpeed]);
         }
         if (time < needed) {
             mGrabID = none;
@@ -373,7 +369,7 @@ void cComputer::getAirControlCmd(tControlCmd* cmd)
         return;
     }
     if (mIsNaturalAir) {
-        float needed = getSkillTime(Entry->Stats[6]);
+        float needed = getSkillTime(Entry->Stats[kAbility_GrabSpeed]);
         if (needed < AirPredictor.getUnknown4C() && needed < time) {
             mGrabID = chooseRandomGrab();
             mIsNaturalAir = 0;
@@ -412,7 +408,7 @@ void cComputer::getSpinCmd(tControlCmd* cmd)
         if (mSpinAxis != 0.0f) {
             int angle = static_cast<int>(SpinAngle * 57.2957764f);
             int period = 180;
-            if (BoardKind == 2) {
+            if (BoardKind == kBoard_Alpine) {
                 period = 360;
             }
             if (angle < 0) {
@@ -432,7 +428,7 @@ void cComputer::getSpinCmd(tControlCmd* cmd)
         if (mIsGonnaMessUp) {
             needed = 0.3f;
         } else {
-            needed = getSkillTime(Entry->Stats[6]);
+            needed = getSkillTime(Entry->Stats[kAbility_GrabSpeed]);
         }
         if (time < needed) {
             mGrabID = none;
@@ -553,7 +549,7 @@ bool cComputer::checkForTargets(int* value)
         for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
             if (i != AIIndex) {
                 cBoarder* other = gApplication.getGame()->getRider(i);
-                if (other->Entry->Unknown50 == Entry->Unknown50 && other->Entry->Unknown50 != 8) {
+                if (other->Entry->SpecialBoard == Entry->SpecialBoard && other->Entry->SpecialBoard != 8) {
                     continue;
                 }
                 float distance = Slots[i].XYDist;
@@ -585,7 +581,7 @@ bool cComputer::checkForAttack(int index)
     if (gRoster.Mode == kGameModePracticeKnockdown) {
         return true;
     }
-    if (Slots[index].Unknown0C > reinterpret_cast<tComputerEntry*>(Entry)->Unknown1C * 0.0f) {
+    if (Slots[index].Unknown0C > Entry->Stats[14] * 0.0f) {
         Slots[index].Unknown0C = 0;
         return true;
     }

@@ -51,6 +51,13 @@ struct t3Vector : t3vect {
         Vector.Y = iy;
         Vector.Z = iz;
     }
+    // Descriptive name; tBlendedPose's constructor takes the vector's address first
+    void set(float ix, float iy, float iz)
+    {
+        Vector.X = ix;
+        Vector.Y = iy;
+        Vector.Z = iz;
+    }
     t3Vector& operator=(const t3Vector& v)
     {
         Vector.X = v.Vector.X;
@@ -272,7 +279,8 @@ struct tPose {
 };
 
 // The empty constructors come after tPose on purpose. GCC keeps an inline function's code as it is where it's defined,
-// so tPose() has real calls to these two, while everything below has them in line. Retail shows that order in two places:
+// so tPose() has real calls to these two, while everything below has them in line. Retail shows that order in two
+// places:
 // cRigidBody's constructor (0x1537D0) calls both for Pose but has those of its other vectors in line, and func_0010DAD8
 // calls both for its tPose.
 inline t4Vector::t4Vector() {}
@@ -432,7 +440,8 @@ inline float operator*(const t4Vector& a, const t4Vector& b)
     return result;
 }
 
-// The cross product of x, y and z, with w set to 0 (SSX 3's; t4vect::operator% in the PSP build). All 69 of Tricky's copies
+// The cross product of x, y and z, with w set to 0 (SSX 3's; t4vect::operator% in the PSP build). All 69 of Tricky's
+// copies
 // have these six instructions.
 inline t4Vector operator%(const t4Vector& a, const t4Vector& b)
 {

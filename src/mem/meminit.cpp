@@ -6,8 +6,8 @@ extern int gMemReserve;         // bytes left to the rest of the program
 extern void* gDefaultHeap;       // the memory the classes were set up in
 extern char end;                // the end of the program (the linker's symbol; the assembler never puts it on $gp)
 extern "C" {
-void* func_002645C0(void); // the end of memory
-void* func_00259AC0(int size);
+void* EndOfHeap(void); // the end of memory
+void* libc__malloc(unsigned int size);
 void REAL_addexit(void (*function)(void));
 void MEM_shutdown(void);
 int func_0023B458(void);
@@ -21,9 +21,9 @@ INCLUDE_ASM("mem/meminit", MEM_initall);
 // Sets up the main memory class in all the free memory.
 extern "C" int MEM_initall(void)
 {
-    int size = reinterpret_cast<int>(func_002645C0()) - reinterpret_cast<int>(&end) - gMemReserve;
+    int size = reinterpret_cast<int>(EndOfHeap()) - reinterpret_cast<int>(&end) - gMemReserve;
     REAL_addexit(MEM_shutdown);
-    void* memory = func_00259AC0(size);
+    void* memory = libc__malloc(size);
 
     if (memory != 0) {
         gDefaultHeap = memory;
@@ -61,7 +61,7 @@ INCLUDE_ASM("mem/meminit", MEM_initsize);
 extern "C" int MEM_initsize(int size)
 {
     REAL_addexit(MEM_shutdown);
-    void* memory = func_00259AC0(size);
+    void* memory = libc__malloc(size);
 
     if (memory != 0) {
         gDefaultHeap = memory;

@@ -6,9 +6,11 @@
 #define AI_AIMANAGER_H
 
 // The AI manager and the two nodes that run before and after the game's update. Only ai/ai.h includes this, at its
-// end. The inline members have out-of-line copies in ai/aistate and _Unknown/tu_00114C00 (#pragma implementation there).
+// end. The inline members have out-of-line copies in ai/aistate and _Unknown/tu_00114C00 (#pragma implementation
+// there).
 #pragma interface
 
+#include "ai/asyncbigfile.h"
 #include "animation/riderload.h"
 
 // The AI manager, this game's layout (size 0x448): a cBxObjNode, then the state the replay saves (cAIState).
@@ -86,7 +88,7 @@ public:
     /* 0x0E8 */ int IsEyesViewHeld[6];
     /* 0x100 */ cAsyncBigFile AsyncFile0;
     /* 0x114 */ cAsyncBigFile AsyncFile1;
-    /* 0x128 */ tUnknown1E8970 BoarderLoad;
+    /* 0x128 */ cAsyncBdrLoad BoarderLoad;
     /* 0x438 */ int IsLoading; // set while the riders' models load
     /* 0x43C */ int LoadingRider;
     /* 0x440 */ int LoadingSlot; // the load request

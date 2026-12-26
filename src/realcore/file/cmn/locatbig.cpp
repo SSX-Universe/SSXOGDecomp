@@ -8,7 +8,7 @@ extern "C" {
 unsigned int getm(const void* data, int bytes); // getm
 int libc__strlen__FPCc(const char* text);               // strlen
 int stricmp_(const char* a, const char* b);
-char* func_0025B910(const char* text, int ch);           // strchr
+char* libc__strchr(const char* text, int ch);
 char* libc__strcpy_newlib_(char* dest, const char* src);
 char* BIG_locateentryz(const void* data, const char* name, int index, int* offset, int* size);
 int BIG_typeofheader(const void* data);
@@ -180,7 +180,7 @@ extern "C" void BIG_locatemany(const void* data, char* names, void** addresses)
     char* comma;
 
     do {
-        comma = func_0025B910(names, ',');
+        comma = libc__strchr(names, ',');
         if (comma != 0) {
             *comma = 0;
         }

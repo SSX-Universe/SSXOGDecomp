@@ -8,14 +8,11 @@
 #include "replay/recordheader.h"
 #include "math/eamath.h"
 #include "math/matrix3.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "bxassert.h"
 #include "math/quat.h"
 #include "math/vector.h"
 #include "path/pathsys.h"
-
-// Descriptive names: the kinds of board (main/gametable.h's tBoardKind, which not every user of this file can include).
-enum tRiderBoardKind { kRiderBoardKind_0, kRiderBoardKind_1, kRiderBoardKind_2 };
 
 // SSX Tricky's names; only the values this game's code was seen to share.
 enum eRailslideMode {
@@ -291,7 +288,7 @@ public:
     /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
     /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
     /* 0x340 */ tUnknown41C Driver; // checked. who steers the rider
-    /* 0x344 */ tRiderBoardKind BoardKind; // checked; descriptive name
+    /* 0x344 */ tBoardKind BoardKind; // checked; descriptive name
     /* 0x348 */ int FinishTime; // checked (-1 at the reset); descriptive name
     /* 0x34C */ eMotionState MotionState; // checked. the motion
     /* 0x350 */ int ControlState; // checked. the control

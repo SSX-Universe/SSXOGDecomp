@@ -143,7 +143,7 @@ void cWipeOutMotion::gainFocus(int previous)
 {
     setupBody();
     RiderAnim->reset();
-    if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
+    if (Entry->Goofy && BoardKind == kBoard_Alpine) {
         RiderAnim->IsFlipped = kTrue;
         RiderAnim->setHeadingOffset(3.1415927f);
         IsRidingFakie = 1;
@@ -613,7 +613,7 @@ void cWipeOutMotion::playGetUpAnim()
         if (side > limit) {
             RiderAnim->play(kAID_GU_FROMFACEFWD, 0, 5);
         } else if (front > limit) {
-            if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
+            if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, 1.5707964f);
                 RiderAnim->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
@@ -622,7 +622,7 @@ void cWipeOutMotion::playGetUpAnim()
                 RiderAnim->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
-            if (BoardKind == 2) {
+            if (BoardKind == kBoard_Alpine) {
                 RiderAnim->play(kAID_GU_FROMFACERIGHT2FAKIE, 0, 5);
             } else {
                 RiderAnim->IsFlipped = kTrue;
@@ -632,7 +632,7 @@ void cWipeOutMotion::playGetUpAnim()
             rotateOrientation(Up, 3.1415927f);
             RiderAnim->play(kAID_GU_FROMFACEBWD, 0, 5);
         } else {
-            if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
+            if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);
@@ -645,7 +645,7 @@ void cWipeOutMotion::playGetUpAnim()
             rotateOrientation(Up, 3.1415927f);
             RiderAnim->play(kAID_CT_ROLLBWD2BASE, 0, 5);
         } else if (front > limit) {
-            if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
+            if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, 1.5707964f);
                 RiderAnim->setHeadingOffset(0.0f);
                 IsRidingFakie = 0;
@@ -654,7 +654,7 @@ void cWipeOutMotion::playGetUpAnim()
                 RiderAnim->setHeadingOffset(3.1415927f);
                 IsRidingFakie = 1;
             }
-            if (BoardKind == 2) {
+            if (BoardKind == kBoard_Alpine) {
                 RiderAnim->play(kAID_GU_FROMBUTTRIGHT2FAKIE, 0, 5);
             } else {
                 RiderAnim->IsFlipped = kTrue;
@@ -663,7 +663,7 @@ void cWipeOutMotion::playGetUpAnim()
         } else if (side < -limit) {
             RiderAnim->play(kAID_GU_FROMBUTTFWD, 0, 5);
         } else {
-            if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 && BoardKind == 2) {
+            if (Entry->Goofy && BoardKind == kBoard_Alpine) {
                 rotateOrientation(Up, -1.5707964f);
             } else {
                 rotateOrientation(Up, 1.5707964f);

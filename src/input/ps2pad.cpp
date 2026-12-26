@@ -13,18 +13,18 @@ extern unsigned char D_002C4D88[6]; // the order of the motor bytes
 
 // The pad library (unnamed here; the comments give the names SSX Tricky's calls suggest).
 extern "C" {
-int func_00246BF0(int port, int slot, void* buffer);    // scePadPortOpen
-int func_00246D48(int port, int slot);                  // scePadPortClose
-int func_00246E40(int port, int slot, unsigned char* data); // scePadRead
-int func_00246ED0(int port, int slot);                  // scePadGetState
-int func_00247038(int port, int slot);                  // scePadGetReqState
-int func_002470D8(int port, int slot, int act, int term); // scePadInfoAct
-int func_002472B0(int port, int slot, int term, int offset); // scePadInfoMode
-int func_002473B8(int port, int slot, int mode, int lock); // scePadSetMainMode
-int func_00247468(int port, int slot, const unsigned char* data); // scePadSetActDirect
-int func_00247500(int port, int slot, const unsigned char* data); // scePadSetActAlign
-int func_002476F0(int port, int slot);                  // scePadInfoPressMode
-int func_00247720(int port, int slot);                  // scePadEnterPressMode
+int scePadPortOpen(int port, int slot, void* buffer);
+int scePadPortClose(int port, int slot);
+int scePadRead(int port, int slot, unsigned char* data);
+int scePadGetState(int port, int slot);
+int scePadGetReqState(int port, int slot);
+int scePadInfoAct(int port, int slot, int act, int term);
+int scePadInfoMode(int port, int slot, int term, int offset);
+int scePadSetMainMode(int port, int slot, int mode, int lock);
+int scePadSetActDirect(int port, int slot, const unsigned char* data);
+int scePadSetActAlign(int port, int slot, const unsigned char* data);
+int scePadInfoPressMode(int port, int slot);
+int scePadEnterPressMode(int port, int slot);
 }
 #endif
 
@@ -62,7 +62,7 @@ INCLUDE_ASM("input/ps2pad", _$_10cPS2Device);
 #ifdef SKIP_ASM
 cPS2Device::~cPS2Device()
 {
-    func_00246D48(Port, Slot);
+    scePadPortClose(Port, Slot);
 }
 #endif
 
@@ -83,13 +83,13 @@ void cPS2Device::PadReadImpl(void* buffer)
     unsigned char data[32];
     int read = 0;
     if (State == kPadSetup_Closed) {
-        int result = func_00246BF0(Port, Slot, PadDMABuf);
+        int result = scePadPortOpen(Port, Slot, PadDMABuf);
         if (result == 1) {
             State = result;
             Reconnecting = 0;
         }
     }
-    int state = func_00246ED0(Port, Slot);
+    int state = scePadGetState(Port, Slot);
     if (state == 0) {
         Reconnecting = 0;
         State = kPadSetup_FindMode;
@@ -100,9 +100,9 @@ void cPS2Device::PadReadImpl(void* buffer)
             HasPressure = kFalse;
             IsDualShock2 = kFalse;
             MotorsReady = 0;
-            int id = func_002472B0(Port, Slot, 1, 0);
+            int id = scePadInfoMode(Port, Slot, 1, 0);
             if (id != 0) {
-                switch (func_002472B0(Port, Slot, 2, 0)) {
+                switch (scePadInfoMode(Port, Slot, 2, 0)) {
                 case 0:
                     if (id == 4) {
                         State = kPadSetup_Ready;
@@ -129,7 +129,7 @@ void cPS2Device::PadReadImpl(void* buffer)
             if (WantAnalog) {
                 mode = 1;
             }
-            if (func_002473B8(Port, Slot, mode, lock) == 1) {
+            if (scePadSetMainMode(Port, Slot, mode, lock) == 1) {
                 State = kPadSetup_WaitMode;
             }
         } else if (IsDualShock2) {
@@ -139,25 +139,25 @@ void cPS2Device::PadReadImpl(void* buffer)
         }
         break;
     case kPadSetup_WaitMode:
-        if (func_00246ED0(Port, Slot) != 5) {
+        if (scePadGetState(Port, Slot) != 5) {
             State = kPadSetup_FindMode;
         }
         break;
     case kPadSetup_CheckPressure:
-        if (func_002476F0(Port, Slot) == 1) {
+        if (scePadInfoPressMode(Port, Slot) == 1) {
             State = kPadSetup_SetPressure;
         } else {
             State = 10;
         }
         break;
     case kPadSetup_SetPressure:
-        if (func_00247720(Port, Slot) == 1) {
+        if (scePadEnterPressMode(Port, Slot) == 1) {
             ReadsSinceRequest = 0;
             State = kPadSetup_WaitPressure;
         }
         break;
     case kPadSetup_WaitPressure: {
-        int result = func_00247038(Port, Slot);
+        int result = scePadGetReqState(Port, Slot);
         if (result == 1) {
             State = kPadSetup_SetPressure;
         } else if (result == 0) {
@@ -171,20 +171,20 @@ void cPS2Device::PadReadImpl(void* buffer)
         break;
     }
     case kPadSetup_CheckMotors:
-        if (func_002470D8(Port, Slot, -1, 0) != 0) {
+        if (scePadInfoAct(Port, Slot, -1, 0) != 0) {
             State = kPadSetup_SetMotors;
         } else {
             State = kPadSetup_Ready;
         }
         break;
     case kPadSetup_SetMotors:
-        if (func_00247500(Port, Slot, D_002C4D88) == 1) {
+        if (scePadSetActAlign(Port, Slot, D_002C4D88) == 1) {
             ReadsSinceRequest = 0;
             State = kPadSetup_WaitMotors;
         }
         break;
     case kPadSetup_WaitMotors: {
-        int result = func_00247038(Port, Slot);
+        int result = scePadGetReqState(Port, Slot);
         if (result == 1) {
             State = kPadSetup_SetMotors;
         } else if (result == 0) {
@@ -198,7 +198,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         break;
     }
     case kPadSetup_Ready:
-        if (func_00246E40(Port, Slot, data) == 0 || data[0] != 0) {
+        if (scePadRead(Port, Slot, data) == 0 || data[0] != 0) {
             State = kPadSetup_FindMode;
             Reconnecting = 1;
         } else {
@@ -267,7 +267,7 @@ void cPS2Device::PadReadImpl(void* buffer)
         SmallMotorFrames = -1;
     }
     if (MotorsChanged) {
-        func_00247468(Port, Slot, &SmallMotor);
+        scePadSetActDirect(Port, Slot, &SmallMotor);
         MotorsChanged = 0;
     }
 }

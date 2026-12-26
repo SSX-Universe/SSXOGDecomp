@@ -678,7 +678,7 @@ public:
     /* 0x0260 */ int DisplayMagH;
     /* 0x0264 */ int FrameBufferPages;
     /* 0x0268 */ int ZBufferPages;
-    /* 0x026C */ int FrameCount;
+    /* 0x026C */ int TimerTick;
     /* 0x0270 */ int FrameBufferBase;
     /* 0x0274 */ int DisplayBufferBase;
     /* 0x0278 */ int FrameBufferPage;

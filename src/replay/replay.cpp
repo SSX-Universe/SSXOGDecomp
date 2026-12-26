@@ -1210,7 +1210,7 @@ INCLUDE_ASM("replay/replay", fillSaveInfo__7cReplayP15cReplaySaveInfo);
 void cReplay::fillSaveInfo(cReplaySaveInfo* info)
 {
     info->clear();
-    info->FrameCount = getNumFrames();
+    info->TimerTick = getNumFrames();
     info->Length = EndRecordTick;
     int i = 0;
     for (cReplayFrame* p = FirstFrame; p; p = p->Next) {

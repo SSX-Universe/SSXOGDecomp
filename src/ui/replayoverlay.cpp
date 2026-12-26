@@ -187,7 +187,7 @@ cReplayControlOverlay::cReplayControlOverlay()
     RepeatFrames = 0;
     RepeatButton = 0;
     MarkStartTick = 0;
-    FrameCount = 0;
+    TimerTick = 0;
     MessageAlpha = 0.0f;
     MessageFrames = 0;
     MessageText = 0;
@@ -237,9 +237,9 @@ void cReplayControlOverlay::updateOverlay()
     if (IsDimmed) {
         return;
     }
-    FrameCount++;
-    if (FrameCount > 60) {
-        FrameCount = 0;
+    TimerTick++;
+    if (TimerTick > 60) {
+        TimerTick = 0;
     }
     if (gApplication.getGame()->Replay->isPlaybackStart()) {
         return;
@@ -743,7 +743,7 @@ void cReplayControlOverlay::renderBack()
     if (Marking) {
         gShapeRenderer.setColour(1.0f, 0.0f, 0.0f, 0.0f);
         drawPicture(this, 0x52, PanelLeft + Unknown104 - 100.0f, PanelTop - 32.0f, 0x20, 0.5f, 0.5f);
-        if (FrameCount < 30) {
+        if (TimerTick < 30) {
             gShapeRenderer.setColour(red);
             drawPicture(this, 0x6C, PanelLeft + Unknown104 - 99.0f, PanelTop - 32.0f, 0x20, 0.67f, 0.67f);
         }
@@ -999,7 +999,7 @@ void cReplayControlOverlay::drawTimelineMarks()
         }
     }
     gShapeRenderer.setColour(grey);
-    for (i = 0; i < SaveInfo.FrameCount; i++) {
+    for (i = 0; i < SaveInfo.TimerTick; i++) {
         int tick = SaveInfo.FrameTicks[i];
         if (first + ViewTicks < tick) {
             break;
@@ -1159,7 +1159,7 @@ void cReplayControlOverlay::drawShortHelp()
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     float shift = MessageFont->MaxCharHeight * 0.5f;
-    if (gApplication.Language == 1) {
+    if (gApplication.Language == kLanguageBritish) {
         shift -= 1.0f;
         pictureX0 = 150.0f;
         textX2 = 450.0f;

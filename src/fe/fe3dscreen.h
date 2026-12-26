@@ -11,12 +11,13 @@
 #ifndef FE_FE3DSCREEN_H
 #define FE_FE3DSCREEN_H
 
+#include "main/gametable.h"
 #include "bx/appman.h"
 #include "math/vector.h"
 #include "object/instanceid.h"
 #include "main/memcard.h"
 #include "render/graphicsman.h" // tDrawMatrix
-#include "animation/riderload.h" // tPartFlags
+#include "animation/riderload.h" // tBoarderLoadFlags
 
 class cFont;
 float getTweenValue(); // fe/fe3dmodule
@@ -113,6 +114,36 @@ public:
 //@methods cFE3DList
 };
 
+// Descriptive names, all below: cFE3DObject::Flags.
+enum tObjectFlags {
+    kObject_Shown = 0x1,
+    // 2 and 4: nothing tests them
+    kObject_Dimmed = 0x8, // drawn at a third, as what is locked is
+    kObject_Disabled = 0x10 // the cursor passes over it
+};
+
+// cFE3DObject::PlayFlags: how its animation plays. The looping kinds have their direction too.
+enum tPlayFlags {
+    kPlay_Stopped = 0x1,
+    kPlay_Paused = 0x2,
+    kPlay_Forward = 0x4,
+    kPlay_Backward = 0x8,
+    kPlay_LoopForward = 0x10,
+    kPlay_LoopBackward = 0x20,
+    kPlay_PingPong = 0x40
+};
+
+// The same as queueAnim takes it.
+enum tQueueAnim {
+    kQueueAnim_Stopped = 0,
+    kQueueAnim_Forward = 1,
+    kQueueAnim_Backward = 2,
+    kQueueAnim_LoopForward = 3,
+    kQueueAnim_LoopBackward = 4,
+    kQueueAnim_PingPongForward = 5,
+    kQueueAnim_PingPongBackward = 6
+};
+
 // A 3D thing a screen shows (vtable 0x2B02F0, 10 slots, vtable pointer at 0x284, size 0x290; constructor
 // func_00168A98). Descriptive name.
 class cFE3DObject {
@@ -121,11 +152,11 @@ public:
     struct tCallback;
     typedef void (*tCallbackFunc)(cFE3DObject* object, tCallback* callback);
     struct tCallback {
-        int Unknown0;
+        int Target; // what it is for, the screen itself for the objects of a screen
         tCallbackFunc Func;
         void call(cFE3DObject* object) // descriptive name
         {
-            if (Unknown0 && Func) {
+            if (Target && Func) {
                 Func(object, this);
             }
         }
@@ -142,14 +173,14 @@ public:
     /* 0x048 */ int Id; // descriptive name
     /* 0x04C */ tInstanceRecord* Instance; // the world instance it was made from (its matrix is where it starts)
     /* 0x050 */ tDrawMatrix Matrix;  // its matrix
-    /* 0x090 */ float Unknown90; // added to the posed matrix's place
-    /* 0x094 */ float Unknown94;
-    /* 0x098 */ int Flags; // flags (descriptive name)
+    /* 0x090 */ float OffsetX; // added to the posed matrix's place
+    /* 0x094 */ float OffsetY;
+    /* 0x098 */ int Flags; // of tObjectFlags (descriptive name)
     /* 0x09C */ float Alpha; // descriptive name
     /* 0x0A0 */ tFE3DColour Colour; // times 128; used when HasColour is set
     /* 0x0B0 */ int HasColour;
-    /* 0x0B4 */ float UnknownB4; // the time it was last added to a list
-    /* 0x0B8 */ float UnknownB8;
+    /* 0x0B4 */ float AnimFrame; // the frame it was last moved on in
+    /* 0x0B8 */ float AnimSpeed; // set, but updateAnims moves all by the same step
     // Set together by setNeighbours (and by the screens' addLinkedObject).
     /* 0x0BC */ int HasNeighbours;
     /* 0x0C0 */ int UnknownC0;
@@ -164,30 +195,30 @@ public:
     /* 0x0E4 */ int UnknownE4;
     /* 0x0E8 */ int UnknownE8;
     /* 0x0EC */ int UnknownEC;
-    /* 0x0F0 */ float UnknownF0; // scale
-    /* 0x0F4 */ float UnknownF4;
-    /* 0x0F8 */ float UnknownF8;
+    /* 0x0F0 */ float ScaleX;
+    /* 0x0F4 */ float ScaleY;
+    /* 0x0F8 */ float ScaleZ;
     /* 0x0FC */ char UnknownFC[0xC];
     /* 0x108 */ int Unknown108;
     /* 0x10C */ int Unknown10C;
     /* 0x110 */ float Unknown110;
-    /* 0x114 */ cFE3DList* Unknown114; // the list it was added to
+    /* 0x114 */ cFE3DList* List; // the list it was added to
     /* 0x118 */ cFE3DList Children; // the nodes added by addInstance
     /* 0x138 */ char Unknown138[0x4];
-    /* 0x13C */ int SelectFlags; // flags (descriptive name)
-    /* 0x140 */ int PlayFlags; // flags (descriptive name)
+    /* 0x13C */ int SelectFlags; // 1 while a cursor is on it (descriptive name)
+    /* 0x140 */ int PlayFlags; // of tPlayFlags (descriptive name)
     /* 0x144 */ float AnimTime; // descriptive name
     /* 0x148 */ char Unknown148[0x4];
     /* 0x14C */ float AnimStart; // descriptive name
     /* 0x150 */ float AnimEnd; // descriptive name
     /* 0x154 */ int NumQueued; // descriptive name
-    /* 0x158 */ struct tEntry { int Unknown0; int Unknown4; int Unknown8; } Unknown154Entries[20];
-    /* 0x248 */ int Unknown248;
-    /* 0x24C */ int Unknown24C;
-    /* 0x250 */ tInstanceId Unknown250[10];
-    /* 0x278 */ int Unknown278;
-    /* 0x27C */ int Unknown27C;
-    /* 0x280 */ int Unknown280;
+    /* 0x158 */ struct tEntry { int Id; int PlayFlags; int Speed; } AnimQueue[20];
+    /* 0x248 */ int MaxSwapInstances;
+    /* 0x24C */ int NumSwapInstances;
+    /* 0x250 */ tInstanceId SwapInstances[10]; // drawn by turns, one a frame, in place of its own
+    /* 0x278 */ int SwapIndex;
+    /* 0x27C */ int AcceptsAnims; // always
+    /* 0x280 */ int StartedQueued;
 
     cFE3DObject();
     virtual ~cFE3DObject();
@@ -279,7 +310,7 @@ public:
     void func_0016AB98();
     void callLoseFocusCallback();
     void callGainFocusCallback();
-    int queueAnim(int id, int frames, int type);
+    int queueAnim(int id, int speed, int type);
 //@methods cFE3DObject
 };
 
@@ -319,40 +350,41 @@ enum tBoardChoice { kBoardChoiceNone = -1, kBoardChoice0 };
 class cFE3DBoardObject : public cFE3DObject {
 public:
     /* 0x290 */ int ClipState; // which of three clips
-    /* 0x294 */ tPartFlags PartFlags; // the parts' flags
+    /* 0x294 */ tBoarderLoadFlags PartFlags; // the parts' flags
     /* 0x298 */ char Player; // the player
     /* 0x299 */ char Unknown299[0x3];
-    /* 0x29C */ int Unknown29C;
-    /* 0x2A0 */ int Unknown2A0;
+    // Descriptive names, to 0x340.
+    /* 0x29C */ int Rider; // the rider shown, a tGameRider; -1 before
+    /* 0x2A0 */ int LoadSlot; // the slot of the module's rider loader while the model is read, else -1
     /* 0x2A4 */ char Unknown2A4[0xC];
-    /* 0x2B0 */ t4Vector Unknown2B0;
-    /* 0x2C0 */ int Unknown2C0;
-    /* 0x2C4 */ float Unknown2C4;
+    /* 0x2B0 */ t4Vector RiderPlace; // where the rider should be
+    /* 0x2C0 */ int IsShadowPass; // draw makes the shadow
+    /* 0x2C4 */ float RiderAngle; // the turn it should have
     /* 0x2C8 */ tBool Unknown2C8;
     /* 0x2CC */ char Unknown2CC[0x4];
-    /* 0x2D0 */ t4Vector Unknown2D0;
-    /* 0x2E0 */ float Unknown2E0;
-    /* 0x2E4 */ int Unknown2E4;
-    /* 0x2E8 */ int Unknown2E8; // the frame a turn started
-    /* 0x2EC */ float Unknown2EC;
-    /* 0x2F0 */ tBoardTurn Unknown2F0;
-    /* 0x2F4 */ tBool Unknown2F4;
-    /* 0x2F8 */ int Unknown2F8;
-    /* 0x2FC */ float Unknown2FC;
-    /* 0x300 */ t4Vector Unknown300;
-    /* 0x310 */ float Unknown310;
+    /* 0x2D0 */ t4Vector BoardPlace; // the same for the board
+    /* 0x2E0 */ float BoardAngle;
+    /* 0x2E4 */ int RiderTurn; // which way the player turns it, 0 for not
+    /* 0x2E8 */ int RiderTurnFrame; // the frame the turn started
+    /* 0x2EC */ float RiderTurnStart; // its angle then
+    /* 0x2F0 */ tBoardTurn BoardTurn;
+    /* 0x2F4 */ tBool BoardKeepsTurning; // turns with no button held
+    /* 0x2F8 */ int BoardTurnFrame;
+    /* 0x2FC */ float BoardTurnStart;
+    /* 0x300 */ t4Vector RiderPlaceNow; // where it is: a twentieth of the way each frame
+    /* 0x310 */ float RiderAngleNow;
     /* 0x314 */ char Unknown314[0xC];
-    /* 0x320 */ t4Vector Unknown320;
-    /* 0x330 */ float Unknown330;
+    /* 0x320 */ t4Vector BoardPlaceNow;
+    /* 0x330 */ float BoardAngleNow;
     /* 0x334 */ class cFE3DScreen* Screen;
     /* 0x338 */ tBoardChoice Board; // descriptive name
     /* 0x33C */ int Outfit; // descriptive name
-    /* 0x340 */ int Unknown340;
+    /* 0x340 */ int KeepsModel; // only the textures change: the next load keeps the model
     cFE3DBoardObject(class cFE3DScreen* screen, char player);
     cFE3DBoardObject() {}
-    int func_0017E920();
-    void func_0017E928();
-    void func_0017E938();
+    int keepsModel();
+    void keepModel();
+    void dontKeepModel();
     void setOutfit(int value);
     void setBoard(int value);
     int getOutfit();
@@ -427,6 +459,48 @@ enum tMenuObject {
     kMenuObject_ButtonSquare = 0x35B,
     kMenuObject_HelpPart0 = 0x362, // behind the help under the menu
     kMenuObject_HelpPart1 = 0x363,
+    kMenuObject_StartPart0 = 0x103, // slide in on the start screen
+    kMenuObject_StartPart1 = 0x102,
+    kMenuObject_ModeHeading = 0x130, // the track screen's headings, over the modes and the difficulties
+    kMenuObject_DifficultyHeading = 0x132,
+    kMenuObject_CourseView0 = 0x19A, // shown with the courses
+    kMenuObject_CourseView1 = 0x198,
+    kMenuObject_MedalGold = 0x183, // the medal for the course under the cursor
+    kMenuObject_MedalSilver = 0x184,
+    kMenuObject_MedalBronze = 0x185,
+    kMenuObject_Course_Snowdream = 0x195, // the courses to choose from
+    kMenuObject_Course_ElysiumAlps = 0x193,
+    kMenuObject_Course_Mesablanca = 0x190,
+    kMenuObject_Course_TokyoMegaplex = 0x191,
+    kMenuObject_Course_MerquryCity = 0x18D,
+    kMenuObject_Course_AlohaIceJam = 0x18E,
+    kMenuObject_Course_Pipedream = 0x18C,
+    kMenuObject_Course_Untracked = 0x18B,
+    kMenuObject_Locked_Snowdream = 0x194, // stand in for the courses that aren't open yet
+    kMenuObject_Locked_ElysiumAlps = 0x192,
+    kMenuObject_Locked_Mesablanca = 0x18F,
+    kMenuObject_Locked_TokyoMegaplex = 0x186,
+    kMenuObject_Locked_MerquryCity = 0x188,
+    kMenuObject_Locked_AlohaIceJam = 0x187,
+    kMenuObject_Locked_Pipedream = 0x189,
+    kMenuObject_Locked_Untracked = 0x18A,
+    kMenuObject_PipedreamPart = 0x1A8, // moves with Pipedream's
+    kMenuObject_PointsBackdrop = 0x13E, // the customise screen, while points are spent and otherwise
+    kMenuObject_CustomBackdrop = 0x141,
+    kMenuObject_Player1Entries = 0x12D, // behind the entries, by player
+    kMenuObject_Player2Entries = 0x12C,
+    kMenuObject_Player1Points = 0x140, // the same while points are spent
+    kMenuObject_Player2Points = 0x13F,
+    kMenuObject_PointsHelp = 0x325,
+    kMenuObject_Custom_Accept = 0x173,
+    kMenuObject_Custom_Board = 0x174,
+    kMenuObject_Custom_Outfit = 0x175,
+    kMenuObject_Custom_TrickBook = 0x172, // the customise screen's entries
+    kMenuObject_Start = 0x31A, // the start screen's only entry
+    kMenuObject_Mode_Freeride = 0x304, // the pictures beside the list of modes
+    kMenuObject_Mode_Race = 0x305,
+    kMenuObject_Mode_Showoff = 0x306,
+    kMenuObject_Mode_WarmUp = 0x30C,
 };
 
 // Descriptive names, all below. The screens, as changeScreen and tFE3DModule::createScreen number them.
@@ -465,6 +539,42 @@ enum tHelpCommand {
     kHelp_IfLocked = -4, // then an entry: it is chosen and locked
     kHelp_IfEntry = -3,  // then an entry: it is chosen
     kHelp_Scale = -2     // then the text's width and height, 256 for one
+};
+
+// The track screen's lists (gTrackSelectMode).
+enum tTrackSelectMode { kTrackSelect_Modes = 0, kTrackSelect_Difficulties = 1, kTrackSelect_Courses = 2 };
+
+// Which of the narrator's lists of lines cBXAudio::SayFrontEndLine speaks from: one for each screen (getSpeechList).
+enum tFESpeech {
+    kFESpeech_Start = 0x1,
+    kFESpeech_Mode = 0x2,
+    kFESpeech_Options = 0x4,
+    kFESpeech_Player = 0x8,
+    kFESpeech_CharSelect = 0x10,
+    // 0x20 and 0x80: nothing asks for them
+    kFESpeech_CharCustom = 0x40,
+    kFESpeech_DifficultyLines = 0x100, // sayDifficultyLine
+    kFESpeech_ModeLines = 0x200,       // sayModeLine
+    kFESpeech_TrackSelect = 0x400
+};
+
+// The narrator's lines for the list of modes (sayModeLine). sayDifficultyLine's are 0 for the heading, then one more
+// than the tDifficulty.
+enum tModeLine {
+    kModeLine_Heading = 0,
+    kModeLine_Race = 1,
+    kModeLine_Showoff = 2,
+    kModeLine_Freeride = 3,
+    kModeLine_WarmUp = 4
+};
+
+// What the customise screen is doing (cFE3DCharCustScreen::State).
+enum tCharCustomState {
+    kCharCustom_Menu = 0, // or the points
+    kCharCustom_AskToSave = 1,
+    kCharCustom_SaveQuestion = 2,
+    kCharCustom_Saving = 3,
+    kCharCustom_Done = 4 // back to the menu
 };
 
 // How a text stands to its x: drawTextAligned and what draws with it.
@@ -580,7 +690,7 @@ public:
     virtual void onLoseFocus();
     virtual int onInput(int arg);
     virtual int input(int arg);
-    virtual int getEntryIndex(int value, int list);
+    virtual int getEntryIndex(int id, int list);
     virtual void setCursorObject(int id, int list);
     void func_0016FD88();
     void remAllObjects();
@@ -608,18 +718,19 @@ public:
     void clearFocus();
     float getPulseScale();
     void setHelpHidden(int value);
-    void addScreenObjects(int a, int b);
+    void addScreenObjects(int hasMenu, int icons); // icons: a bit for each of gEntryIcons
     void navigate(int buttons, int player, int c);
     void checkIdleTimeout(int frames);
     void setTweenClock(float now);
     int setKeyRepeat(int value);
-    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c, int d);
+    void openMessageBox(struct cFont* font, const unsigned short* a, const unsigned short* b, const unsigned short* c,
+                        int d);
     void closeMessageBox();
     cFE3DObject* findObject(int id);
     void hideNotice();
     int hasObject(int id);
     cFE3DLink* findObjectNode(int id);
-    void addHiddenObject(int id, int value);
+    void addHiddenObject(int id, int layer);
     void enableObject(int id);
     void disableObject(int id);
     void showObject(int id);
@@ -636,7 +747,7 @@ public:
     void restartTween() { TweenStart = getTweenValue(); }
     void loseFocus();
     void gainFocus();
-    void addObject(int id, int value);
+    void addObject(int id, int layer);
     void setEntries(int* list, int a, int b);
     void sayEntry(int character);
     int getIconObject(int number, int bits);
@@ -645,8 +756,8 @@ public:
     void showEntries(int list);
     void showIcons();
     void hideIcons();
-    void showNotice(int a, int value);
-    void addLinkedObject(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+    void showNotice(int unused, int text);
+    void addLinkedObject(int id, int left, int right, int up, int down, int e, int f, int g, int h, int i, int j);
     void addCommonObjects(int type); // type is not read
     void selectEntry(int id, int list);
     void scaleObject(int id, float scale);
@@ -672,7 +783,7 @@ public:
     void releasePulse()
     {
         if (IsPulseHeld) {
-            float time = gApplication.Unknown6DC / 60.0f;
+            float time = gApplication.TimerTick / 60.0f;
             IsPulseHeld = kFalse;
             PulseStart = time - StartTime - 0.25f;
         }
@@ -684,11 +795,11 @@ public:
     unsigned short* getUnquotedText(int id);
     void rotatePoint(float* x, float* y, float angle);
     void changeCursor(int id, int list);
-    void unhighlightEntry(int value, int list);
-    void highlightEntry(int value, int list);
+    void unhighlightEntry(int id, int list);
+    void highlightEntry(int id, int list);
     int filterButtons(int buttons, int held);
-    void addPlayingObject(int id, int value);
-    void addLoopingObject(int id, int value);
+    void addPlayingObject(int id, int layer);
+    void addLoopingObject(int id, int layer);
     int getSpeechList();
     void drawHelpColumn(const int* list, int x, int y, int width, int height, float scale, float lineHeight,
         int dim);
@@ -842,7 +953,7 @@ class cFE3DRiderScreen : public cFE3DScreen {
 public:
     /* 0xB50 */ tBool RankingHidden; // whether the ranking is hidden
     /* 0xB54 */ cFE3DTextWidget RankingItem;
-    /* 0xB8C */ int UnknownB8C;
+    /* 0xB8C */ int RankColumn; // which of the ten rank objects is the player's
     /* 0xB90 */ cFE3DBoardObject* Board;
     cFE3DRiderScreen() {}
     cFE3DRiderScreen(struct tFE3DModule* module);
@@ -915,9 +1026,9 @@ public:
     /* 0xB50 */ tFE3DModule* OwnModule;
     /* 0xB54 */ int IsChoiceMade; // set once the choice is made
     /* 0xB58 */ int PreviousMode; // the menu level before
-    /* 0xB5C */ int UnknownB5C;
+    /* 0xB5C */ int MustUnhighlight; // the next process puts the highlight off
     /* 0xB60 */ int RankObjectsMoved; // the rank objects are moved
-    /* 0xB64 */ int UnknownB64;
+    /* 0xB64 */ int LastCourseObject; // the course under the cursor when last looked at
     /* 0xB68 */ int ModeCursor; // the cursor in the list
     /* 0xB6C */ int NumModes; // its length
     /* 0xB70 */ int* Modes; // the list
@@ -967,19 +1078,19 @@ public:
 class cFE3DCharCustScreen : public cFE3DRiderScreen {
 public:
     /* 0xBA0 */ int Player; // the player
-    /* 0xBA4 */ int UnknownBA4;
-    /* 0xBA8 */ int UnknownBA8;
-    /* 0xBAC */ int UnknownBAC;
-    /* 0xBB0 */ tBool UnknownBB0;
-    /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
-    /* 0xBB8 */ int UnknownBB8;
-    /* 0xBBC */ int UnknownBBC;
-    /* 0xBC0 */ tBool UnknownBC0;
-    /* 0xBC4 */ tBool UnknownBC4;
+    /* 0xBA4 */ int OutfitBefore; // what was worn before choosing, for going back
+    /* 0xBA8 */ int BoardBefore;
+    /* 0xBAC */ int StatCursor; // a tShownStat
+    /* 0xBB0 */ tBool IsChoosing; // the outfit or the board is being changed
+    /* 0xBB4 */ int RightArrowUntil; // the frame until which the arrow stays red
+    /* 0xBB8 */ int LeftArrowUntil;
+    /* 0xBBC */ int AsksToReset; // the message box asks whether to reset the rider
+    /* 0xBC0 */ tBool MustShowPoints; // the menu is still to be swapped for the points
+    /* 0xBC4 */ tBool IsSpendingPoints;
     /* 0xBC8 */ cFE3DPopup* Popup;
     /* 0xBCC */ cFE3DMCOverlay* MemoryCard;
-    /* 0xBD0 */ int UnknownBD0;
-    /* 0xBD4 */ cFE3DTextWidget UnknownBD4;
+    /* 0xBD0 */ int State; // a tCharCustomState
+    /* 0xBD4 */ cFE3DTextWidget BoardName;
 
     virtual int isSecondPromptEnabled();
     virtual int getHelpChoice();
@@ -1000,23 +1111,6 @@ public:
 };
 
 // A player's tricks as bits, 31 to a word (descriptive names).
-struct tFE3DTrickBits {
-    char Unknown0[4];
-    int New[2];
-    int Done[2];
-    int isNew(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return New[high] >> bit & 1;
-    }
-    int isDone(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return Done[high] >> bit & 1;
-    }
-};
 
 // "FE3DCharFlipbookScreen" (vtable 0x2B2D38, size 0xCA0; constructor 0x17EC88).
 class cFE3DCharFlipbookScreen : public cFE3DRiderScreen {
@@ -1028,7 +1122,7 @@ public:
     /* 0xBB0 */ int IsPageOpen;
     /* 0xBB4 */ int NumCompleted; // how many tricks are completed
     /* 0xBB8 */ int PageOfTrick[50]; // descriptive name: which of the ten page textures each trick uses
-    /* 0xC80 */ struct tFE3DTrickBits* TrickBits;
+    /* 0xC80 */ tTrickBook* TrickBits;
     /* 0xC84 */ struct SHAPE* Pictures;
     /* 0xC88 */ int UpArrowFrames;
     /* 0xC8C */ int DownArrowFrames;
@@ -1037,18 +1131,18 @@ public:
     /* 0xC98 */ float LoadSeconds;
     /* 0xC9C */ char UnknownC9C[0x4];
 
-    // Whether a trick has been completed, and whether that is new (descriptive names).
-    int isTrickDone(int trick) const
-    {
-        int high = trick >= 31;
-        int bit = high ? trick - 30 : trick;
-        return TrickBits->Done[high] >> bit & 1;
-    }
+    // Whether a trick has been done and not looked at yet, and whether it was looked at since (descriptive names).
     int isTrickNew(int trick) const
     {
         int high = trick >= 31;
         int bit = high ? trick - 30 : trick;
         return TrickBits->New[high] >> bit & 1;
+    }
+    int isTrickSeen(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return TrickBits->Seen[high] >> bit & 1;
     }
 
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
@@ -1193,49 +1287,49 @@ public:
     virtual ~cFE3DCreditsPopup();
 };
 // Popups whose real names aren't known.
-class cFE3DPopup17A710 : public cFE3DPopup {
+class cFE3DStatsPopup : public cFE3DPopup {
 public:
-    cFE3DPopup17A710(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
+    cFE3DStatsPopup(struct tFE3DModule* module, class cFE3DScreen* screen, int a, int b, int c, int d, int e);
     /* 0x44 */ float Stats[4]; // the four stats shown
-    /* 0x54 */ float Unknown54[4];
+    /* 0x54 */ float BoardBonuses[4]; // the part of each stat that is the board's
     /* 0x64 */ float Points;
     /* 0x68 */ cFE3DWidget* Items[4];
     /* 0x78 */ cFE3DSliderWidget* PointsSlider;
     /* 0x7C */ tFE3DModule* Module;
-    /* 0x80 */ int Unknown80;
-    /* 0x84 */ int Unknown84; // where the slider is drawn
-    /* 0x88 */ int Unknown88;
-    virtual ~cFE3DPopup17A710();
+    /* 0x80 */ int HidesPoints;
+    /* 0x84 */ int PointsX; // where the points are drawn
+    /* 0x88 */ int PointsY;
+    virtual ~cFE3DStatsPopup();
     virtual void draw(cFont* font);
     void refreshPoints();
-//@methods cFE3DPopup17A710
+//@methods cFE3DStatsPopup
 };
 // The rider's details and the other popup of the character screen (named after their constructors).
-class cFE3DPopup17E728 : public cFE3DPopup {
+class cFE3DRiderDetailsPopup : public cFE3DPopup {
 public:
     /* 0x44 */ struct tFE3DModule* Module;
-    /* 0x48 */ cFE3DTextWidget Unknown48;
-    /* 0x80 */ cFE3DTextWidget Unknown80;
-    /* 0xB8 */ cFE3DTextWidget UnknownB8;
-    /* 0xF0 */ cFE3DTextWidget UnknownF0;
-    cFE3DPopup17E728(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup17E728();
+    /* 0x48 */ cFE3DTextWidget Name;
+    /* 0x80 */ cFE3DTextWidget Ranking;
+    /* 0xB8 */ cFE3DTextWidget BloodType;
+    /* 0xF0 */ cFE3DTextWidget RidingStyle;
+    cFE3DRiderDetailsPopup(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DRiderDetailsPopup();
     void fillDetails();
-//@methods cFE3DPopup17E728
+//@methods cFE3DRiderDetailsPopup
 };
-class cFE3DPopup17E6A8 : public cFE3DPopup {
+class cFE3DTrickDetailsPopup : public cFE3DPopup {
 public:
     /* 0x044 */ struct tFE3DModule* Module;
-    /* 0x048 */ cFE3DTextWidget Unknown48;
-    /* 0x080 */ cFE3DTextWidget Unknown80;
-    /* 0x0B8 */ cFE3DTextWidget UnknownB8;
-    /* 0x0F0 */ cFE3DTextWidget UnknownF0;
-    /* 0x128 */ cFE3DTextWidget Unknown128;
-    /* 0x160 */ char Unknown160[0x14];
-    cFE3DPopup17E6A8(struct tFE3DModule* module, class cFE3DScreen* screen);
-    virtual ~cFE3DPopup17E6A8();
+    /* 0x048 */ cFE3DTextWidget Name;
+    /* 0x080 */ cFE3DTextWidget Ranking;
+    /* 0x0B8 */ cFE3DTextWidget BloodType;
+    /* 0x0F0 */ cFE3DTextWidget RidingStyle;
+    /* 0x128 */ cFE3DTextWidget TrickStatus;
+    /* 0x160 */ char TrickStatusText[0x14]; // "12/50"
+    cFE3DTrickDetailsPopup(struct tFE3DModule* module, class cFE3DScreen* screen);
+    virtual ~cFE3DTrickDetailsPopup();
     void fillDetails();
-//@methods cFE3DPopup17E6A8
+//@methods cFE3DTrickDetailsPopup
 };
 class cFE3DSavePopup : public cFE3DPopup {
 public:

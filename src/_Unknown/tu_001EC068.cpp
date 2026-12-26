@@ -9,205 +9,14 @@
 #include "string.h"
 #include "_Unknown/tu_001EC068.h"
 #include "math/eamath.h"
+#include "_Unknown/tu_001EAE80.h"
 
-// Placeholder classes: only the members these functions use. Descriptive names throughout.
-struct tUnknown1EF560Owner;
-struct tUnknown1EBC68;
-// An item of tUnknown1EF560Owner. Its virtual functions are known only by their place in the table.
-// The data an item points to (descriptive names).
-struct tUnknown1EDF00Data {
-    char Unknown00[0x2A];
-    short Unknown2A;
-    signed char Id;
-    char Unknown2D[2];
-    signed char NumNormals;
-    int Unknown30;
-    short Pairs[1][2]; // Unknown30 of them
-};
-struct tUnknown1EC448Normal { // a normal and the bone it follows
-    float x;
-    float y;
-    float z;
-    int Bone;
-};
-struct tUnknown1EC448 {
-    t4Vector getNormal(int index, const t4Matrix* matrices);
-    char Unknown00[0x18];
-    tUnknown1EDF00Data* Header;
-    char Unknown1C[0xC];
-    tUnknown1EC448Normal* Normals;
-};
-struct tUnknown1EDF00Data;
-// A bone of an item's skeleton.
-struct tUnknownBone {
-    char Unknown00[0x10];
-    short Model;  // which of the owner's items the parent bone is in
-    short Parent; // -1 for the first
-    t3Vector Position;
-};
-struct tUnknownPoseAngles { // in units of a 16384th of a turn
-    short X, Y, Z;
-};
-// What an item's Pose points to: the angles follow an 8-byte header, and a skeleton with its own positions has them after
-// those (descriptive names).
-struct tUnknownPose {
-    char Unknown00[8];
-    tUnknownPoseAngles Angles[22];
-    t3Vector Positions[22];
-};
-// An item of tUnknown1EF560Owner (D_002BBE78 is its vtable).
-struct tUnknown1EF6C0 : tUnknown1EF740 {
-    tUnknown1EF6C0();
-    // The constructor again, in line, for createItems: retail has it both in line there and out of line.
-    tUnknown1EF6C0(int) { Pose = 0; Unknown0C = 0; Unknown14 = 0; }
-    virtual ~tUnknown1EF6C0();
-    virtual void addTextureTags(int arg);
-    virtual void resolveTextures(int arg);
-    virtual void setCount(int value);
-    virtual void draw(tUnknown1EF560Owner* owner);
-    virtual void drawUntextured(tUnknown1EF560Owner* owner);
-    virtual void drawBlendedModel(tUnknown1EF560Owner* owner, int arg);
-    virtual void poseBones(tUnknown1EF560Owner* owner);
-    const tUnknownPose* Pose; // the pose it is in (descriptive names, like the two below)
-    void* Unknown0C; // a pointer: only then does createItems store it where retail does
-    tDrawMatrix* Matrices; // a bone each
-    char* Unknown14;
-    tUnknown1EDF00Data* Data; // 0x18
-    char Unknown1C[8];
-    tUnknownBone* Bones; // 0x24
-    char Unknown28[0xC];
-};
-struct tUnknown1EF560Owner : tUnknown1EF740 {
-    tUnknown1EF560Owner();
-    // The constructor again, in line, for createOwners, as for the items.
-    tUnknown1EF560Owner(int) { Count = 0; Items = 0; }
-    virtual ~tUnknown1EF560Owner();
-    virtual void setPool(int pool);
-    virtual void addTextureTags(int arg);
-    virtual void resolveTextures(int arg);
-    virtual void setMeshPose(int index, int arg);
-    void createItems(int count);
-    t4Vector getNormal(int item, int index, const t4Matrix* matrices);
-    tUnknown1EF6C0* findItem(int id);
-    void drawMesh(int index);
-    void drawBlended(int arg);
-    void scaleMeshes(const float* scale);
-    void setMatrixBuffers(char* data);
-    void drawMeshes();
-    void drawMeshUntextured(int index);
-    void poseMesh(int index);
-    void poseAttachedMesh(int index, const t4Matrix* matrix);
-    void poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second);
-    tUnknown1EF6C0* getMappedItem(int index);
-    int getCount();
-    tUnknown1EF6C0* getItem(int index);
-    void setBoneMap(int* value);
-    void func_001EF690(int* value);
-    void func_001EF698();
-    int func_001EF6A8();
-    int getNumItems();
-    int Count;                // 0x8
-    tUnknown1EF6C0* Items;    // 0xC
-    int* Unknown10;
-};
-struct tUnknown1EF668 {
-    int func_001EF668();
-    int func_001EF680();
-    char Unknown00[0x18];
-    tUnknown1EDF00Data* Unknown18;
-};
-struct tUnknown1EE3E8Vector {
-    float x, y, z;
-};
-struct tUnknown1EE430 {
-    void insertEntry(int index, void* node);
-    void initList(int index);
-    char Unknown00[0x8];
-    char Unknown08[1][0x3A8];
-};
-// An item's header and the entries the class below walks (descriptive names).
-struct tUnknown1EC068Header {
-    char Unknown00[0x28];
-    short Unknown28;
-    char Unknown2A[4];
-    signed char Unknown2E;
-};
-struct tUnknown1EC068Entry {
-    int Unknown00;
-    int Unknown04;
-    int Unknown08;
-    char Unknown0C[0x10];
-};
-struct tUnknown1EC068Record {
-    char Unknown00[0x10];
-};
-struct tUnknown1EC068 {
-    char Unknown00[0x18];
-    tUnknown1EC068Header* Header; // 0x18
-    char Unknown1C[4];
-    tUnknown1EC068Record* Records; // 0x20
-    char Unknown24[8];
-    tUnknown1EC068Entry* Entries; // 0x2C
-};
-// An entry of a model file (size 0x40): the header tu_001EB0E0 reads, with its name, its kind and where its data is.
-struct tUnknown1EF168Entry {
-    char Name[0x10];
-    int Offset;
-    char Unknown14[0x18];
-    signed char Id;
-    char Unknown2D[0x13];
-};
-struct tUnknown1EF168Header {
-    int Version;
-    short NumEntries;
-};
-inline void* operator new(unsigned int, void* place) { return place; }
-struct tUnknown1EF140Header {
-    int Version;
-    short Unknown04;
-    short First;
-    int Second;
-};
-struct tUnknown1EF140 {
-    void loadFile(const char* name);
-    void loadModel(const char* name, int id, tUnknown1EBC68* model);
-    void setFileData(char* data);
-    int Unknown00;
-    tUnknown1EF168Header* Unknown04;
-    tUnknown1EF168Entry* Unknown08;
-    char* Unknown0C;
-};
-struct tUnknown1EAC20 {
-    void insertBefore(tUnknown1EAC20* node);
-    void clearBlend();
+// The methods that the list of a part's sequences and its nodes share (ai/sequencelist.h).
+struct tSequenceNode {
+    void insertBefore(tSequenceNode* node);
     void initList();
 };
-struct tUnknown1EB0E0 { // the texture loader of tu_001EB0E0
-    int addTag(const char* tag);
-    int findTexture(const char* tag);
-};
-struct tUnknown1EA768 { // animation/animblend
-    void applyBlend();
-};
-struct tUnknown1EBC68Header;
-struct tUnknown1EBC48 {
-    char* allocate(int size);
-};
-struct tUnknown1EDBA8Entry;
-struct tUnknown1EDBA8Header {
-    char Unknown00[0x28];
-    short NumEntries;
-};
-struct tUnknown1EBC68 { // tu_001EB0E0: what an owner's items are
-    void buildPackets(int arg);
-    char Unknown00[0x18];
-    tUnknown1EDBA8Header* Header;
-    char Unknown1C[0x10];
-    tUnknown1EDBA8Entry* Entries;
-    void initModel(const tUnknown1EBC68Header* header, const void* data);
-    void scaleModel(const float* scale);
-};
-void func_001EAE80(int pool);
+inline void* operator new(unsigned int, void* place) { return place; }
 extern "C" {
 extern char Vu1SetupBones[]; // VU1 programs, by their addresses in micro memory
 extern char Vu1SetupShadowBones[];
@@ -218,17 +27,7 @@ static inline unsigned long programCall(const char* program)
 {
     return static_cast<unsigned long>((reinterpret_cast<unsigned int>(program) >> 3) | 0x14000000) << 32;
 }
-// An entry of a model (the same record as tu_001EB0E0's tUnknown1EBB68).
-struct tUnknown1EDBA8Entry {
-    int Flags;
-    int Texture;
-    int Unknown08;
-    int Unknown0C;
-    unsigned long* Unknown10;
-    int Unknown14;
-    unsigned long* Unknown18;
-};
-extern "C" int func_0025BE30(const char* a, const char* b, int length);
+extern "C" int libc__strncasecmp(const char* a, const char* b, int length);
 // A matrix of the list for the VU0 operators (descriptive name).
 static inline t4Matrix& matrixAt(tDrawMatrix* matrices, int index)
 {
@@ -239,7 +38,7 @@ static inline float getX(const t3Vector& v) { return v.Vector.X; }
 static inline const t3Vector& asT3(const t4Vector& v) { return reinterpret_cast<const t3Vector&>(v); }
 
 // A pose's angles in radians (descriptive name).
-static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
+static inline t3Vector anglesOf(const tJointAngles* pose)
 {
     return t3Vector(pose->X * (6.2831855f / 16384.0f), pose->Y * (6.2831855f / 16384.0f),
                     pose->Z * (6.2831855f / 16384.0f));
@@ -256,7 +55,7 @@ static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, cons
 }
 
 static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, const t3Vector& position,
-                            const tUnknownPoseAngles& pose)
+                            const tJointAngles& pose)
 {
     t3Vector angles = anglesOf(&pose);
     matrix = parent;
@@ -266,53 +65,53 @@ static inline void poseBone(tDrawMatrix& matrix, const tDrawMatrix& parent, cons
 }
 
 extern "C" {
-void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatrix* parentMatrix);
-void poseRiderBones(tUnknown1EF6C0*, const t4Matrix*, const t4Vector*, const t4Vector*);
-void solveTwoBoneIK(tUnknown1EF6C0* item, int upper, int lower, int end, const t4Vector* target,
+void poseChildBones(cBoarderModelPart* item, int parent, const tDrawMatrix* parentMatrix);
+void poseRiderBones(cBoarderModelPart*, const t4Matrix*, const t4Vector*, const t4Vector*);
+void solveTwoBoneIK(cBoarderModelPart* item, int upper, int lower, int end, const t4Vector* target,
                    tDrawMatrix* matrices);
-int FILE_loadpack(const char*, int);
+void* FILE_loadpack(const char*, int);
 }
 #include "realmem.h"
 
 // The constructors the rider's model builds with (ai/boarder has them in line too).
-inline tUnknown1EAAF0::tUnknown1EAAF0()
+inline cSkelSequence::cSkelSequence()
 {
-    tUnknown1EAAF0::reset();
+    cSkelSequence::reset();
 }
-inline tRiderModelSkeleton::tRiderModelSkeleton()
+inline tPartSequences::tPartSequences()
 {
-    reinterpret_cast<tUnknown1EAC20*>(this)->initList();
+    reinterpret_cast<tSequenceNode*>(this)->initList();
 }
-inline tRiderModelPose::tRiderModelPose()
+inline tBlendedPose::tBlendedPose()
 {
-    Unknown240.set(1.0f, 1.0f, 1.0f);
-    Unknown23C = 0;
-    Unknown24C = 0;
+    Scale.set(1.0f, 1.0f, 1.0f);
+    HasExtras = 0;
+    Sequences = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureTags__14tUnknown1EF6C0i);
+INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__17cBoarderModelPartP16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EF6C0::addTextureTags(int arg)
+// Adds the names of the part's textures to the rider's list.
+void cBoarderModelPart::addTextureNames(cBoarderTextures* textures)
 {
-    tUnknown1EC068* self = reinterpret_cast<tUnknown1EC068*>(this);
-    for (int i = 0; i < self->Header->Unknown2E; i++) {
-        reinterpret_cast<tUnknown1EB0E0*>(arg)->addTag(self->Records[i].Unknown00);
+    for (int i = 0; i < Header->NumTextureNames; i++) {
+        textures->addName(TextureNames[i].Name);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__14tUnknown1EF6C0i);
+INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__17cBoarderModelPartP16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EF6C0::resolveTextures(int arg)
+// Puts the textures' ids in the materials in place of the numbers of their names.
+void cBoarderModelPart::resolveTextures(cBoarderTextures* textures)
 {
-    tUnknown1EC068* self = reinterpret_cast<tUnknown1EC068*>(this);
-    tUnknown1EC068Entry* entries = self->Entries;
-    for (int i = 0; i < self->Header->Unknown28; i++) {
-        tUnknown1EC068Entry& entry = entries[i];
-        entry.Unknown04 = reinterpret_cast<tUnknown1EB0E0*>(arg)->findTexture(self->Records[entry.Unknown04].Unknown00);
-        if (entry.Unknown08 >= 0) {
-            entry.Unknown08 = reinterpret_cast<tUnknown1EB0E0*>(arg)->findTexture(self->Records[entry.Unknown08].Unknown00);
+    tMdfMaterial* materials = Materials;
+    for (int i = 0; i < Header->NumMaterials; i++) {
+        tMdfMaterial& material = materials[i];
+        material.TextureId = textures->findTextureId(TextureNames[material.TextureId].Name);
+        if (material.TextureId2 >= 0) {
+            material.TextureId2 = textures->findTextureId(TextureNames[material.TextureId2].Name);
         }
     }
 }
@@ -321,13 +120,13 @@ void tUnknown1EF6C0::resolveTextures(int arg)
 INCLUDE_ASM("_Unknown/tu_001EC068", poseChildBones);
 #ifdef SKIP_ASM
 // Poses the bones below one, each from its parent's matrix.
-extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatrix* parentMatrix)
+extern "C" void poseChildBones(cBoarderModelPart* item, int parent, const tDrawMatrix* parentMatrix)
 {
-    for (int i = 0; i < item->Data->Unknown2A; i++) {
+    for (int i = 0; i < item->Header->NumBones; i++) {
         if (item->Bones[i].Parent == parent) {
             item->Matrices[i] = *parentMatrix;
             t4Matrix local;
-            setFrameMatrix(local, item->Bones[i].Position, anglesOf(&item->Pose->Angles[i]));
+            setFrameMatrix(local, item->Bones[i].Position, anglesOf(&item->Pose->Joints[i]));
             reinterpret_cast<t4Matrix&>(item->Matrices[i]) *= local;
             poseChildBones(item, i, &item->Matrices[i]);
         }
@@ -335,35 +134,37 @@ extern "C" void poseChildBones(tUnknown1EF6C0* item, int parent, const tDrawMatr
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__14tUnknown1EC448iPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__17cBoarderModelPartiPC8t4Matrix);
 #ifdef SKIP_ASM
 // The vector is filled through a float pointer: only so is each component stored as it is read.
-t4Vector tUnknown1EC448::getNormal(int index, const t4Matrix* matrices)
+t4Vector cBoarderModelPart::transformHotSpot(int index, const t4Matrix* matrices)
 {
-    ASSERT(index < Header->NumNormals);
-    t4Vector normal;
-    float* out = normal.elements();
-    out[0] = Normals[index].x;
-    out[1] = Normals[index].y;
-    out[2] = Normals[index].z;
+    ASSERT(index < Header->NumHotSpots);
+    t4Vector spot;
+    float* out = spot.elements();
+    out[0] = HotSpots[index].x;
+    out[1] = HotSpots[index].y;
+    out[2] = HotSpots[index].z;
     out[3] = 1.0f;
-    return matrices[Normals[index].Bone] * normal;
+    return matrices[HotSpots[index].Bone] * spot;
 }
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001EC068", poseRiderBones);
 #ifdef SKIP_ASM
-extern "C" void poseRiderBones(tUnknown1EF6C0* item, const t4Matrix* matrix, const t4Vector* first,
+// Poses the body: the hips, back, head and arms from their parents, and the two legs so that the feet reach two
+// points.
+extern "C" void poseRiderBones(cBoarderModelPart* item, const t4Matrix* matrix, const t4Vector* first,
                                const t4Vector* second)
 {
     ASSERT(item->Bones[0].Parent == -1);
     poseBone(item->Matrices[0], reinterpret_cast<const tDrawMatrix&>(*matrix), item->Bones[0].Position,
-             item->Pose->Angles[0]);
+             item->Pose->Joints[0]);
     for (int i = 1; i < 13; i++) {
         int parent = item->Bones[i].Parent;
         ASSERT(parent < i && parent >= 0);
         poseBone(item->Matrices[i], item->Matrices[parent], item->Bones[i].Position,
-                 item->Pose->Angles[i]);
+                 item->Pose->Joints[i]);
     }
     solveTwoBoneIK(item, 0x10, 0x11, 0x12, first, item->Matrices);
     solveTwoBoneIK(item, 0xD, 0xE, 0xF, second, item->Matrices);
@@ -400,19 +201,19 @@ static inline float getBend(float first, float second)
 
 // Bends a limb of two bones so that its end, last, reaches the target: the second bone turns about z, then the first
 // one so that the end lies in the target's direction.
-extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int first, int middle, int last, const t4Vector* target,
+extern "C" void solveTwoBoneIK(cBoarderModelPart* item, int first, int middle, int last, const t4Vector* target,
                                tDrawMatrix* matrices)
 {
     poseBone(matrices[first], matrices[item->Bones[first].Parent], item->Bones[first].Position,
-             item->Pose->Angles[first]);
+             item->Pose->Joints[first]);
     ASSERT(item->Bones[middle].Parent == first);
     ASSERT(item->Bones[last].Parent == middle);
     poseBone(matrices[first], matrices[item->Bones[first].Parent], item->Bones[first].Position,
-             item->Pose->Angles[first]);
+             item->Pose->Joints[first]);
     t4Vector origin = getMatrixPosition(reinterpret_cast<t4Matrix*>(matrices)[first]);
     t4Vector direction = *target - origin;
     float distance = ~direction;
-    const tUnknownBone* bones = item->Bones;
+    const tModelBone* bones = item->Bones;
     direction /= distance;
     float bend = getBend(bones[middle].Position.Vector.X / distance, bones[last].Position.Vector.X / distance);
     if (bend < 0.2f) { // the limb is never quite straight
@@ -435,78 +236,82 @@ extern "C" void solveTwoBoneIK(tUnknown1EF6C0* item, int first, int middle, int 
         reinterpret_cast<t4Matrix*>(matrices)[first].preRotate(t4Vector(asT3(axis), 0.0f), length);
     }
     poseBone(matrices[middle], matrices[first], item->Bones[middle].Position, t3Vector(0.0f, 0.0f, -bend));
-    poseBone(matrices[last], matrices[middle], item->Bones[last].Position, item->Pose->Angles[last]);
+    poseBone(matrices[last], matrices[middle], item->Bones[last].Position, item->Pose->Joints[last]);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBones__14tUnknown1EF6C0P19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseBones__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
 // Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
-void tUnknown1EF6C0::poseBones(tUnknown1EF560Owner* owner)
+void cBoarderModelPart::poseBones(tCharModel* model)
 {
-    for (int i = 0; i < Data->Unknown2A; i++) {
-        ASSERT(Bones[i].Model < 17);
-        const tUnknown1EF6C0* item = &owner->Items[owner->Unknown10[Bones[i].Model]];
-        Matrices[i] = item->Matrices[Bones[i].Parent];
-        if (!Unknown0C) {
+    for (int i = 0; i < Header->NumBones; i++) {
+        ASSERT(Bones[i].Part < 17);
+        const cBoarderModelPart* parent = &model->Parts[model->PartIndices[Bones[i].Part]];
+        Matrices[i] = parent->Matrices[Bones[i].Parent];
+        if (!IsBlended) {
             t4Matrix local;
-            setFrameMatrix(local, Bones[i].Position, anglesOf(&Pose->Angles[i]));
+            setFrameMatrix(local, Bones[i].Position, anglesOf(&Pose->Joints[i]));
             reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         } else {
             t4Matrix local;
-            setFrameMatrix(local, Pose->Positions[i], anglesOf(&Pose->Angles[i]));
+            setFrameMatrix(local, Pose->Extras[i], anglesOf(&Pose->Joints[i]));
             reinterpret_cast<t4Matrix&>(Matrices[i]) *= local;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", draw__14tUnknown1EF6C0P19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", draw__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
-void tUnknown1EF6C0::draw(tUnknown1EF560Owner* owner)
+// Draws the part, unless it needs other parts' matrices (see drawBlendedModel).
+void cBoarderModelPart::draw(tCharModel* model)
 {
-    if (!Unknown0C) {
-        reinterpret_cast<tUnknown1EBC68*>(this)->buildPackets(reinterpret_cast<int>(owner));
+    if (!IsBlended) {
+        buildPackets(model);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__14tUnknown1EF6C0P19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
-// Draws the entries flagged 0x10 with the two programs that use no texture. The compiled-out assertions settle the
-// code: without those in the loop GCC steps the entry's offset instead of multiplying.
-void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
+// Draws the materials made for the shadow with the two programs that use no texture. The compiled-out assertions
+// settle the
+// code: without those in the loop GCC steps the material's offset instead of multiplying.
+void cBoarderModelPart::drawUntextured(tCharModel* model)
 {
-    tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
     ASSERT(gPS2GraphicsMan.State.Shader == 9);
     unsigned int first = reinterpret_cast<unsigned int>(Vu1DrawRigidShadow) >> 3;
     unsigned int second = reinterpret_cast<unsigned int>(Vu1DrawSkinnedShadow) >> 3;
     unsigned long*& packet = gPS2GraphicsMan.VifPtr;
     cPS2DrawStateMan* list = gPS2GraphicsMan.mDrawStateMan;
     gPS2GraphicsMan.SetTexture(-1, 1);
-    for (int i = 0; i < self->Header->NumEntries; i++) {
-        tUnknown1EDBA8Entry* entry = reinterpret_cast<tUnknown1EDBA8Entry*>(i * sizeof(tUnknown1EDBA8Entry) + reinterpret_cast<int>(self->Entries));
-        ASSERT(entry);
-        ASSERT(entry);
-        ASSERT(entry);
-        if (entry->Flags & 0x10) {
-            if (entry->Flags & 1) {
-                unsigned long* tail = entry->Unknown10;
+    for (int i = 0; i < Header->NumMaterials; i++) {
+        tMdfMaterial* material = reinterpret_cast<tMdfMaterial*>(i * sizeof(tMdfMaterial) +
+                                                                 reinterpret_cast<int>(Materials));
+        ASSERT(material);
+        ASSERT(material);
+        ASSERT(material);
+        if (material->Flags & kMaterial_Shadow) {
+            if (material->Flags & kMaterial_Rigid) {
+                unsigned long* tail = reinterpret_cast<unsigned long*>(material->RigidEnd);
                 tail[0] = 0;
                 tail[1] = static_cast<unsigned long>(first | 0x14000000) << 32;
                 unsigned long* start = packet;
-                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
+                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(material->RigidPackets)) << 32 |
+                           0x50000000;
                 start[1] = 0;
                 packet = start + 4;
                 list->AddDMA(start, start + 2, 1);
             }
-            entry = reinterpret_cast<tUnknown1EDBA8Entry*>(i * sizeof(tUnknown1EDBA8Entry) + reinterpret_cast<int>(self->Entries));
-            if (entry->Flags & 2) {
-                unsigned long* tail = entry->Unknown18;
+            material = reinterpret_cast<tMdfMaterial*>(i * sizeof(tMdfMaterial) + reinterpret_cast<int>(Materials));
+            if (material->Flags & kMaterial_Skinned) {
+                unsigned long* tail = reinterpret_cast<unsigned long*>(material->SkinnedEnd);
                 tail[0] = 0;
                 tail[1] = static_cast<unsigned long>(second | 0x14000000) << 32;
                 unsigned long* start = packet;
-                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
+                start[0] = static_cast<unsigned long>(static_cast<unsigned int>(material->SkinnedPackets)) << 32 |
+                           0x50000000;
                 start[1] = 0;
                 packet = start + 4;
                 list->AddDMA(start, start + 2, 1);
@@ -516,58 +321,59 @@ void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlendedModel__14tUnknown1EF6C0P19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawBlendedModel__17cBoarderModelPartP10tCharModelP13cBoarderModel);
 #ifdef SKIP_ASM
 // Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
-void tUnknown1EF6C0::drawBlendedModel(tUnknown1EF560Owner* owner, int arg)
+void cBoarderModelPart::drawBlendedModel(tCharModel* model, cBoarderModel* rider)
 {
-    tUnknown1EF6C0* item = this;
-    tUnknown1EE3E8* model = reinterpret_cast<tUnknown1EE3E8*>(arg);
-    if (item->Unknown0C != 0) {
+    cBoarderModelPart* item = this;
+    if (item->IsBlended != 0) {
         t4Matrix matrices[25];
         MEM_fill(matrices, 0, sizeof(matrices));
-        MEM_copy(matrices, item->Matrices, item->Data->Unknown2A << 6);
-        t4Matrix* blended = &matrices[item->Data->Unknown2A];
-        for (int i = 0; i < item->Data->Unknown30; i++) {
-            model->copyMatrix(blended++, item->Data->Pairs[i][0], item->Data->Pairs[i][1]);
+        MEM_copy(matrices, item->Matrices, item->Header->NumBones << 6);
+        t4Matrix* blended = &matrices[item->Header->NumBones];
+        for (int i = 0; i < item->Header->NumBlendedMatrices; i++) {
+            rider->copyMatrix(blended++, item->Header->BlendedMatrices[i][0], item->Header->BlendedMatrices[i][1]);
         }
-        model->sendMatrices(reinterpret_cast<char*>(matrices));
-        reinterpret_cast<tUnknown1EBC68*>(item)->buildPackets(reinterpret_cast<int>(owner));
+        rider->sendMatrices(reinterpret_cast<char*>(matrices));
+        item->buildPackets(model);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_10tCharModel);
 #ifdef SKIP_ASM
-tUnknown1EF560Owner::~tUnknown1EF560Owner()
+// The parts' memory belongs to the pool.
+tCharModel::~tCharModel()
 {
-    Items = 0;
+    Parts = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMeshPose__19tUnknown1EF560Ownerii);
+INCLUDE_ASM("_Unknown/tu_001EC068", setMeshPose__10tCharModeliPC12tBlendedPose);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::setMeshPose(int index, int arg)
+// Gives a part its pose.
+void tCharModel::setMeshPose(int index, const tBlendedPose* pose)
 {
-    if (index < Count) {
-        Items[index].setCount(arg);
+    if (index < NumParts) {
+        Parts[index].setPose(pose);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixBuffers__19tUnknown1EF560OwnerPc);
+INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixBuffers__10tCharModelPc);
 #ifdef SKIP_ASM
-// Gives each item its part of the data.
-void tUnknown1EF560Owner::setMatrixBuffers(char* data)
+// Gives each part its piece of the data.
+void tCharModel::setMatrixBuffers(char* data)
 {
-    for (int i = 0; i < Count; i++) {
-        Items[i].Matrices = reinterpret_cast<tDrawMatrix*>(data);
-        data += (Items[i].Data->Unknown2A + Items[i].Data->Unknown30) << 6;
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].Matrices = reinterpret_cast<tDrawMatrix*>(data);
+        data += (Parts[i].Header->NumBones + Parts[i].Header->NumBlendedMatrices) << 6;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", createItems__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", allocParts__10tCharModeli);
 #ifdef SKIP_ASM
 // Descriptive name: a pool, checked on its way into a call.
 static inline int checkedPool(int pool)
@@ -576,288 +382,310 @@ static inline int checkedPool(int pool)
     return pool;
 }
 
-// Makes count items in the pool.
-void tUnknown1EF560Owner::createItems(int count)
+// Makes count parts in the pool.
+void tCharModel::allocParts(int count)
 {
-    ASSERT(!Count);
-    ASSERT(!Items);
-    Items = reinterpret_cast<tUnknown1EF6C0*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(
-        static_cast<unsigned int>(count * sizeof(tUnknown1EF6C0) * 8) >> 3));
+    ASSERT(!NumParts);
+    ASSERT(!Parts);
+    Parts = reinterpret_cast<cBoarderModelPart*>(allocate(
+        static_cast<unsigned int>(count * sizeof(cBoarderModelPart) * 8) >> 3));
     for (int i = 0; i < count; i++) {
-        new (&Items[i]) tUnknown1EF6C0(0);
-        Items[i].setPool(checkedPool(Unknown00));
+        new (&Parts[i]) cBoarderModelPart(0);
+        Parts[i].setPool(checkedPool(Pool));
     }
-    Count = count;
+    NumParts = count;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", findItem__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", findPart__10tCharModeli);
 #ifdef SKIP_ASM
-tUnknown1EF6C0* tUnknown1EF560Owner::findItem(int id)
+// The part with an id, 0 if the model has none; from the parts' headers.
+cBoarderModelPart* tCharModel::findPart(int id)
 {
-    for (int i = 0; i < Count; i++) {
-        if (Items[i].Data->Id == id) {
-            return &Items[i];
+    for (int i = 0; i < NumParts; i++) {
+        if (Parts[i].Header->PartId == id) {
+            return &Parts[i];
         }
     }
     return 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMesh__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMesh__10tCharModeli);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::drawMesh(int index)
+// Draws a part.
+void tCharModel::drawMesh(int index)
 {
-    if (index < Count) {
-        Items[index].draw(this);
+    if (index < NumParts) {
+        Parts[index].draw(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshes__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshes__10tCharModel);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::drawMeshes()
+// Draws all parts.
+void tCharModel::drawMeshes()
 {
-    for (int i = 0; i < Count; i++) {
-        Items[i].draw(this);
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].draw(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshUntextured__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawMeshUntextured__10tCharModeli);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::drawMeshUntextured(int index)
+// Draws a part of the shadow's model.
+void tCharModel::drawMeshUntextured(int index)
 {
-    if (index < Count) {
-        Items[index].drawUntextured(this);
+    if (index < NumParts) {
+        Parts[index].drawUntextured(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__10tCharModelP13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::drawBlended(int arg)
+// Draws the parts that need other parts' matrices.
+void tCharModel::drawBlended(cBoarderModel* rider)
 {
-    for (int i = 0; i < Count; i++) {
-        Items[i].drawBlendedModel(this, arg);
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].drawBlendedModel(this, rider);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", scaleMeshes__19tUnknown1EF560OwnerPCf);
+INCLUDE_ASM("_Unknown/tu_001EC068", scaleMeshes__10tCharModelPCf);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::scaleMeshes(const float* scale)
+// Scales all parts.
+void tCharModel::scaleMeshes(const float* scale)
 {
-    for (int i = 0; i < Count; i++) {
-        reinterpret_cast<tUnknown1EBC68*>(&Items[i])->scaleModel(scale);
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].scaleModel(scale);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureTags__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__10tCharModelP16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::addTextureTags(int arg)
+// Adds the names of all parts' textures to the rider's list.
+void tCharModel::addTextureNames(cBoarderTextures* textures)
 {
-    for (int i = 0; i < Count; i++) {
-        Items[i].addTextureTags(arg);
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].addTextureNames(textures);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__10tCharModelP16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::resolveTextures(int arg)
+// Finds the texture ids of all parts.
+void tCharModel::resolveTextures(cBoarderTextures* textures)
 {
-    for (int i = 0; i < Count; i++) {
-        Items[i].resolveTextures(arg);
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].resolveTextures(textures);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseAttachedMesh__19tUnknown1EF560OwneriPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseAttachedMesh__10tCharModeliPC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::poseAttachedMesh(int index, const t4Matrix* matrix)
+// Poses a part whose bones all hang on one matrix.
+void tCharModel::poseAttachedMesh(int index, const t4Matrix* matrix)
 {
-    poseChildBones(&Items[index], -1, reinterpret_cast<const tDrawMatrix*>(matrix));
+    poseChildBones(&Parts[index], -1, reinterpret_cast<const tDrawMatrix*>(matrix));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__19tUnknown1EF560OwneriiPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__10tCharModeliiPC8t4Matrix);
 #ifdef SKIP_ASM
-t4Vector tUnknown1EF560Owner::getNormal(int item, int index, const t4Matrix* matrices)
+// The position of a hot spot of a part.
+t4Vector tCharModel::transformHotSpot(int index, int hotSpot, const t4Matrix* matrices)
 {
-    return reinterpret_cast<tUnknown1EC448*>(&Items[item])->getNormal(index, matrices);
+    return Parts[index].transformHotSpot(hotSpot, matrices);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__19tUnknown1EF560OwnerPC8t4MatrixPC8t4VectorT2);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__10tCharModelPC8t4MatrixPC8t4VectorT2);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
+// Poses the body with the feet at two points; the body is the first part.
+void tCharModel::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
 {
-    poseRiderBones(Items, matrix, first, second);
+    poseRiderBones(Parts, matrix, first, second);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", poseMesh__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseMesh__10tCharModeli);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::poseMesh(int index)
+// Poses a part from the parts that it hangs on.
+void tCharModel::poseMesh(int index)
 {
-    if (index < Count) {
-        Items[index].poseBones(this);
+    if (index < NumParts) {
+        Parts[index].poseBones(this);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_13cBoarderModel);
 #ifdef SKIP_ASM
-tUnknown1EE3E8::~tUnknown1EE3E8()
+// Empties the pool.
+cBoarderModel::~cBoarderModel()
 {
     reset();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", reset__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", reset__13cBoarderModel);
 #ifdef SKIP_ASM
-// Empties it and resets its pool (Unknown00 is the pool's number).
-void tUnknown1EE3E8::reset()
+// Empties it and resets its pool.
+void cBoarderModel::reset()
 {
-    int pool = Unknown00;
-    NumOwners = 0;
-    Unknown6614 = 0;
+    int pool = Pool;
+    NumModels = 0;
+    NumParts = 0;
     InUse = 0;
-    Owners = 0;
+    Models = 0;
     ASSERT(pool >= 0);
-    func_001EAE80(pool);
+    resetMdfPool(pool);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", insertEntry__14tUnknown1EE430iPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", addSequence__13cBoarderModeliP13cSkelSequence);
 #ifdef SKIP_ASM
-void tUnknown1EE430::insertEntry(int index, void* node)
+// Puts a sequence in a part's list. Nothing calls it.
+void cBoarderModel::addSequence(int part, cSkelSequence* sequence)
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->insertBefore(reinterpret_cast<tUnknown1EAC20*>(node));
+    reinterpret_cast<tSequenceNode*>(&Sequences[part])->insertBefore(reinterpret_cast<tSequenceNode*>(sequence));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", initList__14tUnknown1EE430i);
+INCLUDE_ASM("_Unknown/tu_001EC068", initSequences__13cBoarderModeli);
 #ifdef SKIP_ASM
-void tUnknown1EE430::initList(int index)
+// Empties a part's list. Nothing calls it.
+void cBoarderModel::initSequences(int part)
 {
-    reinterpret_cast<tUnknown1EAC20*>(Unknown08[index])->initList();
+    reinterpret_cast<tSequenceNode*>(&Sequences[part])->initList();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", linkPoses__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", linkPoses__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::linkPoses()
+// Gives the first five parts of every version their poses.
+void cBoarderModel::linkPoses()
 {
     for (int j = 0; j < 5; j++) {
-        for (int i = 0; i < NumOwners; i++) {
-            Owners[i].setMeshPose(j, reinterpret_cast<int>(&Unknown3E30[j]));
+        for (int i = 0; i < NumModels; i++) {
+            Models[i].setMeshPose(j, &Poses[j]);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resetPoses__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", resetPoses__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::resetPoses()
+// Starts a new blend of every part.
+void cBoarderModel::resetPoses()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EAC20*>(&Unknown3E30[i])->clearBlend();
+        Poses[i].clearBlend();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", applyPoseBlends__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", applyPoseBlends__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::applyPoseBlends()
+// Ends the blend of every part.
+void cBoarderModel::applyPoseBlends()
 {
     for (int i = 0; i < 17; i++) {
-        reinterpret_cast<tUnknown1EA768*>(&Unknown3E30[i])->applyBlend();
+        Poses[i].applyBlend();
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", createOwners__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", allocModels__13cBoarderModeli);
 #ifdef SKIP_ASM
-// Makes count owners in the pool.
-void tUnknown1EE3E8::createOwners(int count)
+// Makes count models in the pool.
+void cBoarderModel::allocModels(int count)
 {
-    ASSERT(NumOwners || !Owners);
-    NumOwners = count;
-    Owners = reinterpret_cast<tUnknown1EF560Owner*>(reinterpret_cast<tUnknown1EBC48*>(this)->allocate(
-        static_cast<unsigned int>(count * sizeof(tUnknown1EF560Owner) * 8) >> 3));
+    ASSERT(NumModels || !Models);
+    NumModels = count;
+    Models = reinterpret_cast<tCharModel*>(allocate(
+        static_cast<unsigned int>(count * sizeof(tCharModel) * 8) >> 3));
     for (int i = 0; i < count; i++) {
-        new (&Owners[i]) tUnknown1EF560Owner(0);
-        Owners[i].setPool(checkedPool(Unknown00));
-        Owners[i].Unknown10 = Unknown65CC;
+        new (&Models[i]) tCharModel(0);
+        Models[i].setPool(checkedPool(Pool));
+        Models[i].PartIndices = PartMeshes;
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getOwner__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getModel__13cBoarderModeli);
 #ifdef SKIP_ASM
-tUnknown1EF560Owner* tUnknown1EE3E8::getOwner(int index)
+// One of the versions, the most detailed first.
+tCharModel* cBoarderModel::getModel(int index)
 {
-    ASSERT(index < NumOwners);
-    return &Owners[index];
+    ASSERT(index < NumModels);
+    return &Models[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixData__14tUnknown1EE3E8Pc);
+INCLUDE_ASM("_Unknown/tu_001EC068", setMatrixData__13cBoarderModelPc);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::setMatrixData(char* data)
+// Sets where the bones' matrices are, and shares them out in every version.
+void cBoarderModel::setMatrixData(char* data)
 {
     MatrixData = data;
-    for (int i = 0; i < NumOwners; i++) {
-        Owners[i].setMatrixBuffers(data);
+    for (int i = 0; i < NumModels; i++) {
+        Models[i].setMatrixBuffers(data);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", copyMatrix__14tUnknown1EE3E8Pvii);
+INCLUDE_ASM("_Unknown/tu_001EC068", copyMatrix__13cBoarderModelPvii);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::copyMatrix(void* dest, int unused, int index)
+// Copies one of the bones' matrices, for a part that needs those of others.
+void cBoarderModel::copyMatrix(void* dest, int unused, int index)
 {
     MEM_copy(dest, MatrixData + index * 0x40, 0x40);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawPart__14tUnknown1EE3E8ii);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawPart__13cBoarderModelii);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::drawPart(int index, int slot)
+// Draws a part of a version, if the version has it.
+void cBoarderModel::drawPart(int index, int slot)
 {
-    if (index < NumOwners) {
+    if (index < NumModels) {
         ASSERT(slot < 17);
-        int value = Unknown65CC[slot];
+        int value = PartMeshes[slot];
         if (value >= 0) {
-            Owners[index].drawMesh(value);
+            Models[index].drawMesh(value);
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawPartUntextured__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawPartUntextured__13cBoarderModeli);
 #ifdef SKIP_ASM
 // Empties the slot the current owner keeps for it.
-void tUnknown1EE3E8::drawPartUntextured(int slot)
+void cBoarderModel::drawPartUntextured(int slot)
 {
-    int index = NumOwners - 1;
+    int index = NumModels - 1;
     ASSERT(index >= 0);
     ASSERT(slot < 17);
-    int value = Unknown65CC[slot];
+    int value = PartMeshes[slot];
     if (value >= 0) {
-        Owners[index].drawMeshUntextured(value);
+        Models[index].drawMeshUntextured(value);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__14tUnknown1EE3E8Pc);
+INCLUDE_ASM("_Unknown/tu_001EC068", sendMatrices__13cBoarderModelPc);
 #ifdef SKIP_ASM
 // Sends the lights and the bones' matrices to VU1 (what the program does with them: src/render/vu/character.vu).
 #define NET (reinterpret_cast<const unsigned long*>(reinterpret_cast<char*>(&gPS2GraphicsMan) + 0x13D0))
-void tUnknown1EE3E8::sendMatrices(char* data)
+void cBoarderModel::sendMatrices(char* data)
 {
     int done;
     unsigned long* start = gPS2GraphicsMan.VifPtr;
@@ -904,9 +732,10 @@ void tUnknown1EE3E8::sendMatrices(char* data)
 #undef NET
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__14tUnknown1EE3E8PCcPv);
+INCLUDE_ASM("_Unknown/tu_001EC068", sendShadowMatrices__13cBoarderModelPCcPv);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
+// The same for the shadow: the projection of the player's shadow and the bones' matrices.
+void cBoarderModel::sendShadowMatrices(const char* data, void* object)
 {
     unsigned long* first = gPS2GraphicsMan.VifPtr;
     static_cast<cPlayerShadow*>(object)->writeProjectionPacket(gPS2GraphicsMan.VifPtr);
@@ -938,20 +767,21 @@ void tUnknown1EE3E8::sendShadowMatrices(const char* data, void* object)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawLevel__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawLevel__13cBoarderModeli);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::drawLevel(int index)
+// Draws a version of the model, or the last one when there are not so many.
+void cBoarderModel::drawLevel(int index)
 {
     sendMatrices(MatrixData);
-    if (index >= NumOwners) {
-        index = NumOwners - 1;
+    if (index >= NumModels) {
+        index = NumModels - 1;
         ASSERT(index >= 0);
     }
-    Owners[index].drawMeshes();
+    Models[index].drawMeshes();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawColouredRider__FP14tUnknown1EE3E8P13cPlayerShadowPC5tARGBT2);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawColouredRider__FP13cBoarderModelP13cPlayerShadowPC5tARGBT2);
 #ifdef SKIP_ASM
 // The bits of a float (SSX Tricky's floatBits), and a packet that writes one colour (0 to 1 a channel, stored A, R, G,
 // B) as the GS's RGBAQ with Q 1. A macro: as an inline function it was too big for GCC to inline.
@@ -974,8 +804,8 @@ static inline unsigned int floatBits(float value)
         unsigned long rgbaq = red | static_cast<unsigned long>(green) << 8 | static_cast<unsigned long>(blue) << 16 |  \
                               static_cast<unsigned long>(alpha) << 24 |                                                \
                               static_cast<unsigned long>(floatBits(1.0f)) << 32;                                       \
-        unsigned long* packet = gPS2GraphicsMan.VifPtr;                                                                     \
-        gPS2GraphicsMan.VifPtr = packet + 10;                                                                               \
+        unsigned long* packet = gPS2GraphicsMan.VifPtr;                                                                \
+        gPS2GraphicsMan.VifPtr = packet + 10;                                                                          \
         packet[0] = 0x10000003;                                                                                        \
         packet[1] = 0;                                                                                                 \
         packet[2] = second;                                                                                            \
@@ -988,10 +818,10 @@ static inline unsigned int floatBits(float value)
     }
 
 // Draws the parts of the rider's model, the second in a colour of its own.
-void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
+void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
 {
     model->sendShadowMatrices(model->MatrixData, shadow);
-    ASSERT(model->NumOwners >= 2);
+    ASSERT(model->NumModels >= 2);
     void* list = gPS2GraphicsMan.mDrawStateMan;
     SEND_COLOUR(colour, 0);
     model->drawPartUntextured(1);
@@ -1003,9 +833,10 @@ void drawColouredRider(tUnknown1EE3E8* model, cPlayerShadow* shadow, const tARGB
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawParts__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawParts__13cBoarderModeli);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::drawParts(int flag)
+// Draws the board, or everything else, of the most detailed version: a menu lights the two apart.
+void cBoarderModel::drawParts(int flag)
 {
     sendMatrices(MatrixData);
     if (flag) {
@@ -1023,414 +854,453 @@ void tUnknown1EE3E8::drawParts(int flag)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", drawBlended__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::drawBlended()
+// Draws the parts of the most detailed version that need other parts' matrices.
+void cBoarderModel::drawBlended()
 {
-    Owners->drawBlended(reinterpret_cast<int>(this));
+    Models->drawBlended(this);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setScale__14tUnknown1EE3E8PCf);
+INCLUDE_ASM("_Unknown/tu_001EC068", setScale__13cBoarderModelPCf);
 #ifdef SKIP_ASM
-// Scales the models; the particles' vectors point the other way for a mirrored scale.
-void tUnknown1EE3E8::setScale(const float* scale)
+// Scales the models and the poses, which take a negative scale as a positive one (see cBoarderModelPart::scaleModel).
+void cBoarderModel::setScale(const float* scale)
 {
-    float* mine = reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x661C);
+    float* mine = &Scale.Vector.X;
     mine[0] = scale[0];
     mine[1] = scale[1];
     mine[2] = scale[2];
-    tUnknown1EE3E8Vector v;
-    v.x = scale[0];
-    v.y = scale[1];
-    v.z = scale[2];
+    t3vect v;
+    v.Vector.X = scale[0];
+    v.Vector.Y = scale[1];
+    v.Vector.Z = scale[2];
     if (mine[0] < 0.0f) {
-        v.x = -scale[0];
-        v.y = -scale[1];
-        v.z = -scale[2];
+        v.Vector.X = -scale[0];
+        v.Vector.Y = -scale[1];
+        v.Vector.Z = -scale[2];
     }
-    int count = Unknown6614;
+    int count = NumParts;
     for (int i = 0; i < count; i++) {
-        float* vector = reinterpret_cast<float*>(reinterpret_cast<char*>(&Unknown3E30[i]) + 0x240);
-        vector[0] = v.x;
-        vector[1] = v.y;
-        vector[2] = v.z;
+        float* vector = &Poses[i].Scale.Vector.X;
+        vector[0] = v.Vector.X;
+        vector[1] = v.Vector.Y;
+        vector[2] = v.Vector.Z;
     }
-    for (int j = 0; j < NumOwners; j++) {
-        Owners[j].scaleMeshes(scale);
-    }
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001EC068", addTextureTags__14tUnknown1EE3E8i);
-#ifdef SKIP_ASM
-void tUnknown1EE3E8::addTextureTags(int arg)
-{
-    for (int i = 0; i < NumOwners; i++) {
-        Owners[i].addTextureTags(arg);
+    for (int j = 0; j < NumModels; j++) {
+        Models[j].scaleMeshes(scale);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", addTextureNames__13cBoarderModelP16cBoarderTextures);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::resolveTextures(int arg)
+// Adds the names of all versions' textures to the rider's list.
+void cBoarderModel::addTextureNames(cBoarderTextures* textures)
 {
-    for (int i = 0; i < NumOwners; i++) {
-        Owners[i].resolveTextures(arg);
+    for (int i = 0; i < NumModels; i++) {
+        Models[i].addTextureNames(textures);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNormal__14tUnknown1EE3E8iiPC8t4Matrix);
+INCLUDE_ASM("_Unknown/tu_001EC068", resolveTextures__13cBoarderModelP16cBoarderTextures);
 #ifdef SKIP_ASM
-t4Vector tUnknown1EE3E8::getNormal(int item, int index, const t4Matrix* matrices)
+// Finds the texture ids of all versions.
+void cBoarderModel::resolveTextures(cBoarderTextures* textures)
 {
-    return Owners->getNormal(item, index, matrices);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBoard__14tUnknown1EE3E8PC8t4Matrix);
-#ifdef SKIP_ASM
-void tUnknown1EE3E8::poseBoard(const t4Matrix* matrix)
-{
-    Owners->poseAttachedMesh(1, matrix);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001EC068", poseBody__14tUnknown1EE3E8PC8t4Matrix);
-#ifdef SKIP_ASM
-void tUnknown1EE3E8::poseBody(const t4Matrix* matrix)
-{
-    Owners->poseAttachedMesh(0, matrix);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__14tUnknown1EE3E8PC8t4MatrixPC8t4VectorT2);
-#ifdef SKIP_ASM
-void tUnknown1EE3E8::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
-{
-    Owners->poseRider(matrix, first, second);
-}
-#endif
-
-INCLUDE_ASM("_Unknown/tu_001EC068", poseMeshes__14tUnknown1EE3E8i);
-#ifdef SKIP_ASM
-void tUnknown1EE3E8::poseMeshes(int i)
-{
-    for (; i < Owners->Count; i++) {
-        ASSERT(i < Owners->Count);
-        Owners->poseMesh(i);
+    for (int i = 0; i < NumModels; i++) {
+        Models[i].resolveTextures(textures);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", loadFile__14tUnknown1EF140PCc);
+INCLUDE_ASM("_Unknown/tu_001EC068", transformHotSpot__13cBoarderModeliiPC8t4Matrix);
 #ifdef SKIP_ASM
-void tUnknown1EF140::loadFile(const char* name)
+// The position of a hot spot of a part of the most detailed version.
+t4Vector cBoarderModel::transformHotSpot(int item, int index, const t4Matrix* matrices)
 {
-    Unknown00 = FILE_loadpack(name, 0);
-    setFileData(reinterpret_cast<char*>(Unknown00));
+    return Models->transformHotSpot(item, index, matrices);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setFileData__14tUnknown1EF140Pc);
+INCLUDE_ASM("_Unknown/tu_001EC068", poseBoard__13cBoarderModelPC8t4Matrix);
 #ifdef SKIP_ASM
-// ASSERT(*reinterpret_cast<int*>(data) == 3); ASSERT(header); reinterpret_cast<char*>(header) + header->First
-void tUnknown1EF140::setFileData(char* data)
+// Poses the board: its bones hang on the board's matrix.
+void cBoarderModel::poseBoard(const t4Matrix* matrix)
+{
+    Models->poseAttachedMesh(1, matrix);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", poseBody__13cBoarderModelPC8t4Matrix);
+#ifdef SKIP_ASM
+// Poses the body: its bones hang on the rider's matrix.
+void cBoarderModel::poseBody(const t4Matrix* matrix)
+{
+    Models->poseAttachedMesh(0, matrix);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", poseRider__13cBoarderModelPC8t4MatrixPC8t4VectorT2);
+#ifdef SKIP_ASM
+// Poses the body with the feet at two points.
+void cBoarderModel::poseRider(const t4Matrix* matrix, const t4Vector* first, const t4Vector* second)
+{
+    Models->poseRider(matrix, first, second);
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", poseMeshes__13cBoarderModeli);
+#ifdef SKIP_ASM
+// Poses the parts from this one on, which hang on others.
+void cBoarderModel::poseMeshes(int i)
+{
+    for (; i < Models->NumParts; i++) {
+        ASSERT(i < Models->NumParts);
+        Models->poseMesh(i);
+    }
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", loadFile__11cMdfArchivePCc);
+#ifdef SKIP_ASM
+// Loads a model file. Nothing calls it.
+void cMdfArchive::loadFile(const char* name)
+{
+    File = FILE_loadpack(name, 0);
+    linkArchive(static_cast<char*>(File));
+}
+#endif
+
+INCLUDE_ASM("_Unknown/tu_001EC068", linkArchive__11cMdfArchivePc);
+#ifdef SKIP_ASM
+// Finds the headers and the data in a loaded file.
+void cMdfArchive::linkArchive(char* data)
 {
     ASSERT(*reinterpret_cast<int*>(data) == 3);
-    tUnknown1EF140Header* header = reinterpret_cast<tUnknown1EF140Header*>(data);
-    Unknown04 = reinterpret_cast<tUnknown1EF168Header*>(data);
+    tMdfArchive* header = reinterpret_cast<tMdfArchive*>(data);
+    Header = reinterpret_cast<tMdfArchive*>(data);
     ASSERT(header);
-    Unknown08 = reinterpret_cast<tUnknown1EF168Entry*>(reinterpret_cast<char*>(header) + header->First);
-    Unknown0C = reinterpret_cast<char*>(header) + header->Second;
+    ModelHeaders = reinterpret_cast<tMdfModelHeader*>(reinterpret_cast<char*>(header) + header->mHeaderOffset);
+    Data = reinterpret_cast<char*>(header) + header->mBodyOffset;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", loadModel__14tUnknown1EF140PCciP14tUnknown1EBC68);
+INCLUDE_ASM("_Unknown/tu_001EC068", loadModel__11cMdfArchivePCciP17cBoarderModelPart);
 #ifdef SKIP_ASM
-// Loads the model with this name and kind from the file.
-void tUnknown1EF140::loadModel(const char* name, int id, tUnknown1EBC68* model)
+// Loads the model with this name and part from the file.
+void cMdfArchive::loadModel(const char* name, int part, cBoarderModelPart* model)
 {
-    for (int i = 0; i < Unknown04->NumEntries; i++) {
-        if (Unknown08[i].Id == id && func_0025BE30(Unknown08[i].Name, name, 0xF) == 0) {
-            model->initModel(reinterpret_cast<const tUnknown1EBC68Header*>(&Unknown08[i]), Unknown0C + Unknown08[i].Offset);
+    for (int i = 0; i < Header->mNumModels; i++) {
+        if (ModelHeaders[i].PartId == part && libc__strncasecmp(ModelHeaders[i].Name, name, 0xF) == 0) {
+            model->initModel(&ModelHeaders[i], Data + ModelHeaders[i].DataOffset);
             return;
         }
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getMatrixData__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getMatrixData__13cBoarderModel);
 #ifdef SKIP_ASM
-char* tUnknown1EE3E8::getMatrixData()
+// Accessor; nothing calls it.
+char* cBoarderModel::getMatrixData()
 {
     return MatrixData;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumOwners__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumModels__13cBoarderModel);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::getNumOwners()
+// Accessor; nothing calls it.
+int cBoarderModel::getNumModels()
 {
-    return NumOwners;
+    return NumModels;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setNumParts__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setNumParts__13cBoarderModeli);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::setNumParts(int value)
+// Accessor; nothing calls it.
+void cBoarderModel::setNumParts(int value)
 {
-    Unknown6614 = value;
+    NumParts = value;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__13cBoarderModel);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::getNumParts()
+// Accessor; nothing calls it.
+int cBoarderModel::getNumParts()
 {
-    return Unknown6614;
+    return NumParts;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumMeshes__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumMeshes__13cBoarderModel);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::getNumMeshes()
+// How many parts the most detailed version has. Nothing calls it.
+int cBoarderModel::getNumMeshes()
 {
-    return Owners->Count;
+    return Models->NumParts;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPartMesh__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPartMesh__13cBoarderModeli);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::getPartMesh(int index)
+// Where a part is among those of a version, -1 for none. Nothing calls it.
+int cBoarderModel::getPartMesh(int index)
 {
     ASSERT(index < 17);
-    return Unknown65CC[index];
+    return PartMeshes[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getMeshPart__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getMeshPart__13cBoarderModeli);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::getMeshPart(int index)
+// The id of the part at a place. Nothing calls it.
+int cBoarderModel::getMeshPart(int index)
 {
-    ASSERT(index < Unknown6614);
-    return Unknown6588[index];
+    ASSERT(index < NumParts);
+    return MeshParts[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", mapMeshToPart__14tUnknown1EE3E8ii);
+INCLUDE_ASM("_Unknown/tu_001EC068", mapMeshToPart__13cBoarderModelii);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::mapMeshToPart(int a, int b)
+// Notes which part is where. The out-of-line copy of an inline.
+void cBoarderModel::mapMeshToPart(int a, int b)
 {
     ASSERT(a < 17);
     ASSERT(b < 17);
-    Unknown6588[a] = b;
-    Unknown65CC[b] = a;
+    MeshParts[a] = b;
+    PartMeshes[b] = a;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", clearInUse__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", clearInUse__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::clearInUse()
+// Accessor; nothing calls it.
+void cBoarderModel::clearInUse()
 {
     InUse = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setInUse__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", setInUse__13cBoarderModel);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::setInUse()
+// Accessor; nothing calls it.
+void cBoarderModel::setInUse()
 {
     ASSERT(InUse == 0);
     InUse = 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", isInUse__14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", isInUse__13cBoarderModel);
 #ifdef SKIP_ASM
-int tUnknown1EE3E8::isInUse()
+// Accessor; nothing calls it.
+int cBoarderModel::isInUse()
 {
     return InUse;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getPose__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPose__13cBoarderModeli);
 #ifdef SKIP_ASM
-char* tUnknown1EE3E8::getPose(int index)
+// A part's pose. Nothing calls it.
+tBlendedPose* cBoarderModel::getPose(int index)
 {
-    return reinterpret_cast<char*>(&Unknown3E30[index]);
+    return &Poses[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__14tUnknown1EE3E8i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__13cBoarderModeli);
 #ifdef SKIP_ASM
-void tUnknown1EE3E8::setPool(int pool)
+// Keeps the pool and tells every version.
+void cBoarderModel::setPool(int pool)
 {
-    Unknown00 = pool;
-    for (int i = 0; i < NumOwners; i++) {
-        Owners[i].setPool(pool);
+    Pool = pool;
+    for (int i = 0; i < NumModels; i++) {
+        Models[i].setPool(pool);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __14tUnknown1EE3E8);
+INCLUDE_ASM("_Unknown/tu_001EC068", __13cBoarderModel);
 #ifdef SKIP_ASM
 // The out-of-line copy of the constructor that ai/boarder's rider has in line.
-tUnknown1EE3E8::tUnknown1EE3E8()
+cBoarderModel::cBoarderModel()
 {
     InUse = 0;
-    Owners = 0;
-    NumOwners = 0;
+    Models = 0;
+    NumModels = 0;
     for (int i = 0; i < 17; i++) {
-        Unknown3E30[i].setSkeleton(&Unknown0008[i]);
+        Poses[i].setSequences(&Sequences[i]);
     }
-    MEM_fill(Unknown6588, 0xFFFFFFFF, sizeof(Unknown6588));
-    MEM_fill(Unknown65CC, 0xFFFFFFFF, sizeof(Unknown65CC));
+    MEM_fill(MeshParts, 0xFFFFFFFF, sizeof(MeshParts));
+    MEM_fill(PartMeshes, 0xFFFFFFFF, sizeof(PartMeshes));
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getMappedItem__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPart__10tCharModeli);
 #ifdef SKIP_ASM
-tUnknown1EF6C0* tUnknown1EF560Owner::getMappedItem(int index)
+// The part with an id. Nothing calls it.
+cBoarderModelPart* tCharModel::getPart(int id)
 {
-    ASSERT(index < 17);
-    return &Items[Unknown10[index]];
+    ASSERT(id < 17);
+    return &Parts[PartIndices[id]];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getCount__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumParts__10tCharModel);
 #ifdef SKIP_ASM
-int tUnknown1EF560Owner::getCount()
+// Accessor; nothing calls it.
+int tCharModel::getNumParts()
 {
-    return Count;
+    return NumParts;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getItem__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPartAt__10tCharModeli);
 #ifdef SKIP_ASM
-tUnknown1EF6C0* tUnknown1EF560Owner::getItem(int index)
+// The part at a place. Nothing calls it.
+cBoarderModelPart* tCharModel::getPartAt(int index)
 {
-    ASSERT(index < Count);
-    return &Items[index];
+    ASSERT(index < NumParts);
+    return &Parts[index];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__19tUnknown1EF560Owneri);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__10tCharModeli);
 #ifdef SKIP_ASM
-// Keeps the pool and tells each item.
-void tUnknown1EF560Owner::setPool(int pool)
+// Keeps the pool and tells each part.
+void tCharModel::setPool(int pool)
 {
-    Unknown00 = pool;
-    for (int i = 0; i < Count; i++) {
-        Items[i].setPool(pool);
+    Pool = pool;
+    for (int i = 0; i < NumParts; i++) {
+        Parts[i].setPool(pool);
     }
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setBoneMap__19tUnknown1EF560OwnerPi);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPartIndices__10tCharModelPi);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::setBoneMap(int* value)
+// Accessor; nothing calls it.
+void tCharModel::setPartIndices(int* indices)
 {
-    Unknown10 = value;
+    PartIndices = indices;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", __10tCharModel);
 #ifdef SKIP_ASM
-tUnknown1EF560Owner::tUnknown1EF560Owner()
+// The out-of-line copy of the constructor.
+tCharModel::tCharModel()
 {
-    Count = 0;
-    Items = 0;
+    NumParts = 0;
+    Parts = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF668__14tUnknown1EF668);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumMatrices__17cBoarderModelPart);
 #ifdef SKIP_ASM
-int tUnknown1EF668::func_001EF668()
+// How many matrices the part draws with: its bones' and those of other parts. Nothing calls it.
+int cBoarderModelPart::getNumMatrices()
 {
-    return Unknown18->Unknown2A + Unknown18->Unknown30;
+    return Header->NumBones + Header->NumBlendedMatrices;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF680__14tUnknown1EF668);
+INCLUDE_ASM("_Unknown/tu_001EC068", getNumBones__17cBoarderModelPart);
 #ifdef SKIP_ASM
-int tUnknown1EF668::func_001EF680()
+// Accessor; nothing calls it.
+int cBoarderModelPart::getNumBones()
 {
-    return Unknown18->Unknown2A;
+    return Header->NumBones;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF690__19tUnknown1EF560OwnerPi);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF690__10tCharModelPi);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EF690(int* value)
+// The same as setPartIndices. Nothing calls it.
+void tCharModel::func_001EF690(int* indices)
 {
-    Unknown10 = value;
+    PartIndices = indices;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF698__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF698__10tCharModel);
 #ifdef SKIP_ASM
-void tUnknown1EF560Owner::func_001EF698()
+// Sets the word at 0xC to 1. Nothing calls it: perhaps it belongs to another class (a part's flag for blending is at
+// the same offset).
+void tCharModel::func_001EF698()
 {
-    Items = reinterpret_cast<tUnknown1EF6C0*>(1);
+    Parts = reinterpret_cast<cBoarderModelPart*>(1);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6A8__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", func_001EF6A8__10tCharModel);
 #ifdef SKIP_ASM
-int tUnknown1EF560Owner::func_001EF6A8()
+// The word at 0xC. Nothing calls it, see above.
+int tCharModel::func_001EF6A8()
 {
-    return reinterpret_cast<int>(Items);
+    return reinterpret_cast<int>(Parts);
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setCount__14tUnknown1EF6C0i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPose__17cBoarderModelPartPC12tBlendedPose);
 #ifdef SKIP_ASM
-void tUnknown1EF6C0::setCount(int value)
+// Sets the pose that poseBones takes.
+void cBoarderModelPart::setPose(const tBlendedPose* pose)
 {
-    Pose = reinterpret_cast<const tUnknownPose*>(value);
+    Pose = pose;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", getNumItems__19tUnknown1EF560Owner);
+INCLUDE_ASM("_Unknown/tu_001EC068", getPartCount__10tCharModel);
 #ifdef SKIP_ASM
-int tUnknown1EF560Owner::getNumItems()
+// The same as getNumParts. Nothing calls it.
+int tCharModel::getPartCount()
 {
-    return Count;
+    return NumParts;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EF6C0);
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_17cBoarderModelPart);
 #ifdef SKIP_ASM
-tUnknown1EF6C0::~tUnknown1EF6C0()
+// Frees the model's data.
+cBoarderModelPart::~cBoarderModelPart()
 {
-    delete[] Unknown14;
+    delete[] Buffer;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", __14tUnknown1EF6C0);
+INCLUDE_ASM("_Unknown/tu_001EC068", __17cBoarderModelPart);
 #ifdef SKIP_ASM
-tUnknown1EF6C0::tUnknown1EF6C0()
+// The out-of-line copy of the constructor.
+cBoarderModelPart::cBoarderModelPart()
 {
     Pose = 0;
-    Unknown0C = 0;
-    Unknown14 = 0;
+    IsBlended = 0;
+    Buffer = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", setPool__14tUnknown1EF740i);
+INCLUDE_ASM("_Unknown/tu_001EC068", setPool__12cMdfPoolUseri);
 #ifdef SKIP_ASM
-void tUnknown1EF740::setPool(int value)
+// Sets the pool that the object takes its memory from.
+void cMdfPoolUser::setPool(int pool)
 {
-    Unknown00 = value;
+    Pool = pool;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001EC068", _$_14tUnknown1EF740);
+INCLUDE_ASM("_Unknown/tu_001EC068", _$_12cMdfPoolUser);
 #ifdef SKIP_ASM
-tUnknown1EF740::~tUnknown1EF740()
+// Nothing to do.
+cMdfPoolUser::~cMdfPoolUser()
 {
 }
 #endif

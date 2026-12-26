@@ -130,7 +130,7 @@ void cRailSlideControl::gainFocus(int previous)
     if (RailslideMode == kRSM_FS) {
         rotateOrientation(Up, -1.5707964f);
         if (IsRidingFakie) {
-            if (BoardKind == 2) {
+            if (BoardKind == kBoard_Alpine) {
                 RiderAnim->setHeadingOffset(heading + 1.5707964f);
             } else {
                 IsRidingFakie = 0;
@@ -146,7 +146,7 @@ void cRailSlideControl::gainFocus(int previous)
     } else if (RailslideMode == kRSM_BS) {
         rotateOrientation(Up, 1.5707964f);
         if (IsRidingFakie) {
-            if (BoardKind == 2) {
+            if (BoardKind == kBoard_Alpine) {
                 RiderAnim->setHeadingOffset(heading - 1.5707964f);
             } else {
                 IsRidingFakie = 0;
@@ -234,7 +234,7 @@ void cRailSlideControl::updateTurn()
         RiderAnim->play(kAID_RS_CYCLEBASE, 0, 5);
         break;
     case 4:
-        if (BoardKind == 2) {
+        if (BoardKind == kBoard_Alpine) {
             IsRidingFakie ^= 1;
         } else {
             cRiderAnim* player = RiderAnim;
@@ -267,8 +267,8 @@ void turnOnRail(cRailSlideControl* control, bool side)
 {
     cRiderAnim* player = control->RiderAnim;
     float heading = player->HeadingOffset;
-    if (control->BoardKind == 2) {
-        int foot = reinterpret_cast<tRiderEntryView*>(control->Entry)->Unknown28;
+    if (control->BoardKind == kBoard_Alpine) {
+        int foot = control->Entry->Goofy;
         if (foot) {
             side = !side;
         }

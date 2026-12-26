@@ -5,7 +5,7 @@
 #include "realmem.h"
 #include "filesys.h"
 #include "main/loadmodules.h"
-#include "main/gamedata.h"
+#include "main/gametable.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
 #include "render/font.h"
@@ -102,7 +102,7 @@ static inline tLessonPlayerView* humanPlayer()
 }
 
 // The second rider of the race being set up: the one who shows the tricks (descriptive account).
-static inline tRacePlayer* lessonDemonstrator(cGameData* table)
+static inline tRosterEntry* lessonDemonstrator(cGameData* table)
 {
     return &table->Roster.Players[1];
 }
@@ -462,9 +462,9 @@ void cLessonScript::draw(cScreenOverlay* overlay)
 }
 #endif
 
-INCLUDE_ASM("main/lessonman", __10cLessonManP14tUnknown1E8970i);
+INCLUDE_ASM("main/lessonman", __10cLessonManP13cAsyncBdrLoadi);
 #ifdef SKIP_ASM
-cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
+cLessonMan::cLessonMan(cAsyncBdrLoad* loader, int bucket) : cBxObjNode(bucket)
 {
     reset();
     Font = gApplication.getGame()->MenuFont;
@@ -472,8 +472,8 @@ cLessonMan::cLessonMan(tUnknown1E8970* loader, int bucket) : cBxObjNode(bucket)
     Unknown3C = 0;
     Rider = rider;
     rider->setEntry(1, reinterpret_cast<tRosterEntry*>(lessonDemonstrator(&gGameData)));
-    tPartFlags flags;
-    flags.func_001E93B8();
+    tBoarderLoadFlags flags;
+    flags.setForFrontEnd();
     loadRiderNow(loader, Rider, 0, flags);
 }
 #endif
@@ -1492,7 +1492,17 @@ tLessonAnimData D_00277FE8 = { 1, 95.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 143, 0, 0
 
 tLessonAnimData D_00278028 = { 1, 144.0f, 51.0f, 0, 0.0f, 0, 0, 0.0f, { 144, 0, 0, 0, 0, 0, 0, 0 } };
 
-tLessonAnimSet gLessonAnims = { 2e+01f, 2e+01f, { reinterpret_cast<tLessonAnim*>(&D_00277BE8), reinterpret_cast<tLessonAnim*>(&D_00277C28), reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8), reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28), reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8), reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28), reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8), reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028), reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28), reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
+tLessonAnimSet gLessonAnims = { 2e+01f, 2e+01f,
+                               { reinterpret_cast<tLessonAnim*>(&D_00277BE8),
+                                reinterpret_cast<tLessonAnim*>(&D_00277C28),
+reinterpret_cast<tLessonAnim*>(&D_00277C68), reinterpret_cast<tLessonAnim*>(&D_00277CA8),
+reinterpret_cast<tLessonAnim*>(&D_00277CE8), reinterpret_cast<tLessonAnim*>(&D_00277D28),
+reinterpret_cast<tLessonAnim*>(&D_00277D68), reinterpret_cast<tLessonAnim*>(&D_00277DA8),
+reinterpret_cast<tLessonAnim*>(&D_00277EE8), reinterpret_cast<tLessonAnim*>(&D_00277F28),
+reinterpret_cast<tLessonAnim*>(&D_00277F68), reinterpret_cast<tLessonAnim*>(&D_00277FA8),
+reinterpret_cast<tLessonAnim*>(&D_00277FE8), reinterpret_cast<tLessonAnim*>(&D_00278028),
+reinterpret_cast<tLessonAnim*>(&D_00277DE8), reinterpret_cast<tLessonAnim*>(&D_00277E28),
+reinterpret_cast<tLessonAnim*>(&D_00277E68), reinterpret_cast<tLessonAnim*>(&D_00277EA8) } };
 
 int D_002AA698[18] = {
     0x500000, 0x800000, 5, 0x10000A, 0x300000, 0x12, 0x20000A, 0x300000, 0, 0x10000B, 0x300000, 0x12, 0x20000B,

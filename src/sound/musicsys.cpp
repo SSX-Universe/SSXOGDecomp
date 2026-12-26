@@ -378,7 +378,7 @@ void cMusicSys::SetSectionSongs(const char* section)
                 char song[0x40];
                 file.AssignString("SONG", song);
                 for (int i = 0; i < mNumSongs; i++) {
-                    if (func_0025C288(SongNames[i], song)) {
+                    if (libc__strstr(SongNames[i], song)) {
                         PlayedSongMask |= 1 << i;
                         break;
                     }

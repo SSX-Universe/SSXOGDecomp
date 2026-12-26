@@ -30,7 +30,7 @@ class cBxReplayFrame;
 extern "C" void fadeInClipState(cBoarderSequence* state, int frames);
 extern "C" void freeClipTree(cUnknownClip* self);
 extern "C" int getClipStateFramesLeft(cBoarderSequence* state);
-extern int D_002BBD98[] asm("_vt$14tUnknown1EAAF0"), D_002AC230[] asm("_vt$16cBoarderSequence");
+extern int D_002BBD98[] asm("_vt$13cSkelSequence"), D_002AC230[] asm("_vt$16cBoarderSequence");
 extern char D_002AC220[] asm("_vt$17cSkelSequenceList");
 #endif
 
@@ -892,7 +892,7 @@ INCLUDE_ASM("animation/animbank", writeToReplayFrame__16cBoarderSequenceP14cBxRe
 #ifdef SKIP_ASM
 void cBoarderSequence::writeToReplayFrame(cBxReplayFrame* frame)
 {
-    tUnknown1EAAF0::writeToReplayFrame(frame);
+    cSkelSequence::writeToReplayFrame(frame);
     cSequenceRecord* record = static_cast<cSequenceRecord*>(this);
     record->Size = sizeof(cSequenceRecord);
     record->Marker = 0xDEADBEF7;
@@ -911,7 +911,7 @@ void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
     for (int i = 0; i < Count; i++) {
         freeClipTree(Anims[i]);
     }
-    tUnknown1EAAF0::readFromReplayFrame(frame);
+    cSkelSequence::readFromReplayFrame(frame);
     cSequenceRecord* record = static_cast<cSequenceRecord*>(this);
     frame->read(reinterpret_cast<char*>(record), sizeof(cSequenceRecord));
     ASSERT(record->Size == sizeof(cSequenceRecord));
@@ -962,7 +962,8 @@ void cBoarderSequence::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("animation/animbank", reset__16cBoarderSequence);
 #ifdef SKIP_ASM
-// 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled as retail's
+// 63.79%: differing rows checked against the assembly; the behaviour is the same; the two first loops are not unrolled
+// as retail's
 // are, so the registers differ throughout
 void cBoarderSequence::reset()
 {
@@ -979,7 +980,7 @@ void cBoarderSequence::reset()
     Id = 0x1A6;
     CLEAR_CLIP_EVENTS(Flags); // here, after Id, to match
     HasExpired = 0;
-    Unknown28 = 0;
+    IsPlaying = 0;
     HasExtras = 0;
     Previous = 0;
     Next = 0;
@@ -1105,7 +1106,7 @@ extern "C" int getMinFramesLeft(cSkelSequenceList* self)
 {
     int frames = 1000;
     for (cBoarderSequence* state = self->First.Next; state != self->end(); state = state->Next) {
-        ASSERT(state->Unknown28);
+        ASSERT(state->IsPlaying);
         if (state->HasUpdateRule == 0 && state->Category != 6) {
             frames = getClipStateFramesLeft(state) <= frames ? getClipStateFramesLeft(state) : frames;
         }
@@ -1122,7 +1123,7 @@ INCLUDE_ASM("animation/animbank", fadeOutAll__17cSkelSequenceListi);
 void cSkelSequenceList::fadeOutAll(int frames)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         state->fadeOut(frames);
     }
 }
@@ -1135,7 +1136,7 @@ extern "C" int removeCategory6Clips(cSkelSequenceList* self)
     int clip = 0x1A6;
     for (cBoarderSequence* state = self->First.Next; state != self->end();) {
         cBoarderSequence* current = state;
-        ASSERT(current->Unknown28);
+        ASSERT(current->IsPlaying);
         if (current->Category == 6) {
             state = state->Next;
             self->ring()->removeNode(current->ring());
@@ -1153,7 +1154,7 @@ INCLUDE_ASM("animation/animbank", changeHeadingOffset__17cSkelSequenceListf);
 void cSkelSequenceList::changeHeadingOffset(float amount)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         state->HeadingOffset += amount;
     }
 }
@@ -1164,7 +1165,7 @@ INCLUDE_ASM("animation/animbank", setFlipped__17cSkelSequenceListi);
 void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         state->IsFlipped = static_cast<tBool>(value);
     }
 }
@@ -1204,7 +1205,7 @@ INCLUDE_ASM("animation/animbank", crossFadeClipState);
 #ifdef SKIP_ASM
 extern "C" void crossFadeClipState(cSkelSequenceList* self, cBoarderSequence* state, int frames)
 {
-    tUnknown1EAC20* list = self->ring();
+    tSequenceNode* list = self->ring();
     if (list->getCount() > 0 && frames > 0) {
         self->fadeOutAll(frames);
         fadeInClipState(state, frames);
@@ -1220,7 +1221,7 @@ INCLUDE_ASM("animation/animbank", findState__17cSkelSequenceListi);
 cBoarderSequence* cSkelSequenceList::findState(int id)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         if (state->Id == id) {
             return state;
         }
@@ -1234,7 +1235,7 @@ INCLUDE_ASM("animation/animbank", getState__17cSkelSequenceListi);
 cBoarderSequence* cSkelSequenceList::getState(int id)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         if (state->Id == id) {
             return state;
         }
@@ -1256,7 +1257,7 @@ INCLUDE_ASM("animation/animbank", clearHoldFrames__17cSkelSequenceList);
 void cSkelSequenceList::clearHoldFrames()
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         state->HoldFrame = 1000;
     }
 }
@@ -1267,7 +1268,7 @@ INCLUDE_ASM("animation/animbank", clearHoldFramesOfType__17cSkelSequenceListi);
 void cSkelSequenceList::clearHoldFramesOfType(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         if (state->Category == value) {
             state->HoldFrame = 1000;
         }
@@ -1280,7 +1281,7 @@ INCLUDE_ASM("animation/animbank", clearAllExpired__17cSkelSequenceList);
 void cSkelSequenceList::clearAllExpired()
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
-        ASSERT(state->Unknown28 != 0);
+        ASSERT(state->IsPlaying != 0);
         state->HasExpireRule = 0;
     }
 }
@@ -1315,13 +1316,13 @@ extern "C" void* func_00148BE8(char* self)
     *reinterpret_cast<int**>(self + 0x1D0) = D_002BBD98;
     for (int i = 0x15; i != -1; i--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(self)->tUnknown1EAAF0::reset();
+    reinterpret_cast<cSkelSequence*>(self)->cSkelSequence::reset();
     char* second = self + 0x1D4;
     *reinterpret_cast<int**>(second + 0x1D0) = D_002BBD98;
     for (int j = 0x15; j != -1; j--) {
     }
-    reinterpret_cast<tUnknown1EAAF0*>(second)->tUnknown1EAAF0::reset();
-    reinterpret_cast<tUnknown1EAC20*>(self)->initList();
+    reinterpret_cast<cSkelSequence*>(second)->cSkelSequence::reset();
+    reinterpret_cast<tSequenceNode*>(self)->initList();
     int* state = reinterpret_cast<int*>(self);
     state[0x3A8 / 4] = 0;
     state[0x3AC / 4] = 0;
