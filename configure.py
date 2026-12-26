@@ -65,9 +65,9 @@ CC_NEEDS_WINE = False
 AS_DIR = os.environ.get("SSXOG_AS_DIR", f"{TOOLS_DIR}/cc/ee-991111")
 EE_AS = f"{AS_DIR}/ee/bin/as -O2 -mabi=eabi"
 DECOMPME_COMPILER = "ee-gcc2.9-991111"
-# The compiler proper comes from a copy with one test changed, so that variadic functions save the float argument
-# registers as retail's do: scripts/varargs_compiler.py makes it and says why.
-DRIVER_PATH_FLAG = f"-B{TOOLS_DIR}/cc/ee-991111-varargs/"
+# The compiler proper comes from a copy with two places changed, so that variadic functions save the float argument
+# registers as retail's do and so that store motion works (EA's libraries): scripts/varargs_compiler.py makes it and says why.
+DRIVER_PATH_FLAG = f"-B{TOOLS_DIR}/cc/ee-991111-patched/"
 # Default -G (8): the executable has a large .lit4 and .sdata, so game code used small data.
 COMMON_CFLAGS = f"-O2 -fno-edge-lcm {VERSION_DEFINE}"
 # No type-info names were found in the executable, so RTTI is assumed off.
