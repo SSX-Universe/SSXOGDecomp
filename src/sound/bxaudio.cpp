@@ -2065,8 +2065,6 @@ void cBXAudio::FillBankNames(char* names)
 
 INCLUDE_ASM("sound/bxaudio", PlayEmitterSound__8cBXAudioP13tAudioEmitter);
 #ifdef SKIP_ASM
-// 99.12%: checked against the assembly; the behaviour is the same; the order of a shift and a constant before the
-// queued bank's flag is set
 // Plays an emitter's sound, and returns its handle, or -1. Banks from 0x84 are loaded the first time one is wanted.
 int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
 {
@@ -2099,7 +2097,7 @@ int cBXAudio::PlayEmitterSound(tAudioEmitter* emitter)
         case EMPTY:
             BankLoaded[index] = 1;
             ASYNCSYS_QueueLoad(BankNames[index], 4, Unknown8BB78, 0x186A0);
-            break;
+            return -1;
         case LOADING:
             return -1;
         }
