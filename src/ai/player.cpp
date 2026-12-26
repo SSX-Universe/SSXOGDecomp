@@ -237,8 +237,8 @@ void cPlayer::getControlCmd(tControlCmd* cmd)
             readGrab(SpinCmd, kIS_Cross);
             readGrab(SpinCmd, kIS_Experimental);
             readGrab(SpinCmd, kIS_FlyingSquirrel);
-            readGrab(SpinCmd, kIS_Indy);
             readGrab(SpinCmd, kIS_Iguana);
+            readGrab(SpinCmd, kIS_Indy);
             readGrab(SpinCmd, kIS_Japan);
             readGrab(SpinCmd, kIS_Lein);
             readGrab(SpinCmd, kIS_Melancholy);
@@ -278,8 +278,8 @@ void cPlayer::getControlCmd(tControlCmd* cmd)
             readGrab(AirCmd, kIS_Cross);
             readGrab(AirCmd, kIS_Experimental);
             readGrab(AirCmd, kIS_FlyingSquirrel);
-            readGrab(AirCmd, kIS_Indy);
             readGrab(AirCmd, kIS_Iguana);
+            readGrab(AirCmd, kIS_Indy);
             readGrab(AirCmd, kIS_Japan);
             readGrab(AirCmd, kIS_Lein);
             readGrab(AirCmd, kIS_Melancholy);
@@ -317,8 +317,8 @@ void cPlayer::getControlCmd(tControlCmd* cmd)
             readGrabPressed(kIS_Cross);
             readGrabPressed(kIS_Experimental);
             readGrabPressed(kIS_FlyingSquirrel);
-            readGrabPressed(kIS_Indy);
             readGrabPressed(kIS_Iguana);
+            readGrabPressed(kIS_Indy);
             readGrabPressed(kIS_Japan);
             readGrabPressed(kIS_Lein);
             readGrabPressed(kIS_Melancholy);

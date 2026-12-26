@@ -6,7 +6,8 @@
 
 // What a player can do with the buttons (the type's name is SSX 3's). From AllShift on, the names and the order are those of the
 // list IS_BOOL in data/config/btnmap*.dat, which cPlayer::setInput stores one after the other from 27. The grabs before them are
-// numbered as in kTrickInputs; their names follow from the animation cBoarder::updateTweak plays for each.
+// numbered as in kTrickInputs: updateTweak has the animation of
+// each and cRiderMetrix::evReleaseGrab that animation's name in the table of trick names (Tricky has Indy before Iguana).
 enum eInputStates {
     kIS_CanadianBacon = 0,
     kIS_ChickenSalad = 1,
@@ -14,8 +15,8 @@ enum eInputStates {
     kIS_Cross = 3,
     kIS_Experimental = 4,
     kIS_FlyingSquirrel = 5,
-    kIS_Indy = 6,
-    kIS_Iguana = 7,
+    kIS_Iguana = 6,
+    kIS_Indy = 7,
     kIS_Japan = 8,
     kIS_Lein = 9,
     kIS_Melancholy = 10,

@@ -37,8 +37,8 @@ extern "C" void setDefaults(cInput* input, cPadDevice* pad)
     input->setButtons(kIS_Cross, PAD_NONE, 0);
     input->setButtons(kIS_Experimental, PAD_NONE, 0);
     input->setButtons(kIS_FlyingSquirrel, PAD_NONE, 0);
-    input->setButtons(kIS_Indy, PAD_NONE, 0);
     input->setButtons(kIS_Iguana, PAD_NONE, 0);
+    input->setButtons(kIS_Indy, PAD_NONE, 0);
     input->setButtons(kIS_Japan, PAD_NONE, 0);
     input->setButtons(kIS_Lein, PAD_NONE, 0);
     input->setButtons(kIS_Melancholy, PAD_NONE, 0);
