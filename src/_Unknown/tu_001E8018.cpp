@@ -41,7 +41,6 @@ extern char D_0027B810[];
 
 INCLUDE_ASM("_Unknown/tu_001E8018", drawCourseModels__FP11cCourseData);
 #ifdef SKIP_ASM
-// 99.96%: two of the spilled loop variables are in each other's stack slots.
 // Draws the models in the nodes in view, each with its meshes' own transforms where the model has a time.
 static inline int nodeBit(tPS2TGroup* group, int n)
 {
@@ -52,9 +51,13 @@ struct __attribute__((aligned(8))) tModelMatrix {
 };
 void drawCourseModels(cCourseData* course)
 {
+    // The loop counters are declared here: their order gives the stack slots retail uses.
+    int i;
+    int n;
+    int j;
     D_002913B0.SetVu1Program(5, 0);
     D_00295E90.SetPixelTest(0, 2, 0.01f);
-    for (int i = 0; i < 0xA2; i++) {
+    for (i = 0; i < 0xA2; i++) {
         tPS2TGroup* group = course->Unknown050.getGroup(i);
         if (!group) {
             break;
@@ -62,7 +65,7 @@ void drawCourseModels(cCourseData* course)
         if (!group->InView) {
             continue;
         }
-        for (int n = 0; n < course->getNumNodes(); n++) {
+        for (n = 0; n < course->getNumNodes(); n++) {
             tPS2INode* node = &group->Nodes[n];
             int mode = *reinterpret_cast<int*>(D_0027B810 + 0x278);
             int count = (mode == 3 || mode == 5) ? node->NumModelsAndGems : node->NumModels;
@@ -70,7 +73,7 @@ void drawCourseModels(cCourseData* course)
                 continue;
             }
             tGroupRef* refs = group->Refs + node->FirstModel;
-            for (int j = 0; j < count; j++) {
+            for (j = 0; j < count; j++) {
                 tInstanceRecord* inst = &group->Instances[refs[j].Index];
                 tUnknown1E8420Model* model = courseModels(course)[inst->UnknownCC].Model;
                 if ((inst->m_iFlags & 3) != 3) {

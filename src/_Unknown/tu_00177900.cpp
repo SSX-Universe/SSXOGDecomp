@@ -625,7 +625,7 @@ int cFE3DTrackSelectScreen::inputList(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_00177900", process__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 96.1%: retail keeps the 6 of the loop in a register and not the 0xA
+// 99.5%: retail stores the mode and the course through gGameData and keeps the 6 in a register
 int cFE3DTrackSelectScreen::process()
 {
     hideObject(0x183);
@@ -643,7 +643,7 @@ int cFE3DTrackSelectScreen::process()
         if (buttons & 0x880) {
             gpBXAudio->PlayFrontEndSelect();
             gpBXAudio->ClearAndPurge(0);
-            switch (gGameData.Roster.Mode) {
+            switch (gGameData.getRoster()->Mode) {
             case 2:
             case 4:
                 func_001EF950(gpBXAudio, 1);
@@ -665,7 +665,7 @@ int cFE3DTrackSelectScreen::process()
             tRaceRoster* roster = gGameData.getRoster();
             if (roster->Mode == 6) {
                 gGameData.Roster.Track = kVenueTrickTutorial;
-                gGameData.Roster.NumPlayers = 1;
+                gGameData.getRoster()->NumPlayers = 1;
                 gGameData.setupRoster();
                 gpBXAudio->fadeOutMusic();
                 gpBXAudio->func_001FD340();
@@ -776,13 +776,13 @@ int cFE3DTrackSelectScreen::process()
                     gpBXAudio->PlayFrontEndSelect();
                     sayEntry(UnknownB50->Unknown46C);
                     if (course == 0xA) {
-                                                gGameData.Roster.Mode = kGameMode6;
+                                                gGameData.getRoster()->Mode = kGameMode6;
                     }
-                    gGameData.Roster.Track = static_cast<tVenue>(course);
+                    gGameData.getRoster()->Track = static_cast<tVenue>(course);
                     if (gGameData.getRoster()->Mode == 1) {
-                        gGameData.Roster.NumPlayers = UnknownB50->Unknown470 ? 2 : 1;
+                        gGameData.getRoster()->NumPlayers = UnknownB50->Unknown470 ? 2 : 1;
                     } else {
-                        gGameData.Roster.NumPlayers = gGameData.getSettings()->NumPlayers;
+                        gGameData.getRoster()->NumPlayers = gGameData.getSettings()->NumPlayers;
                     }
                     gGameData.setupRoster();
                     gpBXAudio->fadeOutMusic();
@@ -809,7 +809,7 @@ int cFE3DTrackSelectScreen::process()
         unhighlightEntry(getCursorId(0), 0);
         holdPulseLow();
         UnknownB5C = 1;
-        if (gGameData.Roster.Mode != 2) {
+        if (gGameData.getRoster()->Mode != 2) {
             setTrackSelectMode(this, 0);
         } else {
             setTrackSelectMode(this, 1);

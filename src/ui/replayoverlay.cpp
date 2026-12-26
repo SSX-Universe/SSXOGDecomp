@@ -208,7 +208,6 @@ cReplayControlOverlay::~cReplayControlOverlay()
 
 INCLUDE_ASM("ui/replayoverlay", updateOverlay__21cReplayControlOverlay);
 #ifdef SKIP_ASM
-// 99.9%: two registers swapped in the second frame step's end-of-playback test.
 // The update: the message's fade, the panel's buttons, and what the replay is told to do.
 void cReplayControlOverlay::updateOverlay()
 {
@@ -298,7 +297,7 @@ void cReplayControlOverlay::updateOverlay()
         } else if (pressed & 0x2000) {
             gpBXAudio->ClearAndPurge(0);
             D_002852F8.getGame()->Replay->setPlaylist(0);
-            if (D_002852F8.getGame()->Replay->isPlaybackInput()) {
+            if (D_002852F8.Game->Replay->isPlaybackInput()) {
                 if (!D_002852F8.getGame()->Replay->isEndOfPlayback() &&
                     D_002852F8.getGame()->Replay->PlaybackTick != D_002852F8.getGame()->Replay->RecordTick) {
                     playMoveSound();

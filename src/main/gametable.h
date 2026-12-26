@@ -263,6 +263,11 @@ struct tRiderResult {
     /* 0x70 */ int Score;
 };
 
+// What a race left: the riders' places and times, then their statistics (name from SSX Tricky).
+struct tRaceResults : public tHeatResults {
+    /* 0x30 */ tRiderResult Records[6];
+};
+
 // The entries of gRiderRecords (0x3C bytes each): the riders.
 struct tRiderDef {
     /* 0x00 */ tGameRider Unknown00;
@@ -433,6 +438,7 @@ public:
 
     // Descriptive names; retail forms the address of the table or of the roster first.
     tRaceRoster* getRoster() { return &Roster; }
+    tRaceResults* getResults() { return &Results; }
     tTableOptions* getOptions() { return reinterpret_cast<tTableOptions*>(&Unknown0004); }
     tTableSettings* getSettings() { return reinterpret_cast<tTableSettings*>(&Unknown0714); }
     // Where the option menus change them (retail keeps the table's address in a register, so in line).
@@ -485,8 +491,7 @@ public:
     /* 0x1668 */ int Unknown1668;
     /* 0x166C */ int Unknown166C;
     /* 0x1670 */ int Unknown1670;
-    /* 0x1674 */ tHeatResults Heat;       // the race's places and times
-    /* 0x16A4 */ tRiderResult Results[6]; // and each rider's statistics
+    /* 0x1674 */ tRaceResults Results; // the race's places and times, and each rider's statistics
     /* 0x195C */ char* Unknown195C; // the replay's save buffer
     /* 0x1960 */ int Unknown1960[4];
     /* 0x1970 */ int Unknown1970[4];

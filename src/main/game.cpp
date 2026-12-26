@@ -899,8 +899,8 @@ void cGame::finishInit()
 
 INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
-// 79.3%: checked against the assembly; the behaviour is the same; one register more is saved and the loop keeps the
-// addresses differently.
+// 87%: checked against the assembly; the behaviour is the same; one register more is saved: the wait for the render
+// thread keeps its address
 // Runs the race until it is left.
 void cGame::run()
 {
@@ -916,10 +916,11 @@ void cGame::run()
 
     int frames = 0;
     while (!IsLeaving) {
-        if (gPadCache.GetInputs()) {
+        while (!IsLeaving && gPadCache.GetInputs()) {
             updateGame();
             frames++;
-        } else if (!IsLeaving && frames) {
+        }
+        if (!IsLeaving && frames) {
             if (D_002913B0.IsFrameReady() && !IsLeaving) {
                 renderGame(this);
                 SYNCTASK_run(0);

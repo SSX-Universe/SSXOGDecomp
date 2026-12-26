@@ -397,7 +397,7 @@ def main():
     cpp = [o for o in objects.values() if o.unit in chosen]
     asm = [o for o in objects.values() if o.unit not in chosen]
     retail = retail_addresses()
-    retail["D_2D8807"] = 0x2D8807
+    retail["end"] = 0x2D8807
 
     # --- changes to copies of the C++ objects -----------------------------------------------------------------
     edits = collections.defaultdict(list)       # object -> objcopy arguments
@@ -537,8 +537,8 @@ def main():
         elif VUTEXT_START <= a < SDATA_END:
             aliases[name] = f"__asm_data + 0x{a - VUTEXT_START:X}"
             how["a place in splat's data"].append(name)
-        elif SDATA_END <= a < BSS_END or name == "D_2D8807":
-            if name == "D_2D8807":
+        elif SDATA_END <= a < BSS_END or name == "end":
+            if name == "end":
                 aliases[name] = "__program_end + 0x8FB"
             elif a >= BSS_START:
                 aliases[name] = f"__retail_bss + 0x{a - BSS_START:X}"
@@ -626,7 +626,7 @@ SECTIONS
     }} :load
     .bss . (NOLOAD) : SUBALIGN(4)
     {{
-        __retail_bss = .;          /* zeroed by crt0 up to D_2D8807 */
+        __retail_bss = .;          /* zeroed by crt0 up to end */
         . += 0x{BSS_END - BSS_START:X};
         . = ALIGN(64);
 {cpp_sections(".bss")}        *(COMMON);
