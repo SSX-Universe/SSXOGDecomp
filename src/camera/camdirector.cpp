@@ -3,6 +3,7 @@
 #include "ui/overlaycolours.h"
 #include "realmem.h"
 #include "camera/camera.h"
+#include "sound/asyncsys.h"
 
 // The camera director of a name (SSX Tricky's camera/camdirector.h; only what this file uses).
 struct tCamDirectorData;

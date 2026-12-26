@@ -18,6 +18,7 @@
 #include "object/counternode.h"
 #include "ui/overlayman.h"
 #include "util/menu.h"
+#include "sound/asyncsys.h"
 extern "C" unsigned int fptoui(float value);
 extern cMenuSys gMenuSystem;
 // The parts of an instance's model that the fence mesh reads (descriptive names; object/railmannode's tUVScrollModel).
@@ -68,9 +69,6 @@ extern "C" void* FILE_loadpack(const char* name, int flags); // loads a file
 void clearLightMats(tLightMats* mats); // render/lightman
 
 extern int kObjNodeDrawBuckets[13]; // the buckets to draw
-extern const char D_002B6D10[];
-extern const char D_002B6D28[];
-extern const char D_002B6D40[];
 
 // The model class of render/mdrmodel (name from its allocation string).
 class cMdrModel {
@@ -325,7 +323,7 @@ template <class T> inline const char* courseName(T& app, int course) { return ge
 cUnknown2B6DB0::cUnknown2B6DB0(int bucket) : cBxObjNode(bucket)
 {
     char path[0x100];
-    sprintf(path, D_002B6D10, courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
+    sprintf(path, "|data/models/%s_sky", courseName(D_002852F8, D_002852F8.getGame()->CourseIndex));
     load(path, 1, 0);
 }
 #endif
@@ -387,11 +385,11 @@ INCLUDE_ASM("object/objnodes", __14cUnknownGame34i);
 cUnknownGame34::cUnknownGame34(int count)
 {
     Count = count;
-    FILE_exists(D_002B6D28);
+    FILE_exists("data/models/flex16.mdr");
     ASSERT(count >= 0);
-    void* data = FILE_loadpack(D_002B6D28, 0x10);
+    void* data = FILE_loadpack("data/models/flex16.mdr", 0x10);
     int size = MEM_size(data); // the file's size
-    Meshes = new (D_002B6D40, 0) tFenceMesh[count];
+    Meshes = new ("FlexPanels", 0) tFenceMesh[count];
     for (int i = 0; i < count; i++) {
         Meshes[i].load(data, size);
     }

@@ -89,8 +89,8 @@ extern char gNameEntryCharacters[];
 extern tResultsRider gResultsRiders[];
 extern "C" void func_0025C0C8(char* dest, const char* src, int size);
 extern const int D_002B6440[];
-extern int D_002B6418[];   // the pictures of the three medals (descriptive names)
-extern float D_002B6428[]; // and their places
+extern const int D_002B6418[3];   // the pictures of the three medals (descriptive names)
+extern const float D_002B6428[6]; // and their places
 // draws the line that divides the result screens; its callers in cRaceResultsOverlay pass the results, which it ignores
 extern "C" void drawColumnDivider(cResultsOverlay* overlay);
 extern const int D_002B6450[];
@@ -561,8 +561,6 @@ struct tNewRecord {
 extern tNewRecord gNewRecords[];
 extern tRiderDef gRiderRecords[];
 int textLength(const unsigned short* text);
-extern const char D_002C51A0[], D_002C51A8[], D_002C51B0[], D_002C51B8[], D_002C51C0[], D_002C51C8[], D_002C51D0[],
-    D_002C51D8[], D_002C51E0[], D_002C51E8[], D_002C51F0[];
 extern int D_0028AD68[];
 const unsigned short* getUnquotedString(int id);
 extern int D_0027BC0C[];
@@ -2581,8 +2579,8 @@ void cPopFinishOverlay::onShow(int arg)
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPopFinishOverlay);
 #ifdef SKIP_ASM
-extern tPopLine D_002B63B8[]; // the medals' lines
-extern tPopLine D_002B63E8[];
+extern const tPopLine D_002B63B8[3]; // the medals' lines
+extern const tPopLine D_002B63E8[3];
 extern const tPopLine* kPlacePopLines[];
 int getShowoffMedal(int score, int track);
 int getRaceMedal(int place);
@@ -3750,34 +3748,34 @@ void cNextRaceOverlay::setupNextShowoff()
     const unsigned short* format = text(0x59);
     const char* goals[3];
     if (event == 0) {
-        goals[0] = D_002C51A0;
-        goals[1] = D_002C51A8;
-        goals[2] = D_002C51B0;
+        goals[0] = "100000";
+        goals[1] = "50000";
+        goals[2] = "10000";
     }
     if (event == 5) {
-        goals[0] = D_002C51B8;
-        goals[1] = D_002C51A0;
-        goals[2] = D_002C51A8;
+        goals[0] = "150000";
+        goals[1] = "100000";
+        goals[2] = "50000";
     }
     if (event == 8) {
-        goals[0] = D_002C51C0;
-        goals[1] = D_002C51C8;
-        goals[2] = D_002C51D0;
+        goals[0] = "90000";
+        goals[1] = "60000";
+        goals[2] = "40000";
     }
     if (event == 1) {
-        goals[0] = D_002C51C0;
-        goals[1] = D_002C51C8;
-        goals[2] = D_002C51D8;
+        goals[0] = "90000";
+        goals[1] = "60000";
+        goals[2] = "30000";
     }
     if (event == 4) {
-        goals[0] = D_002C51E0;
-        goals[1] = D_002C51E8;
-        goals[2] = D_002C51A8;
+        goals[0] = "120000";
+        goals[1] = "80000";
+        goals[2] = "50000";
     }
     if (event == 3) {
-        goals[0] = D_002C51B8;
-        goals[1] = D_002C51A0;
-        goals[2] = D_002C51F0;
+        goals[0] = "150000";
+        goals[1] = "100000";
+        goals[2] = "75000";
     }
     for (int i = 0; i < 3; i++) {
         formatText(Goals[i], format, goals[i]);
@@ -5178,4 +5176,20 @@ const unsigned short* D_002C522C = 0;
 #ifdef SKIP_ASM
 const int D_002B6440[4] = { 85, 85, 86, 87 };
 const int D_002B6450[3] = { 49, 48, 47 };
+
+const tPopLine D_002B63B8[3] = {
+    { static_cast<tPopLineType>(49), -3.0f, 1.0f, 1.0f },
+    { static_cast<tPopLineType>(48), -3.0f, 1.0f, 1.0f },
+    { static_cast<tPopLineType>(47), -3.0f, 1.0f, 1.0f },
+};
+
+const tPopLine D_002B63E8[3] = {
+    { static_cast<tPopLineType>(-2), 0.0f, 1.0f, 1.0f },
+    { static_cast<tPopLineType>(34), 0.0f, 1.0f, 1.0f },
+    { kPopLineEnd, 0.0f, 1.0f, 1.0f },
+};
+
+const int D_002B6418[3] = { 49, 48, 47 };
+
+const float D_002B6428[6] = { 130.0f, 380.0f };
 #endif

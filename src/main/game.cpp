@@ -1176,3 +1176,12 @@ extern const tBlockPoolDesc D_002B37C0[12] = {
     { 1, 16384 },
 };
 #endif
+
+#ifdef SKIP_ASM
+const tBlockPoolDesc D_002B3820[4] = {
+    { 8, 32 },
+    { 256, 1008 },
+    { 568, 1024 },
+    { 3, 24576 },
+};
+#endif

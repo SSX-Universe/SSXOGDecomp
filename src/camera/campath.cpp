@@ -4,6 +4,7 @@
 #include "camera/camera.h"
 #include "math/eamath.h"
 #include "ui/overlaycolours.h"
+#include "sound/asyncsys.h"
 
 float angleFromCentre(float angle, float centre); // how far one angle is from another, less than half a turn
 extern void* gpTrackCameraFile; // the two camera files (not checked which is which)

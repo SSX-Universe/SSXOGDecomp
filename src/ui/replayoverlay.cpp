@@ -95,8 +95,6 @@ int MEM_checksum(const void* data, int size);
 void divideScreen(cGame* game);
 void startReplayCamera(int on);
 void getReplayCamera(float* a, float* b, float* c, float* d, int* rider);
-extern char D_002C5388[];
-extern char D_002C5390[];
 // Descriptive name: the part of a picture's record this unit reads.
 struct tUnknownPicture {
     char Unknown00[8];
@@ -122,8 +120,6 @@ struct tUnknown296950 {
 };
 extern tUnknown2967E0 kReplayHelpPictures[13];
 extern tUnknown296950 kReplayHelpTexts[18];
-extern char D_002C5398[];
-extern char D_002C53A0[];
 extern "C" {
 tUnknownPicture* getOverlayPicture(cScreenOverlay* overlay, int index);
 void drawPicture(cScreenOverlay* overlay, int picture, float x, float y, int flags, float width, float height);
@@ -838,8 +834,8 @@ void cReplayControlOverlay::drawStateText()
         float x = PanelLeft + 20.0f;
         float y = PanelTop - 10.0f;
         if (text == -1) {
-            MessageFont->textExtent(D_002C5388, 0, 1.0f);
-            MessageFont->text(x, y, D_002C5388);
+            MessageFont->textExtent("Artist", 0, 1.0f);
+            MessageFont->text(x, y, "Artist");
         } else {
             MessageFont->textExtent(appText(text), 0, 1.0f);
             MessageFont->text(x, y, appText(text));
@@ -856,7 +852,7 @@ void cReplayControlOverlay::drawStateText()
         MessageFont->text(x - MessageFont->textExtent(name, 0, 1.0f), y, name);
     }
     if (Marking) {
-        const char* text = D_002C5390;
+        const char* text = "REC";
         gShapeRenderer.setColour(1.0f, 1.0f, 0.0f, 0.0f);
         cGame* game = D_002852F8.getGame();
         game->TitleFont->textShadowed(PanelLeft + Unknown104 - 80.0f, PanelTop - 38.0f, text);
@@ -1201,8 +1197,8 @@ void cReplayControlOverlay::drawShortHelp()
     MessageFont->textShadowed(190.0f, y1, appText(0xC3));
     MessageFont->textShadowed(textX2, y0, appText(0xBE));
     MessageFont->textShadowed(textX2, y1, appText(0xBD));
-    const char* start = D_002C5398;
-    const char* select = D_002C53A0;
+    const char* start = "START";
+    const char* select = "SELECT";
     MessageFont->textShadowed(0.8f, pictureX0 - MessageFont->textExtent(start, 0, 0.8f) * 0.5f, y1 + 20.0f, start);
     MessageFont->textShadowed(0.8f, pictureX1 - MessageFont->textExtent(select, 0, 0.8f) * 0.5f, y0 + 20.0f, select);
 }

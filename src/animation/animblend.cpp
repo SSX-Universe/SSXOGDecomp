@@ -831,3 +831,8 @@ tUnknown1EAAF0::tUnknown1EAAF0()
     tUnknown1EAAF0::reset();
 }
 #endif
+
+#ifdef SKIP_ASM
+// This file's copy of the order of joints in animation/riderload (D_002BBD40). Nothing in the program refers to it.
+extern const int D_002BBDC0[22] = { 0, 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 16, 17, 18, 13, 14, 15 };
+#endif

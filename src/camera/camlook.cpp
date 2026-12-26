@@ -7,6 +7,7 @@
 #include "ai/boarder.h"
 #include "math/eamath.h"
 #include "math/matrix.h"
+#include "sound/asyncsys.h"
 
 extern float gLastTargetDirX; // the last direction to the target in the ground plane
 extern float gLastTargetDirY;

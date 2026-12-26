@@ -28,7 +28,7 @@ extern const int D_002AD6C0[];
 extern const int D_002AD6D0[][3];
 extern const int D_002AD6E8[][2];
 extern const int D_002AD700[];
-extern int D_002AD718[][4];
+extern const int D_002AD718[3][4];
 extern const int D_002AD748[][6];
 extern const int D_002AD858[6][5];
 extern const int D_002AD790[10][5];
@@ -5731,5 +5731,13 @@ const tRiderSequenceInfo gRiderSequenceInfo[421] = {
     RIDER_SEQUENCE(510, 14, 0x0),
     RIDER_SEQUENCE(511, 14, 0x0),
     RIDER_SEQUENCE(512, 14, 0x0),
+};
+#endif
+
+#ifdef SKIP_ASM
+const int D_002AD718[3][4] = {
+    { 0x80, 0x7F, 0x82, 0x81 },
+    { 0x84, 0x83, 0x86, 0x85 },
+    { 0x88, 0x87, 0x8A, 0x89 },
 };
 #endif

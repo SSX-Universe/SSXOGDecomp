@@ -27,7 +27,7 @@ extern tHeatDef kShowoffCourseOrder[6];
 extern tBool gUntrackedOpened;
 extern int gNumNews;
 extern int D_0027BBFC[];
-extern int D_002AF8C0[4]; // what each medal is worth
+extern const int D_002AF8C0[4]; // what each medal is worth
 extern "C" void updateBoardAwards(cWorldCircuit* self, int amount);
 extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, int medal);
 int getShowoffMedal(int value, int track);
@@ -85,7 +85,6 @@ struct tUnlockedBits {
 struct tUnlockList {
     int Items[8];
 };
-extern tUnlockList D_002AF8A0;
 
 // The bit sets of what a rider has done (main/gamedata's tRiderDoneSet).
 struct tRiderDoneSet;
@@ -483,7 +482,7 @@ extern "C" void recordRaceRewards(cWorldCircuit* self, int before, int after, in
         }
     }
     if (medal == 0) {
-        tUnlockList list = D_002AF8A0;
+        tUnlockList list = { { 3, 4, 7, 1, 2, 6, 5, 0 } };
         for (int i = 0; i < 8; i++) {
             int item = list.Items[i];
             if (!((UNLOCKED(self)[1] >> item) & 1)) {
@@ -746,4 +745,8 @@ tUnknownKey gHeatResultKeys[4][6] = { 0 };
 // The unit's small variables.
 tBool gUntrackedOpened = kFalse;
 int gNumNews = 0;
+#endif
+
+#ifdef SKIP_ASM
+const int D_002AF8C0[4] = { 15, 10, 5, 0 };
 #endif

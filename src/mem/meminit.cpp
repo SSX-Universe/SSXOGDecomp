@@ -3,7 +3,6 @@
 #ifdef SKIP_ASM
 #include "memclass.h"
 extern int gMemReserve;         // bytes left to the rest of the program
-extern const char D_002C5A28[]; // the main class's name
 extern void* gDefaultHeap;       // the memory the classes were set up in
 extern char end;                // the end of the program (the linker's symbol; the assembler never puts it on $gp)
 extern "C" {
@@ -28,7 +27,7 @@ extern "C" int MEM_initall(void)
 
     if (memory != 0) {
         gDefaultHeap = memory;
-        int result = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
+        int result = MEMCLASS_create(0, "RAM", memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
         memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;
@@ -46,7 +45,7 @@ INCLUDE_ASM("mem/meminit", MEM_initadr);
 // Sets up the main memory class in the caller's memory.
 extern "C" int MEM_initadr(void* memory, int size)
 {
-    int free = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
+    int free = MEMCLASS_create(0, "RAM", memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
 
     memclass[1] = memclass[0];
     if (gDefaultHeap == 0) {
@@ -66,7 +65,7 @@ extern "C" int MEM_initsize(int size)
 
     if (memory != 0) {
         gDefaultHeap = memory;
-        int result = MEMCLASS_create(0, D_002C5A28, memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
+        int result = MEMCLASS_create(0, "RAM", memory, size, 0x40, 0x80, 0, 0, 0, 0, 1, func_0023B458);
         memclass[1] = memclass[0];
         if (gDefaultHeap == 0) {
             gDefaultHeap = memory;

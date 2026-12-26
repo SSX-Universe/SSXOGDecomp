@@ -75,7 +75,6 @@ int MEM_totalunused(void);
 extern "C" void* SHAPE_findentry(void* file, const char* name);
 cBoarder* __8cBoarder(void* memory);
 }
-extern char D_002B0070[];
 t3Vector func_00166510(const tDrawMatrix* matrix);
 float hermite(float from, float to, float fromSlope, float toSlope, float amount);
 extern "C" void func_00131838(cUnknown295E90* graphics);
@@ -511,7 +510,7 @@ extern "C" void renderFrontEnd(tFE3DModule* module)
     case 1:
         module->Unknown4F0 -= frames / 60.0f * 8.0f;
         if (module->Unknown4F0 < 0.0f) {
-            debug_printf(D_002B0070);
+            debug_printf("Load Next Screen called\n");
             module->Unknown4EC = 3;
             module->switchScreen();
             module->Unknown8 = D_002852F8.Unknown6DC;

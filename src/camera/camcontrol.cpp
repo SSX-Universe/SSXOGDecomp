@@ -9,6 +9,7 @@
 #include "ui/overlayman.h"
 #include "util/menu.h"
 #include "ui/overlaytextcolours.h"
+#include "sound/asyncsys.h"
 
 // The camera control node (RTTI name in SSX Tricky).
 class cCamControl : public cBxObjNode {

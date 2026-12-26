@@ -47,11 +47,8 @@ int* fixupModel(tMdrModelFile* file);
 extern "C" int sprintf(char* out, const char* format, ...);
 void bxLogPrint(const char* format, ...); // an empty log function
 extern cPathSys gPaths;
-extern const char D_002C5980[]; // "TGroups"
 // 81.3%: retail reloads the course data's pointer more often; registers
 extern "C" void loadCourseScripts(cCourseData* table, const char* name);
-extern const char D_002BE100[]; // "SphereTrees"
-extern const char D_002BE110[]; // "Poly Models"
 extern cPS2GraphicsMan D_002913B0;
 
 // A script of the .wfx file.
@@ -221,7 +218,7 @@ extern "C" void loadCourse(cCourseData* table, int course)
     ASSERT(table->Unknown004);
     int count = table->Header->GroupsWide * table->Header->GroupsHigh;
     table->NumGroups = count;
-    table->Unknown008 = new (D_002C5980, 0x80000000) char[count * sizeof(tPS2TGroup)];
+    table->Unknown008 = new ("TGroups", 0x80000000) char[count * sizeof(tPS2TGroup)];
     ASSERT(table->Unknown008);
     tPS2TGroup* group = reinterpret_cast<tPS2TGroup*>(table->Unknown008);
     tWorldGroupEntry* entry = table->Groups;
@@ -338,7 +335,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
     }
     int count = table->Scripts->NumTreeLists;
     if (count > 0) {
-        table->SphereTrees = new (D_002BE100, 0) tSphereTreeList[count];
+        table->SphereTrees = new ("SphereTrees", 0) tSphereTreeList[count];
         SphereTreeBufCache cache;
         int i;
         cache.initCache(0xA, 4, 2, 5);
@@ -347,7 +344,7 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
         for (i = 0; i < table->Scripts->NumTreeLists; i++) {
             total += getTreeList(table->Scripts, i)->Count;
         }
-        table->AllSphereTrees = new (D_002BE100, 0) bxSphereTree[total];
+        table->AllSphereTrees = new ("SphereTrees", 0) bxSphereTree[total];
         int used = 0;
         for (i = 0; i < table->Scripts->NumTreeLists; i++) {
             tWorldShapeEntry* entry = getTreeList(table->Scripts, i);
@@ -367,13 +364,13 @@ extern "C" void loadCourseScripts(cCourseData* table, const char* name)
 
     int meshCount = table->Scripts->NumMeshLists;
     if (meshCount > 0) {
-        table->PolyModelMeshes = new (D_002BE110, 0) tPolyModelMeshList[meshCount];
+        table->PolyModelMeshes = new ("Poly Models", 0) tPolyModelMeshList[meshCount];
         int i;
         int total = 0;
         for (i = 0; i < table->Scripts->NumMeshLists; i++) {
             total += getMeshList(table->Scripts, i)->Count;
         }
-        table->AllPolyModelMeshes = new (D_002BE110, 0) tPolyModelMesh[total];
+        table->AllPolyModelMeshes = new ("Poly Models", 0) tPolyModelMesh[total];
         int used = 0;
         for (i = 0; i < table->Scripts->NumMeshLists; i++) {
             tWorldShapeEntry* entry = getMeshList(table->Scripts, i);

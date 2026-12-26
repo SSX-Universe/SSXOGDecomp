@@ -4,7 +4,6 @@
 #include "spch_internal.h"
 
 extern "C" void* spchAlloc(const char* name, long size);
-extern const char D_002BE968[];
 #endif
 
 INCLUDE_ASM("lib/spch/spchbank", SPCH_InitBankMem);
@@ -14,7 +13,7 @@ extern "C" VOXBANKHDR** SPCH_InitBankMem(int count)
 {
     if (gVoxBanks == 0) {
         gNumBanks = count;
-        gVoxBanks = static_cast<VOXBANKHDR**>(spchAlloc(D_002BE968, count * 4));
+        gVoxBanks = static_cast<VOXBANKHDR**>(spchAlloc("spch banks", count * 4));
         if (gVoxBanks != 0) {
             for (int i = 0; i < gNumBanks; i++) {
                 gVoxBanks[i] = 0;

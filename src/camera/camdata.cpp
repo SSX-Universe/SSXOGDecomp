@@ -13,6 +13,7 @@
 #include "math/matrix.h"
 #include "math/matrix3.h"
 #include "object/objunknown346488.h"
+#include "sound/asyncsys.h"
 struct tUnknown162448Data {
     char Unknown0[0x38];
     float Unknown38;

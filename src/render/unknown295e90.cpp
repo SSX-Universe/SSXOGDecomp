@@ -8,7 +8,6 @@
 #include "object/railmannode.h" // the world models
 #include "shape.h"
 
-extern const char D_002C52A8[];
 extern "C" int getm(const void* data, int bytes); // reads a big-endian number
 extern "C" void MEM_bcopy(const void* src, void* dest, int size);
 int unpackRefPack(const unsigned char* source, char* dest, int unpack); // bx/appman: decompresses RefPack data
@@ -124,7 +123,7 @@ void cUnknown295E90::SetNewTextureData(SHAPE* shape, int textureId)
     }
     if (reinterpret_cast<unsigned char*>(shape + 1)[0] == 0x10 && reinterpret_cast<unsigned char*>(shape + 1)[1] == 0xFB) {
         int size = getm(reinterpret_cast<unsigned char*>(shape + 1) + 2, 3) + 0x10;
-        char* buffer = static_cast<char*>(gameAlloc(size, D_002C52A8, 0x10, 0));
+        char* buffer = static_cast<char*>(gameAlloc(size, "unpack", 0x10, 0));
         char* data = buffer + 0x10;
         MEM_bcopy(shape, buffer, 0x10);
         unpackRefPack(reinterpret_cast<unsigned char*>(shape + 1), data, 1);

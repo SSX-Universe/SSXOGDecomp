@@ -109,7 +109,6 @@ static inline void setBox(cFE3DPopup* popup, int x, int y, int w, int h)
     popup->Unknown3C = h;
 }
 extern const char* D_002C4990[2];
-extern char D_002C4930[]; // an empty string
 extern const char* kSoundPresetNames[];
 extern const char* D_002813F0[];
 extern char gCreditsText[];
@@ -273,7 +272,7 @@ void cFE3DOptionScreen::openOptionPopup()
         break;
     }
     case 0x16D: {
-        cFE3DControllerPopup* popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, D_002C4930);
+        cFE3DControllerPopup* popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, "");
         UnknownB60 = popup;
         setFont(popup, &UnknownB50->Unknown400);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
@@ -281,7 +280,7 @@ void cFE3DOptionScreen::openOptionPopup()
         break;
     }
     case 0x16E: {
-        cFE3DGamePopup* popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, D_002C4930);
+        cFE3DGamePopup* popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, "");
         UnknownB60 = popup;
         setFont(popup, &UnknownB50->Unknown434);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
@@ -289,7 +288,7 @@ void cFE3DOptionScreen::openOptionPopup()
         break;
     }
     case 0x100: {
-        cFE3DSavePopup* popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, D_002C4930, &UnknownB54);
+        cFE3DSavePopup* popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, "", &UnknownB54);
         UnknownB60 = popup;
         setFont(popup, &UnknownB50->Unknown434);
         setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
@@ -298,7 +297,7 @@ void cFE3DOptionScreen::openOptionPopup()
         break;
     }
     case 0x16F: {
-        cFE3DCreditsPopup* popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
+        cFE3DCreditsPopup* popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, "", -160.0f, 160.0f);
         UnknownB60 = popup;
         setFont(popup, &UnknownB50->Unknown434);
         setBox(popup, -0x140, -0xA0, 0x140, 0x140);
@@ -1222,9 +1221,9 @@ INCLUDE_ASM("_Unknown/tu_001720C0", __14cFE3DSavePopupP11tFE3DModuleP11cFE3DScre
 #ifdef SKIP_ASM
 cFE3DSavePopup::cFE3DSavePopup(tFE3DModule* module, cFE3DScreen* screen, const char* title, int* loaded)
     : cFE3DPopup(screen, title),
-      Unknown4C("Save Game/Options", D_002C4930),
-      Unknown84("Load Game/Options", D_002C4930),
-      UnknownBC("Load Replay", D_002C4930)
+      Unknown4C("Save Game/Options", ""),
+      Unknown84("Load Game/Options", ""),
+      UnknownBC("Load Replay", "")
 {
     UnknownF4 = 0;
     setFixed(&Unknown4C, 1);

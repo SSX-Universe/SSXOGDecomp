@@ -14,8 +14,6 @@
 #include "animation/animbank.h"
 extern int gTrackSelectMode;
 void setTrackSelectMode(class cFE3DScreen* screen, int mode);
-extern char D_002C4B00[];
-extern char D_002C4A28[]; // an empty string
 #include "realmem.h"
 #include "main/gametable.h"
 #include "main/memcard.h"
@@ -51,9 +49,6 @@ struct tUnknown283E00 {
     float X, Y, Z;
 };
 extern tUnknown283E00 D_00283E00[];
-extern char D_002C4B10[];
-extern char D_002C4B18[];
-extern char D_002C4A10[];
 extern t4Vector D_002C8010;
 extern t4Vector D_002C8020;
 extern t4Vector D_002C8030;
@@ -269,7 +264,7 @@ cFE3DTrackSelectScreen::cFE3DTrackSelectScreen(tFE3DModule* module)
     int i;
     for (i = 0; i < 4; i++) {
         UnknownB78[i] = new ("cFE3DTrackSelectScreen", 0x10)
-            cFE3DTextWidget("Init", D_002C4A10);
+            cFE3DTextWidget("Init", "");
         UnknownB78[i]->Unknown18 = static_cast<tBool>(2);
     }
     UnknownB54 = 0;
@@ -933,8 +928,8 @@ INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E728P11tFE3DModuleP11cFE3DSc
 #ifdef SKIP_ASM
 // The rider's details: four lines of a label and a text.
 cFE3DPopup17E728::cFE3DPopup17E728(tFE3DModule* module, cFE3DScreen* screen)
-    : cFE3DPopup(screen, D_002C4A28), Unknown44(module), Unknown48("NAME:", D_002C4A28),
-      Unknown80("RANKING:", D_002C4A28), UnknownB8("BLOODTYPE:", D_002C4A28), UnknownF0("RIDING STYLE:", D_002C4A28)
+    : cFE3DPopup(screen, ""), Unknown44(module), Unknown48("NAME:", ""),
+      Unknown80("RANKING:", ""), UnknownB8("BLOODTYPE:", ""), UnknownF0("RIDING STYLE:", "")
 {
     fillDetails();
     cFE3DTextWidget* ranking = &Unknown80;
@@ -967,8 +962,8 @@ INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17E6A8P11tFE3DModuleP11cFE3DSc
 #ifdef SKIP_ASM
 // The rider's details with how many of the 50 tricks are done, for the character customise screen.
 cFE3DPopup17E6A8::cFE3DPopup17E6A8(tFE3DModule* module, cFE3DScreen* screen)
-    : cFE3DPopup(screen, D_002C4A28), Unknown44(module), Unknown48("NAME:", D_002C4A28),
-      Unknown80("RANKING:", D_002C4A28), UnknownB8("BLOODTYPE:", D_002C4A28), UnknownF0("RIDING STYLE:", D_002C4A28),
+    : cFE3DPopup(screen, ""), Unknown44(module), Unknown48("NAME:", ""),
+      Unknown80("RANKING:", ""), UnknownB8("BLOODTYPE:", ""), UnknownF0("RIDING STYLE:", ""),
       Unknown128("TRICK STATUS:", "Unfinished")
 {
     fillDetails();
@@ -1012,7 +1007,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", __16cFE3DPopup17A710P11tFE3DModuleP11cFE3DSc
 #ifdef SKIP_ASM
 // The rider's stats as four bars and the points to spend.
 cFE3DPopup17A710::cFE3DPopup17A710(tFE3DModule* module, cFE3DScreen* screen, int a, int b, int c, int d, int e)
-    : cFE3DPopup(screen, D_002C4A28)
+    : cFE3DPopup(screen, "")
 {
     Unknown64 = 0;
     Unknown7C = module;
@@ -1669,7 +1664,7 @@ inline cFE3DTextWidget::cFE3DTextWidget(const char* label, const char* text, cFE
 cFE3DRiderScreen::cFE3DRiderScreen(tFE3DModule* module)
     : cFE3DScreen(module),
       UnknownB50(kTrue),
-      UnknownB54(D_002C4B00, D_002C4A28, this)
+      UnknownB54("RANKING", "", this)
 {
     UnknownB8C = -1;
 }
@@ -1831,7 +1826,7 @@ INCLUDE_ASM("_Unknown/tu_00177900", __19cFE3DCharCustScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
 cFE3DCharCustScreen::cFE3DCharCustScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module), UnknownBA0(player), UnknownBB0(kFalse), UnknownBB4(0), UnknownBB8(0), UnknownBC4(kFalse), UnknownBC8(0),
-      UnknownBD4("BOARDNAME", D_002C4A28)
+      UnknownBD4("BOARDNAME", "")
 {
     UnknownB3C->Unknown40.setFileManagers(&UnknownB3C->Unknown10, &UnknownB3C->Unknown28);
     cFE3DTextWidget* name = &UnknownBD4;
@@ -2472,14 +2467,14 @@ void cFE3DCharCustScreen::draw(cFont* font)
             if (UnknownBB0) {
                 float shift =
                     (UnknownB90 ? D_00283E00[UnknownB90->Unknown29C].Z : D_00283E00[7].Z) * 0.5f;
-                drawWrappedText(D_002C4B10, -188.0f - shift, 0.0f, 14.0f, 30.0f, 1, UnknownBB8);
-                drawWrappedText(D_002C4B18, shift + -188.0f, 0.0f, 14.0f, 30.0f, 0, UnknownBB4);
+                drawWrappedText("<", -188.0f - shift, 0.0f, 14.0f, 30.0f, 1, UnknownBB8);
+                drawWrappedText(">", shift + -188.0f, 0.0f, 14.0f, 30.0f, 0, UnknownBB4);
             }
             break;
         case 0x174:
             if (UnknownBB0) {
-                drawWrappedText(D_002C4B10, -146.0f, -45.0f, 14.0f, 30.0f, 1, UnknownBB8);
-                drawWrappedText(D_002C4B18, -55.0f, -45.0f, 14.0f, 30.0f, 0, UnknownBB4);
+                drawWrappedText("<", -146.0f, -45.0f, 14.0f, 30.0f, 1, UnknownBB8);
+                drawWrappedText(">", -55.0f, -45.0f, 14.0f, 30.0f, 0, UnknownBB4);
             }
             break;
         }

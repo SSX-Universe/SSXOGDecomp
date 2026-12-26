@@ -85,8 +85,6 @@ int GetBufferBlocks(int width, int height, int frameFormat, int zFormat);
 
 extern tDisplayMode modes[];
 extern char D_5D8[] asm("D_5D8"); // the VU1 program that draws a strip
-extern const char D_002B70C0[];
-extern const char D_002B73B0[];
 
 
 // The bits of a float (SSX Tricky's floatBits).
@@ -314,7 +312,7 @@ INCLUDE_ASM("render/ps2graphicsman", EnumerateDisplayModes__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::EnumerateDisplayModes()
 {
-    __typeof__(D_002B70C0)& format = D_002B70C0;
+    __typeof__("%dx%dx%d (%.2fk)")& format = "%dx%dx%d (%.2fk)";
     NumDisplayModes = 6;
     DisplayModes = modes;
     for (int i = 0; i < NumDisplayModes; i++) {
@@ -2618,7 +2616,7 @@ INCLUDE_ASM("render/ps2graphicsman", InitFlareQueues__15cPS2GraphicsMan);
 #ifdef SKIP_ASM
 void cPS2GraphicsMan::InitFlareQueues()
 {
-    char* buffer = new (D_002B73B0, 0) char[0x4800];
+    char* buffer = new ("Lens Zbuff Samples", 0) char[0x4800];
     FlareReadBuffer = buffer;
     char* p = buffer;
     for (int i = 0; i < 2; i++) {

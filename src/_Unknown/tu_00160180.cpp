@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
+#include "sound/asyncsys.h"
 #endif
 
 // All that is left of this file is its static initialiser, which builds the file's copy of the three colours of
