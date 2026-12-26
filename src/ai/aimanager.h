@@ -92,7 +92,7 @@ public:
     /* 0x438 */ int IsLoading; // set while the riders' models load
     /* 0x43C */ int LoadingRider;
     /* 0x440 */ int LoadingSlot; // the load request
-    /* 0x444 */ char* Unknown504; // a 0x41000-byte buffer for the sound bank
+    /* 0x444 */ char* SoundBuffer; // a 0x41000-byte buffer for the sound bank
 };
 
 // An object driven by the AI before the game's update (RTTI name; vtable slot 1 is its update).

@@ -1016,7 +1016,7 @@ INCLUDE_ASM("ai/boarder", waitAtGate__8cBoarderi);
 #ifdef SKIP_ASM
 void cBoarder::waitAtGate(int flag)
 {
-    gApplication.getGame()->OverlayMan->showOverlay(0, -1);
+    gApplication.getGame()->OverlayMan->showOverlay(kOverlayHUD, -1);
     if (flag) {
         setControlState(CS_GateAnticipate);
     } else {
@@ -1834,7 +1834,7 @@ void cBoarder::doFinishEvent()
             if (game->LessonMan == 0) {
                 cReplay* replay = game->Replay;
                 if (!replay || !replay->isPlayback()) {
-                    gApplication.getGame()->OverlayMan->showOverlay(7, ViewIndex);
+                    gApplication.getGame()->OverlayMan->showOverlay(kOverlayPopFinish, ViewIndex);
                 }
             }
         }

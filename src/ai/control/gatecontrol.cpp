@@ -10,11 +10,6 @@
 #include "ai/riderplayer.h"
 #include "sound/asyncsys.h"
 
-// The AI manager's race state is at 0x24 here; src/ai/aimanager.h has it at 0x1C.
-struct tAIManagerView {
-    char Unknown00[0x24];
-    tAIState CurrentAIState;
-};
 #endif
 
 INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCmd);
@@ -22,7 +17,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCm
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = gApplication.getGame();
-    tAIState state = static_cast<tAIState>(reinterpret_cast<tAIManagerView*>(game->AI)->CurrentAIState);
+    tAIState state = game->AI->CurrentAIState;
     ASSERT(state != AIS_PreRace); // leaves the unused load of 1 in the branch's delay slot
     ASSERT(game);
     if (state == AIS_Race) {

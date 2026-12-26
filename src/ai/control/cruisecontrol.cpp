@@ -9,11 +9,6 @@
 #include "main/game.h"
 #include "ai/riderplayer.h"
 
-// The rider count of the AI manager (at 0x8C).
-struct tAIRiderCount {
-    char Unknown00[0x8C];
-    int Unknown8C;
-};
 
 #endif
 
@@ -99,7 +94,7 @@ void cCruiseControl::lookBehind()
     if (cCruiseControlState::LookBehindSec < 1.0f) {
         return;
     }
-    for (int i = 0; i < reinterpret_cast<tAIRiderCount*>(gApplication.getGame()->AI)->Unknown8C; i++) {
+    for (int i = 0; i < gApplication.getGame()->AI->NumberOfRidersAllocated; i++) {
         if (i != AIIndex) {
             float angle = minradian(Slots[i].Theta - Heading);
             if (Slots[i].XYDist < 1000.6453f && EA::Math::fAbs(angle) > 2.0943952f) {
