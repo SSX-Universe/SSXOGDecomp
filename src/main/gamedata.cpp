@@ -333,18 +333,10 @@ void cGameData::shuffleTips()
 
 INCLUDE_ASM("main/gamedata", getNextTip__9cGameData);
 #ifdef SKIP_ASM
-// 68.80%: checked against the assembly; the behaviour is the same; the search loop multiplies out its index where ours
-// steps a pointer, and is laid out differently
-static inline int rankLevel(int rank)
-{
-    if (rank < 6) {
-        return rank < 3 ? 4 : 2;
-    }
-    return 1;
-}
-
+// A tip not shown yet, for the game's mode and how far the player has got; once all have been shown it starts again.
 const unsigned short* cGameData::getNextTip()
 {
+    int level = 0;
     int group;
     if (Roster.Mode == 2 || Roster.Mode == 4) {
         group = 0x10;
@@ -353,23 +345,32 @@ const unsigned short* cGameData::getNextTip()
     } else {
         group = 0x40;
     }
-    int level = 0;
-    for (int i = 0; i < 4; i++) {
+    int i;
+    for (i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int rank = getRank(Slots[i].Index);
-            level = rankLevel(rank);
+            if (rank >= 6) {
+                level = 1;
+            } else if (rank >= 3) {
+                level = 2;
+            } else {
+                level = 4;
+            }
             break;
         }
     }
-    for (;;) {
-        for (int i = 0; i != 70; i++) {
-            if (gTips[i].Order == 0 && (gTips[i].Mask & level) && (gTips[i].Mask & group)) {
-                gTips[i].Order = 1;
-                return gTips[i].Text;
-            }
+    i = 0;
+    while (true) {
+        if (gTips[i].Order == 0 && (gTips[i].Mask & level) && (gTips[i].Mask & group)) {
+            gTips[i].Order = 1;
+            return gTips[i].Text;
         }
-        for (int j = 69; j >= 0; j--) {
-            gTips[j].Order = 0;
+        i++;
+        if (i == 70) {
+            for (i = 69; i >= 0; i--) {
+                gTips[i].Order = 0;
+            }
+            i = 0;
         }
     }
 }
