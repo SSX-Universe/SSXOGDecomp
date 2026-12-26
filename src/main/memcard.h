@@ -96,6 +96,16 @@ public:
         Unknown16C->SaveDataSize = size;
         Unknown28 = size + 0x1FB88;
     }
+    // Descriptive name: what readSetFileType does, inlined in the other units.
+    void setLoadFileType(int mode)
+    {
+        ASSERT(Unknown16C != 0);
+        Unknown00 = mode;
+        Unknown16C->setFileType(mode);
+        Unknown04 = 0;
+    }
+    // Descriptive name (an inline of the original, inferred from the xori test).
+    bool isUnknown44() const { return Unknown44 == 1; }
     void writeClose();
     int canCancel();
     bool isManagerLoaded();

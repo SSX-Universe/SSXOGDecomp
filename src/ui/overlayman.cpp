@@ -1891,14 +1891,13 @@ void cPauseMenuOverlay::renderFront()
 
 INCLUDE_ASM("ui/overlayman", updateOverlay__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 97.0%: 4 bytes shorter
 // The pause screen's update: the save in progress, the dialogue's answer, or the menu on top.
 void cPauseMenuOverlay::updateOverlay()
 {
     animateBackdrop();
     if (SaveState == 2) {
         update();
-        if (Unknown44 == 1) {
+        if (isUnknown44()) {
             if (mCanCancel) {
                 gGameData.applyOptions();
             }
@@ -1926,9 +1925,7 @@ void cPauseMenuOverlay::updateOverlay()
             }
             TitleText = 0xB1;
             ManagerGainState();
-            Unknown16C->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
-            ASSERT(this);
+            setSaveSize(0x1274);
             writeSetFileType(1);
             update();
             ManagerStart();
