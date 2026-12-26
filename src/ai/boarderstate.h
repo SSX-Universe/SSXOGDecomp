@@ -40,7 +40,7 @@ public:
     /* 0x00 */ float XYDist; // checked. the distance to the other rider in the ground plane
     /* 0x04 */ float Theta; // checked. the direction to him
     /* 0x08 */ int CollideTick;   // checked
-    /* 0x0C */ int Unknown0C;   // checked
+    /* 0x0C */ int NumHits; // checked. how often the two have hit each other or he has punched him; descriptive name
 };
 
 // Each of these rider values starts with equal X and Z and a zero Y.

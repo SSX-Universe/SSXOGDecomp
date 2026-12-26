@@ -78,6 +78,7 @@ void gGenTrickName(char* text, const tTrickName* trick)
 
 INCLUDE_ASM("ai/ridermetrix", __12cRiderMetrix);
 #ifdef SKIP_ASM
+// Without a rider yet.
 cRiderMetrix::cRiderMetrix()
 {
     Rider = 0;
@@ -1151,6 +1152,7 @@ int cRiderMetrix::buildTrickName(tTrickName* trick, int railslideMode, int isFak
 
 INCLUDE_ASM("ai/ridermetrix", writeToReplayFrame__12cRiderMetrixP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cRiderMetrix::writeToReplayFrame(cBxReplayFrame* frame)
 {
     StateSize = 0x1A0;
@@ -1161,6 +1163,7 @@ void cRiderMetrix::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/ridermetrix", readFromReplayFrame__12cRiderMetrixP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cRiderMetrix::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(this), 0x1A0);

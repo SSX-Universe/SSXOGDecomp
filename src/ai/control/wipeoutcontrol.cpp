@@ -16,6 +16,7 @@ void cWipeOutControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/wipeoutcontrol", update__15cWipeOutControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// The player's stick rolls the body a little.
 void cWipeOutControl::update(const tControlCmd& cmd)
 {
     float second = cmd.WipeoutCmd.getAirTurn();
@@ -39,6 +40,7 @@ void cWipeOutControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/wipeoutcontrol", update__22cWipeOutRecoverControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Rides on when he is up.
 void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;
@@ -58,6 +60,7 @@ void cWipeOutRecoverControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/wipeoutcontrol", loseFocus__22cWipeOutRecoverControli);
 #ifdef SKIP_ASM
+// Rides on straight.
 void cWipeOutRecoverControl::loseFocus(int next)
 {
     Lean.clear();

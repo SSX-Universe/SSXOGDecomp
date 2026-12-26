@@ -20,6 +20,7 @@ static inline bool isClipType(int clip, int type) { return gRiderSequenceInfo[cl
 
 INCLUDE_ASM("ai/boardercontrol", setupLean__8cBoarderf);
 #ifdef SKIP_ASM
+// Leans towards a turn: less at low speed, and more slowly in powder.
 static inline float Clamp(float value, float low, float high)
 {
     return value < low ? low : (high < value ? high : value);
@@ -60,6 +61,7 @@ void cBoarder::setupRailBalance(float turn)
 
 INCLUDE_ASM("ai/boardercontrol", setupCrouchBrake__8cBoarderff);
 #ifdef SKIP_ASM
+// Crouches or brakes, not both: the one that is on goes first.
 void cBoarder::setupCrouchBrake(float first, float second)
 {
     if (first > 0.0f && Brake.X != 0.0f) {
@@ -75,6 +77,7 @@ void cBoarder::setupCrouchBrake(float first, float second)
 
 INCLUDE_ASM("ai/boardercontrol", moveCrouch__8cBoarderf);
 #ifdef SKIP_ASM
+// Moves the crouch towards a value, the faster the further it is.
 void cBoarder::moveCrouch(float value)
 {
     if (value > 0.0f && Brake.X != 0.0f) {
@@ -89,6 +92,7 @@ void cBoarder::moveCrouch(float value)
 static inline float atLeast(float value, float least) { return value < least ? least : value; }
 INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
+// Moves the brake towards a value. Its side goes with the lean's.
 void cBoarder::moveBrake(float value)
 {
     if (BoostWarp == 0.0f && ControlState != CS_FinishLine) {
@@ -118,19 +122,21 @@ void cBoarder::moveBrake(float value)
 
 INCLUDE_ASM("ai/boardercontrol", releaseJump__8cBoarder);
 #ifdef SKIP_ASM
+// Jumps off: straight up from a plain prewind, or into a spin or flip whose speed goes by the prewind and the rider's
+// spin ability.
 void cBoarder::releaseJump()
 {
     endRailslide();
     switch (RiderAnim->CurrentAnimID) {
-    case 0x47:
-    case 0xA0:
-    case 0xA1:
+    case kAID_J_TAKEOFF:
+    case kAID_RSJ_BSTAKEOFF:
+    case kAID_RSJ_FSTAKEOFF:
         AirCycle.set(1.0f - Crouch.X);
         RiderAnim->playRailDismount();
         setControlState(CS_Air);
         return;
-    case 0xAA:
-    case 0xAB:
+    case kAID_RSJ_BS_TOFLIPFWD:
+    case kAID_RSJ_BS_TOFLIPBWD:
         PrewindFlip.X = -PrewindFlip.X;
         break;
     }
@@ -190,7 +196,7 @@ bool cBoarder::updateTweak(int hold, int trick)
                 player->clearHoldFrame(kAnimCategory_Tweak);
             } else {
                 if (!player->isCurrentAnimTweak()) {
-                    if (RiderAnim->play(kAID_J_AIRT2S, 0, 5) == kAID_None) {
+                    if (RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start) == kAID_None) {
                         getScoring()->evGrabHold(RiderAnim->CurrentAnimID);
                     }
                 }
@@ -216,82 +222,82 @@ bool cBoarder::updateTweak(int hold, int trick)
             int anim = kAID_None;
             switch (trick) {
             case kIS_CanadianBacon:
-                anim = RiderAnim->play(kAID_T_CANADIAN, 0, 5);
+                anim = RiderAnim->play(kAID_T_CANADIAN, 0, kClipPoint_Start);
                 break;
             case kIS_ChickenSalad:
-                anim = RiderAnim->play(kAID_T_CHICKENSALAD, 0, 5);
+                anim = RiderAnim->play(kAID_T_CHICKENSALAD, 0, kClipPoint_Start);
                 break;
             case kIS_Crail:
-                anim = RiderAnim->play(kAID_T_CRAIL, 0, 5);
+                anim = RiderAnim->play(kAID_T_CRAIL, 0, kClipPoint_Start);
                 break;
             case kIS_Cross:
-                anim = RiderAnim->play(kAID_T_CROSS, 0, 5);
+                anim = RiderAnim->play(kAID_T_CROSS, 0, kClipPoint_Start);
                 break;
             case kIS_Experimental:
-                anim = RiderAnim->play(kAID_T_EXPERIMENT, 0, 5);
+                anim = RiderAnim->play(kAID_T_EXPERIMENT, 0, kClipPoint_Start);
                 break;
             case kIS_FlyingSquirrel:
-                anim = RiderAnim->play(kAID_T_FLYINGSQUIRREL, 0, 5);
+                anim = RiderAnim->play(kAID_T_FLYINGSQUIRREL, 0, kClipPoint_Start);
                 break;
             case kIS_Iguana:
-                anim = RiderAnim->play(kAID_T_IGUANA, 0, 5);
+                anim = RiderAnim->play(kAID_T_IGUANA, 0, kClipPoint_Start);
                 break;
             case kIS_Indy:
-                anim = RiderAnim->play(kAID_T_INDY, 0, 5);
+                anim = RiderAnim->play(kAID_T_INDY, 0, kClipPoint_Start);
                 break;
             case kIS_Japan:
-                anim = RiderAnim->play(kAID_T_JAPAN, 0, 5);
+                anim = RiderAnim->play(kAID_T_JAPAN, 0, kClipPoint_Start);
                 break;
             case kIS_Lein:
-                anim = RiderAnim->play(kAID_T_LEIN, 0, 5);
+                anim = RiderAnim->play(kAID_T_LEIN, 0, kClipPoint_Start);
                 break;
             case kIS_Melancholy:
-                anim = RiderAnim->play(kAID_T_MELANCHOLY, 0, 5);
+                anim = RiderAnim->play(kAID_T_MELANCHOLY, 0, kClipPoint_Start);
                 break;
             case kIS_Method:
-                anim = RiderAnim->play(kAID_T_METHOD, 0, 5);
+                anim = RiderAnim->play(kAID_T_METHOD, 0, kClipPoint_Start);
                 break;
             case kIS_Mute:
-                anim = RiderAnim->play(kAID_T_MUTE, 0, 5);
+                anim = RiderAnim->play(kAID_T_MUTE, 0, kClipPoint_Start);
                 break;
             case kIS_Nosegrab:
-                anim = RiderAnim->play(kAID_T_NOSEGRAB, 0, 5);
+                anim = RiderAnim->play(kAID_T_NOSEGRAB, 0, kClipPoint_Start);
                 break;
             case kIS_Nuclear:
-                anim = RiderAnim->play(kAID_T_NUCLEAR, 0, 5);
+                anim = RiderAnim->play(kAID_T_NUCLEAR, 0, kClipPoint_Start);
                 break;
             case kIS_RoastBeef:
-                anim = RiderAnim->play(kAID_T_ROASTBEEF, 0, 5);
+                anim = RiderAnim->play(kAID_T_ROASTBEEF, 0, kClipPoint_Start);
                 break;
             case kIS_Rocket:
-                anim = RiderAnim->play(kAID_T_ROCKET, 0, 5);
+                anim = RiderAnim->play(kAID_T_ROCKET, 0, kClipPoint_Start);
                 break;
             case kIS_Seatbelt:
-                anim = RiderAnim->play(kAID_T_SEATBELTAIR, 0, 5);
+                anim = RiderAnim->play(kAID_T_SEATBELTAIR, 0, kClipPoint_Start);
                 break;
             case kIS_Skunk:
-                anim = RiderAnim->play(kAID_T_SKUNK, 0, 5);
+                anim = RiderAnim->play(kAID_T_SKUNK, 0, kClipPoint_Start);
                 break;
             case kIS_Slob:
-                anim = RiderAnim->play(kAID_T_SLOBAIR, 0, 5);
+                anim = RiderAnim->play(kAID_T_SLOBAIR, 0, kClipPoint_Start);
                 break;
             case kIS_Spaghetti:
-                anim = RiderAnim->play(kAID_T_SPAGHETTI, 0, 5);
+                anim = RiderAnim->play(kAID_T_SPAGHETTI, 0, kClipPoint_Start);
                 break;
             case kIS_Stiffy:
-                anim = RiderAnim->play(kAID_T_STIFFY, 0, 5);
+                anim = RiderAnim->play(kAID_T_STIFFY, 0, kClipPoint_Start);
                 break;
             case kIS_Stalefish:
-                anim = RiderAnim->play(kAID_T_STALEFISH, 0, 5);
+                anim = RiderAnim->play(kAID_T_STALEFISH, 0, kClipPoint_Start);
                 break;
             case kIS_Stalemaskey:
-                anim = RiderAnim->play(kAID_T_STALEMASKY, 0, 5);
+                anim = RiderAnim->play(kAID_T_STALEMASKY, 0, kClipPoint_Start);
                 break;
             case kIS_SwissCheese:
-                anim = RiderAnim->play(kAID_T_SWISSCHEESE, 0, 5);
+                anim = RiderAnim->play(kAID_T_SWISSCHEESE, 0, kClipPoint_Start);
                 break;
             case kIS_Tailgrab:
-                anim = RiderAnim->play(kAID_T_TAILGRAB, 0, 5);
+                anim = RiderAnim->play(kAID_T_TAILGRAB, 0, kClipPoint_Start);
                 break;
             }
             RiderAnim->FrameRateFactor = 1.0f;
@@ -334,16 +340,16 @@ void cBoarder::playPunchAnim(int left, int right)
     RiderAnim->GraftingMask = 0x1FFE;
     if (left) {
         if (IsRidingFakie) {
-            RiderAnim->play(kAID_R_PUSHTS, 0, 5);
+            RiderAnim->play(kAID_R_PUSHTS, 0, kClipPoint_Start);
         } else {
-            RiderAnim->play(kAID_R_ELBOWHS, 0, 5);
+            RiderAnim->play(kAID_R_ELBOWHS, 0, kClipPoint_Start);
         }
         ExtraAnim = kExtraAnim_PunchLeft;
     } else if (right) {
         if (IsRidingFakie) {
-            RiderAnim->play(kAID_R_ELBOWHS, 0, 5);
+            RiderAnim->play(kAID_R_ELBOWHS, 0, kClipPoint_Start);
         } else {
-            RiderAnim->play(kAID_R_PUSHTS, 0, 5);
+            RiderAnim->play(kAID_R_PUSHTS, 0, kClipPoint_Start);
         }
         ExtraAnim = kExtraAnim_PunchRight;
     }
@@ -367,9 +373,9 @@ void cBoarder::playLeanAnim()
             ExtraAnim = kExtraAnim_Bobble;
             RiderAnim->GraftingMask = 0x1FE0;
             if (crouch < 0.2f) {
-                RiderAnim->play(size > 0.8000276f ? kAID_R_BOBBLEL : kAID_R_BOBBLEM, 0, 5);
+                RiderAnim->play(size > 0.8000276f ? kAID_R_BOBBLEL : kAID_R_BOBBLEM, 0, kClipPoint_Start);
             } else if (crouch > 0.9f) {
-                RiderAnim->play(kAID_R_BOBBLESM, 0, 5);
+                RiderAnim->play(kAID_R_BOBBLESM, 0, kClipPoint_Start);
             }
             RiderAnim->GraftingMask = 0xFFFFFFFF;
         }
@@ -396,7 +402,7 @@ void cBoarder::playCheer()
             }
             if (found) {
                 RiderAnim->GraftingMask = 0x1FFE;
-                RiderAnim->play(0x44, 0, 5);
+                RiderAnim->play(kAID_Cheer, 0, kClipPoint_Start);
                 RiderAnim->GraftingMask = 0xFFFFFFFF;
                 ExtraAnim = kExtraAnim_Cheer;
                 gpBXAudio->SaySuccessfulTrick(this);
@@ -409,12 +415,13 @@ void cBoarder::playCheer()
 
 INCLUDE_ASM("ai/boardercontrol", playLandBobble__8cBoarder);
 #ifdef SKIP_ASM
+// A wobble on landing, on top of the sequence that plays.
 void cBoarder::playLandBobble()
 {
     cRiderAnim* player = RiderAnim;
     if (player->CurrentAnimID != kAID_A_LANDBOBBLE && ExtraAnim == kExtraAnim_None) {
         player->GraftingMask = 0x1DC0;
-        player->play(kAID_A_LANDBOBBLE, 0, 5);
+        player->play(kAID_A_LANDBOBBLE, 0, kClipPoint_Start);
         RiderAnim->GraftingMask = 0xFFFFFFFF;
         ExtraAnim = kExtraAnim_LandBobble;
     }

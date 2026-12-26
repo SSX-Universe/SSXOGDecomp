@@ -51,7 +51,7 @@ void CamAnimation::start(int rider, bool isPlaced, const t4Vector& position, flo
     if (animation) {
         if (boarder->RiderAnim) {
             IsPlaying = kTrue;
-            boarder->RiderAnim->play(animation, 0, 5);
+            boarder->RiderAnim->play(animation, 0, kClipPoint_Start);
         }
     } else {
         IsPlaying = kFalse;
@@ -76,7 +76,7 @@ void CamAnimation::update()
             if (!Animations->Ids[Index]) {
                 Index = 0;
             }
-            boarder->RiderAnim->play(Animations->Ids[Index], 0, 5);
+            boarder->RiderAnim->play(Animations->Ids[Index], 0, kClipPoint_Start);
         }
     }
 }

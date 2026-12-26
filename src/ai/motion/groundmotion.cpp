@@ -352,6 +352,7 @@ void cGroundMotion::loseFocus(int next)
 
 INCLUDE_ASM("ai/motion/groundmotion", writeToReplayFrame__13cGroundMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cGroundMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cGroundMotionState* state = this;
@@ -363,6 +364,7 @@ void cGroundMotion::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/groundmotion", readFromReplayFrame__13cGroundMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cGroundMotion::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cGroundMotionState*>(this)), sizeof(cGroundMotionState));

@@ -130,14 +130,14 @@ struct tInstanceRecord {
     /* 0xD0 */ t3Vector m_fvMin; // the bounding box
     /* 0xDC */ t3Vector m_fvMax;
     /* 0xE8 */ int m_iFlags; // tInstanceFlags
-    // 0xEC to 0xF7 are SSX Tricky's members, not checked in this game.
-    /* 0xEC */ struct tInstanceScripts* Scripts; // descriptive name
+    // 0xF4 to 0xF7 are SSX Tricky's members, not checked in this game.
+    /* 0xEC */ float Mass; // 0 for one that can't move; checked, and so is Elasticity (cBoarder::doObjectCollision)
     /* 0xF0 */ short CollisionMethod; // tCollisionMethod
     /* 0xF2 */ short PolyMeshIndex; // the index of its collision meshes, for kCollision_Mesh
     /* 0xF4 */ short CollisionIndex; // the index of its collision trees (cCourseData::getSphereTreeInfo)
     // The instance's collision sound, or negative: a patch of bank 2, plus 1000 or 2000 (cBXAudio::CollisionSound)
     /* 0xF6 */ short CollisionSound;
-    /* 0xF8 */ char UnknownF8[4];
+    /* 0xF8 */ float Elasticity; // how much of the speed a hit gives back; descriptive name
     // Bit fields: retail tests the surface with nor.
     /* 0xFC */ int ScriptSet : 16; // the index of its scripts in the course's (getWScriptHeaderId), or negative
     /* 0xFE */ int SurfaceType : 16; // an eSurfaceType when riders can ride on it, or -1

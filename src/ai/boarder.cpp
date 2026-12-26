@@ -233,7 +233,7 @@ void cBoarder::initAlways()
         Slots[i].CollideTick = 0;
         Slots[i].XYDist = 1e10f;
         Slots[i].Theta = 0.0f;
-        Slots[i].Unknown0C = 0;
+        Slots[i].NumHits = 0;
     }
     MotionState = MS_None;
     setMotionState(MS_Static);
@@ -355,6 +355,7 @@ extern "C" void initAnimation(cBoarder* rider)
 
 INCLUDE_ASM("ai/boarder", updateAnimation__8cBoarder);
 #ifdef SKIP_ASM
+// Moves the body's and the hair's animations on.
 void cBoarder::updateAnimation()
 {
     if (RiderAnim) {
@@ -368,6 +369,7 @@ void cBoarder::updateAnimation()
 
 INCLUDE_ASM("ai/boarder", expireAnimation__8cBoarder);
 #ifdef SKIP_ASM
+// Ends the body's and the hair's animations that are over.
 void cBoarder::expireAnimation()
 {
     if (RiderAnim) {
@@ -1039,11 +1041,11 @@ void cBoarder::putAtGate(int flag)
         setDirection(player, IsRidingFakie, 3.1415927f);
     }
     if (flag) {
-        RiderAnim->play(kAID_G_GATESTART, 0, 5);
+        RiderAnim->play(kAID_G_GATESTART, 0, kClipPoint_Start);
         GateRock.set(1.0f);
         KneeOffset = getStartGateKneeOffset();
     } else {
-        RiderAnim->play(kAID_StartGateFreeRideAmbient, 0, 5);
+        RiderAnim->play(kAID_StartGateFreeRideAmbient, 0, kClipPoint_Start);
     }
     if (HairAnim) {
         HairAnim->startIdle();
@@ -1128,6 +1130,7 @@ void cBoarder::updateBoost()
 
 INCLUDE_ASM("ai/boarder", __15cBoarderHandleris);
 #ifdef SKIP_ASM
+// Puts the rider among the boxes that are tested for overlaps.
 cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
 {
     Handler = this;
@@ -1589,7 +1592,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
         setMotionState(MS_Air);
         setControlState(CS_NaturalAir);
         if (RiderAnim) {
-            RiderAnim->play(kAID_J_AIRT2S, 0, 5);
+            RiderAnim->play(kAID_J_AIRT2S, 0, kClipPoint_Start);
         }
         AirPredictor.startLaunchIntoAir();
         TweakState = 3;
@@ -2588,10 +2591,11 @@ cRiderAnim::cRiderAnim() {}
 
 INCLUDE_ASM("ai/boarder", reset__11cAnimPlayer);
 #ifdef SKIP_ASM
+// Drops every sequence.
 void cAnimPlayer::reset()
 {
     List.ring()->removeAll();
-    CurrentAnimID = 0x1A6;
+    CurrentAnimID = kAID_None;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
     IsFlipped = kFalse;

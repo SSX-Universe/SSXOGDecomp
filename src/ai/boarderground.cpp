@@ -84,6 +84,7 @@ static inline t3Vector anglesOf(const tUnknownPoseAngles* pose)
 
 INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
 #ifdef SKIP_ASM
+// Into the air: with what the prewind has if he was about to jump, or else just off the edge.
 void cBoarder::leaveGround()
 {
     setMotionState(MS_Air);

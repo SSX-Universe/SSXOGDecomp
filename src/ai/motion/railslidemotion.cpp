@@ -24,6 +24,7 @@ extern "C" int findRailCrossing(cCourseData* table, const t4Vector& position, co
 
 INCLUDE_ASM("ai/motion/railslidemotion", gainFocus__16cRailSlideMotioni);
 #ifdef SKIP_ASM
+// How far he may lean before he falls: more when he slides across the rail.
 void cRailSlideMotion::gainFocus(int previous)
 {
     bool isShort = RailslideMode != kRSM_FS && RailslideMode != kRSM_BS;
@@ -159,6 +160,7 @@ void cRailSlideMotion::resolve()
 
 INCLUDE_ASM("ai/motion/railslidemotion", writeToReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cRailSlideMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cRailSlideMotionState* state = this;
@@ -170,6 +172,7 @@ void cRailSlideMotion::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/railslidemotion", readFromReplayFrame__16cRailSlideMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cRailSlideMotion::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cRailSlideMotionState*>(this)), sizeof(cRailSlideMotionState));

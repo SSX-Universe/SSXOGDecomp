@@ -14,6 +14,7 @@
 
 INCLUDE_ASM("ai/control/gatecontrol", update__18cSitAndWaitControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Gets up when the race is on.
 void cSitAndWaitControl::update(const tControlCmd& cmd)
 {
     cGame* game = gApplication.getGame();
@@ -24,7 +25,7 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
         if (ViewIndex >= 0) {
             game->getView(ViewIndex)->Camera->startScript("RaceStarted2");
         }
-        RiderAnim->play(kAID_SG_FREERIDEGU, 0, 5);
+        RiderAnim->play(kAID_SG_FREERIDEGU, 0, kClipPoint_Start);
         setMotionState(MS_WipeoutRecover);
         setControlState(CS_GetupFromSit);
     }
@@ -33,13 +34,14 @@ void cSitAndWaitControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/gatecontrol", update__20cGetupFromSitControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Rides off when he is up.
 void cGetupFromSitControl::update(const tControlCmd& cmd)
 {
     cRiderAnim* player = RiderAnim;
     int anim = player->CurrentAnimID;
     if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO || player->isClipFinished()) {
         if (anim != kAID_J_2GO) {
-            RiderAnim->play(kAID_J_2GO, 0, 5);
+            RiderAnim->play(kAID_J_2GO, 0, kClipPoint_Start);
         }
         setControlState(CS_Cruise);
         setMotionState(MS_Ground);
@@ -59,6 +61,7 @@ void cGetupFromSitControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/gatecontrol", gainFocus__17cGate2BaseControli);
 #ifdef SKIP_ASM
+// Runs the camera's script for the start.
 void cGate2BaseControl::gainFocus(int previous)
 {
     if (ViewIndex >= 0) {
@@ -72,6 +75,7 @@ void cGate2BaseControl::gainFocus(int previous)
 
 INCLUDE_ASM("ai/control/gatecontrol", update__17cGate2BaseControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Rides on when the start has played.
 void cGate2BaseControl::update(const tControlCmd& cmd)
 {
     if (RiderAnim->CurrentAnimID != kAID_G_GATE2BASE) {
@@ -83,6 +87,7 @@ void cGate2BaseControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/gatecontrol", gainFocus__22cGateAnticipateControli);
 #ifdef SKIP_ASM
+// Starts to measure how he rocks.
 void cGateAnticipateControl::gainFocus(int previous)
 {
     HeldAtExtremeSec = 0.0f;
@@ -119,6 +124,8 @@ void cGateAnticipateControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/gatecontrol", loseFocus__22cGateAnticipateControli);
 #ifdef SKIP_ASM
+// The speed he starts with: more the further he swung, less the longer he held it at the end; a fixed one if he did
+// not pull.
 void cGateAnticipateControl::loseFocus(int next)
 {
     LaunchAmount = 555.55554f;
@@ -133,6 +140,7 @@ void cGateAnticipateControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/gatecontrol", writeToReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cGateAnticipateControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cGateAnticipateControlState& state = *this;
@@ -144,6 +152,7 @@ void cGateAnticipateControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/gatecontrol", readFromReplayFrame__22cGateAnticipateControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cGateAnticipateControlState*>(this)), sizeof(cGateAnticipateControlState));
@@ -153,13 +162,14 @@ void cGateAnticipateControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/gatecontrol", update__18cGateLaunchControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Pushes off, as well as the rider's gate ability lets him.
 void cGateLaunchControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;
     KneeOffset = getStartGateKneeOffset();
     float scale = Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f;
     if (anim == kAID_G_GATESTART) {
-        RiderAnim->play(1, 0, 5);
+        RiderAnim->play(kAID_GateLaunch, 0, kClipPoint_Start);
         GateRock.RateSlide(1.0f, scale * 4.437673f * 0.2146618f);
     } else if (anim != 1) {
         setMotionState(MS_Ground);
@@ -176,6 +186,7 @@ INCLUDE_ASM("ai/control/gatecontrol", _GLOBAL_$I$update__18cSitAndWaitControlRC1
 
 INCLUDE_ASM("ai/control/gatecontrol", gainFocus__18cNaturalAirControli);
 #ifdef SKIP_ASM
+// Starts to let go of the brake.
 void cNaturalAirControl::gainFocus(int previous)
 {
     Brake.RateSlide(0.0f, 4.0f);

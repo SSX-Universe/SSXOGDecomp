@@ -572,6 +572,7 @@ void cAI::update()
 
 INCLUDE_ASM("ai/ai", writeToReplayFrame__3cAIP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAI::writeToReplayFrame(cBxReplayFrame* data)
 {
     cAIState* state = this;
@@ -617,6 +618,7 @@ int cAI::hasCountdown()
 
 INCLUDE_ASM("ai/ai", resetAllEffects__3cAI);
 #ifdef SKIP_ASM
+// Clears every rider's snow, spray and trails.
 void cAI::resetAllEffects()
 {
     for (int i = 0; i < NumberOfRidersAllocated; i++) {
@@ -855,6 +857,7 @@ void cPreRaceHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnLoseState__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Gives the views back to the players after the scenes before the race.
 void cPreRaceHandler::OnLoseState(cAI& ai)
 {
     ASSERT(ai.IsLoading);
@@ -995,6 +998,7 @@ void cPreRaceHandler::skipToInBlocks(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__17cStartRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The replay starts to record.
 void cStartRaceHandler::OnGainState(cAI& ai)
 {
     debug_printf("Free Memory: %d, Largest Chunk: %d\n", MEM_totalunused(), MEM_largestunused());
@@ -1015,6 +1019,7 @@ void cStartRaceHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnLoseState__17cStartRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Without a countdown, runs the course's script for that and the mode's.
 void cStartRaceHandler::OnLoseState(cAI& ai)
 {
     if (!ai.hasCountdown()) {
@@ -1080,6 +1085,7 @@ void cCountdownHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The race starts: sets the clock (which counts down in showoff) and lets the riders out of the gate.
 void cRaceHandler::OnGainState(cAI& ai)
 {
     int i;
@@ -1640,6 +1646,7 @@ void cGame::useOneView()
 
 INCLUDE_ASM("ai/ai", __builtin_vec_delete);
 #ifdef SKIP_ASM
+// Gives a block back to the pool that it is in, or else to the heap.
 void operator delete[](void* block)
 {
     if (isInPool(&gMemPool, block)) {
@@ -1654,6 +1661,7 @@ void operator delete[](void* block)
 
 INCLUDE_ASM("ai/ai", __builtin_delete);
 #ifdef SKIP_ASM
+// Gives a block back to the pool that it is in, or else to the heap.
 void operator delete(void* block)
 {
     if (isInPool(&gMemPool, block)) {

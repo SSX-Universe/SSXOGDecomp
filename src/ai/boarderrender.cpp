@@ -484,6 +484,7 @@ void cSnowBursts::reset()
 
 INCLUDE_ASM("ai/boarderrender", addTrail__11cSnowBurstsP8cBoarderRC8t4VectorT2T2);
 #ifdef SKIP_ASM
+// Adds to the strips of snow the board throws up, and a burst of it unless he hit something animated.
 void cSnowBursts::addTrail(cBoarder* boarder, const t4Vector& position, const t4Vector& a,
                                          const t4Vector& b)
 {
@@ -982,6 +983,7 @@ void cCarveSpray::update(cBoarder* boarder)
 
 INCLUDE_ASM("ai/boarderrender", placeNewest__11cCarveSprayRC8t4VectorT1T1T1ff);
 #ifdef SKIP_ASM
+// Puts the newest point of the spray at the edge of the board, its four rows thrown out at different speeds.
 void cCarveSpray::placeNewest(const t4Vector& position, const t4Vector& across, const t4Vector& direction,
                                           const t4Vector& velocity, float width, float alpha)
 {
@@ -1846,6 +1848,7 @@ cPlayerIndicator::cPlayerIndicator()
 
 INCLUDE_ASM("ai/boarderrender", init__16cPlayerIndicator);
 #ifdef SKIP_ASM
+// The sizes of the mark above a player.
 void cPlayerIndicator::init()
 {
     for (int i = 0; i < 8; i++) {
@@ -1967,6 +1970,7 @@ void cPlayerIndicator::render()
 
 INCLUDE_ASM("ai/boarderrender", update__11cBoardSprayP8cBoarder);
 #ifdef SKIP_ASM
+// All that the board throws up. The board's trail is left out with two views and more than two riders.
 void cBoardSpray::update(cBoarder* boarder)
 {
     Puffs.update(boarder);
@@ -2043,6 +2047,7 @@ cBoarderRender::cBoarderRender()
 
 INCLUDE_ASM("ai/boarderrender", _$_14cBoarderRender);
 #ifdef SKIP_ASM
+// Frees the spray, the shadow and the player's mark.
 cBoarderRender::~cBoarderRender()
 {
     delete Spray;
@@ -2453,6 +2458,7 @@ void cBoarderRender::getHandPoints(tBoarderRenderMatrix* out)
 
 INCLUDE_ASM("ai/boarderrender", getBoardPoints__14cBoarderRenderP20tBoarderRenderMatrix);
 #ifdef SKIP_ASM
+// The board's four corners.
 void cBoarderRender::getBoardPoints(tBoarderRenderMatrix* out)
 {
     out->Row0.t4vect::operator=(BoardCorners.Rows[0]);
@@ -2480,6 +2486,7 @@ void cBoarderHandler::addLanding(float speed)
 
 INCLUDE_ASM("ai/boarderrender", resetHandlerEffects__FP15cBoarderHandler);
 #ifdef SKIP_ASM
+// Clears a rider's spray and streamers.
 void resetHandlerEffects(cBoarderHandler* object)
 {
     object->Spray->reset();
@@ -2522,6 +2529,7 @@ void cGraphicsMan::LockFrameToTexture(int index)
 
 INCLUDE_ASM("ai/boarderrender", BoarderRenderSetTexture__12cGraphicsManii);
 #ifdef SKIP_ASM
+// Sets a texture; any negative number is -1, none.
 void cGraphicsMan::BoarderRenderSetTexture(int textureId, int context)
 {
     if (textureId < 0) {

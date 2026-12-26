@@ -14,6 +14,7 @@
 
 INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__14cCruiseControli);
 #ifdef SKIP_ASM
+// Nothing held and no rail.
 void cCruiseControl::gainFocus(int previous)
 {
     cCruiseControlState::LookBehindSec = 0.0f;
@@ -50,7 +51,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
     }
     if (anim == kAID_J_2GO) {
         if (RiderAnim->isClipFinished()) {
-            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
             Lean.clear();
             Crouch.clear();
             Brake.clear();
@@ -64,7 +65,7 @@ void cCruiseControl::update(const tControlCmd& cmd)
         }
     } else if (Speed < 833.3333f && Crouch.X > 0.0f && EA::Math::fAbs(Lean.X) < 0.2f &&
                Brake.X == 0.0f) {
-        RiderAnim->play(kAID_J_2GO, 0, 5);
+        RiderAnim->play(kAID_J_2GO, 0, kClipPoint_Start);
     }
     if (cmd.CruiseCmd.Reset || SurfaceType == eST_Reset) {
         IsResetFree = !cmd.CruiseCmd.Reset;
@@ -101,9 +102,9 @@ void cCruiseControl::lookBehind()
                 ExtraAnim = kExtraAnim_HeadCheck;
                 RiderAnim->GraftingMask = 0x238;
                 if ((angle < 0.0f) == IsRidingFakie) {
-                    RiderAnim->play(kAID_R_HEADCHECKHS, 0, 5);
+                    RiderAnim->play(kAID_R_HEADCHECKHS, 0, kClipPoint_Start);
                 } else {
-                    RiderAnim->play(kAID_R_HEADCHECKTS, 0, 5);
+                    RiderAnim->play(kAID_R_HEADCHECKTS, 0, kClipPoint_Start);
                 }
                 RiderAnim->GraftingMask = 0xFFFFFFFF;
                 return;
@@ -115,6 +116,7 @@ void cCruiseControl::lookBehind()
 
 INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__14cCruiseControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cCruiseControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cCruiseControlState& state = *this;
@@ -126,6 +128,7 @@ void cCruiseControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__14cCruiseControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cCruiseControlState*>(this)), sizeof(cCruiseControlState));
@@ -135,6 +138,7 @@ void cCruiseControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__19cChangeFakieControli);
 #ifdef SKIP_ASM
+// Turns the board round and plays the switch.
 void cChangeFakieControl::gainFocus(int previous)
 {
     IsRidingFakie ^= 1;
@@ -143,19 +147,20 @@ void cChangeFakieControl::gainFocus(int previous)
     cRiderAnim* player = RiderAnim;
     if (BoardKind == kBoard_Alpine) {
         if (IsRidingFakie != Entry->Goofy) {
-            RiderAnim->play(kAID_R_SWITCH, 0, 5);
+            RiderAnim->play(kAID_R_SWITCH, 0, kClipPoint_Start);
         } else {
-            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
         }
     } else {
         player->IsFlipped = IsRidingFakie ? kTrue : kFalse;
-        RiderAnim->play(kAID_R_SWITCH, 0, 5);
+        RiderAnim->play(kAID_R_SWITCH, 0, kClipPoint_Start);
     }
 }
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__19cChangeFakieControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Rides on when the switch has played.
 void cChangeFakieControl::update(const tControlCmd& cmd)
 {
     int anim = RiderAnim->CurrentAnimID;
@@ -223,6 +228,7 @@ void cBumpControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__12cBumpControli);
 #ifdef SKIP_ASM
+// Rides on straight.
 void cBumpControl::loseFocus(int next)
 {
     Lean.clear();
@@ -235,6 +241,7 @@ void cBumpControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__12cBumpControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cBumpControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cBumpControlState& state = *this;
@@ -246,6 +253,7 @@ void cBumpControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__12cBumpControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cBumpControlState*>(this)), sizeof(cBumpControlState));
@@ -255,6 +263,7 @@ void cBumpControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__19cFakieCruiseControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Rides backwards until the player turns; then he swings round to that side.
 void cFakieCruiseControl::update(const tControlCmd& cmd)
 {
     cRiderAnim* player = RiderAnim;
@@ -281,12 +290,12 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
                 turn = -turn;
             }
             if (turn > 0.5f) {
-                RiderAnim->play(kAID_R_SWITCH180HS, 0, 5);
+                RiderAnim->play(kAID_R_SWITCH180HS, 0, kClipPoint_Start);
             } else if (turn < -0.5f) {
-                RiderAnim->play(kAID_R_SWITCH180TS, 0, 5);
+                RiderAnim->play(kAID_R_SWITCH180TS, 0, kClipPoint_Start);
             } else {
                 rotateOrientation(Up, 3.1415927f);
-                RiderAnim->play(kAID_R_UNSWITCH, 0, 5);
+                RiderAnim->play(kAID_R_UNSWITCH, 0, kClipPoint_Start);
             }
         }
     } else if (anim == kAID_RL_BASECYCLEFAST || anim == kAID_J_2GO) {
@@ -311,6 +320,7 @@ void cFakieCruiseControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__12cJumpControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Straightens up; jumps when he is upright.
 void cJumpControl::update(const tControlCmd& cmd)
 {
     if (Crouch.X == 0.0f) {
@@ -354,6 +364,7 @@ void cLandHardControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__16cLandHardControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Can only steer a little and brake until the hard landing has played.
 void cLandHardControl::update(const tControlCmd& cmd)
 {
     cRiderAnim* player = RiderAnim;
@@ -369,9 +380,9 @@ void cLandHardControl::update(const tControlCmd& cmd)
         setControlState(CS_FakieCruise);
     } else if (player->isClipFinished()) {
         if (anim == kAID_L_FAKIE) {
-            RiderAnim->play(kAID_R_FAKIECRUISE, 0, 5);
+            RiderAnim->play(kAID_R_FAKIECRUISE, 0, kClipPoint_Start);
         } else {
-            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
         }
     }
     if (Velocity * Forward < 0.0f) {
@@ -389,6 +400,7 @@ void cLandHardControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/cruisecontrol", setLandCrouch__18cLandNormalControlf);
 #ifdef SKIP_ASM
+// How deep the landing presses him down, by the speed he comes down with: a quarter at least.
 void cLandNormalControl::setLandCrouch(float speed)
 {
     speed *= -0.00045000002f;
@@ -399,6 +411,7 @@ void cLandNormalControl::setLandCrouch(float speed)
 
 INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__18cLandNormalControli);
 #ifdef SKIP_ASM
+// Plays the arms of a landing on top of the other sequence: forwards, or to the side he slides to.
 void cLandNormalControl::gainFocus(int previous)
 {
     if (cLandNormalControlState::LandCrouch > 0.25f) {
@@ -412,16 +425,16 @@ void cLandNormalControl::gainFocus(int previous)
         t4Vector direction = Velocity * (1.0f / Speed);
         direction = !(direction - Up * (direction * Up));
         if (EA::Math::fAbs(Forward * direction) > 0.866f) {
-            RiderAnim->play(kAID_L_ARMS, 0, 5);
+            RiderAnim->play(kAID_L_ARMS, 0, kClipPoint_Start);
         } else {
             float side = Side * direction;
             if (IsRidingFakie) {
                 side = -side;
             }
             if (side > 0.0f) {
-                RiderAnim->play(kAID_L_TS, 0, 5);
+                RiderAnim->play(kAID_L_TS, 0, kClipPoint_Start);
             } else {
-                RiderAnim->play(kAID_L_HS, 0, 5);
+                RiderAnim->play(kAID_L_HS, 0, kClipPoint_Start);
             }
         }
         RiderAnim->GraftingMask = 0xFFFFFFFF;
@@ -439,6 +452,7 @@ void cLandNormalControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__18cLandNormalControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Steers as ever, but is pressed down first.
 void cLandNormalControl::update(const tControlCmd& cmd)
 {
     if (cLandNormalControlState::LandCrouch <= Crouch.X) {
@@ -469,6 +483,7 @@ void cLandNormalControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__18cLandNormalControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cLandNormalControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cLandNormalControlState& state = *this;
@@ -480,6 +495,7 @@ void cLandNormalControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__18cLandNormalControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cLandNormalControlState*>(this)), sizeof(cLandNormalControlState));
@@ -489,6 +505,7 @@ void cLandNormalControl::readFromReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", gainFocus__15cPrewindControli);
 #ifdef SKIP_ASM
+// Starts the crouch for a jump.
 void cPrewindControl::gainFocus(int previous)
 {
     Lean.RateSlide(0.0f, 6.6666665f);
@@ -496,13 +513,14 @@ void cPrewindControl::gainFocus(int previous)
     cRiderAnim* player = RiderAnim;
     player->CurrentAnimID = removeExtraClips(&player->List);
     ExtraAnim = kExtraAnim_None;
-    RiderAnim->play(kAID_J_PWDFWD, 0, 5);
+    RiderAnim->play(kAID_J_PWDFWD, 0, kClipPoint_Start);
     cPrewindControlState::IsAborted = 0;
 }
 #endif
 
 INCLUDE_ASM("ai/control/cruisecontrol", update__15cPrewindControlRC11tControlCmd);
 #ifdef SKIP_ASM
+// Winds up for a spin or flip while the button is held, and jumps when it is let go. The player can give the jump up.
 void cPrewindControl::update(const tControlCmd& cmd)
 {
     if (cmd.PrewindCmd.JumpAbort || cPrewindControlState::IsAborted || FinishTime >= 0) {
@@ -510,7 +528,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
         PrewindFlip.RateSlide(0.0f, 2.000505f);
         cPrewindControlState::IsAborted = 1;
         if (PrewindSpin.X == 0.0f && PrewindFlip.X == 0.0f) {
-            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
             setControlState(CS_Cruise);
             return;
         }
@@ -561,6 +579,7 @@ void cPrewindControl::update(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/control/cruisecontrol", loseFocus__15cPrewindControli);
 #ifdef SKIP_ASM
+// No boost and no brake.
 void cPrewindControl::loseFocus(int next)
 {
     setupBoostWarp(false, false);
@@ -571,6 +590,7 @@ void cPrewindControl::loseFocus(int next)
 
 INCLUDE_ASM("ai/control/cruisecontrol", slidePrewind__15cPrewindControlfiP13tBoarderValuef);
 #ifdef SKIP_ASM
+// Moves one of the prewind's directions towards the stick, as fast as the rider's prewind ability lets it.
 void cPrewindControl::slidePrewind(float target, int flip, tBoarderValue* value, float rate)
 {
     if (flip) {
@@ -583,6 +603,7 @@ void cPrewindControl::slidePrewind(float target, int flip, tBoarderValue* value,
 
 INCLUDE_ASM("ai/control/cruisecontrol", writeToReplayFrame__15cPrewindControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cPrewindControl::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cPrewindControlState& state = *this;
@@ -594,6 +615,7 @@ void cPrewindControl::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/control/cruisecontrol", readFromReplayFrame__15cPrewindControlP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cPrewindControl::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cPrewindControlState*>(this)), sizeof(cPrewindControlState));

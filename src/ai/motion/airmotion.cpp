@@ -37,6 +37,7 @@ static inline const tSurfData* getSurface(const cSurfPropCache* table, int surfa
 
 INCLUDE_ASM("ai/motion/airmotion", gainFocus__10cAirMotioni);
 #ifdef SKIP_ASM
+// Starts to predict the jump; no grab yet.
 void cAirMotion::gainFocus(int previous)
 {
     AirPredictor.startLaunchIntoAir();
@@ -193,7 +194,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
         Crouch.set(1.0f);
         Brake.clear();
         Lean.clear();
-        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
         setControlState(CS_LandNormal);
     } else if (BoardKind == kBoard_Alpine) {
         if (backwards) {
@@ -204,39 +205,39 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             SlipDir = -SlipDir;
             DigDir = -DigDir;
             if (IsRidingFakie != Entry->Goofy) {
-                RiderAnim->play(kAID_L_FAKIE, 0, 5);
+                RiderAnim->play(kAID_L_FAKIE, 0, kClipPoint_Start);
             } else {
-                RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+                RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
             }
             setControlState(CS_LandHard);
         } else if (IsRidingFakie != Entry->Goofy) {
-            RiderAnim->play(kAID_L_FAKIE, 0, 5);
+            RiderAnim->play(kAID_L_FAKIE, 0, kClipPoint_Start);
             setControlState(CS_LandHard);
         } else if (hard) {
-            RiderAnim->play(kAID_L_ATOMIC, 0, 5);
+            RiderAnim->play(kAID_L_ATOMIC, 0, kClipPoint_Start);
             setControlState(CS_LandHard);
         } else if (leaning) {
-            RiderAnim->play(kAID_L_TAIL, 0, 5);
+            RiderAnim->play(kAID_L_TAIL, 0, kClipPoint_Start);
             setControlState(CS_LandHard);
         } else {
-            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+            RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
             setControlState(CS_LandNormal);
         }
     } else if (leaning || hard) {
         if (backwards) {
             if (leaning) {
-                RiderAnim->play(kAID_L_TAILBWD, 0, 5);
+                RiderAnim->play(kAID_L_TAILBWD, 0, kClipPoint_Start);
             } else {
-                RiderAnim->play(kAID_L_ATOMICBWD, 0, 5);
+                RiderAnim->play(kAID_L_ATOMICBWD, 0, kClipPoint_Start);
             }
         } else if (leaning) {
-            RiderAnim->play(kAID_L_TAIL, 0, 5);
+            RiderAnim->play(kAID_L_TAIL, 0, kClipPoint_Start);
         } else {
-            RiderAnim->play(kAID_L_ATOMIC, 0, 5);
+            RiderAnim->play(kAID_L_ATOMIC, 0, kClipPoint_Start);
         }
         setControlState(CS_LandHard);
     } else {
-        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, 5);
+        RiderAnim->play(kAID_RL_BASECYCLEFAST, 0, kClipPoint_Start);
         setControlState(CS_LandNormal);
     }
 }
@@ -244,6 +245,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
 
 INCLUDE_ASM("ai/motion/airmotion", writeToReplayFrame__10cAirMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Writes its state to a frame of the replay.
 void cAirMotion::writeToReplayFrame(cBxReplayFrame* frame)
 {
     cAirMotionState* state = this;
@@ -255,6 +257,7 @@ void cAirMotion::writeToReplayFrame(cBxReplayFrame* frame)
 
 INCLUDE_ASM("ai/motion/airmotion", readFromReplayFrame__10cAirMotionP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads its state back from a frame of the replay.
 void cAirMotion::readFromReplayFrame(cBxReplayFrame* frame)
 {
     frame->read(reinterpret_cast<char*>(static_cast<cAirMotionState*>(this)), sizeof(cAirMotionState));
@@ -290,6 +293,7 @@ extern "C" t4Vector airMotionScaleVector(const t4Vector& a, float scale)
 
 INCLUDE_ASM("ai/motion/airmotion", gainFocus__13cGroundMotioni);
 #ifdef SKIP_ASM
+// No rail, and no chatter of the board yet.
 void cGroundMotion::gainFocus(int previous)
 {
     KneeOffset = 0.0f;
