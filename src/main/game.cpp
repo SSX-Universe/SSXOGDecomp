@@ -354,7 +354,7 @@ void cGame::Init()
     AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
     AI = new ("AI", kZeroFill) cAI(kBucket_AI);
     PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
-    if (gRoster.Mode != 6) {
+    if (gRoster.Mode != kGameModeLesson) {
         tUnknownNewReplay* replay = new ("ReplayMan", kZeroFill) tUnknownNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
         Replay->init();
@@ -420,7 +420,7 @@ void cGame::Init()
         name[i] = toUpper(name[i]);
     }
     gpBXAudio->SetSectionSongs(name);
-    if (gRoster.Mode == 6) {
+    if (gRoster.Mode == kGameModeLesson) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;
@@ -767,7 +767,7 @@ INCLUDE_ASM("main/game", getLeader__5cGame);
 int cGame::getLeader()
 {
     int leader = -1;
-    if (gRoster.Mode == 5 || gRoster.Mode == 3) {
+    if (gRoster.Mode == kGameModeCircuitShowoff || gRoster.Mode == kGameModePracticeShowoff) {
         float best = 0.0f;
         for (int i = 0; i < NumViews; i++) {
             float score = reinterpret_cast<tUnknownRider*>(getView(i)->Boarder)->getScore().Unknown0D0;

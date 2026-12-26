@@ -237,7 +237,7 @@ static inline tRaceRoster& getCourse(cGameData& data)
 }
 void cBXAudio::SayRoundIntro()
 {
-    if (getCourse(gGameData).getMode() == 4) {
+    if (getCourse(gGameData).getMode() == kGameModeCircuitRace) {
         int tracks = 0;
         int places = 0;
         int position = 0;

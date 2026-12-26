@@ -48,6 +48,7 @@ extern "C" char* libc__strcpy_newlib_(char* to, const char* from);
 
 INCLUDE_ASM("main/riderstats", compareByName__FPP9tBoardDefT0);
 #ifdef SKIP_ASM
+// Two special boards by name, for qsort.
 int compareByName(tBoardDef** first, tBoardDef** second)
 {
     return libc__strcmp((*first)->Name, (*second)->Name);
@@ -56,6 +57,7 @@ int compareByName(tBoardDef** first, tBoardDef** second)
 
 INCLUDE_ASM("main/riderstats", compareByPoints__FPP9tBoardDefT0);
 #ifdef SKIP_ASM
+// Two special boards by the points they need, for qsort.
 int compareByPoints(tBoardDef** first, tBoardDef** second)
 {
     return (*first)->PointsToOpen - (*second)->PointsToOpen;
@@ -1135,16 +1137,19 @@ cRosterFiller::~cRosterFiller()
 }
 #endif
 
-INCLUDE_ASM("main/riderstats", isShowoffMode__9cGameData);
+INCLUDE_ASM("main/riderstats", isCircuitMode__9cGameData);
 #ifdef SKIP_ASM
-bool cGameData::isShowoffMode()
+// Whether the race is one of the circuit. The special boards' equipment is worn only there.
+bool cGameData::isCircuitMode()
 {
-    return gGameData.Roster.Mode == 4 || gGameData.Roster.Mode == 5;
+    return gGameData.Roster.Mode == kGameModeCircuitRace || gGameData.Roster.Mode == kGameModeCircuitShowoff;
 }
 #endif
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP11tPlayerSlotP12tRosterEntry);
 #ifdef SKIP_ASM
+// Fills a roster entry for a player: the set-up of their rider, and the abilities with the points given to the stats
+// and the boards' bonuses.
 void cGameData::setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player)
 {
     ASSERT(slot);
@@ -1154,7 +1159,7 @@ void cGameData::setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player)
     int boardIndex = record->Board;
     ASSERT(boardIndex < 11);
     const tBoardInfo* boardInfo = &gBoardInfo[record->Rider].Boards[boardIndex];
-    const tBoardDef* board = career->SpecialBoard != 8 ? &kBoardDefs[career->SpecialBoard] : 0;
+    const tBoardDef* board = career->SpecialBoard != kSpecialBoardNone ? &kBoardDefs[career->SpecialBoard] : 0;
     libc__strcpy_newlib_(player->Name, slot->Name);
     player->RiderRecord = def->Rider;
     player->Height = def->Height;
@@ -1173,8 +1178,8 @@ void cGameData::setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player)
     player->StartBoost = 0.0f;
     player->WalksWithoutBoard = static_cast<tBool>(gRidersWalk);
     player->Unknown64 = static_cast<tBool>(gUnusedRiderFlag);
-    int equip = 8;
-    if (isShowoffMode()) {
+    int equip = kSpecialBoardNone;
+    if (isCircuitMode()) {
         equip = career->SpecialBoard;
     }
     player->SuitTextureId = static_cast<tRiderTexture>(getSuitTextureId(def->Rider, equip, record->Outfit));
@@ -1240,6 +1245,8 @@ void cGameData::setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player)
 
 INCLUDE_ASM("main/riderstats", setupRacePlayer__9cGameDataP9tRiderDefPCcP12tRosterEntry);
 #ifdef SKIP_ASM
+// Fills a roster entry for a rider nobody plays. The second argument is the rider's tRivalProgress in the career of
+// the player's, 0 outside the circuit.
 void cGameData::setupRacePlayer(tRiderDef* def, const char* name, tRosterEntry* player)
 {
     ASSERT(def);
@@ -1265,7 +1272,7 @@ void cGameData::setupRacePlayer(tRiderDef* def, const char* name, tRosterEntry* 
     player->Unknown55 = -1;
     player->Unknown56 = -1;
     player->PadConfig = kControllerSetupNone;
-    if (isShowoffMode() && player->SpecialBoard != 8) {
+    if (isCircuitMode() && player->SpecialBoard != kSpecialBoardNone) {
         const tRiderEquipment* equip = &gSpecialBoardEquipment[def->Rider][player->SpecialBoard];
         player->SuitTextureId = static_cast<tRiderTexture>(equip->SuitTexture);
         player->BodyModelId = static_cast<tRiderModel>(equip->BodyModel);
@@ -1282,7 +1289,7 @@ void cGameData::setupRacePlayer(tRiderDef* def, const char* name, tRosterEntry* 
     }
     MEM_copy(player->Stats, def->Stats, 0x10);
     if (name) {
-        const tBoardDef* board = player->SpecialBoard != 8 ? &kBoardDefs[player->SpecialBoard] : 0;
+        const tBoardDef* board = player->SpecialBoard != kSpecialBoardNone ? &kBoardDefs[player->SpecialBoard] : 0;
         unsigned char averages[4];
         averageStats(averages, def->Stats);
         for (int i = 0; i < 4; i++) {
@@ -1322,9 +1329,10 @@ void cGameData::setupRacePlayer(tRiderDef* def, const char* name, tRosterEntry* 
 
 INCLUDE_ASM("main/riderstats", getBoardTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
+// The texture of a board: the special board's if there is one.
 int cGameData::getBoardTextureId(int rider, int board, int value)
 {
-    if (board != 8) {
+    if (board != kSpecialBoardNone) {
         return kSpecialBoardTextures[board];
     }
     ASSERT(rider < 8);
@@ -1335,10 +1343,12 @@ int cGameData::getBoardTextureId(int rider, int board, int value)
 
 INCLUDE_ASM("main/riderstats", getSuitTextureId__9cGameDataiii);
 #ifdef SKIP_ASM
+// The suit's texture for an outfit, or for a special board if there is one; the three functions after this give the
+// rest.
 int cGameData::getSuitTextureId(int rider, int board, int value)
 {
     const tRiderEquipment* equip;
-    if (board != 8) {
+    if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
         ASSERT(value < 4);
@@ -1353,7 +1363,7 @@ INCLUDE_ASM("main/riderstats", getBodyModelId__9cGameDataiii);
 int cGameData::getBodyModelId(int rider, int board, int value)
 {
     const tRiderEquipment* equip;
-    if (board != 8) {
+    if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
         ASSERT(value < 4);
@@ -1368,7 +1378,7 @@ INCLUDE_ASM("main/riderstats", getHeadTextureId__9cGameDataiii);
 int cGameData::getHeadTextureId(int rider, int board, int value)
 {
     const tRiderEquipment* equip;
-    if (board != 8) {
+    if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
         ASSERT(value < 4);
@@ -1383,7 +1393,7 @@ INCLUDE_ASM("main/riderstats", getHeadModelId__9cGameDataiii);
 int cGameData::getHeadModelId(int rider, int board, int value)
 {
     const tRiderEquipment* equip;
-    if (board != 8) {
+    if (board != kSpecialBoardNone) {
         equip = &gSpecialBoardEquipment[rider][board];
     } else {
         ASSERT(value < 4);
@@ -1395,6 +1405,7 @@ int cGameData::getHeadModelId(int rider, int board, int value)
 
 INCLUDE_ASM("main/riderstats", averageStats__9cGameDataPUcPCUc);
 #ifdef SKIP_ASM
+// The four shown stats, from the sixteen abilities.
 void cGameData::averageStats(unsigned char* out, const unsigned char* values)
 {
     for (int i = 0; i < 4; i++) {

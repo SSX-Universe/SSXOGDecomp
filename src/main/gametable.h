@@ -375,6 +375,32 @@ struct tRiderDef {
 };
 extern tRiderDef gRiderRecords[];
 
+// Descriptive names: the ranks, by their texts (0x1A4 to 0x1C0), and the points of the circuit's medals that each needs.
+enum tRank {
+    kRank_Master = 0,
+    kRank_Superstar = 1,
+    kRank_Champ = 2,
+    kRank_Veteran = 3,
+    kRank_Star = 4,
+    kRank_Natural = 5,
+    kRank_Contender = 6,
+    kRank_Sensei = 7,
+    kRank_Rookie = 8,
+    kRank_Newbie = 9
+};
+enum tRankPoints {
+    kRankPoints_Master = 180,
+    kRankPoints_Superstar = 120,
+    kRankPoints_Champ = 90,
+    kRankPoints_Veteran = 60,
+    kRankPoints_Star = 45,
+    kRankPoints_Natural = 35,
+    kRankPoints_Contender = 20,
+    kRankPoints_Sensei = 10,
+    kRankPoints_Rookie = 5,
+    kRankPoints_Newbie = 0
+};
+
 // The special boards, which the points of a rider's rank open.
 struct tBoardDef {
     /* 0x00 */ int Index; // descriptive name
@@ -469,7 +495,7 @@ public:
     void applyOptions();
     void resetOptions();
     tRecordTable* getRecords(int type, int course);
-    const unsigned short* getPlaceText(int place);
+    const unsigned short* getPlaceText(int rank);
     void setupSlot(int player, int rider);
     void clearSlot(int player);
     void saveRecords();
@@ -497,7 +523,7 @@ public:
     void getStatsWithBoard(int player, int course, tRiderStat* stat);
     void getStatsWithSpecialBoard(int player, int board, tRiderStat* stat);
     const unsigned short* getRankText(int player);
-    int getRank(int player);
+    int getRank(int player); // a tRank
     char* getPlayerName(int player);
     char* setPlayerName(int player, const char* name);
     int getSlotBoardTextureId(int player);
@@ -549,7 +575,7 @@ public:
     void resetTrickBooks();
 
     // defined in main/riderstats
-    bool isShowoffMode(); // descriptive name
+    bool isCircuitMode(); // descriptive name
     void setupRacePlayer(tPlayerSlot* slot, tRosterEntry* player);
     void setupRacePlayer(tRiderDef* rider, const char* name, tRosterEntry* player);
     int getBoardTextureId(int rider, int board, int value);

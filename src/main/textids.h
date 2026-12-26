@@ -250,4 +250,18 @@ enum tTextId {
     kUnlockTrickBookPlural = 0x3C1,
 };
 
+// Descriptive names: the riders' ranks (tRank). 0x1A7, "Ruler", isn't used.
+enum tRankTextId {
+    kText_RankMaster = 0x1A4,
+    kText_RankSuperstar = 0x1A5,
+    kText_RankChamp = 0x1A6,
+    kText_RankVeteran = 0x1A8,
+    kText_RankStar = 0x1A9,
+    kText_RankNatural = 0x1AA,
+    kText_RankContender = 0x1AB,
+    kText_RankSensei = 0x1AC,
+    kText_RankRookie = 0x1AD,
+    kText_RankNewbie = 0x1C0,
+};
+
 #endif /* MAIN_TEXTIDS_H */

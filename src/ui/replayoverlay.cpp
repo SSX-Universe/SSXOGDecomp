@@ -1159,7 +1159,7 @@ void cReplayControlOverlay::drawShortHelp()
     gGraphicsMan.SetBlendMode(GM_BLEND_ALPHA);
     gShapeRenderer.setColour(white);
     float shift = MessageFont->MaxCharHeight * 0.5f;
-    if (gApplication.Language == 1) {
+    if (gApplication.Language == kLanguageBritish) {
         shift -= 1.0f;
         pictureX0 = 150.0f;
         textX2 = 450.0f;

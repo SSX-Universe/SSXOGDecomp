@@ -3,13 +3,25 @@
 #include "common.h"
 #ifdef SKIP_ASM
 #include "main/gametable.h"
+#include "ui/overlays.h"
+#include "main/textids.h"
 #include "ssort.h"
 #include "memfill.h"
 #include "sound/bxaudio.h"
 
+// Descriptive names: when a tip is shown, by the player's rank and the mode.
+enum tTipMask {
+    kTip_LowRank = 0x1,
+    kTip_MiddleRank = 0x2,
+    kTip_HighRank = 0x4,
+    kTip_Race = 0x10,
+    kTip_Showoff = 0x20,
+    kTip_OtherMode = 0x40,
+    kTip_AnyMode = kTip_Race | kTip_Showoff | kTip_OtherMode
+};
 struct tTip {
     /* 0x0 */ const unsigned short* Text;
-    /* 0x4 */ int Mask;
+    /* 0x4 */ int Mask; // of tTipMask
     /* 0x8 */ int Order; // the sort key, then whether the tip has been shown
 };
 
@@ -84,230 +96,98 @@ cGameData::~cGameData()
 
 INCLUDE_ASM("main/gamedata", init__9cGameData);
 #ifdef SKIP_ASM
+// Sets the table up as the game starts, before any save is loaded.
 void cGameData::init()
 {
     resetOptions();
     initStatPoints();
-    NextModule = 1;
-    EventKind = 2;
+    NextModule = kNext_Start;
+    EventKind = kEventKind_None;
     ReplayPad = 0;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", shuffleTips__9cGameData);
 #ifdef SKIP_ASM
+// Fills the list of the loading screen's tips, sorts it by random numbers and marks all as not shown. The texts are the
+// strings 0x1E8 to 0x22F.
+#define SET_TIP(i, text, mask)                             \
+    gTips[i].Text = getTextOf(&gApplication, text);        \
+    gTips[i].Mask = mask;                                  \
+    gTips[i].Order = BXrand()
+
 void cGameData::shuffleTips()
 {
-    gTips[0].Text = getTextOf(&gApplication, 0x1EB);
-    gTips[0].Mask = 0x71;
-    gTips[0].Order = BXrand();
-    gTips[1].Text = getTextOf(&gApplication, 0x1FB);
-    gTips[1].Mask = 0x71;
-    gTips[1].Order = BXrand();
-    gTips[2].Text = getTextOf(&gApplication, 0x202);
-    gTips[2].Mask = 0x71;
-    gTips[2].Order = BXrand();
-    gTips[3].Text = getTextOf(&gApplication, 0x1F6);
-    gTips[3].Mask = 0x71;
-    gTips[3].Order = BXrand();
-    gTips[4].Text = getTextOf(&gApplication, 0x1FF);
-    gTips[4].Mask = 0x71;
-    gTips[4].Order = BXrand();
-    gTips[5].Text = getTextOf(&gApplication, 0x206);
-    gTips[5].Mask = 0x71;
-    gTips[5].Order = BXrand();
-    gTips[6].Text = getTextOf(&gApplication, 0x207);
-    gTips[6].Mask = 0x71;
-    gTips[6].Order = BXrand();
-    gTips[7].Text = getTextOf(&gApplication, 0x208);
-    gTips[7].Mask = 0x71;
-    gTips[7].Order = BXrand();
-    gTips[8].Text = getTextOf(&gApplication, 0x209);
-    gTips[8].Mask = 0x71;
-    gTips[8].Order = BXrand();
-    gTips[9].Text = getTextOf(&gApplication, 0x20A);
-    gTips[9].Mask = 0x71;
-    gTips[9].Order = BXrand();
-    gTips[10].Text = getTextOf(&gApplication, 0x20B);
-    gTips[10].Mask = 0x71;
-    gTips[10].Order = BXrand();
-    gTips[11].Text = getTextOf(&gApplication, 0x20C);
-    gTips[11].Mask = 0x71;
-    gTips[11].Order = BXrand();
-    gTips[12].Text = getTextOf(&gApplication, 0x20D);
-    gTips[12].Mask = 0x71;
-    gTips[12].Order = BXrand();
-    gTips[13].Text = getTextOf(&gApplication, 0x20E);
-    gTips[13].Mask = 0x71;
-    gTips[13].Order = BXrand();
-    gTips[14].Text = getTextOf(&gApplication, 0x20F);
-    gTips[14].Mask = 0x71;
-    gTips[14].Order = BXrand();
-    gTips[15].Text = getTextOf(&gApplication, 0x210);
-    gTips[15].Mask = 0x71;
-    gTips[15].Order = BXrand();
-    gTips[16].Text = getTextOf(&gApplication, 0x211);
-    gTips[16].Mask = 0x71;
-    gTips[16].Order = BXrand();
-    gTips[17].Text = getTextOf(&gApplication, 0x212);
-    gTips[17].Mask = 0x71;
-    gTips[17].Order = BXrand();
-    gTips[18].Text = getTextOf(&gApplication, 0x213);
-    gTips[18].Mask = 0x71;
-    gTips[18].Order = BXrand();
-    gTips[19].Text = getTextOf(&gApplication, 0x214);
-    gTips[19].Mask = 0x71;
-    gTips[19].Order = BXrand();
-    gTips[20].Text = getTextOf(&gApplication, 0x215);
-    gTips[20].Mask = 0x71;
-    gTips[20].Order = BXrand();
-    gTips[21].Text = getTextOf(&gApplication, 0x216);
-    gTips[21].Mask = 0x71;
-    gTips[21].Order = BXrand();
-    gTips[22].Text = getTextOf(&gApplication, 0x205);
-    gTips[22].Mask = 0x71;
-    gTips[22].Order = BXrand();
-    gTips[23].Text = getTextOf(&gApplication, 0x1FD);
-    gTips[23].Mask = 0x71;
-    gTips[23].Order = BXrand();
-    gTips[24].Text = getTextOf(&gApplication, 0x1FC);
-    gTips[24].Mask = 0x71;
-    gTips[24].Order = BXrand();
-    gTips[25].Text = getTextOf(&gApplication, 0x1FA);
-    gTips[25].Mask = 0x71;
-    gTips[25].Order = BXrand();
-    gTips[26].Text = getTextOf(&gApplication, 0x1F8);
-    gTips[26].Mask = 0x71;
-    gTips[26].Order = BXrand();
-    gTips[27].Text = getTextOf(&gApplication, 0x217);
-    gTips[27].Mask = 0x21;
-    gTips[27].Order = BXrand();
-    gTips[28].Text = getTextOf(&gApplication, 0x1E8);
-    gTips[28].Mask = 0x21;
-    gTips[28].Order = BXrand();
-    gTips[29].Text = getTextOf(&gApplication, 0x21F);
-    gTips[29].Mask = 0x72;
-    gTips[29].Order = BXrand();
-    gTips[30].Text = getTextOf(&gApplication, 0x1F5);
-    gTips[30].Mask = 0x72;
-    gTips[30].Order = BXrand();
-    gTips[31].Text = getTextOf(&gApplication, 0x1F7);
-    gTips[31].Mask = 0x72;
-    gTips[31].Order = BXrand();
-    gTips[32].Text = getTextOf(&gApplication, 0x218);
-    gTips[32].Mask = 0x72;
-    gTips[32].Order = BXrand();
-    gTips[33].Text = getTextOf(&gApplication, 0x21A);
-    gTips[33].Mask = 0x72;
-    gTips[33].Order = BXrand();
-    gTips[34].Text = getTextOf(&gApplication, 0x21B);
-    gTips[34].Mask = 0x72;
-    gTips[34].Order = BXrand();
-    gTips[35].Text = getTextOf(&gApplication, 0x21C);
-    gTips[35].Mask = 0x72;
-    gTips[35].Order = BXrand();
-    gTips[36].Text = getTextOf(&gApplication, 0x21D);
-    gTips[36].Mask = 0x72;
-    gTips[36].Order = BXrand();
-    gTips[37].Text = getTextOf(&gApplication, 0x21E);
-    gTips[37].Mask = 0x72;
-    gTips[37].Order = BXrand();
-    gTips[38].Text = getTextOf(&gApplication, 0x220);
-    gTips[38].Mask = 0x22;
-    gTips[38].Order = BXrand();
-    gTips[39].Text = getTextOf(&gApplication, 0x200);
-    gTips[39].Mask = 0x22;
-    gTips[39].Order = BXrand();
-    gTips[40].Text = getTextOf(&gApplication, 0x203);
-    gTips[40].Mask = 0x22;
-    gTips[40].Order = BXrand();
-    gTips[41].Text = getTextOf(&gApplication, 0x1F9);
-    gTips[41].Mask = 0x74;
-    gTips[41].Order = BXrand();
-    gTips[42].Text = getTextOf(&gApplication, 0x1FE);
-    gTips[42].Mask = 0x74;
-    gTips[42].Order = BXrand();
-    gTips[43].Text = getTextOf(&gApplication, 0x201);
-    gTips[43].Mask = 0x74;
-    gTips[43].Order = BXrand();
-    gTips[44].Text = getTextOf(&gApplication, 0x204);
-    gTips[44].Mask = 0x74;
-    gTips[44].Order = BXrand();
-    gTips[45].Text = getTextOf(&gApplication, 0x221);
-    gTips[45].Mask = 0x74;
-    gTips[45].Order = BXrand();
-    gTips[46].Text = getTextOf(&gApplication, 0x222);
-    gTips[46].Mask = 0x74;
-    gTips[46].Order = BXrand();
-    gTips[47].Text = getTextOf(&gApplication, 0x223);
-    gTips[47].Mask = 0x74;
-    gTips[47].Order = BXrand();
-    gTips[48].Text = getTextOf(&gApplication, 0x224);
-    gTips[48].Mask = 0x74;
-    gTips[48].Order = BXrand();
-    gTips[49].Text = getTextOf(&gApplication, 0x225);
-    gTips[49].Mask = 0x74;
-    gTips[49].Order = BXrand();
-    gTips[50].Text = getTextOf(&gApplication, 0x226);
-    gTips[50].Mask = 0x74;
-    gTips[50].Order = BXrand();
-    gTips[51].Text = getTextOf(&gApplication, 0x227);
-    gTips[51].Mask = 0x74;
-    gTips[51].Order = BXrand();
-    gTips[52].Text = getTextOf(&gApplication, 0x228);
-    gTips[52].Mask = 0x74;
-    gTips[52].Order = BXrand();
-    gTips[53].Text = getTextOf(&gApplication, 0x229);
-    gTips[53].Mask = 0x74;
-    gTips[53].Order = BXrand();
-    gTips[54].Text = getTextOf(&gApplication, 0x22A);
-    gTips[54].Mask = 0x74;
-    gTips[54].Order = BXrand();
-    gTips[55].Text = getTextOf(&gApplication, 0x22B);
-    gTips[55].Mask = 0x74;
-    gTips[55].Order = BXrand();
-    gTips[56].Text = getTextOf(&gApplication, 0x22C);
-    gTips[56].Mask = 0x74;
-    gTips[56].Order = BXrand();
-    gTips[57].Text = getTextOf(&gApplication, 0x22D);
-    gTips[57].Mask = 0x74;
-    gTips[57].Order = BXrand();
-    gTips[58].Text = getTextOf(&gApplication, 0x22E);
-    gTips[58].Mask = 0x74;
-    gTips[58].Order = BXrand();
-    gTips[59].Text = getTextOf(&gApplication, 0x22F);
-    gTips[59].Mask = 0x74;
-    gTips[59].Order = BXrand();
-    gTips[60].Text = getTextOf(&gApplication, 0x1EC);
-    gTips[60].Mask = 0x74;
-    gTips[60].Order = BXrand();
-    gTips[61].Text = getTextOf(&gApplication, 0x1ED);
-    gTips[61].Mask = 0x74;
-    gTips[61].Order = BXrand();
-    gTips[62].Text = getTextOf(&gApplication, 0x1EE);
-    gTips[62].Mask = 0x74;
-    gTips[62].Order = BXrand();
-    gTips[63].Text = getTextOf(&gApplication, 0x1EF);
-    gTips[63].Mask = 0x74;
-    gTips[63].Order = BXrand();
-    gTips[64].Text = getTextOf(&gApplication, 0x1F0);
-    gTips[64].Mask = 0x74;
-    gTips[64].Order = BXrand();
-    gTips[65].Text = getTextOf(&gApplication, 0x1F1);
-    gTips[65].Mask = 0x74;
-    gTips[65].Order = BXrand();
-    gTips[66].Text = getTextOf(&gApplication, 0x1F2);
-    gTips[66].Mask = 0x74;
-    gTips[66].Order = BXrand();
-    gTips[67].Text = getTextOf(&gApplication, 0x219);
-    gTips[67].Mask = 0x74;
-    gTips[67].Order = BXrand();
-    gTips[68].Text = getTextOf(&gApplication, 0x1F3);
-    gTips[68].Mask = 0x14;
-    gTips[68].Order = BXrand();
-    gTips[69].Text = getTextOf(&gApplication, 0x1F4);
-    gTips[69].Mask = 0x44;
-    gTips[69].Order = BXrand();
+    SET_TIP(0, 0x1EB, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(1, 0x1FB, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(2, 0x202, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(3, 0x1F6, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(4, 0x1FF, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(5, 0x206, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(6, 0x207, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(7, 0x208, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(8, 0x209, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(9, 0x20A, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(10, 0x20B, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(11, 0x20C, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(12, 0x20D, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(13, 0x20E, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(14, 0x20F, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(15, 0x210, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(16, 0x211, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(17, 0x212, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(18, 0x213, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(19, 0x214, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(20, 0x215, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(21, 0x216, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(22, 0x205, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(23, 0x1FD, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(24, 0x1FC, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(25, 0x1FA, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(26, 0x1F8, kTip_LowRank | kTip_AnyMode);
+    SET_TIP(27, 0x217, kTip_LowRank | kTip_Showoff);
+    SET_TIP(28, 0x1E8, kTip_LowRank | kTip_Showoff);
+    SET_TIP(29, 0x21F, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(30, 0x1F5, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(31, 0x1F7, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(32, 0x218, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(33, 0x21A, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(34, 0x21B, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(35, 0x21C, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(36, 0x21D, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(37, 0x21E, kTip_MiddleRank | kTip_AnyMode);
+    SET_TIP(38, 0x220, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(39, 0x200, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(40, 0x203, kTip_MiddleRank | kTip_Showoff);
+    SET_TIP(41, 0x1F9, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(42, 0x1FE, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(43, 0x201, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(44, 0x204, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(45, 0x221, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(46, 0x222, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(47, 0x223, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(48, 0x224, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(49, 0x225, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(50, 0x226, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(51, 0x227, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(52, 0x228, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(53, 0x229, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(54, 0x22A, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(55, 0x22B, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(56, 0x22C, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(57, 0x22D, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(58, 0x22E, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(59, 0x22F, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(60, 0x1EC, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(61, 0x1ED, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(62, 0x1EE, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(63, 0x1EF, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(64, 0x1F0, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(65, 0x1F1, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(66, 0x1F2, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(67, 0x219, kTip_HighRank | kTip_AnyMode);
+    SET_TIP(68, 0x1F3, kTip_HighRank | kTip_Race);
+    SET_TIP(69, 0x1F4, kTip_HighRank | kTip_OtherMode);
     int* order = &gTips[69].Order;
     qsort(gTips, 70, sizeof(tTip),
                   reinterpret_cast<int (*)(const void*, const void*)>(compareTips));
@@ -320,27 +200,28 @@ void cGameData::shuffleTips()
 
 INCLUDE_ASM("main/gamedata", getNextTip__9cGameData);
 #ifdef SKIP_ASM
+// The next tip not shown yet for the first player's rank and the mode; starts again when all have been.
 const unsigned short* cGameData::getNextTip()
 {
     int level = 0;
     int group;
-    if (Roster.Mode == 2 || Roster.Mode == 4) {
-        group = 0x10;
-    } else if (Roster.Mode == 3 || Roster.Mode == 5) {
-        group = 0x20;
+    if (Roster.Mode == kGameModePracticeRace || Roster.Mode == kGameModeCircuitRace) {
+        group = kTip_Race;
+    } else if (Roster.Mode == kGameModePracticeShowoff || Roster.Mode == kGameModeCircuitShowoff) {
+        group = kTip_Showoff;
     } else {
-        group = 0x40;
+        group = kTip_OtherMode;
     }
     int i;
     for (i = 0; i < 4; i++) {
         if (Slots[i].Index >= 0) {
             int rank = getRank(Slots[i].Index);
-            if (rank >= 6) {
-                level = 1;
-            } else if (rank >= 3) {
-                level = 2;
+            if (rank >= kRank_Contender) {
+                level = kTip_LowRank;
+            } else if (rank >= kRank_Veteran) {
+                level = kTip_MiddleRank;
             } else {
-                level = 4;
+                level = kTip_HighRank;
             }
             break;
         }
@@ -364,17 +245,19 @@ const unsigned short* cGameData::getNextTip()
 
 INCLUDE_ASM("main/gamedata", clearAllNew__9cGameData);
 #ifdef SKIP_ASM
+// Leaves a race for the menus: the circuit starts again, and what was won in the race isn't new any more. In the
+// circuit the rider's screen comes first when there are points to give.
 void cGameData::clearAllNew()
 {
     Circuit.restartHeats();
-    NextModule = 2;
-    if (Roster.Mode == 4 || Roster.Mode == 5) {
+    NextModule = kNext_FrontEnd;
+    if (Roster.Mode == kGameModeCircuitRace || Roster.Mode == kGameModeCircuitShowoff) {
         int i = 0;
         do {
             if (Slots[i].Index >= 0) {
                 ASSERT(Slots[i].Career);
                 if (Slots[i].Career->ScaledPoints > 0) {
-                    NextModule = 8;
+                    NextModule = kNext_CharCustom;
                     initStatPoints();
                     break;
                 }
@@ -389,6 +272,7 @@ void cGameData::clearAllNew()
 
 INCLUDE_ASM("main/gamedata", isLastCourse__9cGameData);
 #ifdef SKIP_ASM
+// Whether the circuit's course is the last one.
 int cGameData::isLastCourse()
 {
     return Circuit.isLastCourse();
@@ -397,6 +281,7 @@ int cGameData::isLastCourse()
 
 INCLUDE_ASM("main/gamedata", hasOpenedUntracked__9cGameData);
 #ifdef SKIP_ASM
+// Whether the last race opened Untracked.
 int cGameData::hasOpenedUntracked()
 {
     return Circuit.hasOpenedUntracked();
@@ -405,6 +290,7 @@ int cGameData::hasOpenedUntracked()
 
 INCLUDE_ASM("main/gamedata", hasCareer__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether a player has a rider whose progress is kept.
 bool cGameData::hasCareer(int player)
 {
     return Slots[findSlot(player)].Career != 0;
@@ -413,6 +299,7 @@ bool cGameData::hasCareer(int player)
 
 INCLUDE_ASM("main/gamedata", takeSoundOptions__9cGameData);
 #ifdef SKIP_ASM
+// Copies the volumes from the audio into the settings; returns whether there is something to save.
 int cGameData::takeSoundOptions()
 {
     tAudioVolumes* audio = reinterpret_cast<tAudioVolumes*>(gpBXAudio);
@@ -438,6 +325,7 @@ int cGameData::takeSoundOptions()
 
 INCLUDE_ASM("main/gamedata", applyOptions__9cGameData);
 #ifdef SKIP_ASM
+// Gives the settings' volumes to the audio.
 void cGameData::applyOptions()
 {
     gpBXAudio->SetMasterVolume(MasterVolume);
@@ -451,6 +339,7 @@ void cGameData::applyOptions()
 
 INCLUDE_ASM("main/gamedata", resetOptions__9cGameData);
 #ifdef SKIP_ASM
+// Puts the settings, the riders' progress and the records of all courses back to those of a new game.
 void cGameData::resetOptions()
 {
     MEM_fill(&OpenCourses, 0, 0x1274);
@@ -686,13 +575,13 @@ void cGameData::resetOptions()
     Courses[9].Showoff.Entries[4].Value = 100000;
     strcpy(Courses[9].Race.Entries[4].Name, "NEOPOLITN");
     strcpy(Courses[9].Showoff.Entries[4].Name, "NEOPOLITN");
-    OpenCourses = 0x421;
-    OpenRiders = 0x9A;
+    OpenCourses = 1 << kVenueSnowdream | 1 << kVenueElysiumAlps | 1 << kVenueWarmUp;
+    OpenRiders = 1 << kRiderKaori | 1 << kRiderMac | 1 << kRiderMoby | 1 << kRiderElise;
     ReplayBuffer = 0;
-    NextModule = 2;
+    NextModule = kNext_FrontEnd;
     takeSoundOptions();
     applyOptions();
-    Roster.Difficulty = 0;
+    Roster.Difficulty = kDifficulty_SemiPro;
     shuffleTips();
     resetTrickBooks();
 }
@@ -700,6 +589,7 @@ void cGameData::resetOptions()
 
 INCLUDE_ASM("main/gamedata", getRecords__9cGameDataii);
 #ifdef SKIP_ASM
+// A course's list of records: 0 for the races' times, 1 for the showoffs' scores.
 tRecordTable* cGameData::getRecords(int type, int course)
 {
     if (type == 0) {
@@ -714,37 +604,38 @@ tRecordTable* cGameData::getRecords(int type, int course)
 
 INCLUDE_ASM("main/gamedata", getPlaceText__9cGameDatai);
 #ifdef SKIP_ASM
-const unsigned short* cGameData::getPlaceText(int place)
+// The name of a rank.
+const unsigned short* cGameData::getPlaceText(int rank)
 {
-    if (place == 0) {
-        return getText(0x1A4);
+    if (rank == kRank_Master) {
+        return getText(kText_RankMaster);
     }
-    if (place == 1) {
-        return getText(0x1A5);
+    if (rank == kRank_Superstar) {
+        return getText(kText_RankSuperstar);
     }
-    if (place == 2) {
-        return getText(0x1A6);
+    if (rank == kRank_Champ) {
+        return getText(kText_RankChamp);
     }
-    if (place == 3) {
-        return getText(0x1A8);
+    if (rank == kRank_Veteran) {
+        return getText(kText_RankVeteran);
     }
-    if (place == 4) {
-        return getText(0x1A9);
+    if (rank == kRank_Star) {
+        return getText(kText_RankStar);
     }
-    if (place == 5) {
-        return getText(0x1AA);
+    if (rank == kRank_Natural) {
+        return getText(kText_RankNatural);
     }
-    if (place == 6) {
-        return getText(0x1AB);
+    if (rank == kRank_Contender) {
+        return getText(kText_RankContender);
     }
-    if (place == 7) {
-        return getText(0x1AC);
+    if (rank == kRank_Sensei) {
+        return getText(kText_RankSensei);
     }
-    if (place == 8) {
-        return getText(0x1AD);
+    if (rank == kRank_Rookie) {
+        return getText(kText_RankRookie);
     }
-    if (place == 9) {
-        return getText(0x1C0);
+    if (rank == kRank_Newbie) {
+        return getText(kText_RankNewbie);
     }
     return 0;
 }
@@ -764,6 +655,7 @@ extern "C" int getCircuitRound(cGameData* table)
 
 INCLUDE_ASM("main/gamedata", setupSlot__9cGameDataii);
 #ifdef SKIP_ASM
+// Gives a player one of the eight riders, as last set up in this session or as saved.
 void cGameData::setupSlot(int player, int rider)
 {
     ASSERT(static_cast<unsigned int>(rider) < 8);
@@ -787,6 +679,7 @@ void cGameData::setupSlot(int player, int rider)
 
 INCLUDE_ASM("main/gamedata", clearSlot__9cGameDatai);
 #ifdef SKIP_ASM
+// Takes a player's rider away.
 void cGameData::clearSlot(int player)
 {
     int index = findSlot(player);
@@ -798,6 +691,7 @@ void cGameData::clearSlot(int player)
 
 INCLUDE_ASM("main/gamedata", saveRecords__9cGameData);
 #ifdef SKIP_ASM
+// Keeps the set-up of the riders that the players have; for a rider two players have, the first player's.
 void cGameData::saveRecords()
 {
     int best[8];
@@ -831,9 +725,10 @@ void cGameData::saveRecords()
 
 INCLUDE_ASM("main/gamedata", setupRoster__9cGameData);
 #ifdef SKIP_ASM
+// Sets the roster up for the race that was chosen, and keeps the players' set-up for getLastRider.
 void cGameData::setupRoster()
 {
-    if (Roster.Track == 10) {
+    if (Roster.Track == kVenueWarmUp) {
         Roster.Mode = kGameModeLesson;
     }
     setupEvent();
@@ -856,15 +751,16 @@ void cGameData::setupRoster()
 
 INCLUDE_ASM("main/gamedata", chooseNextScreen__9cGameData);
 #ifdef SKIP_ASM
+// Chooses what comes after a race: the next race of the circuit, or the front end.
 void cGameData::chooseNextScreen()
 {
-    if (Roster.Mode == 4 || Roster.Mode == 5) {
+    if (Roster.Mode == kGameModeCircuitRace || Roster.Mode == kGameModeCircuitShowoff) {
         NextModule = Circuit.nextRace();
     } else {
-        if (Roster.Mode == 6) {
+        if (Roster.Mode == kGameModeLesson) {
             Roster.Mode = kGameModeCircuitRace;
         }
-        NextModule = 2;
+        NextModule = kNext_FrontEnd;
     }
     initStatPoints();
 }
@@ -872,6 +768,7 @@ void cGameData::chooseNextScreen()
 
 INCLUDE_ASM("main/gamedata", isRiderOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether one of the eight riders may be chosen.
 int cGameData::isRiderOpen(int bit)
 {
     if (gCheatUnlockAll) {
@@ -883,6 +780,7 @@ int cGameData::isRiderOpen(int bit)
 
 INCLUDE_ASM("main/gamedata", isCourseExcluded__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether the mode doesn't offer a course. One bit set of courses a mode.
 int cGameData::isCourseExcluded(int bit)
 {
     int bits[9] = { 0x400, 0x400, 0x608, 0x640, 0x608, 0x640, 0x37B, 0x400, 0 };
@@ -892,20 +790,21 @@ int cGameData::isCourseExcluded(int bit)
 
 INCLUDE_ASM("main/gamedata", isCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether a course may be chosen in the mode: in the circuit, whether the rider has opened it.
 int cGameData::isCourseOpen(int course)
 {
     int bits[9] = { -0x401, -0x401, -0x609, -0x641, -0x609, -0x641, -0x37C, -0x401, -1 };
     if (gCheatUnlockAll) {
         return (bits[Roster.Mode] >> course) & 1;
     }
-    if (Roster.Mode >= 4 && Roster.Mode <= 6) {
-        if (course == 10) {
+    if (Roster.Mode >= kGameModeCircuitRace && Roster.Mode <= kGameModeLesson) {
+        if (course == kVenueWarmUp) {
             return 1;
         }
         if (Slots[0].Index < 0) {
             return 0;
         }
-        if (Roster.Mode == 4) {
+        if (Roster.Mode == kGameModeCircuitRace) {
             return Slots[0].Career->Courses[course].IsRaceOpen;
         }
         return Slots[0].Career->Courses[course].IsShowoffOpen;
@@ -916,16 +815,17 @@ int cGameData::isCourseOpen(int course)
 
 INCLUDE_ASM("main/gamedata", isThisCourseOpen__9cGameDatai);
 #ifdef SKIP_ASM
+// Whether the course of the last race may be ridden in a mode.
 int cGameData::isThisCourseOpen(int mode)
 {
     if (gCheatUnlockAll) {
         return 1;
     }
-    if (mode == 4 || mode == 5) {
+    if (mode == kGameModeCircuitRace || mode == kGameModeCircuitShowoff) {
         if (Slots[0].Index < 0) {
             return 0;
         }
-        if (mode == 4) {
+        if (mode == kGameModeCircuitRace) {
             return Slots[0].Career->Courses[Roster.Track].IsRaceOpen;
         }
         return Slots[0].Career->Courses[Roster.Track].IsShowoffOpen;
@@ -936,6 +836,7 @@ int cGameData::isThisCourseOpen(int mode)
 
 INCLUDE_ASM("main/gamedata", hasBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether a player's rider has opened a board.
 int cGameData::hasBoard(int player, int bit)
 {
     if (gCheatUnlockAll) {
@@ -950,6 +851,7 @@ int cGameData::hasBoard(int player, int bit)
 
 INCLUDE_ASM("main/gamedata", hasOutfit__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether a player's rider has opened an outfit.
 int cGameData::hasOutfit(int player, int bit)
 {
     if (gCheatUnlockAll) {
@@ -964,6 +866,7 @@ int cGameData::hasOutfit(int player, int bit)
 
 INCLUDE_ASM("main/gamedata", hasSpecialBoard__9cGameDataii);
 #ifdef SKIP_ASM
+// Whether the rank points of a player's rider reach a special board.
 int cGameData::hasSpecialBoard(int player, int board)
 {
     if (gCheatUnlockAll) {
@@ -979,24 +882,26 @@ int cGameData::hasSpecialBoard(int player, int board)
 
 INCLUDE_ASM("main/gamedata", isSingleEvent__9cGameData);
 #ifdef SKIP_ASM
+// Whether the mode isn't part of the circuit or the lessons.
 bool cGameData::isSingleEvent()
 {
-    return Roster.Mode != 6 && Roster.Mode != 4 && Roster.Mode != 5;
+    return Roster.Mode != kGameModeLesson && Roster.Mode != kGameModeCircuitRace && Roster.Mode != kGameModeCircuitShowoff;
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getMedal__9cGameDatai);
 #ifdef SKIP_ASM
+// The medal the first player's rider has for a course in the mode of the circuit, kMedalNone for none.
 int cGameData::getMedal(int course)
 {
     if (Slots[0].Index < 0) {
     none:
-        return 3;
+        return kMedalNone;
     }
-    if (Roster.Mode == 4) {
+    if (Roster.Mode == kGameModeCircuitRace) {
         return Slots[0].Career->Courses[course].RaceMedal;
     }
-    if (Roster.Mode == 5) {
+    if (Roster.Mode == kGameModeCircuitShowoff) {
         return Slots[0].Career->Courses[course].ShowoffMedal;
     }
     goto none;
@@ -1005,6 +910,7 @@ int cGameData::getMedal(int course)
 
 INCLUDE_ASM("main/gamedata", resetRider__9cGameDatai);
 #ifdef SKIP_ASM
+// Clears the progress of a player's rider.
 void cGameData::resetRider(int player)
 {
     int index = findSlot(player);
@@ -1017,6 +923,7 @@ void cGameData::resetRider(int player)
 
 INCLUDE_ASM("main/gamedata", getTrickBook__9cGameDatai);
 #ifdef SKIP_ASM
+// The trick book of a player's rider.
 tTrickBook* cGameData::getTrickBook(int player)
 {
     tRiderProgress* career = Slots[findSlot(player)].Career;
@@ -1027,6 +934,7 @@ tTrickBook* cGameData::getTrickBook(int player)
 
 INCLUDE_ASM("main/gamedata", getNewTricks__9cGameDatai);
 #ifdef SKIP_ASM
+// The tricks a player's rider did first in this race: two words, as tTrickBook::New.
 int* cGameData::getNewTricks(int player)
 {
     int index = findSlot(player);
@@ -1037,6 +945,7 @@ int* cGameData::getNewTricks(int player)
 
 INCLUDE_ASM("main/gamedata", countNew__9cGameDatai);
 #ifdef SKIP_ASM
+// How many tricks a player's rider did first in this race.
 int cGameData::countNew(int player)
 {
     int index = findSlot(player);
@@ -1055,6 +964,7 @@ int cGameData::countNew(int player)
 
 INCLUDE_ASM("main/gamedata", getProgress__9cGameDatai);
 #ifdef SKIP_ASM
+// The progress of a player's rider.
 tRiderProgress* cGameData::getProgress(int player)
 {
     tRiderProgress* career = Slots[findSlot(player)].Career;
@@ -1065,7 +975,6 @@ tRiderProgress* cGameData::getProgress(int player)
 
 INCLUDE_ASM("main/gamedata", isTrickPageComplete);
 #ifdef SKIP_ASM
-// by 50 in another arrangement
 
 extern int kRiderTrickIndex[]; // per rider: which run of 50 entries of gTrickBookNames is theirs
 struct tUnknown284128 {
@@ -1102,6 +1011,7 @@ extern "C" int isTrickPageComplete(const tTrickBook* set, int id)
 
 INCLUDE_ASM("main/gamedata", getRiderId__9cGameDatai);
 #ifdef SKIP_ASM
+// Which rider a player has, a tGameRider.
 int cGameData::getRiderId(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1112,6 +1022,7 @@ int cGameData::getRiderId(int player)
 
 INCLUDE_ASM("main/gamedata", getPoints__9cGameDatai);
 #ifdef SKIP_ASM
+// The points a player may still give to stats, as the menus show them.
 int cGameData::getPoints(int player)
 {
     return AvailablePoints[findSlot(player)];
@@ -1120,6 +1031,7 @@ int cGameData::getPoints(int player)
 
 INCLUDE_ASM("main/gamedata", raiseStat__9cGameDataii);
 #ifdef SKIP_ASM
+// Gives a point to one of the four stats (tShownStat); returns whether it could.
 int cGameData::raiseStat(int player, int stat)
 {
     int index = findSlot(player);
@@ -1143,6 +1055,7 @@ int cGameData::raiseStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", lowerStat__9cGameDataii);
 #ifdef SKIP_ASM
+// Takes a point back that was given on this visit to the screen; returns whether it could.
 int cGameData::lowerStat(int player, int stat)
 {
     int index = findSlot(player);
@@ -1166,13 +1079,14 @@ int cGameData::lowerStat(int player, int stat)
 
 INCLUDE_ASM("main/gamedata", getStats__9cGameDataiP10tRiderStat);
 #ifdef SKIP_ASM
+// The four stats of a player's rider with their set-up.
 void cGameData::getStats(int player, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
     tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
     fillStats(&Slots[index], def, course, stat);
 }
@@ -1180,13 +1094,14 @@ void cGameData::getStats(int player, tRiderStat* stat)
 
 INCLUDE_ASM("main/gamedata", getStatsWithBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
+// The four stats of a player's rider, had they another of the rider's boards.
 void cGameData::getStatsWithBoard(int player, int course, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     int board = Slots[index].Career->SpecialBoard;
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
     __typeof__(&gBoardInfo[record->Rider].Boards[course]) courseInfo = &gBoardInfo[record->Rider].Boards[course];
     fillStats(&Slots[index], def, courseInfo, stat);
 }
@@ -1194,53 +1109,55 @@ void cGameData::getStatsWithBoard(int player, int course, tRiderStat* stat)
 
 INCLUDE_ASM("main/gamedata", getStatsWithSpecialBoard__9cGameDataiiP10tRiderStat);
 #ifdef SKIP_ASM
+// The four stats of a player's rider, had they another special board.
 void cGameData::getStatsWithSpecialBoard(int player, int board, tRiderStat* stat)
 {
     int index = findSlot(player);
     tRiderRecord* record = Slots[index].Record;
     ASSERT(record != 0);
     tBoardInfo* course = &gBoardInfo[record->Rider].Boards[record->Board];
-    tBoardDef* def = board != 8 ? &kBoardDefs[board] : 0;
+    tBoardDef* def = board != kSpecialBoardNone ? &kBoardDefs[board] : 0;
     fillStats(&Slots[index], def, course, stat);
 }
 #endif
 
 INCLUDE_ASM("main/gamedata", getRankText__9cGameDatai);
 #ifdef SKIP_ASM
+// The name of the rank of a player's rider.
 const unsigned short* cGameData::getRankText(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
     int points = Slots[index].Career->RacePoints + Slots[index].Career->ShowoffPoints;
-    if (points >= 180) {
-        return getText(0x1A4);
+    if (points >= kRankPoints_Master) {
+        return getText(kText_RankMaster);
     }
-    if (points >= 120) {
-        return getText(0x1A5);
+    if (points >= kRankPoints_Superstar) {
+        return getText(kText_RankSuperstar);
     }
-    if (points >= 90) {
-        return getText(0x1A6);
+    if (points >= kRankPoints_Champ) {
+        return getText(kText_RankChamp);
     }
-    if (points >= 60) {
-        return getText(0x1A8);
+    if (points >= kRankPoints_Veteran) {
+        return getText(kText_RankVeteran);
     }
-    if (points >= 45) {
-        return getText(0x1A9);
+    if (points >= kRankPoints_Star) {
+        return getText(kText_RankStar);
     }
-    if (points >= 35) {
-        return getText(0x1AA);
+    if (points >= kRankPoints_Natural) {
+        return getText(kText_RankNatural);
     }
-    if (points >= 20) {
-        return getText(0x1AB);
+    if (points >= kRankPoints_Contender) {
+        return getText(kText_RankContender);
     }
-    if (points >= 10) {
-        return getText(0x1AC);
+    if (points >= kRankPoints_Sensei) {
+        return getText(kText_RankSensei);
     }
-    if (points >= 5) {
-        return getText(0x1AD);
+    if (points >= kRankPoints_Rookie) {
+        return getText(kText_RankRookie);
     }
-    if (points >= 0) {
-        return getText(0x1C0);
+    if (points >= kRankPoints_Newbie) {
+        return getText(kText_RankNewbie);
     }
     return 0;
 }
@@ -1248,40 +1165,41 @@ const unsigned short* cGameData::getRankText(int player)
 
 INCLUDE_ASM("main/gamedata", getRank__9cGameDatai);
 #ifdef SKIP_ASM
+// The rank of a player's rider, by the points of the medals in the circuit.
 int cGameData::getRank(int player)
 {
     int index = findSlot(player);
     ASSERT(Slots[index].Record != 0);
     int points = Slots[index].Career->RacePoints + Slots[index].Career->ShowoffPoints;
-    if (points >= 180) {
-        return 0;
+    if (points >= kRankPoints_Master) {
+        return kRank_Master;
     }
-    if (points >= 120) {
-        return 1;
+    if (points >= kRankPoints_Superstar) {
+        return kRank_Superstar;
     }
-    if (points >= 90) {
-        return 2;
+    if (points >= kRankPoints_Champ) {
+        return kRank_Champ;
     }
-    if (points >= 60) {
-        return 3;
+    if (points >= kRankPoints_Veteran) {
+        return kRank_Veteran;
     }
-    if (points >= 45) {
-        return 4;
+    if (points >= kRankPoints_Star) {
+        return kRank_Star;
     }
-    if (points >= 35) {
-        return 5;
+    if (points >= kRankPoints_Natural) {
+        return kRank_Natural;
     }
-    if (points >= 20) {
-        return 6;
+    if (points >= kRankPoints_Contender) {
+        return kRank_Contender;
     }
-    if (points >= 10) {
-        return 7;
+    if (points >= kRankPoints_Sensei) {
+        return kRank_Sensei;
     }
-    if (points >= 5) {
-        return 8;
+    if (points >= kRankPoints_Rookie) {
+        return kRank_Rookie;
     }
-    if (points >= 0) {
-        return 9;
+    if (points >= kRankPoints_Newbie) {
+        return kRank_Newbie;
     }
     ASSERT(0);
     return 0;
@@ -1290,6 +1208,7 @@ int cGameData::getRank(int player)
 
 INCLUDE_ASM("main/gamedata", getPlayerName__9cGameDatai);
 #ifdef SKIP_ASM
+// A player's name.
 char* cGameData::getPlayerName(int player)
 {
     return Slots[findSlot(player)].Name;
@@ -1298,6 +1217,7 @@ char* cGameData::getPlayerName(int player)
 
 INCLUDE_ASM("main/gamedata", setPlayerName__9cGameDataiPCc);
 #ifdef SKIP_ASM
+// Sets a player's name, unless the new one is empty or only spaces.
 char* cGameData::setPlayerName(int player, const char* name)
 {
     ASSERT(libc__strlen(name) < 10);
@@ -1335,6 +1255,8 @@ char* cGameData::setPlayerName(int player, const char* name)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDatai);
 #ifdef SKIP_ASM
+// The board texture of a player's rider; the next two functions are the same for another board and another special
+// board, and the four groups after them for the suit, the body, the head's texture and the head.
 int cGameData::getSlotBoardTextureId(int player)
 {
     int index = findSlot(player);
@@ -1345,6 +1267,8 @@ int cGameData::getSlotBoardTextureId(int player)
 
 INCLUDE_ASM("main/gamedata", getSlotBoardTextureId__9cGameDataii);
 #ifdef SKIP_ASM
+// The board texture of a player's rider; the next two functions are the same for another board and another special
+// board, and the four groups after them for the suit, the body, the head's texture and the head.
 int cGameData::getSlotBoardTextureId(int player, int value)
 {
     int index = findSlot(player);
@@ -1505,6 +1429,7 @@ void cGameData::func_00155A68(int player, unsigned char value)
 
 INCLUDE_ASM("main/gamedata", getOutfit__9cGameDatai);
 #ifdef SKIP_ASM
+// The outfit of a player's rider, and its setter.
 int cGameData::getOutfit(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1525,6 +1450,7 @@ void cGameData::setOutfit(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getBoard__9cGameDatai);
 #ifdef SKIP_ASM
+// Which of the rider's boards a player has, and its setter.
 int cGameData::getBoard(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1545,6 +1471,7 @@ void cGameData::setBoard(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getBloodType__9cGameDatai);
 #ifdef SKIP_ASM
+// The blood type of a player's rider, and its setter.
 int cGameData::getBloodType(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1565,6 +1492,7 @@ void cGameData::setBloodType(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getStance__9cGameDatai);
 #ifdef SKIP_ASM
+// Which foot a player's rider has in front, and its setter.
 int cGameData::getStance(int player)
 {
     tRiderRecord* record = Slots[findSlot(player)].Record;
@@ -1585,6 +1513,7 @@ void cGameData::setStance(int player, int value)
 
 INCLUDE_ASM("main/gamedata", getSpecialBoard__9cGameDatai);
 #ifdef SKIP_ASM
+// The special board of a player's rider, kSpecialBoardNone for none, and its setter.
 int cGameData::getSpecialBoard(int player)
 {
     tRiderProgress* career = Slots[findSlot(player)].Career;
@@ -1615,7 +1544,6 @@ struct tNewRecord {
 };
 extern tNewRecord gNewRecords[5];
 
-// 82.9%: registers and the frame; 8 bytes longer
 // Descriptive name: enters a player's result in a record table, and in the list of new records if it is one.
 #define ENTER_RECORD(rider, board, table, kind, value, entry, count) \
     {                                                               \
@@ -1637,7 +1565,7 @@ void cGameData::endRace()
 {
     int i;
     tRosterEntry* player;
-    if (getMode() == 3 || getMode() == 5) {
+    if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
         for (i = 0; i < Roster.NumPlayers; i++) {
             if (Roster.Players[i].Rider >= 0) {
                 if (gApplication.getGame()->getRider(i)->FinishTime <= 0) {
@@ -1661,8 +1589,8 @@ void cGameData::endRace()
     int count = 0;
     tCourseRecords* records = &Courses[Roster.Track];
     switch (Roster.Mode) {
-    case 3:
-    case 5:
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
             player = &Roster.Players[place];
@@ -1673,8 +1601,8 @@ void cGameData::endRace()
             }
         }
         break;
-    case 2:
-    case 4:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
         for (i = 0; i < Roster.NumPlayers; i++) {
             int place = Results.Places[i];
             player = &Roster.Players[place];
@@ -1694,6 +1622,7 @@ void cGameData::endRace()
 
 INCLUDE_ASM("main/gamedata", clearNew__9cGameDatai);
 #ifdef SKIP_ASM
+// Forgets the tricks a player's rider did first in this race, for a race that doesn't count.
 void cGameData::clearNew(int player)
 {
     int index = findSlot(player);
@@ -1708,6 +1637,7 @@ void cGameData::clearNew(int player)
 
 INCLUDE_ASM("main/gamedata", fillStats__9cGameDataP11tPlayerSlotP9tBoardDefP10tBoardInfoP10tRiderStat);
 #ifdef SKIP_ASM
+// Fills the four stats from the points given, the board's bonus and the special board's.
 void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* course,
                                     tRiderStat* stat)
 {
@@ -1732,34 +1662,35 @@ void cGameData::fillStats(tPlayerSlot* slot, tBoardDef* board, tBoardInfo* cours
 
 INCLUDE_ASM("main/gamedata", setupEvent__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster by the mode.
 void cGameData::setupEvent()
 {
     MEM_fill(&Results, 0, 0x2E8);
     switch (Roster.Mode) {
-    case 4:
-    case 5:
+    case kGameModeCircuitRace:
+    case kGameModeCircuitShowoff:
         Circuit.setup();
         break;
-    case 2:
+    case kGameModePracticeRace:
         setupRace();
         break;
-    case 6:
+    case kGameModeLesson:
         setupLesson();
         break;
-    case 7:
+    case kGameModePracticeTimedRace:
         setupRandomRoster();
         break;
-    case 8:
+    case kGameModeDemo:
         setupComputers();
         break;
-    case 0:
+    case kGameModePracticeKnockdown:
         Roster.NumPlayers = 6;
         setupRace();
         break;
-    case 3:
+    case kGameModePracticeShowoff:
         setupVersus();
         break;
-    case 1:
+    case kGameModePracticeFreeride:
     default:
         setupVersus();
         break;
@@ -1769,6 +1700,7 @@ void cGameData::setupEvent()
 
 INCLUDE_ASM("main/gamedata", resetRecord__9cGameDataP9tRiderDefP12tRiderRecord);
 #ifdef SKIP_ASM
+// A rider's set-up as it is in a new game.
 void cGameData::resetRecord(tRiderDef* rider, tRiderRecord* record)
 {
     record->Rider = rider->Rider;
@@ -1782,6 +1714,7 @@ void cGameData::resetRecord(tRiderDef* rider, tRiderRecord* record)
 
 INCLUDE_ASM("main/gamedata", setupFirstPlayer__9cGameData);
 #ifdef SKIP_ASM
+// Sets the race up for the first player that has a rider, alone. Nothing calls it.
 void cGameData::setupFirstPlayer()
 {
     for (int i = 0; i < 4; i++) {
@@ -1797,6 +1730,7 @@ void cGameData::setupFirstPlayer()
 
 INCLUDE_ASM("main/gamedata", setupLesson__9cGameData);
 #ifdef SKIP_ASM
+// Sets the race up for a lesson: the player, and as a second rider the one who demonstrates, by the language.
 void cGameData::setupLesson()
 {
     for (int i = 0; i < 4; i++) {
@@ -1807,18 +1741,18 @@ void cGameData::setupLesson()
         }
     }
     switch (gApplication.Language) {
-    case 1:
+    case kLanguageBritish:
     default:
-        setupRacePlayer(&gRiderRecords[1], 0, &Roster.Players[1]);
+        setupRacePlayer(&gRiderRecords[kRiderKaori], 0, &Roster.Players[1]);
         break;
-    case 3:
-        setupRacePlayer(&gRiderRecords[6], 0, &Roster.Players[1]);
+    case kLanguageFrench:
+        setupRacePlayer(&gRiderRecords[kRiderJP], 0, &Roster.Players[1]);
         break;
-    case 2:
-        setupRacePlayer(&gRiderRecords[2], 0, &Roster.Players[1]);
+    case kLanguageGerman:
+        setupRacePlayer(&gRiderRecords[kRiderJurgen], 0, &Roster.Players[1]);
         break;
-    case 0:
-        setupRacePlayer(&gRiderRecords[3], 0, &Roster.Players[1]);
+    case kLanguageAmerican:
+        setupRacePlayer(&gRiderRecords[kRiderMac], 0, &Roster.Players[1]);
         break;
     }
     Roster.NumPlayers = 1;
@@ -1827,6 +1761,7 @@ void cGameData::setupLesson()
 
 INCLUDE_ASM("main/gamedata", setupRandomRoster__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with six riders at random.
 void cGameData::setupRandomRoster()
 {
     int order[24];
@@ -1847,6 +1782,7 @@ void cGameData::setupRandomRoster()
 
 INCLUDE_ASM("main/gamedata", setupComputers__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with riders at random, as many as the settings allow.
 void cGameData::setupComputers()
 {
     int order[24];
@@ -1927,6 +1863,7 @@ void cGameData::setupRace()
 
 INCLUDE_ASM("main/gamedata", setupVersus__9cGameData);
 #ifdef SKIP_ASM
+// Fills the roster with the players' riders. Two with the same rider and outfit get different outfits for the race.
 void cGameData::setupVersus()
 {
     int count = 0;
@@ -1955,6 +1892,7 @@ void cGameData::setupVersus()
 
 INCLUDE_ASM("main/gamedata", getLastRider__9cGameDatai);
 #ifdef SKIP_ASM
+// The rider a player had in the last race, -1 for none.
 int cGameData::getLastRider(int player)
 {
     ASSERT(player >= 0);
@@ -1970,6 +1908,7 @@ int cGameData::getLastRider(int player)
 
 INCLUDE_ASM("main/gamedata", findSlot__9cGameDatai);
 #ifdef SKIP_ASM
+// The number of a player's slot: the player's own.
 int cGameData::findSlot(int player)
 {
     ASSERT(static_cast<unsigned int>(player) < 4);
@@ -1979,6 +1918,7 @@ int cGameData::findSlot(int player)
 
 INCLUDE_ASM("main/gamedata", resetProgress__9cGameDatai);
 #ifdef SKIP_ASM
+// A rider's progress as it is in a new game: the first course, and the boards and outfits that need no points.
 void cGameData::resetProgress(int rider)
 {
     resetRecord(&gRiderRecords[rider], &Records[rider]);
@@ -1986,8 +1926,8 @@ void cGameData::resetProgress(int rider)
     for (int i = 0; i < 11; i++) {
         career->Courses[i].IsRaceOpen = kFalse;
         career->Courses[i].IsShowoffOpen = kFalse;
-        career->Courses[i].RaceMedal = 3;
-        career->Courses[i].ShowoffMedal = 3;
+        career->Courses[i].RaceMedal = kMedalNone;
+        career->Courses[i].ShowoffMedal = kMedalNone;
     }
     career->Courses[0].IsRaceOpen = kTrue;
     career->Courses[0].IsShowoffOpen = kTrue;
@@ -2015,7 +1955,7 @@ void cGameData::resetProgress(int rider)
     }
     for (int i = 0; i < 24; i++) {
         career->Rivals[i].PointsWon = 0;
-        career->Rivals[i].SpecialBoard = 8;
+        career->Rivals[i].SpecialBoard = kSpecialBoardNone;
     }
     HasUnsavedChanges = 1;
 }
@@ -2023,6 +1963,7 @@ void cGameData::resetProgress(int rider)
 
 INCLUDE_ASM("main/gamedata", allocReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Makes the buffer that a replay is loaded into from the memory card.
 void cGameData::allocReplayFile()
 {
     ASSERT(ReplayBuffer == 0);
@@ -2032,6 +1973,7 @@ void cGameData::allocReplayFile()
 
 INCLUDE_ASM("main/gamedata", freeReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Frees it.
 void cGameData::freeReplayFile()
 {
     REAL__MEM_free(ReplayBuffer);
@@ -2041,6 +1983,7 @@ void cGameData::freeReplayFile()
 
 INCLUDE_ASM("main/gamedata", loadReplayRoster__9cGameData);
 #ifdef SKIP_ASM
+// Takes the roster from the start of a loaded replay.
 void cGameData::loadReplayRoster()
 {
     int size;
@@ -2052,6 +1995,7 @@ void cGameData::loadReplayRoster()
 
 INCLUDE_ASM("main/gamedata", loadReplayFile__9cGameData);
 #ifdef SKIP_ASM
+// Gives the rest of a loaded replay to the game's replay, and frees the buffer.
 void cGameData::loadReplayFile()
 {
     if (ReplayBuffer != 0) {
@@ -2064,6 +2008,7 @@ void cGameData::loadReplayFile()
 
 INCLUDE_ASM("main/gamedata", init__12tRecordTableii);
 #ifdef SKIP_ASM
+// Clears the list, with random riders and no values.
 void tRecordTable::init(int highestIsBest, int areTimes)
 {
     HighestIsBest = highestIsBest;
@@ -2071,7 +2016,7 @@ void tRecordTable::init(int highestIsBest, int areTimes)
     for (int i = 0; i < 5; i++) {
         Entries[i].Name[0] = 0;
         Entries[i].Value = 0;
-        Entries[i].SpecialBoard = 8;
+        Entries[i].SpecialBoard = kSpecialBoardNone;
         Entries[i].Rider = BXrand() & 7;
     }
 }
@@ -2079,6 +2024,7 @@ void tRecordTable::init(int highestIsBest, int areTimes)
 
 INCLUDE_ASM("main/gamedata", addEntry__FP12tRecordTableiPC12tRecordEntry);
 #ifdef SKIP_ASM
+// Enters a value in a course's list; returns the new entry, 0 when the value isn't good enough.
 tRecordEntry* addEntry(tRecordTable* part, int value, const tRecordEntry* source)
 {
     for (int i = 0; i < 5; i++) {
@@ -2138,6 +2084,7 @@ void cGameData::initStatPoints()
 
 INCLUDE_ASM("main/gamedata", resetTrickBooks__9cGameData);
 #ifdef SKIP_ASM
+// Clears the trick books of all riders.
 void cGameData::resetTrickBooks()
 {
     for (int i = 0; i < 8; i++) {
