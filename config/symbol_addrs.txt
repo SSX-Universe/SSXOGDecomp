@@ -4164,6 +4164,7 @@ _GLOBAL_$I$addFrontEndLineEvent = 0x001F2A20; //type:func descriptive
 addRoundIntroEvent = 0x001F2AB0; // type:func descriptive
 addTrackIntroEvent = 0x001F2B18; // type:func descriptive
 addEventIntroEvent = 0x001F2B68; // type:func tricky descriptive
+addSignOffEvent = 0x001F2CA8; //type:func descriptive
 addPathRemarkEvent = 0x001F2D00; // type:func descriptive
 getTrackSpeechBit__Fi = 0x001F2D78; //type:func descriptive
 SayEventIntro__8cBXAudio = 0x001F2DD8; //type:func descriptive

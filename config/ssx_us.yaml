@@ -220,7 +220,7 @@ segments:
       - [0x11b2c8, cpp, _Unknown/tu_0021A2C8]
       - [0x11b320, cpp, _Unknown/tu_0021A320]
       - [0x11b378, cpp, render/mdrmodel] # descriptive
-      - [0x11ba98, cpp, intersect/surfpropcache] # descriptive
+      - [0x11ba98, cpp, util/surfprop]
       - [0x11c428, cpp, world/coursetables] # descriptive
       - [0x11c5a8, cpp, render/vu0patch]
       - [0x11c888, cpp, intersect/worldboarder] # descriptive
@@ -307,7 +307,7 @@ segments:
       - [0x131790, cpp, snd/mix/suplf]
       - [0x131890, cpp, snd/mix/suppf]
       - [0x131a30, cpp, snd/mix/supxaf] # descriptive
-      - [0x132850, cpp, _Unknown/tu_00231850]
+      - [0x132850, cpp, snd/extern/coda/cmn/mtdecf]
       - [0x133660, cpp, snd/extern/coda/ps2/lpcsynthesis]
       - [0x133a10, cpp, snd/mix/sfft16]
       - [0x133be8, cpp, snd/mix/sflpf] # descriptive

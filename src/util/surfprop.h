@@ -1,7 +1,7 @@
 // The surfaces a rider can be on, and what each does to him. This game's layout, from main/game's table (cGame::SnowCache);
 // the names are SSX Tricky's (util/surfprop.h), whose record has one member more.
-#ifndef INTERSECT_SURFPROPCACHE_H
-#define INTERSECT_SURFPROPCACHE_H
+#ifndef UTIL_SURFPROP_H
+#define UTIL_SURFPROP_H
 
 // SSX Tricky's names; the numbers agree with this game's tests of them and with the sounds that getSurfaceSound
 // (sound/bxaudio) picks: 1 packed snow, 2 loose, 0 and 3 powder, 5 and 6 ice, 9 to 11 rock, 12 wood, 13 metal, 14 glass.
@@ -66,4 +66,4 @@ public:
     /* 0x000 */ tSurfData SurfData[eST_Num];
 };
 
-#endif /* INTERSECT_SURFPROPCACHE_H */
+#endif /* UTIL_SURFPROP_H */

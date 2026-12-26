@@ -1,5 +1,5 @@
 #include "common.h"
-#include "intersect/surfpropcache.h"
+#include "util/surfprop.h"
 #include "world/coursedata.h"
 #include "render/mdrmodel.h"
 #include "intersect/intersect.h"

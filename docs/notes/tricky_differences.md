@@ -119,7 +119,7 @@ own, or names of files and functions that had not been named at the time.
 35. **World models are not Tricky's `tModelRecord`.** An instance holds a model index at 0xCC; the model table
     is at 0x18 of `gCourseData` (8-byte entries) and the materials at 0x20 (12-byte entries, texture short at 4,
     flip id short at 6); a model has its mesh count at 0 and mesh pointers from 0x24.
-    `src/object/objunknown346488.h` still has Tricky's names for these members.
+    (The copy of Tricky's header that kept its names for these members is gone; `src/world/coursedata.h` has the class.)
 36. **Drawing goes through `gGraphicsMan`**: `ClipBoxToView(min, max)` returns 1 when culled and
     `RenderModel(model, materials, inst, &inst->Unknown40, 0, uvOffsets)` draws, bracketed by
     `gPS2GraphicsMan.SetVu1Program(5, 0)` and `(0, 0)`. `cGraphicsMan` and `cPS2GraphicsMan` are declared in both
@@ -260,7 +260,7 @@ own, or names of files and functions that had not been named at the time.
     `fCos` cosine) is the `cvt.w.s / mfc1 / cvt.s.w` inline-asm block Tricky and SSX 3 use; it is the
     same accepted case as `EA::Math::floatToInt` (point 13), not a new exception.
 76. **Course data**: spline segment links are references resolved on every use by `getSplineSegment(man, &ref)`;
-    the spline record is the same record as railmannode's `tRailResource` (to be merged). `cMdrModel` (name
+    the spline record is the same record as railmannode's `tRailResource` (merged since: `tSplineRecord` in `src/object/spline3d.h`). `cMdrModel` (name
     from its allocation string) has no Tricky counterpart. A load module has 4 vtable slots (Tricky 7), and the
     loading screens were written from the assembly.
 77. **Three more one-function files** at 0x21A270-0x21A378 are only overlay-colour static initialisers (as at
@@ -347,9 +347,8 @@ own, or names of files and functions that had not been named at the time.
     `src/world/coursedata.h` (header 0x0, groups table 0xC, tex flips 0x1C, materials 0x20, rails 0x24,
     scripts 0x28, sphere-tree lists 0x2C, forward-difference cache 0x3C, group count 0xAE4). Groups, nodes
     (0x30 bytes), instances (0x110) and patches (0x1C0) are reached by index through 4-byte
-    `{ushort, ushort Index}` references, not pointers. That header has the include guard of
-    `src/object/objunknown346488.h`, which still has Tricky's layout: a file includes one of the two, and the
-    Tricky one is to be replaced. `tInstanceId` is in `src/object/instanceid.h`.
+    `{ushort, ushort Index}` references, not pointers. It is the only one: the
+    copy of Tricky's header in `src/object/` is gone. `tInstanceId` is in `src/object/instanceid.h`.
 97. **Tricky's tu_0025EC60, tu_0025EDF0, tu_00260B18, tu_00260FE0 and tu_00261030 are one file here**
     (`world/coursedata`; its static initialiser is named after its first function). `intersect/aifwddiff`,
     `intersect/pointqueries` and `intersect/intersect` are probably one file too (the cache classes' accessors
@@ -363,8 +362,7 @@ own, or names of files and functions that had not been named at the time.
     base's inline `IntersectSubPatch`, and that class's declared vtable is one slot off; no call uses it).
 100. **`tInstanceRecord`** (`src/object/counternode.h`) still lacks the short at 0xFC (script set) and the short
      at 0xF4 (sphere-tree list index, where the header has `Audio`); `tIntersectInfo::Inst` is a `tInstanceId`.
-     `getTexFlip`, `getRailResource` and `getSplineSegment` are named with `cCourseRefMan*` as first parameter
-     but take the course data object.
+     `getTexFlip`, `getRailResource` and `getSplineSegment` take the course data object, like the rest.
 101. **`check_func.py`'s percentage is not proportional to the number of differing rows.** A source file whose
      includes fail outside `SKIP_ASM` breaks the retail-side build too.
 

@@ -21,17 +21,11 @@ void addTrackIntroEvent(int* p0);
 void addEventIntroEvent(int* p0, int* p1, int* p2);
 void func_001F2BD0(int* p0, int* p1, int* p2, int* p3);
 void func_001F2C40(int* p0, int* p1, int* p2);
-void func_001F2CA8(int* p0, int* p1);
+void addSignOffEvent(int* p0, int* p1);
 void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4);
 }
 
 int getTrackSpeechBit(int value);
-
-// What the rider keeps at 0x394 (ai/boarderstate.h declares it as another type).
-struct tSpeechRiderInfo {
-    /* 0x00 */ char Unknown00[0x4C];
-    /* 0x4C */ unsigned char Unknown4C; // which character the rider is
-};
 
 // Descriptive name: the game's replay (as in sound/bxspeech).
 static inline cReplay* getReplay()
@@ -47,7 +41,7 @@ INCLUDE_ASM("sound/speechintros", addRoundIntroEvent);
 void addRoundIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
-    event.Data[0] = 0x400C;
+    event.Data[0] = kSpeechEvent_PAIntro;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
@@ -60,7 +54,7 @@ INCLUDE_ASM("sound/speechintros", addTrackIntroEvent);
 void addTrackIntroEvent(int* p0)
 {
     tSpeechEvent event;
-    event.Data[0] = 0x400D;
+    event.Data[0] = kSpeechEvent_PARaceStart;
     event.Data[1] = *p0;
     iSPCH_AddEvent(&event);
 }
@@ -71,7 +65,7 @@ INCLUDE_ASM("sound/speechintros", addEventIntroEvent);
 void addEventIntroEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
-    event.Data[0] = 0x400E;
+    event.Data[0] = kSpeechEvent_PAVenueIntro;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
@@ -106,12 +100,12 @@ void func_001F2C40(int* p0, int* p1, int* p2)
 }
 #endif
 
-INCLUDE_ASM("sound/speechintros", func_001F2CA8);
+INCLUDE_ASM("sound/speechintros", addSignOffEvent);
 #ifdef SKIP_ASM
-void func_001F2CA8(int* p0, int* p1)
+void addSignOffEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
-    event.Data[0] = 0x4018;
+    event.Data[0] = kSpeechEvent_PASignOff;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     iSPCH_AddEvent(&event);
@@ -123,7 +117,7 @@ INCLUDE_ASM("sound/speechintros", addPathRemarkEvent);
 void addPathRemarkEvent(int* p0, int* p1, int p2, int* p3, int* p4)
 {
     tSpeechEvent event;
-    event.Data[0] = 0x4019;
+    event.Data[0] = kSpeechEvent_PACheckpointStatus;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = p2;
@@ -309,7 +303,7 @@ void cBXAudio::SayPathRemark(int kind)
                 break;
             }
             cBoarder* rider = GetFocusRider();
-            int character = reinterpret_cast<tSpeechRiderInfo*>(rider->Entry)->Unknown4C;
+            int character = rider->Entry->Speaker;
             events |= 2;
             const int& ranking = rider->RaceRanking;
             switch (ranking) {

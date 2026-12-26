@@ -70,7 +70,7 @@ static inline void interpolate(float* sample)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeexcitation);
+INCLUDE_ASM("snd/extern/coda/cmn/mtdecf", MUT_decodeexcitation);
 #ifdef SKIP_ASM
 // Decodes one subframe's excitation, 108 samples or every other one of them. Voiced frames use the variable-length
 // code: symbols 4 and up are values, 2-3 a run of zeros, 0-1 an escape. Unvoiced frames use 2-bit codes.
@@ -137,7 +137,7 @@ extern "C" void MUT_decodeexcitation(UTALKSTATE* state, int voiced, float* sampl
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", MUT_reftolpc);
+INCLUDE_ASM("snd/extern/coda/cmn/mtdecf", MUT_reftolpc);
 #ifdef SKIP_ASM
 // The 12 reflection coefficients into the synthesis filter's (lattice to direct form, through the impulse response).
 extern "C" void MUT_reftolpc(const float* ref, float* lpc)
@@ -168,7 +168,7 @@ extern "C" void MUT_reftolpc(const float* ref, float* lpc)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", MUT_initdecoder);
+INCLUDE_ASM("snd/extern/coda/cmn/mtdecf", MUT_initdecoder);
 #ifdef SKIP_ASM
 // Starts the decoder on new data: the bit reader, the voicing threshold, the fixed-gain table and a clear filter.
 extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
@@ -197,7 +197,7 @@ extern "C" void MUT_initdecoder(const void* data, MUTDECODER* decoder)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_00231850", MUT_decodeframe);
+INCLUDE_ASM("snd/extern/coda/cmn/mtdecf", MUT_decodeframe);
 #ifdef SKIP_ASM
 // Filters count subframes of the decoded frame with the present coefficients.
 static inline void synth(UTALKSTATE* state, int count, float* out)

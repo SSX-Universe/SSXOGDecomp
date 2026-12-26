@@ -1,11 +1,11 @@
 #include "common.h"
-#include "intersect/surfpropcache.h"
+#include "util/surfprop.h"
 #include "render/graphicstypes.h"
 
-// The first two functions of SSX Tricky's _Unknown/tu_00256188. In this game they are a file of their own: six
-// functions of another class (0x21B428-0x21B5A8) stand between them and the VU0 patch object.
+// The file's name is SSX 3's, for the same two functions; SSX Tricky has it too. In this game six functions of another
+// class (0x21B428-0x21B5A8) stand between them and the VU0 patch object.
 
-INCLUDE_ASM("intersect/surfpropcache", init__14cSurfPropCache);
+INCLUDE_ASM("util/surfprop", init__14cSurfPropCache);
 #ifdef SKIP_ASM
 // Gives every surface the same settings, then most of them their own.
 void cSurfPropCache::init()
@@ -389,7 +389,7 @@ void cSurfPropCache::init()
 }
 #endif
 
-INCLUDE_ASM("intersect/surfpropcache", purge__14cSurfPropCache);
+INCLUDE_ASM("util/surfprop", purge__14cSurfPropCache);
 #ifdef SKIP_ASM
 // Nothing to free.
 void cSurfPropCache::purge()
