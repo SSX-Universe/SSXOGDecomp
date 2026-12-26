@@ -4379,7 +4379,6 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 97.3%: the order the addresses of gGameData (setPlayerName) and gApplication (the title) are made in
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4389,7 +4388,10 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     tNewRecord* entry = &gNewRecords[table];
     tRecordEntry* records = entry->Records->Entries;
     if (table > 0) {
-        const char* stored = gGameData.setPlayerName(Player, Name);
+        char* name = Name;
+        int player = Player;
+        ASSERT(this);
+        const char* stored = gGameData.setPlayerName(player, name);
         libc__strcpy_newlib_(Name, stored);
         tNewRecord* last = &gNewRecords[Table];
         libc__strcpy_newlib_(last[-1].New->Name, stored);
@@ -4413,7 +4415,8 @@ int cHiScoreRecordOverlay::showNextRecordTable()
             RecordY = gResultsRowPositions[i];
             if (changed) {
                 libc__strcpy_newlib_(Name, record->Name);
-                const unsigned short* title = text(kHSNameEntryMessage);
+                cApplication& app = gApplication;
+                const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(app.TextTable), kHSNameEntryMessage);
                 unsigned int length = textLength(title) + libc__strlen(Name) + 1;
                 ASSERT(length < 0x50);
                 formatText(Prompt, title, typed);
