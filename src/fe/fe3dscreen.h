@@ -429,6 +429,48 @@ enum tMenuObject {
     kMenuObject_ButtonSquare = 0x35B,
     kMenuObject_HelpPart0 = 0x362, // behind the help under the menu
     kMenuObject_HelpPart1 = 0x363,
+    kMenuObject_StartPart0 = 0x103, // slide in on the start screen
+    kMenuObject_StartPart1 = 0x102,
+    kMenuObject_ModeHeading = 0x130, // the track screen's headings, over the modes and the difficulties
+    kMenuObject_DifficultyHeading = 0x132,
+    kMenuObject_CourseView0 = 0x19A, // shown with the courses
+    kMenuObject_CourseView1 = 0x198,
+    kMenuObject_MedalGold = 0x183, // the medal for the course under the cursor
+    kMenuObject_MedalSilver = 0x184,
+    kMenuObject_MedalBronze = 0x185,
+    kMenuObject_Course_Snowdream = 0x195, // the courses to choose from
+    kMenuObject_Course_ElysiumAlps = 0x193,
+    kMenuObject_Course_Mesablanca = 0x190,
+    kMenuObject_Course_TokyoMegaplex = 0x191,
+    kMenuObject_Course_MerquryCity = 0x18D,
+    kMenuObject_Course_AlohaIceJam = 0x18E,
+    kMenuObject_Course_Pipedream = 0x18C,
+    kMenuObject_Course_Untracked = 0x18B,
+    kMenuObject_Locked_Snowdream = 0x194, // stand in for the courses that aren't open yet
+    kMenuObject_Locked_ElysiumAlps = 0x192,
+    kMenuObject_Locked_Mesablanca = 0x18F,
+    kMenuObject_Locked_TokyoMegaplex = 0x186,
+    kMenuObject_Locked_MerquryCity = 0x188,
+    kMenuObject_Locked_AlohaIceJam = 0x187,
+    kMenuObject_Locked_Pipedream = 0x189,
+    kMenuObject_Locked_Untracked = 0x18A,
+    kMenuObject_PipedreamPart = 0x1A8, // moves with Pipedream's
+    kMenuObject_PointsBackdrop = 0x13E, // the customise screen, while points are spent and otherwise
+    kMenuObject_CustomBackdrop = 0x141,
+    kMenuObject_Player1Entries = 0x12D, // behind the entries, by player
+    kMenuObject_Player2Entries = 0x12C,
+    kMenuObject_Player1Points = 0x140, // the same while points are spent
+    kMenuObject_Player2Points = 0x13F,
+    kMenuObject_PointsHelp = 0x325,
+    kMenuObject_Custom_Accept = 0x173,
+    kMenuObject_Custom_Board = 0x174,
+    kMenuObject_Custom_Outfit = 0x175,
+    kMenuObject_Custom_TrickBook = 0x172, // the customise screen's entries
+    kMenuObject_Start = 0x31A, // the start screen's only entry
+    kMenuObject_Mode_Freeride = 0x304, // the pictures beside the list of modes
+    kMenuObject_Mode_Race = 0x305,
+    kMenuObject_Mode_Showoff = 0x306,
+    kMenuObject_Mode_WarmUp = 0x30C,
 };
 
 // Descriptive names, all below. The screens, as changeScreen and tFE3DModule::createScreen number them.
@@ -467,6 +509,28 @@ enum tHelpCommand {
     kHelp_IfLocked = -4, // then an entry: it is chosen and locked
     kHelp_IfEntry = -3,  // then an entry: it is chosen
     kHelp_Scale = -2     // then the text's width and height, 256 for one
+};
+
+// The track screen's lists (gTrackSelectMode).
+enum tTrackSelectMode { kTrackSelect_Modes = 0, kTrackSelect_Difficulties = 1, kTrackSelect_Courses = 2 };
+
+// The narrator's lines for the list of modes (sayModeLine). sayDifficultyLine's are 0 for the heading, then one more
+// than the tDifficulty.
+enum tModeLine {
+    kModeLine_Heading = 0,
+    kModeLine_Race = 1,
+    kModeLine_Showoff = 2,
+    kModeLine_Freeride = 3,
+    kModeLine_WarmUp = 4
+};
+
+// What the customise screen is doing (cFE3DCharCustScreen::State).
+enum tCharCustomState {
+    kCharCustom_Menu = 0, // or the points
+    kCharCustom_AskToSave = 1,
+    kCharCustom_SaveQuestion = 2,
+    kCharCustom_Saving = 3,
+    kCharCustom_Done = 4 // back to the menu
 };
 
 // How a text stands to its x: drawTextAligned and what draws with it.
