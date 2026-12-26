@@ -14,10 +14,10 @@ extern "C" int SNDBANK_play(int bank, int patch, SNDPLAYOPTS* opts);
 // What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
 extern float gSfxVolumeScale;
 
-INCLUDE_ASM("sound/banksys", __8cBankSysii);
+INCLUDE_ASM("sound/banksys", __8cBankSysi);
 #ifdef SKIP_ASM
-cBankSys::cBankSys(int MaxBanks, int numStreams)
-    : cBankManager(MaxBanks, numStreams)
+cBankSys::cBankSys(int MaxBanks)
+    : cBankManager(MaxBanks)
 {
     gBankSys = this;
 }

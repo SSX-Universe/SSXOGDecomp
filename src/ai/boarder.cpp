@@ -97,6 +97,7 @@ struct tBoarderAI {
 };
 void debug_printf(const char* format, ...);
 
+#include "ui/overlaytextcolours.h"
 #include "render/unknown295e90.h"
 
 // The items of the rider's model object, only what is used here: they take the rider's index.
@@ -261,22 +262,6 @@ void* func_00260CB8(cCourseRefMan* man, int group, int node, int patch);
 // Unnamed functions of the rider's controls and handlers: they write and read what they keep at the address
 // they are given to a replay frame.
 // The controls' own functions the handler dispatches to by state, with the control object they work on.
-
-#ifdef SKIP_ASM
-// The unit's constant colours (nothing decompiled draws with them); the static initialiser at 0x10B248 fills them.
-// 64.1%: the order and registers of the stores; the same values go to the same places.
-tARGB D_002C5F00[4] = {
-    tARGB(0.8f, 0.61960787f, 0.0f, 0.0f),
-    tARGB(0.8f, 0.61960787f, 0.61960787f, 0.0f),
-    tARGB(0.8f, 0.0f, 0.61960787f, 0.0f),
-    tARGB(0.8f, 0.61960787f, 0.0f, 0.61960787f),
-};
-tARGB D_002C5F40(1.0f, 1.0f, 1.0f, 1.0f);
-tARGB D_002C5F50(1.0f, 1.0f, 1.0f, 1.0f);
-tRGB D_002C5F60(1.0f, 0.9645f, 0.0f);
-tRGB D_002C5F70(1.0f, 0.4746f, 0.0f);
-tRGB D_002C5F80(1.0f, 0.0758f, 0.002f);
-#endif
 
 INCLUDE_ASM("ai/boarder", __8cBoarder);
 #ifdef SKIP_ASM
@@ -2609,7 +2594,6 @@ void cBoarder::getAirTurn(float* first, float* second)
     }
     {
         cAirPredictor* predictor = &AirPredictor;
-        const t4Vector& velocity = predictor->GuessLandVelocity;
         t4Vector up = !(predictor->GuessLandNormal + t4Vector(0.0f, 0.0f, predictor->GuessLandNormal.Vector.Z * 0.5f, 0.0f));
         tquat rotation;
         tquat other;
@@ -2617,7 +2601,8 @@ void cBoarder::getAirTurn(float* first, float* second)
         rotation.prerotateto(t4Vector(0.0f, 0.0f, 1.0f, 0.0f), up);
         t4Vector forward = rotation.xform(t4Vector(0.0f, 1.0f, 0.0f, 0.0f));
         other = rotation;
-        t4Vector direction = !(velocity - up * (velocity * up));
+        t4Vector direction = !(predictor->GuessLandVelocity - up * (predictor->GuessLandVelocity * up));
+        const t4Vector& velocity = predictor->GuessLandVelocity;
         rotation.prerotateto(forward, direction);
         rotation = multiply(Rotation.invert(), rotation);
         rotation.getAngleAxis(*second, *reinterpret_cast<t4Vector*>(first));
@@ -3124,7 +3109,7 @@ bool cBoarder::func_0011F488()
 #endif
 #endif
 
-INCLUDE_ASM("ai/boarder", _GLOBAL_$I$D_002C5F00);
+INCLUDE_ASM("ai/boarder", _GLOBAL_$I$__8cBoarder);
 
 INCLUDE_ASM("ai/boarder", setControlState__8cBoarderi);
 #ifdef SKIP_ASM

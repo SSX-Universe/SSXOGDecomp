@@ -1749,23 +1749,21 @@ void cMenu::postRender()
 
 INCLUDE_ASM("util/menu", drawBox__FG5tRectG4tRGBi);
 #ifdef SKIP_ASM
-// 98.5%: differing rows checked against the assembly; one instruction sits two places early (the address of the
-// light colour before the last store of that colour).
 // Fills the box and draws its edges, lighter at the top and left and darker at the bottom and right.
 void drawBox(tRect rect, tRGB colour, int)
 {
     D_00295E90.SetDrawLayer(0xB);
     D_00295E90.BoarderRenderSetTexture(-1, 1);
     D_00295E90.SetBlendMode(GM_BLEND_ALPHA);
-    gShapeRenderer.setColour(colour, 0.5f);
+    gShapeRenderer.setColour(0.5f, colour);
     gShapeRenderer.drawRect(rect);
     tRGB light(clampTo(0.0f, colour.R * 1.4f, 1.0f), clampTo(0.0f, colour.G * 1.4f, 1.0f),
                clampTo(0.0f, colour.B * 1.4f, 1.0f));
-    gShapeRenderer.setColour(light, 0.5f);
+    gShapeRenderer.setColour(0.5f, light);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + 0.5f);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + 0.5f, rect.X + 0.5f, rect.Y + rect.H - 0.5f);
     tRGB dark(colour.R * 0.7f, colour.G * 0.7f, colour.B * 0.7f);
-    gShapeRenderer.setColour(dark, 0.5f);
+    gShapeRenderer.setColour(0.5f, dark);
     gShapeRenderer.drawLine(rect.X + 0.5f, rect.Y + rect.H - 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     gShapeRenderer.drawLine(rect.X + rect.W - 0.5f, rect.Y + 0.5f, rect.X + rect.W - 0.5f, rect.Y + rect.H - 0.5f);
     D_00295E90.SetDrawLayer(0xC);
@@ -2007,7 +2005,7 @@ INCLUDE_ASM("util/menu", _GLOBAL_$I$_$_9cMenuItem);
 INCLUDE_ASM("util/menu", drawRect__9c2DRenderRC5tRect);
 
 
-INCLUDE_ASM("util/menu", setColour__9c2DRenderG4tRGBf);
+INCLUDE_ASM("util/menu", setColour__9c2DRenderfG4tRGB);
 
 
 INCLUDE_ASM("util/menu", menuSetColourStruct__9c2DRenderRC4tRGB);

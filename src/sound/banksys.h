@@ -13,7 +13,7 @@
 // (Tricky allocates them) and the class sits between cBankManager and cAsyncSys.
 class cBankSys : public cBankManager {
 public:
-    cBankSys(int MaxBanks, int numStreams);
+    cBankSys(int MaxBanks);
     ~cBankSys();
     // SSX 3's name; opens a level of play options for the bank's patch and plays it, returning the sound's
     // handle. Slot 7 of this game's vtables; cBXAudio overrides it.

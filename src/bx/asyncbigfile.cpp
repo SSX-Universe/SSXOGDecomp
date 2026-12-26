@@ -10,8 +10,8 @@
 // one) and there are 50 of them (100 in Tricky). Size 0x58.
 struct tBigFileRequest {
     /* 0x00 */ cAsyncBigFile* Owner;
-    /* 0x04 */ void (*Callback)(int, void*);
-    /* 0x08 */ int CallbackData;
+    /* 0x04 */ void (*Callback)(char*, void*);
+    /* 0x08 */ char* CallbackData;
     /* 0x0C */ int Status; // 0 free, 1 queued, 2 loading, 3 loaded
     /* 0x10 */ int Flags;
     /* 0x14 */ int Size;
@@ -184,7 +184,7 @@ void onFileLoaded(int handle)
             gBigFileRequests[i].Handle = 0;
             ASSERT(data != 0);
             ASSERT(released == 1);
-            void (*callback)(int, void*) = gBigFileRequests[i].Callback;
+            void (*callback)(char*, void*) = gBigFileRequests[i].Callback;
             if (callback) {
                 callback(gBigFileRequests[i].CallbackData, data);
             }
@@ -255,8 +255,6 @@ int cAsyncBigFile::getNumPending()
 INCLUDE_ASM("bx/asyncbigfile", requestFile__13cAsyncBigFilePCciii);
 #ifdef SKIP_ASM
 // Queues a file, or finds the request already holding it. Returns the request's index.
-// 96.8%: the same stores to the new request in another order, and flags, callback and callbackData in each
-// other's saved registers (retail: s6, s5, s4). Fifteen orders of the eight statements were tried.
 int cAsyncBigFile::requestFile(const char* path, int flags, int callback, int callbackData)
 {
     char name[0x80];
@@ -269,15 +267,15 @@ int cAsyncBigFile::requestFile(const char* path, int flags, int callback, int ca
     int index = -1;
     for (int i = 0; i < 50; i++) {
         if (gBigFileRequests[i].Status == 0) {
+            gBigFileRequests[i].CallbackData = reinterpret_cast<char*>(callbackData);
             index = i;
-            gBigFileRequests[i].CallbackData = callbackData;
-            gBigFileRequests[i].Callback = reinterpret_cast<void (*)(int, void*)>(callback);
+            gBigFileRequests[i].Callback = reinterpret_cast<void (*)(char*, void*)>(callback);
             gBigFileRequests[i].Status = 1;
             gBigFileRequests[i].Flags = flags;
-            gBigFileRequests[i].Buffer = 0;
             gBigFileRequests[i].Owner = this;
             gBigFileRequests[i].Size = 0;
             gBigFileRequests[i].Handle = 0;
+            gBigFileRequests[i].Buffer = 0;
             libc__strcpy_newlib_(gBigFileRequests[i].Path, name);
             break;
         }
