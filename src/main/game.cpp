@@ -128,7 +128,7 @@ class cSnowFallMan : public cBxObjNode { // visualfx/snowfall
 public:
     cSnowFallMan(int bucket);
     void setDensity(float density);
-    void setRange(float first, float second);
+    void setRange(float smallest, float largest);
     char Data[0x4D0 - 0xC]; // its members are declared there
 };
 
@@ -251,8 +251,8 @@ void cGame::Init()
     cSnowFallMan* snow = new ("SnowFallMan", 0) cSnowFallMan(kBucket_Effects);
     SnowDensity = frand(0.0f, 1.0f) * 0.15f + 0.05f;
     snow->setDensity(SnowDensity);
-    float slow = frand(0.0f, 1.0f) + 5.0f;
-    snow->setRange(slow, 7.0f - frand(0.0f, 1.0f));
+    float smallest = frand(0.0f, 1.0f) + 5.0f;
+    snow->setRange(smallest, 7.0f - frand(0.0f, 1.0f));
     TitleFont = new ("HudFont", 0) cFont;
     TitleFont->loadFont("data/fonts/hemi.sfn", 0);
     MenuFont = new ("LocaleFont", 0) cFont;
