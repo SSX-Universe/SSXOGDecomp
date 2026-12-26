@@ -14,7 +14,6 @@ struct tPadKey {
 
 extern const tPadKey kPadKeys[14];
 
-// Frees a block from the memory pool (unnamed).
 
 INCLUDE_ASM("input/padcache", init__9cPadCache);
 #ifdef SKIP_ASM

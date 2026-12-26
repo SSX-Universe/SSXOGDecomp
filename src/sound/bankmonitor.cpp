@@ -8,12 +8,6 @@
 #include "sound/streamsys.h"
 #include "util/debugmenu.h"
 
-// The sound library (unnamed here). By their use against Tricky's code: SNDover is SNDover, SND3dpos
-// SND3dpos, SNDpitchmult SNDpitchmult, SNDstop SNDstop, SNDvol SNDvol, SNDautovol SNDautovol and
-// SNDBANK_play SNDBANK_play.
-
-// What every bank sound's volume is scaled by (unnamed; 1.0f in the executable).
-
 INCLUDE_ASM("sound/bankmonitor", __20cBankMonitorInstance);
 #ifdef SKIP_ASM
 cBankMonitorInstance::cBankMonitorInstance()

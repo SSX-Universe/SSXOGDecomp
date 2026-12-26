@@ -51,8 +51,8 @@ public:
 };
 
 // A boarder's collision spheres as a world intersection shape (RTTI name; SSX 3's cWorldRider in
-// intersect/worldrider.cpp, which Tricky's functions follow). Size 0x320 or more. The vtable pointer is at 0x40, the
-// members start at 0x50.
+// intersect/worldrider.cpp, which Tricky's functions follow). Size 0x300 by its members. The vtable pointer is at 0x40,
+// the members start at 0x50.
 class cWorldBoarder : public cWorldIntersectType {
 public:
     cWorldBoarder(cBoarderSphereTree* tree, bool isLow); // SSX 3's cWorldRider constructor

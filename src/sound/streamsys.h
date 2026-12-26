@@ -30,8 +30,8 @@ public:
     float GetRequestLength();
     void Pause();
     void Resume();
-    int Queue(int priority, const char* name, int offset);
-    int Queue(int priority, int index, int offset);
+    int Queue(int hold, const char* name, int offset);
+    int Queue(int hold, int index, int offset);
     void Purge();
     int Requests();
 
@@ -60,8 +60,8 @@ public:
     void STREAM_Update();
     void STREAM_Pause();  // pauses every stream
     void STREAM_Resume(); // resumes every stream
-    int STREAM_Queue(int stream, int priority, const char* name, int offset);
-    int STREAM_Queue(int stream, int priority, int index, int offset);
+    int STREAM_Queue(int stream, int hold, const char* name, int offset);
+    int STREAM_Queue(int stream, int hold, int index, int offset);
     int STREAM_Requests(int stream);
     void STREAM_Purge(int stream); // stops the stream's playback
     float STREAM_TimeRemaining(int stream);

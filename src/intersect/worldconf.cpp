@@ -9,7 +9,7 @@
 
 INCLUDE_ASM("intersect/worldconf", initCourseConfigs);
 #ifdef SKIP_ASM
-// The settings of the eleven courses (SSX Tricky's func_00257DC0, with this game's values).
+// The settings of the eleven courses.
 extern "C" void initCourseConfigs(cWorldConf* self)
 {
     for (int i = 0; i < 11; i++) {

@@ -35,7 +35,6 @@ extern int gFadeRunning;
 extern float gFadeTime;
 extern float gUnusedFadeValue;
 
-// The C library's string functions under the names retail's symbols have.
 
 static inline t3Vector divided(const t3Vector& v, float by)
 {

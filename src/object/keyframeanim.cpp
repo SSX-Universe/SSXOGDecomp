@@ -69,7 +69,8 @@ static inline void putRow(t4vect& row, const t4vect& v)
 #endif
 INCLUDE_ASM("object/keyframeanim", evaluate__14cMeshAnimFramePC11tAnimRecordf);
 #ifdef SKIP_ASM
-// Evaluates the animation at time into the frame matrix: scale, then turns about z, y and x, then position.
+// Evaluates the animation at time into the frame matrix, which turns the mesh about x, y and then z, scales it and
+// moves it to its position.
 void cMeshAnimFrame::evaluate(const tAnimRecord* record, float time)
 {
     ASSERT(time >= 0.5f);

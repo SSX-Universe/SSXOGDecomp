@@ -66,11 +66,11 @@ int sceMpegGetPicture(void* player, int picture, int a);
 void sceMpegDelete(void* player);
 int sceMpegAddBs(void* stream, const void* data, int size);
 }
-struct tFE3DSlot { // descriptive name
-    int Id;
+struct tFE3DRiderMark { // descriptive name
+    int Rider;
     int Object;
 };
-extern tFE3DSlot gTrickBookMarks[8];
+extern tFE3DRiderMark gTrickBookMarks[8];
 #endif
 
 INCLUDE_ASM("fe/fe3dcharselscreen", setRGB__11tFE3DColourfff);
@@ -296,8 +296,8 @@ void resetCheatProgress()
 
 INCLUDE_ASM("fe/fe3dcharselscreen", checkCheatCodes);
 #ifdef SKIP_ASM
-// Watches the pad for the button codes while the two shoulder pairs are held: gives back the code that was
-// completed, 11 for none. Returns false without a controller.
+// Watches the pad for the button codes while the four shoulder buttons are held: gives back the code that was
+// completed, 11 for none. Returns whether they are held.
 extern "C" int checkCheatCodes(int* code)
 {
     *code = 11;
@@ -513,7 +513,7 @@ void cFE3DCharSelScreen::addScreenEntries()
     }
     showRanking(this);
     for (unsigned int j = 0; j < 8; j++) {
-        if (gGameData.Careers[gTrickBookMarks[j].Id].TrickBook.IsComplete) {
+        if (gGameData.Careers[gTrickBookMarks[j].Rider].TrickBook.IsComplete) {
             addObject(gTrickBookMarks[j].Object, 9);
         } else {
             addHiddenObject(gTrickBookMarks[j].Object, 9);
@@ -532,7 +532,7 @@ int cFE3DCharSelScreen::process()
     cFE3DBoardObject* board = Board;
     if (board) {
         setPlayerRider(Module->Player, board);
-        board->updateBoardClip();
+        board->updateRider();
         int buttons = getInput(Module->Player);
         if (State == 1) {
             if (board->isClipFinished()) {
@@ -603,24 +603,24 @@ int cFE3DCharSelScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dcharselscreen", update__18cFE3DCharSelScreen);
+INCLUDE_ASM("fe/fe3dcharselscreen", drawModels__18cFE3DCharSelScreen);
 #ifdef SKIP_ASM
-// Updates the screen; while the gallery's banks are loading, keeps the model views' poses going.
-void cFE3DCharSelScreen::update()
+// Draws the scene and, once the animation banks have been read, the rider in two passes (cFE3DRiderScreen::drawRider).
+void cFE3DCharSelScreen::drawModels()
 {
-    cFE3DScreen::update();
+    cFE3DScreen::drawModels();
     if (gAnimBankMan.updateStreaming()) {
         cFE3DBoardObject* view = Board;
         if (view) {
             int i = 1;
             do {
                 if (i == 2) {
-                    view->IsShadowPass = 1;
+                    view->IsLockedPass = 1;
                 } else {
-                    view->IsShadowPass = 0;
+                    view->IsLockedPass = 0;
                 }
                 view->draw();
-                view->IsShadowPass = 0;
+                view->IsLockedPass = 0;
             } while (i++ < 2);
         }
     }
@@ -663,7 +663,7 @@ void cFE3DCharSelScreen::animate()
             int object = gTrickBookMarks[i].Object;
             if (isObjectShown(object)) {
                 resetObjectMatrix(object);
-                if (selected == gTrickBookMarks[i].Id) {
+                if (selected == gTrickBookMarks[i].Rider) {
                     scaleObject(object, PulseScale);
                 }
                 setObjectAlpha(object, alpha);
@@ -711,7 +711,7 @@ tFE3DRiderItem gRiderChoices[8] = {
 };
 
 // The objects beside the riders whose trick book is complete.
-tFE3DSlot gTrickBookMarks[8] = {
+tFE3DRiderMark gTrickBookMarks[8] = {
     { kRiderKaori, 282 },
     { kRiderMoby, 284 },
     { kRiderElise, 283 },

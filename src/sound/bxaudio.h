@@ -291,8 +291,8 @@ public:
     void SayTurboDeny(); // in sound/bxspeech
     void SayHugeAir(cBoarder* rider); // in sound/bxspeech
     void FreeBoardPrograms(); // an inline (descriptive name)
-    void OnAnimStarted(int event); // empty
-    void Tweak(cBoarder* rider); // empty (Tricky's func_00218E20 by its place)
+    void OnAnimStarted(int category); // empty; the riders' animation passes the category of the animation it starts
+    void Tweak(cBoarder* rider); // empty
     void func_00200AA8(int piece); // empty; the display passes the piece of its bar that lit
     void CheerFinish(cBoarder* rider); // empty
     void StartAmbience(int flag);

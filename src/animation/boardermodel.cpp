@@ -238,7 +238,7 @@ extern "C" void solveTwoBoneIK(cBoarderModelPart* item, int first, int middle, i
 
 INCLUDE_ASM("animation/boardermodel", poseBones__17cBoarderModelPartP10tCharModel);
 #ifdef SKIP_ASM
-// Poses all of an item's bones; each parent's matrix comes from the owner's item that has the parent.
+// Poses the part's bones; each parent's matrix comes from the part of the model that has the parent.
 void cBoarderModelPart::poseBones(tCharModel* model)
 {
     for (int i = 0; i < Header->NumBones; i++) {
@@ -319,7 +319,7 @@ void cBoarderModelPart::drawUntextured(tCharModel* model)
 
 INCLUDE_ASM("animation/boardermodel", drawBlendedModel__17cBoarderModelPartP10tCharModelP13cBoarderModel);
 #ifdef SKIP_ASM
-// Sends an item's matrices, with the blended ones after them, to the rider's model, and draws the item.
+// Sends the part's matrices, and after them those that it takes of other parts, to VU1 and draws the part.
 void cBoarderModelPart::drawBlendedModel(tCharModel* model, cBoarderModel* rider)
 {
     cBoarderModelPart* item = this;
@@ -664,7 +664,7 @@ void cBoarderModel::drawPart(int index, int slot)
 
 INCLUDE_ASM("animation/boardermodel", drawPartUntextured__13cBoarderModeli);
 #ifdef SKIP_ASM
-// Empties the slot the current owner keeps for it.
+// Draws a part of the last version, the shadow's, if the version has it.
 void cBoarderModel::drawPartUntextured(int slot)
 {
     int index = NumModels - 1;
@@ -813,15 +813,15 @@ static inline unsigned int floatBits(float value)
         static_cast<cPS2DrawStateMan*>(list)->AddDMA(packet, packet + 8, 1);                                           \
     }
 
-// Draws the parts of the rider's model, the second in a colour of its own.
-void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* colour, const tARGB* colour2)
+// Draws the shadow's version of the rider's model: the board in one colour, the rest in another.
+void drawColouredRider(cBoarderModel* model, cPlayerShadow* shadow, const tARGB* boardColour, const tARGB* colour)
 {
     model->sendShadowMatrices(model->MatrixData, shadow);
     ASSERT(model->NumModels >= 2);
     void* list = gPS2GraphicsMan.mDrawStateMan;
-    SEND_COLOUR(colour, 0);
+    SEND_COLOUR(boardColour, 0);
     model->drawPartUntextured(1);
-    SEND_COLOUR(colour2, 0x1000000000000000);
+    SEND_COLOUR(colour, 0x1000000000000000);
     model->drawPartUntextured(0);
     model->drawPartUntextured(2);
     model->drawPartUntextured(3);

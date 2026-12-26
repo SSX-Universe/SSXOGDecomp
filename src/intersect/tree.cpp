@@ -195,8 +195,9 @@ void SphereTree::TransformRel(const t4Matrix& matrix)
 
 INCLUDE_ASM("intersect/tree", IsSphereCollision__10SphereTreeRC8t4VectorfR8t4VectorT3);
 #ifdef SKIP_ASM
-// Whether a sphere touches the tree. This test and the four below set overlap to the way out, as long as the two
-// shapes overlap, and ipos to the point of contact.
+// Whether a sphere touches the tree. This test and the four below set ipos to the point of contact and overlap to a
+// vector as long as the shapes overlap. It moves the sphere out of the tree here, and the tree out of the box, the
+// triangle or the other tree there; the plane's points into the plane, the way that the tree has gone too far.
 bool SphereTree::IsSphereCollision(const t4Vector& center, float radius, t4Vector& overlap, t4Vector& ipos)
 {
     assertTrue(treeInfo != 0);

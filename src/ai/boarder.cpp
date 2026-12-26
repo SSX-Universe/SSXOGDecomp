@@ -310,7 +310,7 @@ float cBoarder::getDistanceLeft()
 
 INCLUDE_ASM("ai/boarder", initAnimation);
 #ifdef SKIP_ASM
-// Makes the rider's animation player (one class for board kind 2 and one for the others), and a second one for
+// Makes the rider's animation player (one class for the alpine board and one for the others), and a second one for
 // the hair of Elise, Kaori and Zoe.
 extern "C" void initAnimation(cBoarder* rider)
 {
@@ -319,7 +319,7 @@ extern "C" void initAnimation(cBoarder* rider)
     }
     ASSERT(!rider->HairAnim);
     if (rider->BoardKind == kBoard_Alpine) {
-        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimBoard2;
+        rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimAlpine;
     } else {
         rider->RiderAnim = new (reinterpret_cast<char*>(rider) + 0x6D5C) cRiderAnimUsual;
     }
@@ -1854,7 +1854,6 @@ void cBoarder::doFinishEvent()
 // register);
 static inline t4Vector along(const t4Vector& v, const t4Vector& n) { return v * n * n; }
 
-// Descriptive name: the product in line, where there is a real function too.
 
 INCLUDE_ASM("ai/boarder", getAirTurn__8cBoarderPfT1);
 #ifdef SKIP_ASM
@@ -2522,17 +2521,17 @@ cSequenceUpdate* cRiderAnimUsual::getTurnUpdate()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", getTurnUpdate2__16cRiderAnimBoard2);
+INCLUDE_ASM("ai/boarder", getTurnUpdate2__16cRiderAnimAlpine);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnimBoard2::getTurnUpdate2()
+cSequenceUpdate* cRiderAnimAlpine::getTurnUpdate2()
 {
     return &UpdateTurn2;
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", getTurnUpdate__16cRiderAnimBoard2);
+INCLUDE_ASM("ai/boarder", getTurnUpdate__16cRiderAnimAlpine);
 #ifdef SKIP_ASM
-cSequenceUpdate* cRiderAnimBoard2::getTurnUpdate()
+cSequenceUpdate* cRiderAnimAlpine::getTurnUpdate()
 {
     return &UpdateTurn;
 }

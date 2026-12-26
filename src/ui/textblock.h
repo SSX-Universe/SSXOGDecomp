@@ -43,7 +43,7 @@ public:
     void setCentred(int centred) { Centred = centred; } // descriptive names
     void setRightAligned(int rightAligned) { RightAligned = rightAligned; }
     void setShadow(int shadow) { HasShadow = shadow; } // SSX Tricky's name
-    // Descriptive name: sets the height of a line (Tricky's func_001961E8, out of line there).
+    // Descriptive name: sets the height of a line.
     void setLineHeight(float value) { LineHeight = value; }
 
     /* 0x0000 */ unsigned short* Lines[0x80]; // descriptive name: the start of each line in SplitText

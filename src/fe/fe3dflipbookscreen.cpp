@@ -106,11 +106,11 @@ int cFE3DLoadScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dflipbookscreen", update__15cFE3DLoadScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", drawModels__15cFE3DLoadScreen);
 #ifdef SKIP_ASM
-void cFE3DLoadScreen::update()
+void cFE3DLoadScreen::drawModels()
 {
-    cFE3DScreen::update();
+    cFE3DScreen::drawModels();
 }
 #endif
 
@@ -453,9 +453,12 @@ void cFE3DCharFlipbookScreen::addScreenEntries()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dflipbookscreen", updatePageArrows__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", updateRowLevels__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::updatePageArrows()
+// Shows beside the two rows the level that their tricks are of: of a rider's fifty tricks twenty are of the first,
+// twenty of the second and ten of the third. 0x11F, 0x11E and 0x120 stand for them at the upper row, 0x31C, 0x31B and
+// 0x31D at the lower one.
+void cFE3DCharFlipbookScreen::updateRowLevels()
 {
     switch (FirstTrick) {
     case 0:
@@ -492,8 +495,8 @@ INCLUDE_ASM("fe/fe3dflipbookscreen", onInput__23cFE3DCharFlipbookScreeni);
 // shown five to a row, two rows at a time.
 int cFE3DCharFlipbookScreen::onInput(int arg)
 {
-    const int rows[4] = {798, 799, 800, 801};
-    const int details[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287};
+    const int arrows[4] = {798, 799, 800, 801};                                        // up and down, still and pressed
+    const int levels[11] = {314, 313, 315, 298, 297, 795, 797, 286, 288, 796, 287}; // on a page, and at the rows
     int moved = 0;
     int buttons = getInput(-1);
     if (IsPageOpen) {
@@ -518,10 +521,10 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 hideObject(gTrickMarkObjects[i]);
             }
             for (int j = 0; j < 4; j++) {
-                hideObject(rows[j]);
+                hideObject(arrows[j]);
             }
             for (int k = 0; k < 11; k++) {
-                hideObject(details[k]);
+                hideObject(levels[k]);
             }
             int trick = Trick;
             tTrickBook* bits = TrickBits;
@@ -541,7 +544,7 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
                 showObject(gTrickPageObjects[i]);
             }
             updateTrickMarks();
-            updatePageArrows();
+            updateRowLevels();
             if (Trick >= 5) {
                 showObject(0x31E);
             }
@@ -657,9 +660,9 @@ int cFE3DCharFlipbookScreen::onInput(int arg)
         loadPageTextures();
         updateTrickMarks();
         for (int i = 0; i < 11; i++) {
-            hideObject(details[i]);
+            hideObject(levels[i]);
         }
-        updatePageArrows();
+        updateRowLevels();
     }
     return kFEAnswer_None;
 }
@@ -711,16 +714,16 @@ int cFE3DCharFlipbookScreen::process()
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dflipbookscreen", drawPreview__23cFE3DCharFlipbookScreenP8cBoarderi);
+INCLUDE_ASM("fe/fe3dflipbookscreen", drawBoard__23cFE3DCharFlipbookScreenP8cBoarderi);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::drawPreview(cBoarder* rider, int shadow)
+void cFE3DCharFlipbookScreen::drawBoard(cBoarder* rider, int lockedPass)
 {
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dflipbookscreen", update__23cFE3DCharFlipbookScreen);
+INCLUDE_ASM("fe/fe3dflipbookscreen", drawModels__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-void cFE3DCharFlipbookScreen::update()
+void cFE3DCharFlipbookScreen::drawModels()
 {
 }
 #endif

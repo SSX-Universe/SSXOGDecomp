@@ -8,9 +8,6 @@
 #include "snd2.h"
 #include "sound/bankmanager.h"
 
-// The sound library and the memory library (unnamed here). By their use against Tricky's code: SNDbankadd
-// is SNDBANK_add, SNDbankheadersize SNDBANK_headersize, SNDbankheadercopy SNDBANK_moveheader, SNDbankremove
-// SNDBANK_remove and MEM_size the size of a memory block.
 
 INCLUDE_ASM("sound/bankmanager", __13cBankInstance);
 #ifdef SKIP_ASM

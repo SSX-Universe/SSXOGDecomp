@@ -14,11 +14,8 @@
 // This game's unit has none of the PathFinder glue that opens Tricky's (pathxSND_play and the player table):
 // the music player is the sound library's own here, and the unit starts with cMusicStream.
 
-// The sound library and its music player (unnamed here). By their use: SNDGRAPH_getstream gives the stream of a
-// player (Tricky reads it from its player table), SNDSTRM_pitchmult is Tricky's SNDSTRM_pitchmult, SNDSTRM_vol
-// SNDSTRM_vol, SNDSTRM_autovol SNDSTRM_autovol, SNDSTRM_status SNDSTRM_status, func_00227498
-// SNDSTRM_requeststatus, SNDGRAPH_jump PATH_event, SNDGRAPH_getplayingnode PATH_status,
-// SNDGRAPH_destroy PATH_destroy, SNDGRAPH_play PATH_createstream and SNDGRAPH_overhead the memory a player needs.
+// The sound library's music player. SNDGRAPH_play does what Tricky's PATH_createstream does, SNDGRAPH_jump PATH_event,
+// SNDGRAPH_getplayingnode PATH_status and SNDGRAPH_destroy PATH_destroy.
 extern "C" {
 int SNDGRAPH_play(void* pathFile, const char* name, int arg2, SNDPLAYOPTS* opts, int requests, int packets,
                   void* buffer, int size);
@@ -593,7 +590,6 @@ void cMusicSys::updateVolume()
 INCLUDE_ASM("sound/musicsys", MUSIC_LoadLoopBank__9cMusicSys);
 #ifdef SKIP_ASM
 // Loads one of the song's loop banks at random; a song with a single one keeps it.
-
 void cMusicSys::MUSIC_LoadLoopBank()
 {
     cMusicStream* stream = mSongInstance;
