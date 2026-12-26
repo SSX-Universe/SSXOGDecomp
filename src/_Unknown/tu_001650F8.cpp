@@ -1,5 +1,4 @@
-// Small helper classes (empty destructors, a 0x7C-byte copy); no screen strings or vtables, so what they hold is
-// not known.
+// The sound boxes of a course, and small classes without a user.
 #include "common.h"
 #ifdef SKIP_ASM
 #include "ui/overlaycolours.h"
@@ -8,24 +7,9 @@
 #include "math/eamath.h"
 #include "math/vector.h"
 #include "sound/asyncsys.h"
+#include "_Unknown/tu_001650F8.h"
 
-// A volume of space (unnamed): a box, a ball or an upright cylinder, by Type.
-struct cUnknownVolume {
-    /* 0x00 */ float Centre[3];
-    /* 0x0C */ float Min[3];
-    /* 0x18 */ float Max[3];
-    /* 0x24 */ int Unknown24;
-    /* 0x28 */ float Radius;
-    /* 0x2C */ int Unknown2C;
-    /* 0x30 */ int Type;
-};
 unsigned int libc__strlen(const char* string);
-extern "C" {
-int isPointInBox(const cUnknownVolume* volume, const float* point);
-int isPointInCylinder(const cUnknownVolume* volume, const float* point);
-int isPointInSphere(const cUnknownVolume* volume, const float* point);
-float getDistanceToCentre(const cUnknownVolume* volume, const float* point);
-}
 struct tUnknown1650F8 {
     tUnknown1650F8();
     void func_00165140();
@@ -40,7 +24,6 @@ struct tUnknown1656F8 {
     int setName(const char* name);
     const char* getName();
 };
-// What the world keeps as its sound boxes (descriptive account): a loaded file and its numbers.
 // The course data, as far as the grid's look-up reads it (descriptive names).
 struct tCourseGrid {
     char Unknown00[0xC];
@@ -52,56 +35,13 @@ struct tCourseGrid {
 extern tCourseGrid* gCourseData[]; // the first word of the course data object
 static inline int courseWidth() { return gCourseData[0] ? gCourseData[0]->Width : 0; }
 static inline int courseHeight() { return gCourseData[0] ? gCourseData[0]->Height : 0; }
-// Descriptive names. A block of a grid's cells: the file's header at +0, the cells' table at +0x70.
-struct tUnknown165568Cell {
-    int Unknown0;
-    int Count;
-    int* Items; // an offset into the items in the file
-};
-struct tUnknown165568Data {
-    char Unknown00[8];
-    t3Vector Origin; // at +8
-    int Unknown14, Unknown18;
-    int Width, Height; // at +0x1C
-    char Unknown24[0x4C];
-    tUnknown165568Cell Cells[1]; // at +0x70
-};
-extern "C" int initBoxGrid(struct tUnknown165520* grid, tUnknown165568Data* data);
 extern "C" int FILE_exists(const char* name);
 extern "C" void* FILE_loadpack(const char* name, int flags);
-struct tUnknown165520 {
-    /* 0x00 */ char* Unknown0;
-    /* 0x04 */ float Unknown4;
-    /* 0x08 */ t3Vector Unknown8;
-    /* 0x14 */ int Unknown14, Unknown18, Width, Height;
-    /* 0x24 */ tUnknown165568Cell* Cells;
-    /* 0x28 */ int* Items;
-    /* 0x2C */ char* End;
-    tUnknown165520();
-    ~tUnknown165520();
-    void purge();
-    int getCells(int width, int height);
-    int getCell(int x, int y); // the address of a cell of the course's grid
-
-    // Descriptive names, inferred: what both the constructor and the destructor do. Only the destructor clears
-    // Unknown0 between them.
-    void resetCellSize()
-    {
-        Unknown4 = 0.01f;
-        Unknown8 = t3Vector(0.0f, 0.0f, 0.0f);
-    }
-    void resetGrid()
-    {
-        Unknown14 = 0;
-        Unknown18 = 0;
-        Width = 0;
-        Height = 0;
-    }
-};
 #endif
 
 INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown1650F8);
 #ifdef SKIP_ASM
+// A class whose constructor only calls an empty function; copySoundBox comes next, so it may be tSoundBox.
 tUnknown1650F8::tUnknown1650F8()
 {
     func_00165140();
@@ -122,14 +62,15 @@ cUnknown165120::~cUnknown165120()
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165140__14tUnknown1650F8);
 #ifdef SKIP_ASM
+// Empty.
 void tUnknown1650F8::func_00165140()
 {
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_00165148__FPvPCv);
+INCLUDE_ASM("_Unknown/tu_001650F8", copySoundBox__FPvPCv);
 #ifdef SKIP_ASM
-void func_00165148(void* dest, const void* source)
+void copySoundBox(void* dest, const void* source)
 {
     MEM_copy(dest, source, 0x7C);
 }
@@ -138,14 +79,14 @@ void func_00165148(void* dest, const void* source)
 INCLUDE_ASM("_Unknown/tu_001650F8", isPointInVolume);
 #ifdef SKIP_ASM
 // Whether the point is inside the volume.
-extern "C" int isPointInVolume(const cUnknownVolume* volume, const float* point)
+extern "C" int isPointInVolume(const tBoxVolume* volume, const float* point)
 {
     switch (volume->Type) {
-    case 0:
+    case kBoxVolume_Box:
         return isPointInBox(volume, point);
-    case 1:
+    case kBoxVolume_Sphere:
         return isPointInSphere(volume, point);
-    case 2:
+    case kBoxVolume_Cylinder:
         return isPointInCylinder(volume, point);
     }
     return 0;
@@ -154,7 +95,8 @@ extern "C" int isPointInVolume(const cUnknownVolume* volume, const float* point)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", isPointInBox);
 #ifdef SKIP_ASM
-extern "C" int isPointInBox(const cUnknownVolume* volume, const float* point)
+// The three shapes.
+extern "C" int isPointInBox(const tBoxVolume* volume, const float* point)
 {
     const float* min = volume->Min;
     const float* max = volume->Max;
@@ -173,7 +115,8 @@ extern "C" int isPointInBox(const cUnknownVolume* volume, const float* point)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", isPointInCylinder);
 #ifdef SKIP_ASM
-extern "C" int isPointInCylinder(const cUnknownVolume* volume, const float* point)
+// The cylinder stands upright.
+extern "C" int isPointInCylinder(const tBoxVolume* volume, const float* point)
 {
     float z = point[2];
     const float* max = volume->Max;
@@ -193,7 +136,8 @@ extern "C" int isPointInCylinder(const cUnknownVolume* volume, const float* poin
 
 INCLUDE_ASM("_Unknown/tu_001650F8", isPointInSphere);
 #ifdef SKIP_ASM
-extern "C" int isPointInSphere(const cUnknownVolume* volume, const float* point)
+// By the distance to the centre.
+extern "C" int isPointInSphere(const tBoxVolume* volume, const float* point)
 {
     if (volume->Radius < getDistanceToCentre(volume, point)) {
         return 0;
@@ -205,7 +149,7 @@ extern "C" int isPointInSphere(const cUnknownVolume* volume, const float* point)
 INCLUDE_ASM("_Unknown/tu_001650F8", getDistanceToCentre);
 #ifdef SKIP_ASM
 // How far the point is from the centre.
-extern "C" float getDistanceToCentre(const cUnknownVolume* volume, const float* point)
+extern "C" float getDistanceToCentre(const tBoxVolume* volume, const float* point)
 {
     t3vect d;
     d.Vector.X = point[0] - volume->Centre[0];
@@ -217,6 +161,7 @@ extern "C" float getDistanceToCentre(const cUnknownVolume* volume, const float* 
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_00165390__FPv);
 #ifdef SKIP_ASM
+// Nothing calls it: a constructor without members, perhaps.
 void* func_00165390(void* object)
 {
     return object;
@@ -237,6 +182,7 @@ cUnknown165398::~cUnknown165398()
 
 INCLUDE_ASM("_Unknown/tu_001650F8", func_001653B8__14tUnknown1653B8);
 #ifdef SKIP_ASM
+// Clears three numbers: a tSoundBoxCell, perhaps.
 void tUnknown1653B8::func_001653B8()
 {
     Unknown0 = 0;
@@ -245,33 +191,35 @@ void tUnknown1653B8::func_001653B8()
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", __14tUnknown165520);
+INCLUDE_ASM("_Unknown/tu_001650F8", __13tSoundBoxGrid);
 #ifdef SKIP_ASM
-tUnknown165520::tUnknown165520()
+// Without a file.
+tSoundBoxGrid::tSoundBoxGrid()
 {
     resetCellSize();
     resetGrid();
     Cells = 0;
     Items = 0;
-    End = 0;
+    Boxes = 0;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", _$_14tUnknown165520);
+INCLUDE_ASM("_Unknown/tu_001650F8", _$_13tSoundBoxGrid);
 #ifdef SKIP_ASM
-tUnknown165520::~tUnknown165520()
+// The file is given up before purge looks at it, so the destructor doesn't free it.
+tSoundBoxGrid::~tSoundBoxGrid()
 {
     resetCellSize();
-    Unknown0 = 0;
+    File = 0;
     resetGrid();
     purge();
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getCells__14tUnknown165520ii);
+INCLUDE_ASM("_Unknown/tu_001650F8", getCells__13tSoundBoxGridii);
 #ifdef SKIP_ASM
 // The cells; the course's size is passed and not read.
-int tUnknown165520::getCells(int width, int height)
+int tSoundBoxGrid::getCells(int width, int height)
 {
     return reinterpret_cast<int>(Cells);
 }
@@ -280,29 +228,30 @@ int tUnknown165520::getCells(int width, int height)
 INCLUDE_ASM("_Unknown/tu_001650F8", loadBoxGrid);
 #ifdef SKIP_ASM
 // Loads the boxes' file when there is one and takes it over.
-extern "C" int loadBoxGrid(tUnknown165520* boxes, const char* name)
+extern "C" int loadBoxGrid(tSoundBoxGrid* boxes, const char* name)
 {
     float* data = 0;
     if (FILE_exists(name)) {
         data = static_cast<float*>(FILE_loadpack(name, 0));
         ASSERT(data[1] == 0.01f); // the file's version
     }
-    initBoxGrid(boxes, reinterpret_cast<tUnknown165568Data*>(data));
+    initBoxGrid(boxes, reinterpret_cast<tSoundBoxFile*>(data));
     return 1;
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", purge__14tUnknown165520);
+INCLUDE_ASM("_Unknown/tu_001650F8", purge__13tSoundBoxGrid);
 #ifdef SKIP_ASM
-void tUnknown165520::purge()
+// Frees the file.
+void tSoundBoxGrid::purge()
 {
-    if (Unknown0) {
-        delete[] Unknown0;
+    if (File) {
+        delete[] File;
     }
-    Unknown0 = 0;
+    File = 0;
     Cells = 0;
     Items = 0;
-    End = 0;
+    Boxes = 0;
 }
 #endif
 
@@ -311,18 +260,18 @@ INCLUDE_ASM("_Unknown/tu_001650F8", initBoxGrid);
 // The three assertions on the course's size are read from the dead loads retail keeps.
 // Takes a grid from its file's data, turning the cells' offsets into pointers; without data, an empty one of the set
 // up's size.
-extern "C" int initBoxGrid(tUnknown165520* grid, tUnknown165568Data* data)
+extern "C" int initBoxGrid(tSoundBoxGrid* grid, tSoundBoxFile* data)
 {
     ASSERT(courseWidth() * courseHeight() <= 10000);
     if (data) {
-        grid->Unknown8 = data->Origin;
+        grid->Origin = data->Origin;
         grid->Unknown14 = data->Unknown14;
         grid->Unknown18 = data->Unknown18;
         grid->Width = data->Width;
         grid->Height = data->Height;
-        grid->Unknown0 = reinterpret_cast<char*>(data);
-        tUnknown165568Cell* cell = data->Cells;
-        tUnknown165568Cell* cells = cell;
+        grid->File = reinterpret_cast<char*>(data);
+        tSoundBoxCell* cell = data->Cells;
+        tSoundBoxCell* cells = cell;
         grid->Cells = cell;
         int total = 0;
         for (int i = 0; i < grid->Width * grid->Height; i++) {
@@ -332,20 +281,21 @@ extern "C" int initBoxGrid(tUnknown165520* grid, tUnknown165568Data* data)
         cell = cells;
         int* items = reinterpret_cast<int*>(cells + grid->Width * grid->Height);
         grid->Items = items;
-        grid->End = reinterpret_cast<char*>(items + total);
+        grid->Boxes = reinterpret_cast<tSoundBox*>(items + total);
         for (int j = 0; j < grid->Width * grid->Height; j++) {
-            cell->Items = reinterpret_cast<int*>((reinterpret_cast<int>(cell->Items) << 2) + // retail's order of the sum
+            // Retail's order of the sum
+            cell->Items = reinterpret_cast<int*>((reinterpret_cast<int>(cell->Items) << 2) +
                                                   reinterpret_cast<int>(items));
             cell++;
         }
         ASSERT(courseWidth() == grid->Width);
         ASSERT(courseHeight() == grid->Height);
     } else {
-        grid->Unknown0 = 0;
-        grid->Unknown4 = 0.01f;
+        grid->File = 0;
+        grid->Version = 0.01f;
         grid->Unknown14 = 0;
         grid->Unknown18 = 0;
-        grid->Unknown8 = gCourseData[0]->Min;
+        grid->Origin = gCourseData[0]->Min;
         grid->Width = courseWidth();
         grid->Height = courseHeight();
     }
@@ -355,6 +305,7 @@ extern "C" int initBoxGrid(tUnknown165520* grid, tUnknown165568Data* data)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", setName__14tUnknown1656F8PCc);
 #ifdef SKIP_ASM
+// Sets the name, if it is short enough; whether it was.
 int tUnknown1656F8::setName(const char* name)
 {
     if (libc__strlen(name) >= 0x40) {
@@ -367,6 +318,7 @@ int tUnknown1656F8::setName(const char* name)
 
 INCLUDE_ASM("_Unknown/tu_001650F8", getName__14tUnknown1656F8);
 #ifdef SKIP_ASM
+// The name, or 0 for an empty one.
 const char* tUnknown1656F8::getName()
 {
     const char* name = Unknown30;
@@ -380,7 +332,7 @@ const char* tUnknown1656F8::getName()
 INCLUDE_ASM("_Unknown/tu_001650F8", findBoxCell);
 #ifdef SKIP_ASM
 // The cell of the course's grid under the position.
-extern "C" int findBoxCell(tUnknown165520* boxes, const float* position)
+extern "C" int findBoxCell(tSoundBoxGrid* boxes, const float* position)
 {
     const tCourseGrid* course = gCourseData[0];
     float px = position[0];
@@ -393,9 +345,10 @@ extern "C" int findBoxCell(tUnknown165520* boxes, const float* position)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", getCell__14tUnknown165520ii);
+INCLUDE_ASM("_Unknown/tu_001650F8", getCell__13tSoundBoxGridii);
 #ifdef SKIP_ASM
-int tUnknown165520::getCell(int x, int y)
+// The address of a cell.
+int tSoundBoxGrid::getCell(int x, int y)
 {
     return getCells(courseWidth(), courseHeight()) + (y * Width + x) * 0xC;
 }
@@ -405,16 +358,17 @@ INCLUDE_ASM("_Unknown/tu_001650F8", _GLOBAL_$I$__14tUnknown1650F8);
 
 INCLUDE_ASM("_Unknown/tu_001650F8", dotProduct3__FPCfT0);
 #ifdef SKIP_ASM
+// The dot product.
 float dotProduct3(const float* a, const float* b)
 {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_001658E8__FPv);
+INCLUDE_ASM("_Unknown/tu_001650F8", soundBoxFreeBlock__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_001658E8(void* block)
+void soundBoxFreeBlock(void* block)
 {
     if (isInPool(&gMemPool, block)) {
         MemPool_Free(&gMemPool, block);
@@ -426,10 +380,10 @@ void func_001658E8(void* block)
 }
 #endif
 
-INCLUDE_ASM("_Unknown/tu_001650F8", func_00165950__FPv);
+INCLUDE_ASM("_Unknown/tu_001650F8", soundBoxFreeArray__FPv);
 #ifdef SKIP_ASM
 // This file's copy of the inline that frees a block: to the pool it came from, or to REAL (operator delete).
-void func_00165950(void* block)
+void soundBoxFreeArray(void* block)
 {
     if (isInPool(&gMemPool, block)) {
         MemPool_Free(&gMemPool, block);
