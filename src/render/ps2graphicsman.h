@@ -538,6 +538,23 @@ public:
         }
     }
 
+    // Tricky's functions of these names, in line in this game: the last filter's colour and the screen's brightness.
+    tRGB GetRGBScale()
+    {
+        tRGB colour;
+        colour.R = RGBAScale[0] * (1.0f / 128.0f);
+        colour.G = RGBAScale[1] * (1.0f / 128.0f);
+        colour.B = RGBAScale[2] * (1.0f / 128.0f);
+        return colour;
+    }
+    void SetRGBScale(tRGB colour)
+    {
+        RGBAScale[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
+        RGBAScale[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
+        RGBAScale[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
+    }
+    void SetFilterBrightness(float brightness) { FilterBrightness = bracket(0.0f, brightness, 2.0f); }
+
     // Descriptive name: the sides of the screen's box a projected point is outside (all flipped for one behind).
     int screenOutCode(const t4Vector& p) const
     {

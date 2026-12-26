@@ -146,22 +146,6 @@ int SYNCTASK_run(int value);
 void renderGame(cGame* game);
 extern cPadCache gPadCache;
 
-// Descriptive names: inlines of the original, inferred from the repeated code (also in the debug menu's file). The
-// draw state's colour is read before the brightness is set and put back after it.
-static inline tRGB getStateColour(cPS2GraphicsMan* state)
-{
-    tRGB colour;
-    colour.R = state->RGBAScale[0] * (1.0f / 128.0f);
-    colour.G = state->RGBAScale[1] * (1.0f / 128.0f);
-    colour.B = state->RGBAScale[2] * (1.0f / 128.0f);
-    return colour;
-}
-static inline void setStateColour(cPS2GraphicsMan* state, tRGB colour)
-{
-    state->RGBAScale[0] = static_cast<unsigned int>(bracket(0.0f, colour.R, 1.0f) * 128.0f);
-    state->RGBAScale[1] = static_cast<unsigned int>(bracket(0.0f, colour.G, 1.0f) * 128.0f);
-    state->RGBAScale[2] = static_cast<unsigned int>(bracket(0.0f, colour.B, 1.0f) * 128.0f);
-}
 // The colour the screen is cleared to, packed (SSX Tricky's SetScreenClearColour).
 static inline void setClearColour(cPS2GraphicsMan* state, tRGB colour)
 {
@@ -558,15 +542,11 @@ float cGame::getBrightness()
 INCLUDE_ASM("main/game", setBrightness__5cGamef);
 #ifdef SKIP_ASM
 // Sets the screen's brightness and remembers it.
-static inline void setFilterBrightness(cPS2GraphicsMan* state, float value)
-{
-    state->FilterBrightness = bracket(0.0f, value, 2.0f);
-}
 void cGame::setBrightness(float brightness)
 {
-    tRGB colour = getStateColour(&D_002913B0);
-    setFilterBrightness(&D_002913B0, brightness + 0.5f);
-    setStateColour(&D_002913B0, colour);
+    tRGB colour = D_002913B0.GetRGBScale();
+    D_002913B0.SetFilterBrightness(brightness + 0.5f);
+    D_002913B0.SetRGBScale(colour);
     if (brightness != gGameData.getOptions()->Unknown760) {
         gGameData.getOptions()->Unknown760 = brightness;
         gGameData.HasUnsavedChanges = 1;
