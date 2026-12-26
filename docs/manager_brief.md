@@ -109,7 +109,7 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
   differed from Tricky is in [notes/tricky_differences.md](notes/tricky_differences.md).
 - **The headers that came with it** (`include/*.h`, `src/{_Unknown,bx,input,math,object,render,ui}/*.h`,
   `src/util/menu.h`) are Tricky's, each with a banner saying so. Their layouts, and names with a Tricky
-  address in them (`tu_00196128`, `cUnknown337FE8`, `D_00337C58`, `func_001E94xx`), are **not** this game's.
+  address in them, are **not** this game's (nearly all have been renamed or removed since, 2026-12-27).
   Check a class against this game's code before relying on it, and rename as units are split.
 - **New tools**: `scripts/match_tricky.py` (pairs this game's functions with Tricky's by masked code, writes
   `docs/evidence/og_vs_tricky_exact.tsv`: 538 pairs, 394 with a Tricky name), `scripts/port_tricky_unit.py`
@@ -150,7 +150,7 @@ All of the game's own code is split; [MATCHING.md](../MATCHING.md) has the figur
 - **Riders and AI**: `ai/boarder`, `ai/ai`, `ai/computer` and the units around them (0x100130-0x122128), then the
   control and motion units (0x1367F8-0x145CC8). All wait for this game's layout of `cBoarder` and its handler and
   state classes in `src/ai/` (points 112 and 122 of [notes/tricky_differences.md](notes/tricky_differences.md)).
-- **Front end**: `camera/bxcamera`, `tu_00168A48`, `tu_0016C090`, `tu_001720C0` and `tu_00177900` have no C++ and
+- **Front end**: `camera/bxcamera`, `fe/fe3dobject`, `fe/fe3dscreen`, `tu_001720C0` and `tu_00177900` have no C++ and
   have not been identified in writing.
 - **Large drawing functions** in `ui/overlayman`, `ui/hudoverlay`, `ui/replayoverlay`, `render/ps2graphicsman` and
   `main/memcard`; the replay classes in `replay/replay`; the lesson manager (`main/lessonman`).
@@ -158,3 +158,15 @@ All of the game's own code is split; [MATCHING.md](../MATCHING.md) has the figur
 
 Helpers run on Sonnet, three at most, each in its own worktree; see "Keeping up with the SSX Tricky decomp" above
 before starting a batch.
+
+## State on 2026-12-27: names
+
+- **The readability pass** goes through `src/` file by file: names, enumerations, a comment above each function. What
+  each name rests on is in the commit messages. Descriptive names are tagged `descriptive` in
+  `config/symbol_addrs.txt`; the names in this file and in `notes/` older than this section may be out of date.
+- **The disc's text files are a source** beside the executable ([name_sources.md](name_sources.md)): the pad's controls,
+  the sound banks' keys, the riders' animations, the cameras and the game's text by number.
+- **Placeholders that are left, and what is known of each**, are in [unnamed_symbols.md](unnamed_symbols.md).
+- **Still under a file name nobody knows**: the units in `src/_Unknown/`.
+- **Next**: one declaration for each global, function and class instead of several that disagree. Different types can
+  be what makes a function match, so a view that is needed stays, with a comment that says why.
