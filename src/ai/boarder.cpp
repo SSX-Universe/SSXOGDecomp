@@ -114,8 +114,8 @@ struct tRiderEntryView {
     char Unknown00[0x1B];
     unsigned char Unknown1B;
     char Unknown1C[0x28 - 0x1C];
-    int Unknown28;
-    int Unknown2C;
+    tBool Unknown28;
+    tRiderBoardKind Unknown2C;
 };
 
 // The race that is set up: the part of the game's settings object (gGameData) from 0x1278.
@@ -390,20 +390,22 @@ void cBoarder::dropModel()
 
 INCLUDE_ASM("ai/boarder", setEntry__8cBoarderiP12tRosterEntry);
 #ifdef SKIP_ASM
-// 95.3%: differing rows checked against the assembly; the stores of the entry's two words and of the entry pointer
-// are in another order, and the loop count is loaded earlier.
+// Descriptive name (an inline of the original: the loop works from the model's address): gives the model's parts the
+// rider's place.
+static inline void setPartsIndex(tUnknown1EE3E8* model, int index)
+{
+    for (int i = 0; i < model->NumOwners; i++) {
+        reinterpret_cast<tRiderModelPart*>(model->Owners)[i].func_2(index);
+    }
+}
 void cBoarder::setEntry(int index, tRosterEntry* entry)
 {
     Model.Unknown00 = index;
     AIIndex = index;
     Entry = entry;
-    int first = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
-    int second = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
-    BoardKind = second;
-    IsGoofyStance = first;
-    for (int i = 0; i < Model.NumOwners; i++) {
-        reinterpret_cast<tRiderModelPart*>(Model.Owners)[i].func_2(index);
-    }
+    BoardKind = reinterpret_cast<tRiderEntryView*>(entry)->Unknown2C;
+    IsGoofyStance = reinterpret_cast<tRiderEntryView*>(entry)->Unknown28;
+    setPartsIndex(&Model, index);
 }
 #endif
 
@@ -1636,7 +1638,7 @@ void cBoarder::stopRider(int arg)
     if (Unknown6CF8) {
         Unknown6CF8->reset();
     }
-    reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 = 0;
+    reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28 = kFalse;
     setControlState(1);
     setMotionState(4);
     if (!arg) {
@@ -1649,7 +1651,7 @@ INCLUDE_ASM("ai/boarder", storeStance__8cBoarder);
 #ifdef SKIP_ASM
 void cBoarder::storeStance()
 {
-    reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28 = static_cast<tBool>(IsGoofyStance);
+    reinterpret_cast<tBoarderEntry*>(Entry)->Unknown28 = IsGoofyStance;
     Opacity = 1.0f;
 }
 #endif

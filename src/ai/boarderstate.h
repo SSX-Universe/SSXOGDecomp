@@ -14,6 +14,9 @@
 #include "math/vector.h"
 #include "path/pathsys.h"
 
+// Descriptive names: the kinds of board (main/gametable.h's tBoardKind, which not every user of this file can include).
+enum tRiderBoardKind { kRiderBoardKind_0, kRiderBoardKind_1, kRiderBoardKind_2 };
+
 // SSX Tricky's names; only the values this game's code was seen to share.
 enum eRailslideMode {
     kRSM_None = 0,
@@ -196,7 +199,7 @@ public:
     /* 0x130 */ t4Vector Up; // checked; descriptive name
     /* 0x140 */ float Heading; // checked. the angle of Forward in the ground plane; descriptive name
     /* 0x144 */ int IsRidingFakie; // checked
-    /* 0x148 */ int IsGoofyStance; // unchecked
+    /* 0x148 */ tBool IsGoofyStance; // unchecked
     /* 0x14C */ float SnowOffset; // unchecked
     /* 0x150 */ float KneeOffset; // unchecked
     /* 0x154 */ float TerminalVelocity; // checked. the fastest the rider may go now
@@ -259,7 +262,7 @@ public:
     /* 0x300 */ tPathIntersectInfo AIPathIntersect; // checked. on the AI path
     /* 0x320 */ tPathIntersectInfo TrackPathIntersect; // checked. on the event path
     /* 0x340 */ tUnknown41C Driver; // checked. who steers the rider
-    /* 0x344 */ int BoardKind; // checked; descriptive name
+    /* 0x344 */ tRiderBoardKind BoardKind; // checked; descriptive name
     /* 0x348 */ int FinishTime; // checked (-1 at the reset); descriptive name
     /* 0x34C */ eMotionState MotionState; // checked. the motion
     /* 0x350 */ int ControlState; // checked. the control
