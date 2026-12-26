@@ -143,11 +143,9 @@ void cFE3DMCOverlay::updateScreen()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", draw__14cFE3DMCOverlayP5cFont);
 #ifdef SKIP_ASM
-// 65.68%: checked against the assembly; the behaviour is the same; retail keeps the screen's address in a saved
-// register, so its frame is larger
 void cFE3DMCOverlay::draw(cFont* font)
 {
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     drawManagerState();
     D_00295E90.SetDrawLayer(layer);
 }
@@ -448,7 +446,6 @@ void cFE3DMCOverlay::callbackReadStart()
 
 INCLUDE_ASM("fe/fe3dmcoverlay", callbackReadUpdate__14cFE3DMCOverlayi);
 #ifdef SKIP_ASM
-// 94.7%: checked against the assembly; the behaviour is the same; registers and the order of the blocks
 int cFE3DMCOverlay::callbackReadUpdate(int size)
 {
     if (Unknown190 == 0) {
@@ -473,10 +470,13 @@ int cFE3DMCOverlay::callbackReadUpdate(int size)
         }
         if (size > 0) {
             ReadData(reinterpret_cast<char*>(&Unknown198), size < 0x4001 ? size : 0x4000);
+            return 1;
         }
-        return 1;
+    } else {
+        ASSERT(this);
+        return 0;
     }
-    return 0;
+    return 1;
 }
 #endif
 

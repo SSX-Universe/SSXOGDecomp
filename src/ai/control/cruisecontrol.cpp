@@ -317,7 +317,7 @@ void cChangeFakieControl::gainFocus(int previous)
             Unknown6CF4->play(0x34, 0, 5);
         }
     } else {
-        player->IsFlipped = IsRidingFakie != 0;
+        player->IsFlipped = IsRidingFakie ? kTrue : kFalse;
         Unknown6CF4->play(0x35, 0, 5);
     }
 }
@@ -451,11 +451,11 @@ void cFakieCruiseControl::update(const tControlCmd& cmd)
             if (IsRidingFakie) {
                 IsRidingFakie = 0;
                 player->setHeadingOffset(0.0f);
-                player->IsFlipped = 0;
+                player->IsFlipped = kFalse;
             } else {
                 IsRidingFakie = 1;
                 player->setHeadingOffset(3.1415927f);
-                player->IsFlipped = 1;
+                player->IsFlipped = kTrue;
             }
             if (reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
                 turn = -turn;

@@ -326,7 +326,6 @@ cUnknown146910::cUnknown146910() : State(0)
 
 INCLUDE_ASM("animation/animbank", createClipNode__14cUnknown146910ii);
 #ifdef SKIP_ASM
-// 98.9%: i and the state are in each other's saved registers.
 cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
 {
     ASSERT(static_cast<unsigned int>(bank) < 34);
@@ -335,13 +334,12 @@ cUnknownClip* cUnknown146910::createClipNode(int bank, int clip)
     cUnknownClip* state = static_cast<cUnknownClip*>(PoolA.allocClipNode());
     (bank + Entries)->initClip(clip, state);
     state->Index = clip;
-    ASSERT(this);
     state->Bank = bank;
     short children = state->Unknown08->Children;
-    for (int next = clip + 1; i < children; i++, next++) {
+    for (; i < children; i++) {
         cUnknownClip* child = static_cast<cUnknownClip*>(PoolA.allocClipNode());
-        (bank + Entries)->initClip(next, child);
-        child->Index = next;
+        (bank + Entries)->initClip(clip + i + 1, child);
+        child->Index = clip + i + 1;
         child->Bank = bank;
         state->setChild(i, child);
     }
@@ -435,13 +433,11 @@ void cUnknown146910::func_00146D08()
 
 INCLUDE_ASM("animation/animbank", streamFrontEndBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 95.7%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
-// early return and the epilogue are laid out differently
-int cUnknown146910::streamFrontEndBanks()
+void cUnknown146910::streamFrontEndBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 2) {
-        return 1;
+        return;
     }
     gAnimBankMan.unloadBanks(0);
     State = 2;
@@ -460,13 +456,11 @@ int cUnknown146910::streamFrontEndBanks()
 
 INCLUDE_ASM("animation/animbank", streamRaceBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 97.4%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
-// early return and the epilogue are laid out differently
-int cUnknown146910::streamRaceBanks()
+void cUnknown146910::streamRaceBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 3) {
-        return 1;
+        return;
     }
     unloadBanks(0);
     State = 3;
@@ -485,13 +479,11 @@ int cUnknown146910::streamRaceBanks()
 
 INCLUDE_ASM("animation/animbank", streamLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 95.9%: differing rows checked against the assembly; the behaviour is the same; retail loads the state before the constant, and the
-// early return and the epilogue are laid out differently
-int cUnknown146910::streamLessonBanks()
+void cUnknown146910::streamLessonBanks()
 {
-    ASSERT(this);
+    ASSERT(State != 1);
     if (State == 4) {
-        return 1;
+        return;
     }
     unloadBanks(0);
     State = 4;
@@ -511,26 +503,24 @@ int cUnknown146910::streamLessonBanks()
 
 INCLUDE_ASM("animation/animbank", loadLessonBanks__14cUnknown146910);
 #ifdef SKIP_ASM
-// 90.3%: differing rows checked against the assembly; the behaviour is the same; the order of the prologue, and retail jumps to the
-// last call instead of calling it
-int cUnknown146910::loadLessonBanks()
+void cUnknown146910::loadLessonBanks()
 {
-    ASSERT(this);
-    if (State != 4) {
-        unloadBanks(0);
-        State = 4;
-        Archive.openAsync("data/char/anm.big", 0x10);
-        loadBank(0);
-        loadBank(4);
-        loadBank(6);
-        loadBank(22);
-        loadBank(32);
-        loadBank(1);
-        loadBank(2);
-        loadBank(3);
-        return loadBank(33);
+    ASSERT(State != 1);
+    if (State == 4) {
+        return;
     }
-    return 1;
+    unloadBanks(0);
+    State = 4;
+    Archive.openAsync("data/char/anm.big", 0x10);
+    loadBank(0);
+    loadBank(4);
+    loadBank(6);
+    loadBank(22);
+    loadBank(32);
+    loadBank(1);
+    loadBank(2);
+    loadBank(3);
+    loadBank(33);
 }
 #endif
 
@@ -641,11 +631,9 @@ void streamStartGateBanks(void* self)
 
 INCLUDE_ASM("animation/animbank", streamFinishBanks);
 #ifdef SKIP_ASM
-// 97.2%: differing rows checked against the assembly; the behaviour is the same; the state constant and the roster are in other
-// registers
 extern "C" void streamFinishBanks(cUnknown146910* anims)
 {
-    ASSERT(anims);
+    ASSERT(anims->State != 1);
     if (anims->State == 6) {
         return;
     }
@@ -759,17 +747,17 @@ extern "C" void freeClipTree(cUnknownClip* self)
 
 INCLUDE_ASM("animation/animbank", setStateClip);
 #ifdef SKIP_ASM
-// 96.4%: retail has one saved register and a 16-byte local more.
+// Gives a layer another of the player's clips, for the rider's stance.
 extern "C" void setStateClip(cBoarderSequence* state, int layer, int clip)
 {
-    unsigned short* code = &kPlayerClipCodes[clip][state->getBoarder()->BoardKind];
-    if (*code != *(state->Unknown230 + layer)) {
+    char name[16]; // not used: retail's stack frame has room for it
+    const tClipCode* code = &reinterpret_cast<const tClipCode*>(kPlayerClipCodes[clip])[state->getBoarder()->BoardKind];
+    if (!(*code == state->Unknown230[layer])) {
         state->Unknown230[layer] = *code;
-        ASSERT(state);
         if (state->Anims[layer] != 0) {
             freeClipTree(state->Anims[layer]);
         }
-        state->Anims[layer] = gAnimBankMan.createClipNode(*code & 0x3F, *code >> 6);
+        state->Anims[layer] = gAnimBankMan.createClipNode(code->bank(), code->clip());
         if (layer == 0) {
             state->HoldFrame = state->Anims[0]->Unknown08->Count;
         }
@@ -993,7 +981,7 @@ void cBoarderSequence::reset()
     HasUpdateRule = 0;
     Unknown204 = 0;
     Count = 0;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HasExpireRule = 0;
     Update = 0;
     Expire = 0;
@@ -1173,7 +1161,7 @@ void cSkelSequenceList::setFlipped(int value)
 {
     for (cBoarderSequence* state = First.Next; state != end(); state = state->Next) {
         ASSERT(state->Unknown28 != 0);
-        state->IsFlipped = value;
+        state->IsFlipped = static_cast<tBool>(value);
     }
 }
 #endif
@@ -1445,7 +1433,7 @@ INCLUDE_ASM("animation/animbank", setFlipped__16cBoarderSequencei);
 #ifdef SKIP_ASM
 void cBoarderSequence::setFlipped(int value)
 {
-    IsFlipped = value;
+    IsFlipped = static_cast<tBool>(value);
 }
 #endif
 

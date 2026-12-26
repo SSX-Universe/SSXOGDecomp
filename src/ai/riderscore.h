@@ -46,6 +46,7 @@ public:
     float getUnknown08() const { return AirTimeLeft; }
     float getUnknown4C() const { return CurAirTime; }
     float getUnknown50() const { return ApexTimeLeft; }
+    t4Vector getLandNormal() const { return GuessLandNormal; } // descriptive name; by value in line in cComputer's
     int getUnknown40() const { return GuessLandSurface; }
     float getUnknown44() const { return TotalAirTime; } // in line in cBXAudio::Lift, through a pointer too
     void reset();

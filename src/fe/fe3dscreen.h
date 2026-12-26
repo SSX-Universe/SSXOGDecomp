@@ -440,7 +440,7 @@ public:
     /* 0x014 */ int Unknown14;
     /* 0x018 */ unsigned short Unknown18[0x280]; // the message box's text: the message, and the choices at 0x200 and 0x240
     /* 0x518 */ int Unknown518;
-    /* 0x51C */ int Unknown51C;
+    /* 0x51C */ const unsigned short* Unknown51C; // the text of the notice
     /* 0x520 */ int Unknown520[3][3];
     /* 0x544 */ int Unknown544;
     /* 0x548 */ char Unknown548[0x8];
@@ -874,7 +874,7 @@ public:
     /* 0xBB4 */ int UnknownBB4; // frame numbers, 0x18 after the current one
     /* 0xBB8 */ int UnknownBB8;
     /* 0xBBC */ int UnknownBBC;
-    /* 0xBC0 */ int UnknownBC0;
+    /* 0xBC0 */ tBool UnknownBC0;
     /* 0xBC4 */ tBool UnknownBC4;
     /* 0xBC8 */ cFE3DPopup* UnknownBC8;
     /* 0xBCC */ cFE3DMCOverlay* UnknownBCC;
@@ -936,6 +936,20 @@ public:
     /* 0xC94 */ int UnknownC94; // nonzero while it is
     /* 0xC98 */ float UnknownC98;
     /* 0xC9C */ char UnknownC9C[0x4];
+
+    // Whether a trick has been completed, and whether that is new (descriptive names).
+    int isTrickDone(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return UnknownC80->UnknownC[high] >> bit & 1;
+    }
+    int isTrickNew(int trick) const
+    {
+        int high = trick >= 31;
+        int bit = high ? trick - 30 : trick;
+        return UnknownC80->Unknown4[high] >> bit & 1;
+    }
 
     cFE3DCharFlipbookScreen(struct tFE3DModule* module, int player);
     virtual int process();

@@ -1593,7 +1593,7 @@ void cBoarder::func_0011AFA8()
 static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 {
     player->HeadingOffset = minradian(angle);
-    player->IsFlipped = fakie;
+    player->IsFlipped = static_cast<tBool>(fakie);
 }
 #endif
 
@@ -2193,13 +2193,13 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, int fla
         IsRidingFakie = 1;
         if (Unknown6CF4) {
             Unknown6CF4->HeadingOffset = minradian(3.1415927f);
-            Unknown6CF4->IsFlipped = 1;
+            Unknown6CF4->IsFlipped = kTrue;
         }
     } else {
         IsRidingFakie = 0;
         if (Unknown6CF4) {
             Unknown6CF4->HeadingOffset = minradian(0.0f);
-            Unknown6CF4->IsFlipped = 0;
+            Unknown6CF4->IsFlipped = kFalse;
         }
     }
     if (flag) {
@@ -3601,7 +3601,7 @@ void cAnimPlayer::reset()
     CurrentAnimID = 0x1A6;
     FrameRateFactor = 1.0f;
     GraftingMask = 0xFFFFFFFF;
-    IsFlipped = 0;
+    IsFlipped = kFalse;
     HeadingOffset = 0.0f;
 }
 #endif

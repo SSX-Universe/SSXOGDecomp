@@ -369,14 +369,20 @@ void cComputer::getRailslideCmd(tComputerInput* input)
 
 INCLUDE_ASM("ai/computer", getAirControlCmd__9cComputerP14tComputerInput);
 #ifdef SKIP_ASM
-// 95.1%: 4 bytes long in the jump time test, and retail forms the predictor's address before the normal's.
 // The buttons in the air: the trick held, a hit at a rider alongside, and turning to the landing.
 void cComputer::getAirControlCmd(tComputerInput* input)
 {
     float time = AirPredictor.getUnknown08();
-    if (mGrabID != 0x1A) {
-        if (time < getJumpTime(mIsGonnaMessUp, Entry)) {
-            mGrabID = 0x1A;
+    int none = 0x1A;
+    if (mGrabID != none) {
+        float needed;
+        if (mIsGonnaMessUp) {
+            needed = 0.3f;
+        } else {
+            needed = getSkillTime(Entry->Stats[6]);
+        }
+        if (time < needed) {
+            mGrabID = none;
         }
     }
     reinterpret_cast<tComputerSpinView*>(input)->Buttons = mGrabID;
@@ -396,7 +402,7 @@ void cComputer::getAirControlCmd(tComputerInput* input)
         reinterpret_cast<tComputerAirView*>(input)->Left = (side ^ 1) & 1;
     }
     reinterpret_cast<tComputerAirView*>(input)->Turn = static_cast<int>(-calcTurn(IntersectPos) * 31.0f);
-    t4Vector landing = AirPredictor.GuessLandNormal;
+    t4Vector landing = AirPredictor.getLandNormal();
     reinterpret_cast<tComputerAirView*>(input)->Tilt = static_cast<int>(-calcTilt(landing) * 31.0f);
 }
 #endif

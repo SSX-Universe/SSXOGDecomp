@@ -389,7 +389,7 @@ INCLUDE_ASM("ui/overlayman", render__11cOverlayMan);
 // Draws every overlay over the screen: the first layers, then the second ones.
 void cOverlayMan::render()
 {
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     cUnknown295E90& graphics = D_00295E90;
     ASSERT(graphics.mViewportStackIdx < 3);
     graphics.ViewportStack[graphics.mViewportStackIdx + 1] = graphics.ViewportStack[graphics.mViewportStackIdx];
@@ -1202,7 +1202,7 @@ void cBackdropOverlay::drawBar(int flags, float x, float y, float width, float h
     }
     if (flags & 2) {
         float scale = height / picture->Height;
-        D_00295E90.SetDrawLayer(D_002913B0.State.DrawLayer + 1);
+        D_00295E90.SetDrawLayer(D_00295E90.getDrawLayer() + 1);
         drawPicture(this, 0x55, x - 9.0f, y, 0, 0.7f, scale);
         drawPicture(this, 0x55, right + 9.0f, y, 0xB, 0.7f, scale);
     }
@@ -1265,7 +1265,7 @@ void cBackdropOverlay::drawPromptMessage()
 {
     D_00295E90.SetBlendMode(3);
     D_00295E90.SetTextureClamp(1);
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     D_00295E90.SetDrawLayer(0x12);
     float left = 320.0f - UnknownE0 * 0.5f;
     float top = 240.0f - UnknownE4 * 0.5f;
@@ -1366,7 +1366,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
     overlay->UnknownBC = top;
     overlay->UnknownC0 = left;
     drawPictureBox(overlay, left + 45.0f, top, width - 90.0f, height);
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     if (selected >= 0) {
         float bar = font->MaxCharHeight;
         float y = top + 30.0f + selected * line;
@@ -1428,7 +1428,7 @@ extern "C" void drawTitledList(cScreenOverlay* overlay, const unsigned short* ti
             widest = width;
         }
     }
-    int layer = D_002913B0.State.DrawLayer;
+    int layer = D_00295E90.getDrawLayer();
     float width = widest + 90.0f;
     if (selected >= 0) {
         float barHeight = font->MaxCharHeight;
@@ -2020,12 +2020,10 @@ void cPauseMenuOverlay::pushMenu(int index)
 
 INCLUDE_ASM("ui/overlayman", popMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 93.7%: checked against the assembly; retail makes the stack's address in $v0 and copies it to $s1
 void cPauseMenuOverlay::popMenu()
 {
-    tPauseStack* stack = reinterpret_cast<tPauseStack*>(Stack);
-    ASSERT(stack);
-    tPauseMenu* menu = stack->Items[Depth];
+    ASSERT(Depth >= 0);
+    tPauseMenu* menu = Stack[Depth];
     if (menu->OnClose) {
         (this->*menu->OnClose)(1);
     }
@@ -2036,11 +2034,11 @@ void cPauseMenuOverlay::popMenu()
         }
     } else {
         gpBXAudio->MUSIC_Pause();
-        tPauseMenu* top = stack->Items[Depth];
-        UnknownBC = top->Unknown0C;
-        UnknownC0 = top->Unknown08;
-        UnknownC4 = top->Unknown00;
-        UnknownC8 = top->Unknown04;
+        menu = Stack[Depth];
+        UnknownBC = menu->Unknown0C;
+        UnknownC0 = menu->Unknown08;
+        UnknownC4 = menu->Unknown00;
+        UnknownC8 = menu->Unknown04;
     }
 }
 #endif
@@ -2263,7 +2261,6 @@ void cPauseMenuOverlay::drawOptionsMenuBack()
 
 INCLUDE_ASM("ui/overlayman", drawOptionsMenu__17cPauseMenuOverlay);
 #ifdef SKIP_ASM
-// 94.1%: checked against the assembly; 4 bytes longer; the saved registers are given out differently
 // Draws the pause screen's second menu: its title, then each line with its value, the chosen one highlighted.
 void cPauseMenuOverlay::drawOptionsMenu()
 {
@@ -2283,7 +2280,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
         if (i == menu->Selected) {
             gShapeRenderer.setColour(1.0f, 1.0f, 0.8235294f, 0.0f);
         }
-        font->textShadowed(menu->Unknown08 + 45.0f, y, (&menu->Items[i])->Unknown14);
+        float left = 45.0f;
+        left += menu->Unknown08;
+        font->textShadowed(left, y, (&menu->Items[i])->Unknown14);
         switch ((&menu->Items[i])->Type) {
         case 7:
             font->textShadowed(valueX, y, gPauseOptionTexts[(&menu->Items[i])->Value]);
@@ -2293,6 +2292,9 @@ void cPauseMenuOverlay::drawOptionsMenu()
                                 gpBXAudio->SongNames[gpBXAudio->CurrentSong]);
             break;
         }
+        default:
+            left = 0.0f;
+            break;
         }
         y += line;
     }

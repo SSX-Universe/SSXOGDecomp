@@ -401,10 +401,8 @@ tFenceMesh* cUnknownGame34::allocMesh()
 
 INCLUDE_ASM("object/objnodes", freeMesh__14cUnknownGame34P10tFenceMesh);
 #ifdef SKIP_ASM
-// 90.3%: checked against the assembly; the behaviour is the same; the loop differs as in allocMesh.
 void cUnknownGame34::freeMesh(tFenceMesh* mesh)
 {
-    ASSERT(this);
     tFenceMesh* m = Meshes;
     for (int i = 0; i < Count; i++, m++) {
         if (mesh == m) {

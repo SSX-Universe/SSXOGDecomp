@@ -88,9 +88,9 @@ INCLUDE_ASM("_Unknown/tu_0017EA00", _$_15cFE3DLoadScreen);
 cFE3DLoadScreen::~cFE3DLoadScreen()
 {
     if (gGameData.Unknown073C) {
-        D_002913B0.Widescreen = 1;
+        D_002913B0.Widescreen = kTrue;
     } else {
-        D_002913B0.Widescreen = 0;
+        D_002913B0.Widescreen = kFalse;
     }
 }
 #endif
@@ -170,7 +170,6 @@ void flipbookSetBlendMode(cUnknown295E90* graphics, int value)
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", __23cFE3DCharFlipbookScreenP11tFE3DModulei);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; the same steps; register use in the loop differs
 cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player)
     : cFE3DRiderScreen(module)
 {
@@ -187,7 +186,11 @@ cFE3DCharFlipbookScreen::cFE3DCharFlipbookScreen(tFE3DModule* module, int player
     UnknownC8C = 0;
     for (int i = 0; i < 50; i++) {
         int trick = UnknownBAC + i;
-        if (UnknownC80->isDone(trick) || UnknownC80->isNew(trick)) {
+        int high = trick >= 31;
+        if (high) {
+            trick -= 30;
+        }
+        if ((UnknownC80->UnknownC[high] >> trick & 1) || (UnknownC80->Unknown4[high] >> trick & 1)) {
             UnknownBB4++;
         }
     }
@@ -213,7 +216,7 @@ cFE3DCharFlipbookScreen::~cFE3DCharFlipbookScreen()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", copyObjectTexture);
 #ifdef SKIP_ASM
-// 85.4%: checked against the assembly; the same loads and the same store; retail copies the pairs through the stack
+// 85.9%: checked against the assembly; the same store; retail reads the second object's index and the two slots twice.
 // Gives one object the texture of another's model.
 // Two of a kind, passed about by value (descriptive names). Retail copies each pair through the stack; the empty
 // constructors are there for that: without them the compiler keeps a pair in one register.
@@ -235,7 +238,15 @@ static inline char* modelOfObject(cFE3DObject* object)
                                      + index * 8);
 }
 
-static inline tAddressPair modelsOf(tObjectPair objects)
+static inline tObjectPair objectsOf(cFE3DScreen* screen, int from, int to)
+{
+    tObjectPair pair;
+    pair.First = screen->findObject(from);
+    pair.Second = screen->findObject(to);
+    return pair;
+}
+
+static inline tAddressPair modelsOf(const tObjectPair& objects)
 {
     ASSERT(objects.First->Instance);
     tAddressPair pair;
@@ -244,7 +255,7 @@ static inline tAddressPair modelsOf(tObjectPair objects)
     return pair;
 }
 
-static inline tAddressPair materialSlotsOf(tAddressPair models)
+static inline tAddressPair materialSlotsOf(const tAddressPair& models)
 {
     tAddressPair pair;
     pair.First = models.First + 0x24;
@@ -252,7 +263,7 @@ static inline tAddressPair materialSlotsOf(tAddressPair models)
     return pair;
 }
 
-static inline tAddressPair materialsOf(tAddressPair slots)
+static inline tAddressPair materialsOf(const tAddressPair& slots)
 {
     ASSERT(slots.First);
     ASSERT(slots.Second);
@@ -264,10 +275,10 @@ static inline tAddressPair materialsOf(tAddressPair slots)
 
 extern "C" void copyObjectTexture(cFE3DScreen* screen, int from, int to)
 {
-    tObjectPair objects;
-    objects.First = screen->findObject(from);
-    objects.Second = screen->findObject(to);
-    tAddressPair materials = materialsOf(materialSlotsOf(modelsOf(objects)));
+    tObjectPair objects = objectsOf(screen, from, to);
+    tAddressPair models = modelsOf(objects);
+    tAddressPair slots = materialSlotsOf(models);
+    tAddressPair materials = materialsOf(slots);
     *reinterpret_cast<int*>(materials.Second + 0x24) = *reinterpret_cast<int*>(materials.First + 0x24);
 }
 #endif
@@ -288,19 +299,25 @@ void cFE3DCharFlipbookScreen::loadPageTextures()
 
 INCLUDE_ASM("_Unknown/tu_0017EA00", greyUntriedTricks__23cFE3DCharFlipbookScreen);
 #ifdef SKIP_ASM
-// 92.0%: retail keeps the mask and the palette in other registers.
+// A shape's first word: its kind, and the distance to the shape that belongs to it, here the palette (descriptive names).
+struct tShapeLink {
+    int Type : 8;
+    int Next : 24;
+};
+struct tShapeColour {
+    unsigned char R, G, B, A;
+};
 void cFE3DCharFlipbookScreen::greyUntriedTricks()
 {
     for (int i = 0; i < 50; i++) {
-        if (!UnknownC80->isDone(i) && !UnknownC80->isNew(i)) {
-            unsigned int* shape = reinterpret_cast<unsigned int*>(SHAPE_pointer(UnknownC84, i));
-        ASSERT(UnknownC80);
-            unsigned char* palette = *shape >> 8 ? reinterpret_cast<unsigned char*>(shape) + (static_cast<int>(*shape) >> 8) : 0;
-            unsigned char* colour = palette + 0x10;
+        if (!isTrickDone(i) && !isTrickNew(i)) {
+            tShapeLink* shape = reinterpret_cast<tShapeLink*>(SHAPE_pointer(UnknownC84, i));
+            ASSERT(shape);
+            unsigned char* palette = shape->Next ? reinterpret_cast<unsigned char*>(shape) + shape->Next : 0;
+            tShapeColour* colours = reinterpret_cast<tShapeColour*>(palette + 0x10);
             for (int j = 0; j < *reinterpret_cast<short*>(palette + 4); j++) {
-                int grey = (colour[0] + colour[1] + colour[2]) / 3;
-                colour[2] = colour[1] = colour[0] = grey;
-                colour += 4;
+                int grey = (colours[j].R + colours[j].G + colours[j].B) / 3;
+                colours[j].B = colours[j].G = colours[j].R = grey;
             }
         }
     }

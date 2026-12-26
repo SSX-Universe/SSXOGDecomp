@@ -115,7 +115,7 @@ cRenderOptionsMenu::cRenderOptionsMenu()
     SnowFall = D_002852F8.getGame()->IsSnowing;
     SplitScreen = true;
     Brightness = D_002913B0.FilterBrightness;
-    if (D_002913B0.Widescreen == 1) {
+    if (D_002913B0.Widescreen == kTrue) {
         AspectRatio = true;
     } else {
         AspectRatio = false;
@@ -181,9 +181,9 @@ void cRenderOptionsMenu::onChange(cMenuItem* item)
     }
     case 4:
         if (AspectRatio) {
-            D_002913B0.Widescreen = 1;
+            D_002913B0.Widescreen = kTrue;
         } else {
-            D_002913B0.Widescreen = 0;
+            D_002913B0.Widescreen = kFalse;
         }
         break;
     case 5:

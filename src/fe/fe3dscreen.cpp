@@ -343,7 +343,7 @@ void cFE3DScreen::showNotice(int a, int value)
 {
     if (!Unknown518) {
         showObject(0x2000348);
-        Unknown51C = value;
+        Unknown51C = reinterpret_cast<const unsigned short*>(value);
     }
     Unknown518 = 1;
 }
@@ -444,7 +444,6 @@ void cFE3DScreen::update()
 INCLUDE_ASM("fe/fe3dscreen", draw__11cFE3DScreenP5cFont);
 #ifdef SKIP_ASM
 // Draws the screen's own things over its models: the message box and the notice.
-// 93.8%: the text boxes addresses are not kept in saved registers and their last stores are ordered differently
 void cFE3DScreen::draw(cFont* font)
 {
     float width = D_002913B0.FrameWidth;
@@ -455,10 +454,7 @@ void cFE3DScreen::draw(cFont* font)
     matrix->identity();
     D_002913B0.setView(*matrix);
     {
-        tRGB white;
-        white.R = 1.0f;
-        white.G = 1.0f;
-        white.B = 1.0f;
+        tRGB white(1.0f, 1.0f, 1.0f);
         gShapeRenderer.setColour(white);
     }
     if (Unknown10) {
@@ -470,8 +466,8 @@ void cFE3DScreen::draw(cFont* font)
         box.setScale(1.0f, 0.8f);
         box.Centred = 0;
         box.RightAligned = 0;
+        box.setCentred(1);
         box.addText(Unknown18);
-        box.Centred = 1;
         box.wrapText();
         if (box.getNumLines() >= 4 || box.getWidth() >= 0xF0) {
             box.setRect(-150.0f, -48.0f, 330.0f, 53.0f);
@@ -488,8 +484,8 @@ void cFE3DScreen::draw(cFont* font)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(Unknown18 + 0x200);
-            box.RightAligned = 1;
-            box.Centred = 0;
+            box.RightAligned = 0;
+            box.setLineFlags(0, 1);
             box.drawCentred();
             box.init();
             box.setFont(&UnknownB3C->Unknown400);
@@ -500,8 +496,8 @@ void cFE3DScreen::draw(cFont* font)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(Unknown18 + 0x240);
-            box.RightAligned = 1;
-            box.Centred = 0;
+            box.RightAligned = 0;
+            box.setLineFlags(0, 1);
             box.drawCentred();
         } else {
             box.init();
@@ -513,8 +509,8 @@ void cFE3DScreen::draw(cFont* font)
             }
             box.setScale(1.0f, 1.0f);
             box.addText(Unknown18 + 0x200);
-            box.RightAligned = 1;
-            box.Centred = 0;
+            box.RightAligned = 0;
+            box.setLineFlags(0, 1);
             box.drawCentred();
         }
         D_00295E90.SetDrawLayer(0x10);
@@ -531,9 +527,9 @@ void cFE3DScreen::draw(cFont* font)
         notice.setFont(&UnknownB3C->Unknown400);
         notice.setRect(-137.0f, -35.0f, 295.0f, 70.0f);
         notice.setScale(1.0f, 1.0f);
-        notice.Centred = 1;
-        notice.RightAligned = 0;
-        notice.addText(reinterpret_cast<const unsigned short*>(Unknown51C));
+        notice.setCentred(1);
+        notice.setRightAligned(0);
+        notice.addText(Unknown51C);
         notice.wrapText();
         notice.drawCentred();
     }

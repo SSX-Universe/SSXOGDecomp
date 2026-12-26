@@ -40,6 +40,8 @@ public:
         RightAligned = rightAligned;
         Centred = centred;
     }
+    void setCentred(int centred) { Centred = centred; } // descriptive names
+    void setRightAligned(int rightAligned) { RightAligned = rightAligned; }
     void setShadow(int shadow) { HasShadow = shadow; } // SSX Tricky's name
     // Descriptive name: sets the height of a line (Tricky's func_001961E8, out of line there).
     void setLineHeight(float value) { LineHeight = value; }

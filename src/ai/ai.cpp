@@ -85,8 +85,8 @@ public:
     char Unknown0000[0x100]; // placeholder: the object is not small data
     int unloadBanks(int arg);
     int updateStreaming();
-    int streamRaceBanks();
-    int loadLessonBanks();
+    void streamRaceBanks();
+    void loadLessonBanks();
 };
 extern cUnknown146910 gAnimBankMan;
 void loadStartGateBanks(void* self, int arg);
@@ -946,7 +946,6 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
-// 97.8%: checked against the assembly; retail puts li v0,1 in the first branch's delay slot.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
     if (Unknown08) {
@@ -959,20 +958,19 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
     }
     if (usesStartSpeech()) {
         gpBXAudio->BANK_UnLoad(5);
-        ai.IsLoading = 1;
-        gAnimBankMan.streamRaceBanks();
-        if (usesStartSpeech()) {
-            for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
-                cBoarder* rider = ai.Boarders[i];
-                if (riderSettings(rider)->Pad >= 0) {
-                    ASSERT(ai.LoadingSlot < 0);
-                    rider->dropModel();
-                    tPartFlags flags;
-                    flags.func_001E93F0();
-                    ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
-                    break;
-                }
-                ASSERT(rider);
+    }
+    ai.IsLoading = 1;
+    gAnimBankMan.streamRaceBanks();
+    if (usesStartSpeech()) {
+        for (int i = 0; i < ai.NumberOfRidersAllocated; i++) {
+            cBoarder* rider = ai.Boarders[i];
+            if (riderSettings(rider)->Pad >= 0) {
+                ASSERT(ai.LoadingSlot < 0);
+                rider->dropModel();
+                tPartFlags flags;
+                flags.func_001E93F0();
+                ai.LoadingSlot = queueRiderLoad(&ai.BoarderLoad, ai.Boarders[i], 1, flags);
+                break;
             }
         }
     }

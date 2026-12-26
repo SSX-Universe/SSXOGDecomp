@@ -261,56 +261,48 @@ void cFE3DOptionScreen::addScreenEntries()
 
 INCLUDE_ASM("_Unknown/tu_001720C0", openOptionPopup__17cFE3DOptionScreen);
 #ifdef SKIP_ASM
-// 96.0%: checked against the assembly; the behaviour is the same; retail stores UnknownB60 after the box, ours
-// before
 void cFE3DOptionScreen::openOptionPopup()
 {
     switch (getCursorId(0)) {
     case 0x16C: {
         cFE3DAudioPopup* popup = new ("AudioPopup", 0x10) cFE3DAudioPopup(this, "Audio Options");
-        setFont(popup, &UnknownB50->Unknown434);
-        setTitleY(popup, -0x46);
-        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
+        setFont(popup, &UnknownB50->Unknown434);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        setTitleY(popup, -0x46);
         break;
     }
     case 0x16D: {
         cFE3DControllerPopup* popup = new ("ControllerPopup", 0x10) cFE3DControllerPopup(this, D_002C4930);
-        setFont(popup, &UnknownB50->Unknown400);
-        setTitleY(popup, -0x46);
-        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
+        setFont(popup, &UnknownB50->Unknown400);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        setTitleY(popup, -0x46);
         break;
     }
     case 0x16E: {
         cFE3DGamePopup* popup = new ("GamePopup", 0x10) cFE3DGamePopup(this, D_002C4930);
-        setFont(popup, &UnknownB50->Unknown434);
-        setTitleY(popup, -0x46);
-        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
         UnknownB60 = popup;
+        setFont(popup, &UnknownB50->Unknown434);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        setTitleY(popup, -0x46);
         break;
     }
     case 0x100: {
         cFE3DSavePopup* popup = new ("GamePopup", 0x10) cFE3DSavePopup(UnknownB50, this, D_002C4930, &UnknownB54);
-        popup->Font = &UnknownB50->Unknown434;
-        popup->Unknown24 = -0x42;
-        popup->Unknown28 = -0x36;
-        popup->Unknown30 = -0x96;
-        popup->Unknown34 = -0x5A;
-        popup->BoxWidth = 0x12C;
-        popup->Unknown3C = 0xC8;
         UnknownB60 = popup;
+        setFont(popup, &UnknownB50->Unknown434);
+        setBox(popup, -0x96, -0x5A, 0x12C, 0xC8);
+        popup->Unknown24 = -0x42;
+        setTitleY(popup, -0x36);
         break;
     }
     case 0x16F: {
         cFE3DCreditsPopup* popup = new ("CreditsPopup", 0x10) cFE3DCreditsPopup(this, D_002C4930, -160.0f, 160.0f);
-        popup->Font = &UnknownB50->Unknown434;
-        popup->Unknown30 = -0x140;
-        popup->Unknown34 = -0xA0;
-        popup->Unknown24 = -0x23;
-        popup->Unknown3C = 0x140;
         UnknownB60 = popup;
-        popup->BoxWidth = 0x140;
+        setFont(popup, &UnknownB50->Unknown434);
+        setBox(popup, -0x140, -0xA0, 0x140, 0x140);
+        popup->Unknown24 = -0x23;
         break;
     }
     }
@@ -647,28 +639,29 @@ void cFE3DToggleWidget::input(int buttons)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", draw__17cFE3DToggleWidgetP5cFontiif);
 #ifdef SKIP_ASM
-// 84%: the text position is added at another point, so the saved registers differ
 void cFE3DToggleWidget::draw(cFont* font, int x, int y, float scale)
 {
     cFE3DWidget::draw(font, x, y, scale);
     if (Unknown2C) {
         char left[] = "<";
         char right[] = ">";
-        float one = 1.0f;
-        ASSERT(one == 1.0f);
-        float size = 0.8f;
-        int leftWidth = EA::Math::floatToInt(font->textExtent(left, 0, one) * size);
-        const char* shown = *Unknown2C ? OnLabel : OffLabel;
-        int width = EA::Math::floatToInt(font->textExtent(shown, 0, 1.0f) * size);
+        int leftWidth = static_cast<int>(font->textExtent(left, 0, 1.0f) * 0.8f);
+        int width;
+        if (*Unknown2C) {
+            width = static_cast<int>(font->textExtent(OnLabel, 0, 1.0f) * 0.8f);
+        } else {
+            width = static_cast<int>(font->textExtent(OffLabel, 0, 1.0f) * 0.8f);
+        }
         int textX = x + leftWidth;
         if (*Unknown2C) {
             drawText(font, scale, textX, y, OnLabel, 0);
         } else {
             drawText(font, scale, textX, y, OffLabel, 0);
         }
+        textX += width;
         if (UnknownC) {
             drawText(font, scale, x, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), left, 0);
-            drawText(font, scale, textX + width, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
+            drawText(font, scale, textX, y + 1, tARGB(1.0f, 0.75f, 0.75f, 1.0f), right, 0);
         }
     }
 }
@@ -856,8 +849,6 @@ void cFE3DSliderWidget::draw(cFont* font, int x, int y, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001720C0", input__17cFE3DNumberWidgeti);
 #ifdef SKIP_ASM
-// 94.9%: checked against the assembly; the behaviour is the same; the masks are loaded and the pointer copied in
-// another order
 // Steps the number to the one before or after it that its table allows.
 void cFE3DNumberWidget::input(int buttons)
 {
@@ -865,17 +856,15 @@ void cFE3DNumberWidget::input(int buttons)
         if (Unknown1C && (buttons & 0x18000C)) {
             gpBXAudio->PlayValueChange();
         }
-        int* value = Unknown2C;
-        ASSERT(this);
         const char* const* allowed = Names;
         do {
-            if ((buttons & 0x100008) && --*value < 0) {
-                *value = Unknown30 - 1;
+            if ((buttons & 0x100008) && --*Unknown2C < 0) {
+                *Unknown2C = Unknown30 - 1;
             }
-            if ((buttons & 0x80004) && ++*value >= Unknown30) {
-                *value = 0;
+            if ((buttons & 0x80004) && ++*Unknown2C >= Unknown30) {
+                *Unknown2C = 0;
             }
-        } while (!allowed[*value]);
+        } while (!allowed[*Unknown2C]);
     }
 }
 #endif
