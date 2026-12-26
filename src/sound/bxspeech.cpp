@@ -18,61 +18,61 @@ int getShowoffMedal(int value, int track); // main/raceprogress
 
 // The event functions take their values by address, as generated C code does; they keep C names here.
 extern "C" {
-void addFrontEndLineEvent(int* p0, int* p1, int* p2);
+int addFrontEndLineEvent(int* p0, int* p1, int* p2);
 int addTrickNameEvent(int* p0, int* p1, int* p2, int* p3, int* p4, int p5, int p6, int* p7);
 int addLateGrabEvent(int p0);
-void addSweetTakeoffEvent(int* p0, int* p1, int* p2);
-void addLandEvent(int* p0, int* p1, int* p2, int* p3);
-void addRepeatedTrickEvent();
-void func_001EFB68();
-void addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3);
-void addGoEvent();
-void addRoundEvent(int* p0, int* p1, int* p2);
-void addFirstRoundEvent(int* p0, int* p1, int* p2);
-void func_001EFD38();
-void addPassEvent();
-void addPositioningEvent(int* p0);
+int addSweetTakeoffEvent(int* p0, int* p1, int* p2);
+int addLandEvent(int* p0, int* p1, int* p2, int* p3);
+int addRepeatedTrickEvent();
+int func_001EFB68();
+int addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3);
+int addGoEvent();
+int addRoundEvent(int* p0, int* p1, int* p2);
+int addFirstRoundEvent(int* p0, int* p1, int* p2);
+int func_001EFD38();
+int addPassEvent();
+int addPositioningEvent(int* p0);
 int addPunchEvent();
-void func_001EFE60();
+int func_001EFE60();
 int addWipeoutEvent();
-void addSlowEvent();
-void func_001EFF38();
-void func_001EFF80();
-void func_001EFFC8();
-void addTurboDenyEvent(int* p0);
+int addSlowEvent();
+int func_001EFF38();
+int func_001EFF80();
+int func_001EFFC8();
+int addTurboDenyEvent(int* p0);
 int addCheckpointEvent();
-void addCheckpointRecordEvent();
-void addTenSecondsLeftEvent();
-void addTimeUpEvent();
-void func_001F0180(int* p0, int* p1);
-void func_001F01D8(int* p0, int* p1);
-void func_001F0230(int* p0);
-void func_001F0280(int* p0, int* p1);
-void addMedalResultEvent(int* p0, int* p1, int* p2);
-void addNoMedalResultEvent(int* p0, int* p1);
-void addUnlockedTrackEvent(int* p0, int* p1);
-void addUnlockedEvent(int* p0, int* p1);
-void func_001F0448();
-void addRankingResultEvent(int* p0, int* p1);
-void addRankingEvent(int* p0, int* p1);
-void addTurboUseEvent(int* p0);
-void addSpeedBoostEvent(int* p0);
-void addTrickBoostEvent(int* p0);
-void func_001F0630(int* p0, int* p1);
-void func_001F0688(int* p0);
-void addBumpedEvent(int* p0);
-void addLiftEvent(int* p0);
-void addCelebrationEvent(int* p0);
-void addCollisionEvent(int* p0);
-void addHurtEvent(int* p0);
-void func_001F0868(int* p0);
-void addLessonLineEvent(int p0, int* p1);
-void func_001F0918(int* p0);
-void func_001F0968(int* p0, int* p1);
-void func_001F09C0(int* p0, int* p1);
-void func_001F0A18(int* p0, int* p1, int* p2);
-void func_001F0A80(int* p0);
-void func_001F0AD0(int* p0, int* p1);
+int addCheckpointRecordEvent();
+int addTenSecondsLeftEvent();
+int addTimeUpEvent();
+int func_001F0180(int* p0, int* p1);
+int func_001F01D8(int* p0, int* p1);
+int func_001F0230(int* p0);
+int func_001F0280(int* p0, int* p1);
+int addMedalResultEvent(int* p0, int* p1, int* p2);
+int addNoMedalResultEvent(int* p0, int* p1);
+int addUnlockedTrackEvent(int* p0, int* p1);
+int addUnlockedEvent(int* p0, int* p1);
+int func_001F0448();
+int addRankingResultEvent(int* p0, int* p1);
+int addRankingEvent(int* p0, int* p1);
+int addTurboUseEvent(int* p0);
+int addSpeedBoostEvent(int* p0);
+int addTrickBoostEvent(int* p0);
+int func_001F0630(int* p0, int* p1);
+int func_001F0688(int* p0);
+int addBumpedEvent(int* p0);
+int addLiftEvent(int* p0);
+int addCelebrationEvent(int* p0);
+int addCollisionEvent(int* p0);
+int addHurtEvent(int* p0);
+int func_001F0868(int* p0);
+int addLessonLineEvent(int p0, int* p1);
+int func_001F0918(int* p0);
+int func_001F0968(int* p0, int* p1);
+int func_001F09C0(int* p0, int* p1);
+int func_001F0A18(int* p0, int* p1, int* p2);
+int func_001F0A80(int* p0);
+int func_001F0AD0(int* p0, int* p1);
 }
 
 // The game's settings object (see sound/bxaudio.cpp). The track and the mode are reached through the object at 0x1278
@@ -134,14 +134,14 @@ short getSpeechLanguageId();
 
 INCLUDE_ASM("sound/bxspeech", addFrontEndLineEvent);
 #ifdef SKIP_ASM
-void addFrontEndLineEvent(int* p0, int* p1, int* p2)
+int addFrontEndLineEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -228,20 +228,20 @@ int addLateGrabEvent(int p0)
 
 INCLUDE_ASM("sound/bxspeech", addSweetTakeoffEvent);
 #ifdef SKIP_ASM
-void addSweetTakeoffEvent(int* p0, int* p1, int* p2)
+int addSweetTakeoffEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x12;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addLandEvent);
 #ifdef SKIP_ASM
-void addLandEvent(int* p0, int* p1, int* p2, int* p3)
+int addLandEvent(int* p0, int* p1, int* p2, int* p3)
 {
     tSpeechEvent event;
     event.Data[0] = 0x13;
@@ -249,33 +249,33 @@ void addLandEvent(int* p0, int* p1, int* p2, int* p3)
     event.Data[2] = *p1;
     event.Data[3] = *p2;
     event.Data[4] = *p3;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addRepeatedTrickEvent);
 #ifdef SKIP_ASM
-void addRepeatedTrickEvent()
+int addRepeatedTrickEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x1A;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EFB68);
 #ifdef SKIP_ASM
-void func_001EFB68()
+int func_001EFB68()
 {
     tSpeechEvent event;
     event.Data[0] = 0x1B;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTrickRemarkEvent);
 #ifdef SKIP_ASM
-void addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3)
+int addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3)
 {
     tSpeechEvent event;
     event.Data[0] = 0x1C;
@@ -283,74 +283,74 @@ void addTrickRemarkEvent(int* p0, int* p1, int* p2, int* p3)
     event.Data[2] = *p1;
     event.Data[3] = *p2;
     event.Data[4] = *p3;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addGoEvent);
 #ifdef SKIP_ASM
-void addGoEvent()
+int addGoEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x1E;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addRoundEvent);
 #ifdef SKIP_ASM
-void addRoundEvent(int* p0, int* p1, int* p2)
+int addRoundEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x1F;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addFirstRoundEvent);
 #ifdef SKIP_ASM
-void addFirstRoundEvent(int* p0, int* p1, int* p2)
+int addFirstRoundEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x20;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EFD38);
 #ifdef SKIP_ASM
-void func_001EFD38()
+int func_001EFD38()
 {
     tSpeechEvent event;
     event.Data[0] = 0x21;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addPassEvent);
 #ifdef SKIP_ASM
-void addPassEvent()
+int addPassEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2A;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addPositioningEvent);
 #ifdef SKIP_ASM
-void addPositioningEvent(int* p0)
+int addPositioningEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x2B;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -366,11 +366,11 @@ int addPunchEvent()
 
 INCLUDE_ASM("sound/bxspeech", func_001EFE60);
 #ifdef SKIP_ASM
-void func_001EFE60()
+int func_001EFE60()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2D;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -386,52 +386,52 @@ int addWipeoutEvent()
 
 INCLUDE_ASM("sound/bxspeech", addSlowEvent);
 #ifdef SKIP_ASM
-void addSlowEvent()
+int addSlowEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x2F;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EFF38);
 #ifdef SKIP_ASM
-void func_001EFF38()
+int func_001EFF38()
 {
     tSpeechEvent event;
     event.Data[0] = 0x30;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EFF80);
 #ifdef SKIP_ASM
-void func_001EFF80()
+int func_001EFF80()
 {
     tSpeechEvent event;
     event.Data[0] = 0x31;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001EFFC8);
 #ifdef SKIP_ASM
-void func_001EFFC8()
+int func_001EFFC8()
 {
     tSpeechEvent event;
     event.Data[0] = 0x32;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTurboDenyEvent);
 #ifdef SKIP_ASM
-void addTurboDenyEvent(int* p0)
+int addTurboDenyEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x33;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
@@ -447,366 +447,366 @@ int addCheckpointEvent()
 
 INCLUDE_ASM("sound/bxspeech", addCheckpointRecordEvent);
 #ifdef SKIP_ASM
-void addCheckpointRecordEvent()
+int addCheckpointRecordEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x35;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTenSecondsLeftEvent);
 #ifdef SKIP_ASM
-void addTenSecondsLeftEvent()
+int addTenSecondsLeftEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x36;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTimeUpEvent);
 #ifdef SKIP_ASM
-void addTimeUpEvent()
+int addTimeUpEvent()
 {
     tSpeechEvent event;
     event.Data[0] = 0x37;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0180);
 #ifdef SKIP_ASM
-void func_001F0180(int* p0, int* p1)
+int func_001F0180(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x38;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F01D8);
 #ifdef SKIP_ASM
-void func_001F01D8(int* p0, int* p1)
+int func_001F01D8(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x39;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0230);
 #ifdef SKIP_ASM
-void func_001F0230(int* p0)
+int func_001F0230(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3A;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0280);
 #ifdef SKIP_ASM
-void func_001F0280(int* p0, int* p1)
+int func_001F0280(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3B;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addMedalResultEvent);
 #ifdef SKIP_ASM
-void addMedalResultEvent(int* p0, int* p1, int* p2)
+int addMedalResultEvent(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3D;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addNoMedalResultEvent);
 #ifdef SKIP_ASM
-void addNoMedalResultEvent(int* p0, int* p1)
+int addNoMedalResultEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3E;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addUnlockedTrackEvent);
 #ifdef SKIP_ASM
-void addUnlockedTrackEvent(int* p0, int* p1)
+int addUnlockedTrackEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x3F;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addUnlockedEvent);
 #ifdef SKIP_ASM
-void addUnlockedEvent(int* p0, int* p1)
+int addUnlockedEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x40;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0448);
 #ifdef SKIP_ASM
-void func_001F0448()
+int func_001F0448()
 {
     tSpeechEvent event;
     event.Data[0] = 0x41;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addRankingResultEvent);
 #ifdef SKIP_ASM
-void addRankingResultEvent(int* p0, int* p1)
+int addRankingResultEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x43;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addRankingEvent);
 #ifdef SKIP_ASM
-void addRankingEvent(int* p0, int* p1)
+int addRankingEvent(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x44;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTurboUseEvent);
 #ifdef SKIP_ASM
-void addTurboUseEvent(int* p0)
+int addTurboUseEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x46;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addSpeedBoostEvent);
 #ifdef SKIP_ASM
-void addSpeedBoostEvent(int* p0)
+int addSpeedBoostEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x47;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addTrickBoostEvent);
 #ifdef SKIP_ASM
-void addTrickBoostEvent(int* p0)
+int addTrickBoostEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x48;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0630);
 #ifdef SKIP_ASM
-void func_001F0630(int* p0, int* p1)
+int func_001F0630(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6000;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0688);
 #ifdef SKIP_ASM
-void func_001F0688(int* p0)
+int func_001F0688(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6001;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addBumpedEvent);
 #ifdef SKIP_ASM
-void addBumpedEvent(int* p0)
+int addBumpedEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6002;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addLiftEvent);
 #ifdef SKIP_ASM
-void addLiftEvent(int* p0)
+int addLiftEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6003;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addCelebrationEvent);
 #ifdef SKIP_ASM
-void addCelebrationEvent(int* p0)
+int addCelebrationEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6004;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addCollisionEvent);
 #ifdef SKIP_ASM
-void addCollisionEvent(int* p0)
+int addCollisionEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6005;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addHurtEvent);
 #ifdef SKIP_ASM
-void addHurtEvent(int* p0)
+int addHurtEvent(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6006;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0868);
 #ifdef SKIP_ASM
-void func_001F0868(int* p0)
+int func_001F0868(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6008;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", addLessonLineEvent);
 #ifdef SKIP_ASM
-void addLessonLineEvent(int p0, int* p1)
+int addLessonLineEvent(int p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x6009;
     event.Data[1] = p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0918);
 #ifdef SKIP_ASM
-void func_001F0918(int* p0)
+int func_001F0918(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8000;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0968);
 #ifdef SKIP_ASM
-void func_001F0968(int* p0, int* p1)
+int func_001F0968(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8001;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F09C0);
 #ifdef SKIP_ASM
-void func_001F09C0(int* p0, int* p1)
+int func_001F09C0(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8002;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0A18);
 #ifdef SKIP_ASM
-void func_001F0A18(int* p0, int* p1, int* p2)
+int func_001F0A18(int* p0, int* p1, int* p2)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8003;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
     event.Data[3] = *p2;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0A80);
 #ifdef SKIP_ASM
-void func_001F0A80(int* p0)
+int func_001F0A80(int* p0)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8004;
     event.Data[1] = *p0;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
 INCLUDE_ASM("sound/bxspeech", func_001F0AD0);
 #ifdef SKIP_ASM
-void func_001F0AD0(int* p0, int* p1)
+int func_001F0AD0(int* p0, int* p1)
 {
     tSpeechEvent event;
     event.Data[0] = 0x8005;
     event.Data[1] = *p0;
     event.Data[2] = *p1;
-    iSPCH_AddEvent(&event);
+    return iSPCH_AddEvent(&event);
 }
 #endif
 
