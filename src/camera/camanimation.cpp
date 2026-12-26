@@ -11,7 +11,7 @@
 // The rider as these functions use it (src/ai/boarder.h is still SSX Tricky's layout).
 class cBoarder {
 public:
-    void putAt(const t4Vector& position, const t4Vector& arg2, int arg3, float arg4, float arg5);
+    void putAt(const t4Vector& position, const t4Vector& arg2, float arg4, float arg5, int arg3);
 
     /* 0x0000 */ char Unknown0000[0x6CF4];
     /* 0x6CF4 */ cRiderAnim* Unknown6CF4; // its animation player
@@ -65,7 +65,7 @@ void CamAnimation::update()
     cBoarder* boarder = D_002852F8.getGame()->getRider(Rider);
     if (IsPlaced) {
         t4Vector zero(0.0f, 0.0f, 0.0f, 0.0f);
-        boarder->putAt(Position, zero, 1, Angle, 0.0f);
+        boarder->putAt(Position, zero, Angle, 0.0f, 1);
     }
     if (boarder->Unknown6CF4) {
         if (boarder->Unknown6CF4->getClipProgress() >= 1.0f) {

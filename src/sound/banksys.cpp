@@ -44,9 +44,6 @@ int cBankSys::Play2DCallback(cMonitorInstance* Inst)
 
 INCLUDE_ASM("sound/banksys", SFX_End__8cBankSys);
 #ifdef SKIP_ASM
-// 95%: the same code with 'this' and the level in each other's registers (s3 and s4). Retail works out
-// this + 0x30000 again after each inlined BANK_Handle (and keeps a copy of the level's index times four made
-// before its branch); here the first address is reused. Binding the handles to locals does not change it.
 int cBankSys::SFX_End()
 {
     int baseVol = OPTS_GetVol();
@@ -61,11 +58,13 @@ int cBankSys::SFX_End()
     // A sound with a radius is started by its monitor instance once the listener is inside it.
     if (OPTS_GetRadius() == 0.0f) {
         int bankHandle = BANK_Handle(mBank[inst]);
+        ASSERT(bankHandle && this);
         handle = SNDBANK_play(bankHandle, mPatch[inst], OPTS_Current());
     }
     cBankMonitorInstance* monitor = BANKMONITOR_Create(handle, baseVol, MONITOR_BANK);
     if (monitor) {
         int bankHandle = BANK_Handle(mBank[inst]);
+        ASSERT(bankHandle && this);
         monitor->SetBank(bankHandle, mPatch[inst]);
     }
     cDelayOpts* delay = OPTS_GetDelay();

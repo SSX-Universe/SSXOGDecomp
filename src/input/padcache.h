@@ -148,7 +148,7 @@ public:
     /* 0x74 */ unsigned char SmallMotor; // descriptive name
     /* 0x75 */ unsigned char LargeMotor; // descriptive name
     /* 0x76 */ char Unknown76[6];
-    /* 0x7C */ int MotorsChanged; // descriptive name: the motor bytes need sending to the pad
+    /* 0x7C */ volatile int MotorsChanged; // descriptive name: the motor bytes need sending to the pad (volatile: PadReadImpl)
     /* 0x80 */ int SmallMotorFrames; // descriptive name: frames the small motor runs for (-1 forever)
     /* 0x84 */ int LargeMotorFrames; // descriptive name
     /* 0x88 */ char Unknown88[0xC0 - 0x88];

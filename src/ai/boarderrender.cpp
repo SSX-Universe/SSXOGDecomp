@@ -444,8 +444,6 @@ t4Vector cSnowStrips::getPoint(const tSnowStrip* strip, int index, float time)
 
 INCLUDE_ASM("ai/boarderrender", render__11cSnowStrips);
 #ifdef SKIP_ASM
-// 93.6%: differing rows checked against the assembly; registers, spill slots and the order the constants are loaded
-// in (the three 0.2 are one value apart in the pool).
 // Draws every strip that is still alive and in view, as four bands reaching back along its flight.
 void cSnowStrips::render()
 {
@@ -456,7 +454,7 @@ void cSnowStrips::render()
         D_00295E90.SetDepthMask(1);
         D_00295E90.SetPixelTest(0, 0, 0.08f);
         D_00295E90.SetAlphaSort(2, 0);
-        for (short i = 0; i < NumStrips; i++) {
+        for (int i = 0; i < NumStrips; i++) {
             tSnowStrip& strip = Strips[(NewestStrip + i) % 5];
             if (strip.Age > strip.Life) {
                 continue;
@@ -486,13 +484,14 @@ void cSnowStrips::render()
                                                  (strip.Unknown340[k] * 128.0f / kStripLife));
                     float along = k * 0.25f; // the point's place across the texture
                     t4Vector point = getPoint(&strip, k, time);
+                    int nearAlpha = band == 1 ? 0 : alpha;
                     vertices[count].U = along * 3.0f;
                     vertices[count].V = lastV;
                     vertices[count].Q = 1.0f;
                     vertices[count].R = red;
                     vertices[count].G = green;
                     vertices[count].B = blue;
-                    vertices[count].A = band == 1 ? 0 : alpha;
+                    vertices[count].A = nearAlpha;
                     vertices[count].Position = previous[k];
                     count++;
                     vertices[count].U = along * 3.0f;

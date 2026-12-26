@@ -1086,8 +1086,7 @@ void cZBoostNode::update()
                     rider->Position.Vector.Z = StateUnknown2C;
                 } else {
                     if (rider->MotionState == MS_Wipeout) {
-                        rider->putAt(t4Vector(rider->Position), t4Vector(rider->Velocity), 0,
-                                             rider->Heading, 0.0f);
+                        rider->putAt(t4Vector(rider->Position), t4Vector(rider->Velocity), rider->Heading, 0.0f, 0);
                     }
                     t4Vector& velocity = rider->Velocity;
                     float speed = StateMaxSpeed - velocity * StateUnknown10;
