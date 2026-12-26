@@ -797,13 +797,17 @@ tPS2INode* cCourseData::getINode(int x, int y)
 
 INCLUDE_ASM("world/coursedata", getSphereTreeInfo__11cCourseDataG11tInstanceId);
 #ifdef SKIP_ASM
-// 91.7%: checked against the assembly; the behaviour is the same; retail stores the id argument to its slot before
-// it copies this to s0.
+// Descriptive name: one of the course's lists of collision trees.
+static inline tSphereTreeList* getSphereTreeList(cCourseData* course, int index)
+{
+    ASSERT(index >= 0);
+    return &course->SphereTrees[index];
+}
+
 // The collision trees of an instance's model.
 tSphereTreeList* cCourseData::getSphereTreeInfo(tInstanceId id)
 {
-    tInstanceRecord* inst = findCourseInstance(&gCourseData, id);
-    return &SphereTrees[getTreeList(inst)];
+    return getSphereTreeList(this, getTreeList(findCourseInstance(&gCourseData, id)));
 }
 #endif
 

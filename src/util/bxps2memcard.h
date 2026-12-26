@@ -31,6 +31,10 @@ struct tMemCardDirEntry {
     /* 0x20 */ char Name[0x20];
 };
 
+// What Update is doing. SSX Tricky has a name for each of its states, but numbers them otherwise; in retail the member
+// has a type of its own, as stores to the ints beside it do not make Update read it again.
+enum tMemCardState { kMC_Idle = 0, kMC_LastState = 0x2C };
+
 // Size 0xC80.
 class cPS2MemCard {
 public:
@@ -98,7 +102,7 @@ public:
     // The card blocks a save of size bytes takes, with its icons and directory.
     static int SpaceRequired(int size) { return (size + 0x3FF) / 1024 + 0x8A; }
 
-    /* 0x000 */ int State;
+    /* 0x000 */ tMemCardState State;
     /* 0x004 */ int Unknown04; // setFileType's argument
     /* 0x008 */ int Unknown08;
     /* 0x00C */ int Device; // the current device

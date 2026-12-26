@@ -105,7 +105,7 @@ INCLUDE_ASM("util/bxps2memcard", Init__11cPS2MemCard);
 #ifdef SKIP_ASM
 void cPS2MemCard::Init()
 {
-    State = 0;
+    State = kMC_Idle;
     setFileType(1);
     Unknown08 = 0;
     Device = 0;
@@ -406,7 +406,7 @@ INCLUDE_ASM("util/bxps2memcard", SetState__11cPS2MemCardi);
 #ifdef SKIP_ASM
 void cPS2MemCard::SetState(int state)
 {
-    State = state;
+    State = static_cast<tMemCardState>(state);
     switch (state) {
     case 1:
         Devices[Device].Result = gLastMcSyncResult;
@@ -689,8 +689,13 @@ void cPS2MemCard::SetState(int state)
 
 INCLUDE_ASM("util/bxps2memcard", StartGetInfo__11cPS2MemCardi);
 #ifdef SKIP_ASM
-// 92.5%: checked against the assembly; the behaviour is the same; retail loads the 5 for Unknown60 after the store
-// to InfoPending; here it is loaded before it.
+// Descriptive name: whether a libmc call is under way, read from memory again.
+static inline bool isInfoPending(cPS2MemCard* card)
+{
+    ASSERT(card);
+    return static_cast<volatile tBool&>(card->InfoPending) != 0;
+}
+
 bool cPS2MemCard::StartGetInfo(int device)
 {
     ASSERT(Unknown58 != 0);
@@ -701,8 +706,9 @@ bool cPS2MemCard::StartGetInfo(int device)
     gMcInfoFormat = 0;
     gMcInfoFree = 0;
     InfoPending = tBool(func_00251780(device, 0, &gMcInfoType, &gMcInfoFree, &gMcInfoFormat) == 0);
+    ASSERT(this);
     Unknown60 = 5;
-    return static_cast<volatile tBool&>(InfoPending) != 0;
+    return isInfoPending(this);
 }
 #endif
 
@@ -981,9 +987,6 @@ bool cPS2MemCard::IsFileSlotDisabled(int slot)
 // goes on from the state it was made in.
 INCLUDE_ASM("util/bxps2memcard", Update__11cPS2MemCard);
 #ifdef SKIP_ASM
-// 99.6%: differing rows checked against the assembly; a branch without its delay load at the first test, the order
-// of two zero stores, the switch value's register, and retail forms the result globals' addresses without
-// relocations; agrees with retail when run (1500 trials, 42% covered).
 void cPS2MemCard::Update()
 {
     if (!Devices[Device].Formatted) {
@@ -1008,8 +1011,7 @@ void cPS2MemCard::Update()
         Devices[Unknown5C].FreeSpace = gMcInfoFree;
         Devices[Unknown5C].Formatted = gMcInfoFormat;
     }
-    int state = State;
-    switch (state) {
+    switch (State) {
     case 5:
     case 7:
     case 8:
@@ -1069,10 +1071,10 @@ void cPS2MemCard::Update()
                 return;
             }
         }
-        state = State;
         Devices[Device].Result = 0;
         break;
     }
+    tMemCardState state = State;
     if (ReadFailed) {
         ReadFailed = 0;
         SetState(0x18);
@@ -1280,7 +1282,7 @@ void cPS2MemCard::Update()
     if (GetResult(Device) == -10 || GetResult(Device) == -2) {
         ClearFiles();
     }
-    State = 0;
+    State = kMC_Idle;
 }
 #endif
 
