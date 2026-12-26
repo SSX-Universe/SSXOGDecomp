@@ -514,38 +514,43 @@ void tUnknown1EF6C0::draw(tUnknown1EF560Owner* owner)
 
 INCLUDE_ASM("_Unknown/tu_001EC068", drawUntextured__14tUnknown1EF6C0P19tUnknown1EF560Owner);
 #ifdef SKIP_ASM
-// 47.9%: checked against the assembly; retail holds the two packet words and the draw state's members in saved registers
+// Draws the entries flagged 0x10 with the two programs that use no texture. The compiled-out assertions settle the
+// code: without those in the loop GCC steps the entry's offset instead of multiplying.
 void tUnknown1EF6C0::drawUntextured(tUnknown1EF560Owner* owner)
 {
     tUnknown1EBC68* self = reinterpret_cast<tUnknown1EBC68*>(this);
-    unsigned long first = programCall(D_00001A70);
-    unsigned long second = programCall(D_00001C70);
-    void* list = D_002913B0.mDrawStateMan;
+    ASSERT(D_002913B0.State.Shader == 9);
+    unsigned int first = reinterpret_cast<unsigned int>(D_00001A70) >> 3;
+    unsigned int second = reinterpret_cast<unsigned int>(D_00001C70) >> 3;
+    unsigned long*& packet = D_002913B0.VifPtr;
+    cPS2DrawStateMan* list = D_002913B0.mDrawStateMan;
     D_002913B0.SetTexture(-1, 1);
     for (int i = 0; i < self->Header->NumEntries; i++) {
-        tUnknown1EDBA8Entry* entry = &self->Entries[i];
+        tUnknown1EDBA8Entry* entry = reinterpret_cast<tUnknown1EDBA8Entry*>(i * sizeof(tUnknown1EDBA8Entry) + reinterpret_cast<int>(self->Entries));
+        ASSERT(entry);
+        ASSERT(entry);
+        ASSERT(entry);
         if (entry->Flags & 0x10) {
             if (entry->Flags & 1) {
                 unsigned long* tail = entry->Unknown10;
-                tail[1] = first;
-                (*(tail + 0)) = 0;
-                ASSERT(this);
-                unsigned long* start = D_002913B0.VifPtr;
-                D_002913B0.VifPtr = start + 4;
-                start[1] = 0;
+                tail[0] = 0;
+                tail[1] = static_cast<unsigned long>(first | 0x14000000) << 32;
+                unsigned long* start = packet;
                 start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown0C)) << 32 | 0x50000000;
-                static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 1);
+                start[1] = 0;
+                packet = start + 4;
+                list->AddDMA(start, start + 2, 1);
             }
-            entry = &self->Entries[i];
+            entry = reinterpret_cast<tUnknown1EDBA8Entry*>(i * sizeof(tUnknown1EDBA8Entry) + reinterpret_cast<int>(self->Entries));
             if (entry->Flags & 2) {
                 unsigned long* tail = entry->Unknown18;
-                tail[1] = second;
                 tail[0] = 0;
-                unsigned long* start = D_002913B0.VifPtr;
-                D_002913B0.VifPtr = start + 4;
-                start[1] = 0;
+                tail[1] = static_cast<unsigned long>(second | 0x14000000) << 32;
+                unsigned long* start = packet;
                 start[0] = static_cast<unsigned long>(static_cast<unsigned int>(entry->Unknown14)) << 32 | 0x50000000;
-                static_cast<cPS2DrawStateMan*>(list)->AddDMA(start, start + 2, 1);
+                start[1] = 0;
+                packet = start + 4;
+                list->AddDMA(start, start + 2, 1);
             }
         }
     }
