@@ -300,16 +300,7 @@ struct tUnknownNewWorldConf {
     char Unknown0[0x554];
 };
 
-// What a camera's shot says (getSharedShot).
-struct tUnknownShot {
-    float Position[3];
-    float Heading; // the three angles (descriptive)
-    float Pitch;
-    float Roll;
-    float FieldOfView;
-    float Unknown1C;
-    float Unknown20;
-};
+// The camera's shot (camera/bxcamera).
 char* getSharedShot(char* camera);
 
 // The list cHighlightPlaylist is, as this file makes it.
@@ -643,51 +634,63 @@ void cGame::restartCameras()
 
 INCLUDE_ASM("main/game", updateViews__5cGame);
 #ifdef SKIP_ASM
+// The component of v along the unit vector onto (after SSX 3's t4Vector::projectedOnto, which divides by onto's
+// length).
+static inline t3Vector projectedOnto(const t3Vector& v, const t3Vector& onto)
+{
+    return (v.Vector.X * onto.Vector.X + v.Vector.Y * onto.Vector.Y + v.Vector.Z * onto.Vector.Z) * onto;
+}
+
+// The vector scaled to unit length, or the vector itself when its length is 0.
+static inline t3vect unit(const t3vect& v)
+{
+    float length = ~v;
+    if (length != 0.0f) {
+        return v / length;
+    }
+    return v;
+}
+
 // 77.60%: checked against the assembly; the behaviour is the same; registers, the frame's layout (retail reaches the
 // matrices through saved registers, ours from sp) and one extra copy of the product; agrees with retail when run (295 trials, 100% covered).
 // The views' matrices from their cameras' shots.
 void cGame::updateViews()
 {
     for (int i = 0; i < NumViews; i++) {
-        tUnknownShot* shot =
-            reinterpret_cast<tUnknownShot*>(getSharedShot(reinterpret_cast<char*>(Views[i].Camera)));
+        const tCamShot* shot = reinterpret_cast<const tCamShot*>(getSharedShot(reinterpret_cast<char*>(Views[i].Camera)));
+        // Where the camera looks: along -Y, turned by the pitch and the yaw.
         t3Vector forward(0.0f, -1.0f, 0.0f);
-        t3Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-        rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -shot->Heading - 1.5707964f);
+        t3Matrix rotation;
+        rotation.setIdentity();
+        rotation.rotate(t3Vector(0.0f, 0.0f, 1.0f), -shot->Yaw - EA::Math::kPi / 2.0f);
         rotation.rotate(t3Vector(1.0f, 0.0f, 0.0f), shot->Pitch);
         forward = rotation * forward;
+
+        // Up, with the roll, and made square to that. The two give the direction to the right.
         t3Vector up(0.0f, 0.0f, 1.0f);
-        t3Vector side(0.0f, 1.0f, 0.0f);
-        rotation.rotate(side, shot->Roll);
+        rotation.rotate(t3Vector(0.0f, 1.0f, 0.0f), shot->Roll);
         up = rotation * up;
-        // Makes the up vector stand square to the forward one.
-        float dot = up.Vector.X * forward.Vector.X + up.Vector.Y * forward.Vector.Y +
-                    up.Vector.Z * forward.Vector.Z;
-        t3Vector along(forward.Vector.X * dot, forward.Vector.Y * dot, forward.Vector.Z * dot);
-        up = t3Vector(up.Vector.X - along.Vector.X, up.Vector.Y - along.Vector.Y, up.Vector.Z - along.Vector.Z);
-        float length = EA::Math::fSqrt(static_cast<const t3vect&>(up) * up);
-        if (length != 0.0f) {
-            up = static_cast<const t3vect&>(up) / length;
-        }
-        t3Vector right(forward.Vector.Y * up.Vector.Z - forward.Vector.Z * up.Vector.Y,
-                       forward.Vector.Z * up.Vector.X - forward.Vector.X * up.Vector.Z,
-                       forward.Vector.X * up.Vector.Y - forward.Vector.Y * up.Vector.X);
-        t3Vector position(shot->Position[0], shot->Position[1], shot->Position[2]);
-        t4Matrix basis(right.Vector.X, up.Vector.X, forward.Vector.X, 0.0f,
-                       right.Vector.Y, up.Vector.Y, forward.Vector.Y, 0.0f,
-                       right.Vector.Z, up.Vector.Z, forward.Vector.Z, 0.0f,
-                       0.0f, 0.0f, 0.0f, 1.0f);
-        t4Matrix move(1.0f, 0.0f, 0.0f, 0.0f,
-                      0.0f, 1.0f, 0.0f, 0.0f,
-                      0.0f, 0.0f, 1.0f, 0.0f,
-                      -position.Vector.X, -position.Vector.Y, -position.Vector.Z, 1.0f);
-        t4Matrix view = move * basis;
-        view.transpose();
-        *reinterpret_cast<tViewMatrix*>(&Views[i].View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&view);
+        up = up - projectedOnto(up, forward);
+        up = unit(up);
+        t3Vector right;
+        right = forward % up;
+
+        // The matrix into the camera's space: moves the camera to the origin and turns the axes.
+        t3Vector position = shot->Position;
+        t4Matrix basis(right.Vector.X, up.Vector.X, forward.Vector.X, 0.0f, right.Vector.Y, up.Vector.Y,
+                       forward.Vector.Y, 0.0f, right.Vector.Z, up.Vector.Z, forward.Vector.Z, 0.0f, 0.0f, 0.0f, 0.0f,
+                       1.0f);
+        t4Matrix translation(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+                             -position.Vector.X, -position.Vector.Y, -position.Vector.Z, 1.0f);
+        t4Matrix view = translation * basis;
+        t4Matrix& matrix = view;
+        matrix.transpose();
+        *reinterpret_cast<tViewMatrix*>(&Views[i].View.Matrix) = *reinterpret_cast<const tViewMatrix*>(&matrix);
+        // From 3.14 to 80 degrees.
         Views[i].View.Unknown50 = bracket(0.054831136f, shot->FieldOfView * 0.5f, 1.3962634f);
-        Views[i].View.Position = t4Vector(shot->Position[0], shot->Position[1], shot->Position[2], 1.0f);
-        Views[i].View.Unknown54 = shot->Unknown1C < 1.0f ? 1.0f : shot->Unknown1C;
-        Views[i].View.Unknown58 = shot->Unknown20;
+        Views[i].View.Position = t4Vector(shot->Position, 1.0f);
+        Views[i].View.Unknown54 = shot->NearPlane < 1.0f ? 1.0f : shot->NearPlane;
+        Views[i].View.Unknown58 = shot->LastPicture;
     }
 }
 #endif
@@ -899,8 +902,7 @@ void cGame::finishInit()
 
 INCLUDE_ASM("main/game", run__5cGame);
 #ifdef SKIP_ASM
-// 87%: checked against the assembly; the behaviour is the same; one register more is saved: the wait for the render
-// thread keeps its address
+// 96.4%: retail sets `frames` in the delay slot of the first IsLeaving test, ours after the constant
 // Runs the race until it is left.
 void cGame::run()
 {
@@ -914,8 +916,9 @@ void cGame::run()
     LastDrawTick = D_002852F8.Unknown6DC;
     D_002852F8.func_001839D0(1);
 
-    int frames = 0;
-    while (!IsLeaving) {
+    if (!IsLeaving) {
+        int frames = 0;
+        do {
         while (!IsLeaving && gPadCache.GetInputs()) {
             updateGame();
             frames++;
@@ -928,8 +931,9 @@ void cGame::run()
                 frames = 0;
             }
         }
+        } while (!IsLeaving);
     }
-    while (!D_002913B0.isRenderThreadIdle()) {
+    for (int idle = 0; !idle; idle = D_002913B0.isRenderThreadIdle()) {
     }
     clearFlareCounts(&D_002913B0);
     gpBXAudio->InGamePurge();

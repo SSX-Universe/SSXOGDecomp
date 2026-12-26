@@ -334,17 +334,19 @@ inline t4Vector operator*(const t4Matrix& m, const t4Vector& v)
     return result;
 }
 
-// SSX 3's (from its bxshadow.cpp): v times the matrix's columns.
+// SSX 3's (from its bxshadow.cpp): v times the matrix's columns, worked out one number at a time.
 inline t4Vector transform(const t4Matrix& m, const t4Vector& v)
 {
-    return t4Vector(v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
-                        v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W,
-                    v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
-                        v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W,
-                    v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
-                        v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W,
-                    v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
-                        v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W);
+    t4Vector result;
+    result.Vector.X = v.Vector.X * m.Rows[0].Vector.X + v.Vector.Y * m.Rows[0].Vector.Y +
+        v.Vector.Z * m.Rows[0].Vector.Z + v.Vector.W * m.Rows[0].Vector.W;
+    result.Vector.Y = v.Vector.X * m.Rows[1].Vector.X + v.Vector.Y * m.Rows[1].Vector.Y +
+        v.Vector.Z * m.Rows[1].Vector.Z + v.Vector.W * m.Rows[1].Vector.W;
+    result.Vector.Z = v.Vector.X * m.Rows[2].Vector.X + v.Vector.Y * m.Rows[2].Vector.Y +
+        v.Vector.Z * m.Rows[2].Vector.Z + v.Vector.W * m.Rows[2].Vector.W;
+    result.Vector.W = v.Vector.X * m.Rows[3].Vector.X + v.Vector.Y * m.Rows[3].Vector.Y +
+        v.Vector.Z * m.Rows[3].Vector.Z + v.Vector.W * m.Rows[3].Vector.W;
+    return result;
 }
 
 void fSinCos(float angle, float* sine, float* cosine);
@@ -387,15 +389,11 @@ inline void t4Matrix::rotate(const t4Vector& axis, float angle)
     *this *= rotation;
 }
 
-inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
+// Descriptive name: a row of a matrix by value, its numbers read one by one.
+static inline t4Vector copyRow(const t4Matrix& m, int row)
 {
-    t4Matrix old(*this);
-    t4Vector offset = old.getOffset();
-    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
-    old.Rows[3].quad() = origin.quad();
-    setRotation(axis, angle);
-    Rows[3].quad() = offset.quad();
-    *this *= old;
+    const float* values = &m.Rows[row].Vector.X;
+    return t4Vector(values[0], values[1], values[2], values[3]);
 }
 
 // The first three rows, copied component by component (descriptive names).
@@ -420,6 +418,62 @@ static inline t4Vector copyZAxis(const t4Matrix& m)
 inline t4Vector getMatrixPosition(const t4Matrix& m)
 {
     return t4Vector(m.Rows[3].Vector.X, m.Rows[3].Vector.Y, m.Rows[3].Vector.Z, m.Rows[3].Vector.W);
+}
+
+// Descriptive name: a vector copied component by component.
+static inline void copyParts(t4vect& to, const t4Vector& from)
+{
+    to.Vector.X = from.Vector.X;
+    to.Vector.Y = from.Vector.Y;
+    to.Vector.Z = from.Vector.Z;
+    to.Vector.W = from.Vector.W;
+}
+
+inline void t4Matrix::preRotate(const t4Vector& axis, float angle)
+{
+    t4Matrix old(*this);
+    t4Vector offset = getMatrixPosition(old);
+    t4Vector origin(0.0f, 0.0f, 0.0f, 1.0f);
+    copyParts(old.Rows[3], origin);
+    setRotation(axis, angle);
+    Rows[3].Vector.X = offset.Vector.X;
+    Rows[3].Vector.Y = offset.Vector.Y;
+    Rows[3].Vector.Z = offset.Vector.Z;
+    Rows[3].Vector.W = offset.Vector.W;
+    *this *= old;
+}
+
+// Descriptive name: the matrix of a position and three angles (radians), one axis after the other. SSX Tricky has the
+// same in line.
+static inline void setFrameMatrix(t4Matrix& matrix, const t3Vector& position, const t3Vector& angles)
+{
+    float sinX;
+    float cosX;
+    float sinY;
+    float cosY;
+    float sinZ;
+    float cosZ;
+    fSinCos(angles.Vector.X, &sinX, &cosX);
+    fSinCos(angles.Vector.Y, &sinY, &cosY);
+    fSinCos(angles.Vector.Z, &sinZ, &cosZ);
+    float sinXsinY = sinX * sinY;
+    float cosXsinZ = cosX * sinZ;
+    matrix.Rows[0].Vector.X = cosY * cosZ;
+    matrix.Rows[0].Vector.Y = -cosY * sinZ;
+    matrix.Rows[0].Vector.Z = sinY;
+    matrix.Rows[0].Vector.W = 0.0f;
+    matrix.Rows[1].Vector.X = sinXsinY * cosZ + cosXsinZ;
+    matrix.Rows[1].Vector.Y = cosX * cosZ - sinXsinY * sinZ;
+    matrix.Rows[1].Vector.Z = -sinX * cosY;
+    matrix.Rows[1].Vector.W = 0.0f;
+    matrix.Rows[2].Vector.X = sinX * sinZ - cosX * sinY * cosZ;
+    matrix.Rows[2].Vector.Y = cosXsinZ * sinY + sinX * cosZ;
+    matrix.Rows[2].Vector.Z = cosX * cosY;
+    matrix.Rows[2].Vector.W = 0.0f;
+    matrix.Rows[3].Vector.X = position.Vector.X;
+    matrix.Rows[3].Vector.Y = position.Vector.Y;
+    matrix.Rows[3].Vector.Z = position.Vector.Z;
+    matrix.Rows[3].Vector.W = 1.0f;
 }
 
 #endif /* MATH_MATRIX_H */

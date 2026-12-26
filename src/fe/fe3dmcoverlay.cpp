@@ -37,8 +37,8 @@ void getCardStatus(cPS2MemCard* card, unsigned short* out);
 
 INCLUDE_ASM("fe/fe3dmcoverlay", __14cFE3DMCOverlayP11tFE3DModuleP11cFE3DScreenii);
 #ifdef SKIP_ASM
-// 80.4%: checked against the assembly; the behaviour is the same; the saved registers and how the two switches'
-// cases are laid out
+// 91.9%: checked against the assembly; the behaviour is the same; retail loads the card pointer in each case of the
+// load switch, ours before it
 cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mode, int saving)
 {
     Unknown174 = module;
@@ -53,6 +53,8 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
     ManagerGainState();
     if (saving) {
         switch (mode) {
+        case 0:
+            break;
         case 1:
             Unknown16C->SaveDataSize = 0x1274;
             Unknown28 = 0x20DFC;
@@ -61,21 +63,21 @@ cFE3DMCOverlay::cFE3DMCOverlay(tFE3DModule* module, cFE3DScreen* screen, int mod
         }
         writeSetFileType(mode);
     } else {
+        cPS2MemCard* card = Unknown16C;
         switch (mode) {
+        case 1:
+            card->SaveDataSize = 0x1274;
+            Unknown28 = 0x20DFC;
+            Unknown194 = 0xB0;
+            break;
         case 0:
-            Unknown16C->SaveDataSize = 0x110000;
+            card->SaveDataSize = 0x110000;
             Unknown28 = 0x12FB88;
             Unknown194 = 0xB2;
             break;
-        case 1:
-            Unknown16C->SaveDataSize = 0x1274;
-            Unknown28 = 0x20DFC;
-    ASSERT(this);
-            Unknown194 = 0xB0;
-            break;
         }
         Unknown00 = mode;
-        Unknown16C->setFileType(mode);
+        card->setFileType(mode);
         Unknown04 = 0;
     }
     update();

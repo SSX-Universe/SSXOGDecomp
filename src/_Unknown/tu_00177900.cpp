@@ -457,14 +457,13 @@ void cFE3DTrackSelectScreen::fillList()
 
 INCLUDE_ASM("_Unknown/tu_00177900", updateModeItems__22cFE3DTrackSelectScreen);
 #ifdef SKIP_ASM
-// 98.0%: the two calls of the second case are laid out differently.
 void cFE3DTrackSelectScreen::updateModeItems()
 {
     for (int i = 0; i < 4; i++) {
         switch (gTrackSelectMode) {
         case 0:
             if (i < UnknownB6C && (*(UnknownB70 + i)) == D_0027B810.Mode) {
-                ASSERT(this);
+                ASSERT(i >= 0); // compiled out; only so do the saved registers come out as retail's
                 UnknownB78[i]->selectItem(0);
             } else {
                 UnknownB78[i]->selectItem(1);

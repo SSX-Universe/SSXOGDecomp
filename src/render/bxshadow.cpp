@@ -10,8 +10,8 @@
 // The bones and the corners of the board that the shadow has to cover.
 extern const int D_002B6EA0[6];
 extern const int kShadowBoardCorners[4];
-extern const float D_002C52D8; // the largest float
-extern const float D_002C52DC; // and its negative
+
+#define FLOAT_MAX 3.40282347e+38f
 
 // The settings object; only its first word, the rider count, is read here.
 struct tShadowSettings {
@@ -48,8 +48,6 @@ static inline float dot(const t3Vector& a, const t3Vector& b)
 
 INCLUDE_ASM("render/bxshadow", CalculateShadowProjection__13cPlayerShadowRC8t3VectorT1T1PC8t4MatrixPC8t4Vector);
 #ifdef SKIP_ASM
-// 68.90%: the frame is 0x20 bytes larger than retail's (0x1D0 for 0x1B0) and operator! copies the unit vector as an
-// unaligned block where retail copies it member by member; not worked through beyond that.
 // Projects the shadow along lightDir onto a plane through pos: builds the light's view (mProjMat), fits it to the bones
 // and the board with a margin of 20 units, and builds the clip, UV and texel projections from it.
 void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vector& up, const t3Vector& lightDir,
@@ -89,16 +87,16 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     mProjMat.Rows[1].w() = -trans.y();
     mProjMat.Rows[2].w() = -trans.z();
 
-    float minX = D_002C52D8;
-    float minY = D_002C52D8;
-    float minZ = D_002C52D8;
-    float maxX = D_002C52DC;
-    float maxY = D_002C52DC;
-    float maxZ = D_002C52DC;
+    float minX = FLOAT_MAX;
+    float minY = FLOAT_MAX;
+    float minZ = FLOAT_MAX;
+    float maxX = -FLOAT_MAX;
+    float maxY = -FLOAT_MAX;
+    float maxZ = -FLOAT_MAX;
     t4Vector p;
     int i;
     for (i = 0; i < 6; i++) {
-        p = transform(mProjMat, skelMatrices[D_002B6EA0[i]].getOffset());
+        p = transform(mProjMat, getMatrixPosition(skelMatrices[D_002B6EA0[i]]));
         if (p.x() < minX) {
             minX = p.x();
         }
@@ -145,59 +143,59 @@ void cPlayerShadow::CalculateShadowProjection(const t3Vector& pos, const t3Vecto
     mDYU = maxY + 20.0f;
 
     t4Matrix m;
-    m.Rows[0].x() = 2.0f / (mDXR - mDXL);
-    m.Rows[0].y() = 0.0f;
-    m.Rows[0].z() = 0.0f;
-    m.Rows[0].w() = -(mDXR + mDXL) / (mDXR - mDXL);
-    m.Rows[1].x() = 0.0f;
-    m.Rows[1].y() = 2.0f / (mDYU - mDYD);
-    m.Rows[1].z() = 0.0f;
-    m.Rows[1].w() = -(mDYU + mDYD) / (mDYU - mDYD);
-    m.Rows[2].x() = 0.0f;
-    m.Rows[2].y() = 0.0f;
-    m.Rows[2].z() = 2.0f / 3100.0f;
-    m.Rows[2].w() = -2900.0f / 3100.0f;
-    m.Rows[3].x() = 0.0f;
-    m.Rows[3].y() = 0.0f;
-    m.Rows[3].z() = 0.0f;
-    m.Rows[3].w() = 1.0f;
-    mCProjMat = mProjMat * m;
+    m.Rows[0].Vector.X = 2.0f / (mDXR - mDXL);
+    m.Rows[0].Vector.Y = 0.0f;
+    m.Rows[0].Vector.Z = 0.0f;
+    m.Rows[0].Vector.W = -(mDXR + mDXL) / (mDXR - mDXL);
+    m.Rows[1].Vector.X = 0.0f;
+    m.Rows[1].Vector.Y = 2.0f / (mDYU - mDYD);
+    m.Rows[1].Vector.Z = 0.0f;
+    m.Rows[1].Vector.W = -(mDYU + mDYD) / (mDYU - mDYD);
+    m.Rows[2].Vector.X = 0.0f;
+    m.Rows[2].Vector.Y = 0.0f;
+    m.Rows[2].Vector.Z = 2.0f / 3100.0f;
+    m.Rows[2].Vector.W = -2900.0f / 3100.0f;
+    m.Rows[3].Vector.X = 0.0f;
+    m.Rows[3].Vector.Y = 0.0f;
+    m.Rows[3].Vector.Z = 0.0f;
+    m.Rows[3].Vector.W = 1.0f;
+    reinterpret_cast<tDrawMatrix&>(mCProjMat) = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>(mProjMat * m));
 
-    m.Rows[0].x() = 1.0f / (mDXR - mDXL);
-    m.Rows[0].y() = 0.0f;
-    m.Rows[0].z() = 0.0f;
-    m.Rows[0].w() = -mDXL / (mDXR - mDXL);
-    m.Rows[1].x() = 0.0f;
-    m.Rows[1].y() = -1.0f / (mDYU - mDYD);
-    m.Rows[1].z() = 0.0f;
-    m.Rows[1].w() = mDYD / (mDYU - mDYD) + 1.0f;
-    m.Rows[2].x() = 0.0f;
-    m.Rows[2].y() = 0.0f;
-    m.Rows[2].z() = 0.0f;
-    m.Rows[2].w() = 1.0f;
-    m.Rows[3].x() = 0.0f;
-    m.Rows[3].y() = 0.0f;
-    m.Rows[3].z() = 0.0f;
-    m.Rows[3].w() = 1.0f;
-    mUVProjMat = mProjMat * m;
+    m.Rows[0].Vector.X = 1.0f / (mDXR - mDXL);
+    m.Rows[0].Vector.Y = 0.0f;
+    m.Rows[0].Vector.Z = 0.0f;
+    m.Rows[0].Vector.W = -mDXL / (mDXR - mDXL);
+    m.Rows[1].Vector.X = 0.0f;
+    m.Rows[1].Vector.Y = -1.0f / (mDYU - mDYD);
+    m.Rows[1].Vector.Z = 0.0f;
+    m.Rows[1].Vector.W = mDYD / (mDYU - mDYD) + 1.0f;
+    m.Rows[2].Vector.X = 0.0f;
+    m.Rows[2].Vector.Y = 0.0f;
+    m.Rows[2].Vector.Z = 0.0f;
+    m.Rows[2].Vector.W = 1.0f;
+    m.Rows[3].Vector.X = 0.0f;
+    m.Rows[3].Vector.Y = 0.0f;
+    m.Rows[3].Vector.Z = 0.0f;
+    m.Rows[3].Vector.W = 1.0f;
+    reinterpret_cast<tDrawMatrix&>(mUVProjMat) = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>(mProjMat * m));
 
-    m.Rows[0].x() = 2.0f / (mDXR - mDXL);
-    m.Rows[0].y() = 0.0f;
-    m.Rows[0].z() = 0.0f;
-    m.Rows[0].w() = -(mDXR + mDXL) / (mDXR - mDXL);
-    m.Rows[1].x() = 0.0f;
-    m.Rows[1].y() = -2.0f / (mDYU - mDYD);
-    m.Rows[1].z() = 0.0f;
-    m.Rows[1].w() = (mDYU + mDYD) / (mDYU - mDYD);
-    m.Rows[2].x() = 0.0f;
-    m.Rows[2].y() = 0.0f;
-    m.Rows[2].z() = 0.0f;
-    m.Rows[2].w() = 1.0f;
-    m.Rows[3].x() = 0.0f;
-    m.Rows[3].y() = 0.0f;
-    m.Rows[3].z() = 0.0f;
-    m.Rows[3].w() = 1.0f;
-    mTUVProjMat = mProjMat * m;
+    m.Rows[0].Vector.X = 2.0f / (mDXR - mDXL);
+    m.Rows[0].Vector.Y = 0.0f;
+    m.Rows[0].Vector.Z = 0.0f;
+    m.Rows[0].Vector.W = -(mDXR + mDXL) / (mDXR - mDXL);
+    m.Rows[1].Vector.X = 0.0f;
+    m.Rows[1].Vector.Y = -2.0f / (mDYU - mDYD);
+    m.Rows[1].Vector.Z = 0.0f;
+    m.Rows[1].Vector.W = (mDYU + mDYD) / (mDYU - mDYD);
+    m.Rows[2].Vector.X = 0.0f;
+    m.Rows[2].Vector.Y = 0.0f;
+    m.Rows[2].Vector.Z = 0.0f;
+    m.Rows[2].Vector.W = 1.0f;
+    m.Rows[3].Vector.X = 0.0f;
+    m.Rows[3].Vector.Y = 0.0f;
+    m.Rows[3].Vector.Z = 0.0f;
+    m.Rows[3].Vector.W = 1.0f;
+    reinterpret_cast<tDrawMatrix&>(mTUVProjMat) = reinterpret_cast<const tDrawMatrix&>(static_cast<const t4Matrix&>(mProjMat * m));
 
     mTUVScale.x() = mShadowTexWidth * 0.5f;
     mTUVScale.y() = mShadowTexHeight * 0.5f;
