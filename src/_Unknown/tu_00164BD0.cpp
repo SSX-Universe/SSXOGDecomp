@@ -26,6 +26,10 @@ struct cUnknown164Target {
     /* 0x4C */ int Unknown4C;
     /* 0x50 */ char Unknown50[0xC];
     /* 0x5C */ float Unknown5C;
+
+    // Descriptive names. The kinds that make no sound; retail works both answers out as values.
+    bool isKind1() const { return Unknown36 == 1; }
+    bool isKind2() const { return Unknown36 == 2; }
 };
 // Three node classes (vtables 0x2AFF78, 0x2AFEA8 and 0x2AFF10, 12 slots).
 class cUnknown164BD0 : public cBxObjNode {
@@ -145,24 +149,19 @@ int cUnknown164BD0::countDown()
 
 INCLUDE_ASM("_Unknown/tu_00164BD0", startTargetSound__14cUnknown164BD0P17cUnknown164Target);
 #ifdef SKIP_ASM
-// 87.0%: the switch with its two empty cases and the result's test compile differently.
 // Starts the target's sound if the first rider is fast enough.
 int cUnknown164BD0::startTargetSound(cUnknown164Target* target)
 {
     const tSoundRiderView* rider = reinterpret_cast<const tSoundRiderView*>(D_002852F8.getGame()->getRider(0));
-    if (target->Unknown5C * 0.0036f <= rider->Speed * 0.036f) {
-        ASSERT(rider);
-        switch (target->Unknown36) {
-        case 0:
+    if (rider->Speed * 0.036f >= target->Unknown5C * 0.0036f) {
+        if (target->Unknown36 == 0) {
             if (target->Unknown38 >= 0 && target->Unknown3A >= 0) {
                 Unknown14 = gpBXAudio->PlayEmitterSound(reinterpret_cast<tAudioEmitter*>(target));
                 return Unknown14 != -1;
             }
-            break;
-        case 1:
-            break;
-        case 2:
-            break;
+        } else if (target->isKind1()) {
+        } else if (target->isKind2()) {
+            return 0;
         }
     }
     return 0;
