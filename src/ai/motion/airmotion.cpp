@@ -194,7 +194,7 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
         Brake.clear();
         Lean.clear();
         Unknown6CF4->play(0x34, 0, 5);
-        setControlState(0xC);
+        setControlState(CS_LandNormal);
     } else if (BoardKind == 2) {
         if (backwards) {
             IsRidingFakie ^= 1;
@@ -208,19 +208,19 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
             } else {
                 Unknown6CF4->play(0x34, 0, 5);
             }
-            setControlState(0xB);
+            setControlState(CS_LandHard);
         } else if (IsRidingFakie != reinterpret_cast<tRiderEntryView*>(Entry)->Unknown28) {
             Unknown6CF4->play(0x6F, 0, 5);
-            setControlState(0xB);
+            setControlState(CS_LandHard);
         } else if (hard) {
             Unknown6CF4->play(0x6D, 0, 5);
-            setControlState(0xB);
+            setControlState(CS_LandHard);
         } else if (leaning) {
             Unknown6CF4->play(0x71, 0, 5);
-            setControlState(0xB);
+            setControlState(CS_LandHard);
         } else {
             Unknown6CF4->play(0x34, 0, 5);
-            setControlState(0xC);
+            setControlState(CS_LandNormal);
         }
     } else if (leaning || hard) {
         if (backwards) {
@@ -234,10 +234,10 @@ void cAirMotion::playLandAnim(float turn, float lean, float fall)
         } else {
             Unknown6CF4->play(0x6D, 0, 5);
         }
-        setControlState(0xB);
+        setControlState(CS_LandHard);
     } else {
         Unknown6CF4->play(0x34, 0, 5);
-        setControlState(0xC);
+        setControlState(CS_LandNormal);
     }
 }
 #endif

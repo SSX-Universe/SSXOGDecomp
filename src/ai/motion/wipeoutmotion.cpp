@@ -277,7 +277,7 @@ void cWipeOutMotion::resolve()
                             AirCycle.clear();
                             Unknown6CF4->play(0x53, 0, 5);
                             setMotionState(MS_Air);
-                            setControlState(0xD);
+                            setControlState(CS_NaturalAir);
                             return;
                         }
                     }
@@ -316,7 +316,7 @@ void cWipeOutMotion::resolve()
                     Unknown6CF4->play(0x91, 0, 5);
                 }
                 setMotionState(MS_Ground);
-                setControlState(3);
+                setControlState(CS_Cruise);
                 return;
             }
         }
@@ -677,7 +677,7 @@ void cWipeOutMotion::playGetUpAnim()
     t4Vector after = Rotation.xform(moved);
     Position += before - after;
     setMotionState(6);
-    setControlState(0x15);
+    setControlState(CS_WipeoutRecover);
 }
 #endif
 

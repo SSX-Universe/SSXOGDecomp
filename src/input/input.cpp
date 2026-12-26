@@ -31,68 +31,68 @@ extern "C" void setDefaults(cInput* input, cPadDevice* pad)
     input->Pad = pad;
     pad->Key = 0;
     pad->LastButtons |= pad->Buttons;
-    input->setButtons(0, -1, 0);
-    input->setButtons(1, -1, 0);
-    input->setButtons(2, -1, 0);
-    input->setButtons(3, -1, 0);
-    input->setButtons(4, -1, 0);
-    input->setButtons(5, -1, 0);
-    input->setButtons(6, -1, 0);
-    input->setButtons(7, -1, 0);
-    input->setButtons(8, -1, 0);
-    input->setButtons(9, -1, 0);
-    input->setButtons(10, -1, 0);
-    input->setButtons(11, -1, 0);
-    input->setButtons(12, -1, 0);
-    input->setButtons(13, -1, 0);
-    input->setButtons(14, -1, 0);
-    input->setButtons(15, -1, 0);
-    input->setButtons(16, -1, 0);
-    input->setButtons(17, -1, 0);
-    input->setButtons(18, -1, 0);
-    input->setButtons(19, -1, 0);
-    input->setButtons(20, -1, 0);
-    input->setButtons(21, -1, 0);
-    input->setButtons(22, -1, 0);
-    input->setButtons(23, -1, 0);
-    input->setButtons(24, -1, 0);
-    input->setButtons(25, -1, 0);
-    input->setButtons(27, 0x3600, 0);
-    input->setButtons(28, 0x800, 0);
-    input->setButtons(29, 0x4000, 0);
-    input->setButtons(30, -1, 0);
-    input->setButtons(31, 0x20, 0);
-    input->setButtons(32, 0x40, 0);
-    input->setButtons(33, 0x40, 0);
-    input->setButtons(34, 0x1000, 0);
-    input->setButtons(35, 0x2000, 0);
-    input->setButtons(36, 0x10, 0);
-    input->setButtons(37, 0x10, 0);
-    input->setButtons(38, 0x10, 0);
-    input->setButtons(39, 0x10, 0);
-    input->setButtons(40, -1, 0x3600);
-    input->setButtons(41, 0x100, 0);
-    input->setButtons(42, 0x801, 0);
-    input->setButtons(43, 0x200, 0);
-    input->setButtons(44, 0x400, 0);
-    input->setButtons(45, 0x200, 0);
-    input->setButtons(46, 0x400, 0);
-    input->setButtons(47, 0x40, 0);
-    input->setAxis(0, 0x20020, 0x1);
-    input->setAxis(1, 0x10010, 0);
-    input->setAxis(2, 0x1001, 0x1);
-    input->setAxis(3, 0x8008, 0x1);
-    input->setAxis(4, 0x1001, 0);
-    input->setAxis(5, 0x40, 0);
-    input->setAxis(6, 0, 0);
-    input->setAxis(7, 0, 0);
-    input->setAxis(8, 0, 0);
-    input->setAxis(9, 0x1001, 0);
-    input->setAxis(10, 0x8008, 0);
-    input->setAxis(11, 0, 0);
-    input->setAxis(12, 0x1001, 0x1);
-    input->setAxis(13, 0x8008, 0x1);
-    input->setAxis(14, 0x8008, 0);
+    input->setButtons(kIS_CanadianBacon, PAD_NONE, 0);
+    input->setButtons(kIS_ChickenSalad, PAD_NONE, 0);
+    input->setButtons(kIS_Crail, PAD_NONE, 0);
+    input->setButtons(kIS_Cross, PAD_NONE, 0);
+    input->setButtons(kIS_Experimental, PAD_NONE, 0);
+    input->setButtons(kIS_FlyingSquirrel, PAD_NONE, 0);
+    input->setButtons(kIS_Indy, PAD_NONE, 0);
+    input->setButtons(kIS_Iguana, PAD_NONE, 0);
+    input->setButtons(kIS_Japan, PAD_NONE, 0);
+    input->setButtons(kIS_Lein, PAD_NONE, 0);
+    input->setButtons(kIS_Melancholy, PAD_NONE, 0);
+    input->setButtons(kIS_Method, PAD_NONE, 0);
+    input->setButtons(kIS_Mute, PAD_NONE, 0);
+    input->setButtons(kIS_Nosegrab, PAD_NONE, 0);
+    input->setButtons(kIS_Nuclear, PAD_NONE, 0);
+    input->setButtons(kIS_RoastBeef, PAD_NONE, 0);
+    input->setButtons(kIS_Rocket, PAD_NONE, 0);
+    input->setButtons(kIS_Seatbelt, PAD_NONE, 0);
+    input->setButtons(kIS_Skunk, PAD_NONE, 0);
+    input->setButtons(kIS_Slob, PAD_NONE, 0);
+    input->setButtons(kIS_Spaghetti, PAD_NONE, 0);
+    input->setButtons(kIS_Stiffy, PAD_NONE, 0);
+    input->setButtons(kIS_Stalefish, PAD_NONE, 0);
+    input->setButtons(kIS_Stalemaskey, PAD_NONE, 0);
+    input->setButtons(kIS_SwissCheese, PAD_NONE, 0);
+    input->setButtons(kIS_Tailgrab, PAD_NONE, 0);
+    input->setButtons(kIS_AllShift, PAD_SHOULDERS, 0);
+    input->setButtons(kIS_Antic, PAD_X, 0);
+    input->setButtons(kIS_AnticAbort, PAD_LJOY, 0);
+    input->setButtons(kIS_AutoPop, PAD_NONE, 0);
+    input->setButtons(kIS_Boost, PAD_TRIANGLE, 0);
+    input->setButtons(kIS_CameraToggle, PAD_CIRCLE, 0);
+    input->setButtons(kIS_CameraReverse, PAD_CIRCLE, 0);
+    input->setButtons(kIS_DismissLeft, PAD_LSHIFT2, 0);
+    input->setButtons(kIS_DismissRight, PAD_RSHIFT2, 0);
+    input->setButtons(kIS_Modifier, PAD_SQUARE, 0);
+    input->setButtons(kIS_Tweak, PAD_SQUARE, 0);
+    input->setButtons(kIS_LateSpinMode, PAD_SQUARE, 0);
+    input->setButtons(kIS_RailSpinMode, PAD_SQUARE, 0);
+    input->setButtons(kIS_RandomGrab, PAD_NONE, PAD_SHOULDERS);
+    input->setButtons(kIS_Reset, PAD_SELECT, 0);
+    input->setButtons(kIS_StartRace, PAD_X | PAD_DPAD_UP, 0);
+    input->setButtons(kIS_TauntLeft, PAD_LSHIFT, 0);
+    input->setButtons(kIS_TauntRight, PAD_RSHIFT, 0);
+    input->setButtons(kIS_ShoveLeft, PAD_LSHIFT, 0);
+    input->setButtons(kIS_ShoveRight, PAD_RSHIFT, 0);
+    input->setButtons(kIS_LessonWait, PAD_CIRCLE, 0);
+    input->setAxis(kISAxis_Brake, ANALOG_PAD_NEG_Y | ANALOG_JOY_L_NEG_Y, 1);
+    input->setAxis(kISAxis_Crouch, ANALOG_PAD_POS_Y | ANALOG_JOY_L_POS_Y, 0);
+    input->setAxis(kISAxis_Spin, ANALOG_PAD_X | ANALOG_JOY_L_X, 1);
+    input->setAxis(kISAxis_Flip, ANALOG_PAD_Y | ANALOG_JOY_L_Y, 1);
+    input->setAxis(kISAxis_Turn, ANALOG_PAD_X | ANALOG_JOY_L_X, 0);
+    input->setAxis(kISAxis_Shove, ANALOG_JOY_R_X, 0);
+    input->setAxis(kISAxis_RailSpin, ANALOG_NULL, 0);
+    input->setAxis(kISAxis_LateSpin, ANALOG_NULL, 0);
+    input->setAxis(kISAxis_LateFlip, ANALOG_NULL, 0);
+    input->setAxis(kISAxis_AirTurn, ANALOG_PAD_X | ANALOG_JOY_L_X, 0);
+    input->setAxis(kISAxis_AirTilt, ANALOG_PAD_Y | ANALOG_JOY_L_Y, 0);
+    input->setAxis(kISAxis_PrewindTurn, ANALOG_NULL, 0);
+    input->setAxis(kISAxis_PrewindSpin, ANALOG_PAD_X | ANALOG_JOY_L_X, 1);
+    input->setAxis(kISAxis_PrewindFlip, ANALOG_PAD_Y | ANALOG_JOY_L_Y, 1);
+    input->setAxis(kISAxis_GateRock, ANALOG_PAD_Y | ANALOG_JOY_L_Y, 0);
 }
 #endif
 
@@ -138,19 +138,19 @@ float cInput::getAxis(int index)
 
 INCLUDE_ASM("input/input", setButtons__6cInputiUii);
 #ifdef SKIP_ASM
-void cInput::setButtons(int index, unsigned int value, int others)
+void cInput::setButtons(int index, unsigned int buttons, int others)
 {
-    Values[index] = value;
-    Masks[index] = others | value;
+    Buttons[index] = buttons;
+    Masks[index] = others | buttons;
 }
 #endif
 
 INCLUDE_ASM("input/input", setAxis__6cInputiii);
 #ifdef SKIP_ASM
-void cInput::setAxis(int index, int flags, int inverted)
+void cInput::setAxis(int index, int inputs, int inverted)
 {
     Axes[index].Inverted = inverted;
-    Axes[index].Flags = flags;
+    Axes[index].Inputs = inputs;
 }
 #endif
 
@@ -159,7 +159,7 @@ INCLUDE_ASM("input/input", checkExact__6cInputi);
 // Whether the buttons held match the entry exactly.
 bool cInput::checkExact(int index)
 {
-    return (Pad->Buttons & Masks[index]) == Values[index];
+    return (Pad->Buttons & Masks[index]) == Buttons[index];
 }
 #endif
 
@@ -168,10 +168,10 @@ INCLUDE_ASM("input/input", checkAny__6cInputi);
 // Whether any of the entry's buttons is held.
 bool cInput::checkAny(int index)
 {
-    if (Values[index] == -1) {
+    if (Buttons[index] == -1) {
         return 0;
     }
-    return (Pad->Buttons & Values[index]) != 0;
+    return (Pad->Buttons & Buttons[index]) != 0;
 }
 #endif
 
@@ -180,7 +180,7 @@ INCLUDE_ASM("input/input", checkExactPressed__6cInputi);
 // Like checkExact, for the buttons that went down since last time.
 bool cInput::checkExactPressed(int index)
 {
-    return (Pad->Buttons & ~Pad->LastButtons & Masks[index]) == Values[index];
+    return (Pad->Buttons & ~Pad->LastButtons & Masks[index]) == Buttons[index];
 }
 #endif
 
@@ -189,10 +189,10 @@ INCLUDE_ASM("input/input", checkAnyPressed__6cInputi);
 // Like checkAny, for the buttons that went down since last time.
 bool cInput::checkAnyPressed(int index)
 {
-    if (Values[index] == -1) {
+    if (Buttons[index] == -1) {
         return 0;
     }
-    return (Pad->Buttons & ~Pad->LastButtons & Values[index]) != 0;
+    return (Pad->Buttons & ~Pad->LastButtons & Buttons[index]) != 0;
 }
 #endif
 
@@ -202,19 +202,19 @@ INCLUDE_ASM("input/input", readAxis__6cInputi);
 // wrong way for the entry or is inside the dead zone.
 float cInput::readAxis(int index)
 {
-    unsigned int flags = Axes[index].Flags;
+    unsigned int inputs = Axes[index].Inputs;
     float value = 0.0f;
 
-    if (flags & ANALOG_PAD_ALL) {
-        value = -((flags & ANALOG_ALL_X) ? Pad->DirectionX : Pad->DirectionY);
+    if (inputs & ANALOG_PAD_ALL) {
+        value = -((inputs & ANALOG_ALL_X) ? Pad->DirectionX : Pad->DirectionY);
     }
-    if (value == 0.0f && (flags & ANALOG_JOY_L_ALL)) {
-        value = -((flags & ANALOG_ALL_X) ? Pad->LeftStickX : Pad->LeftStickY);
+    if (value == 0.0f && (inputs & ANALOG_JOY_L_ALL)) {
+        value = -((inputs & ANALOG_ALL_X) ? Pad->LeftStickX : Pad->LeftStickY);
     }
-    if (value == 0.0f && (flags & ANALOG_JOY_R_ALL)) {
-        value = -((flags & ANALOG_ALL_X) ? Pad->RightStickX : Pad->RightStickY);
+    if (value == 0.0f && (inputs & ANALOG_JOY_R_ALL)) {
+        value = -((inputs & ANALOG_ALL_X) ? Pad->RightStickX : Pad->RightStickY);
     }
-    if (((flags & ANALOG_ALL_POS) && value < 0.0f) || ((flags & ANALOG_ALL_NEG) && value > 0.0f)
+    if (((inputs & ANALOG_ALL_POS) && value < 0.0f) || ((inputs & ANALOG_ALL_NEG) && value > 0.0f)
         || 0.38046828f > EA::Math::fAbs(value)) {
         value = 0.0f;
     } else if (Axes[index].Inverted) {
@@ -253,9 +253,9 @@ void cPadConfigParser::parse()
     char first[0x50];
     char second[0x50];
     char format[] = "{%*[ \t]%*[a-zA-Z],%*[ \t](%[0-9a-zA-Z_| \t]),%*[ \t](%[0-9a-zA-Z_| \t])";
-    NumA = 0;
-    NumB = 0;
-    NumC = 0;
+    NumBools = 0;
+    NumBoolGrabs = 0;
+    NumAnalogs = 0;
     if (findEntry("IS_BOOL")) {
         while (!isAtEnd() && skipSpace()) {
             if (sscanf(Text, format, first, second) == 2) {
@@ -343,12 +343,12 @@ int cPadConfigParser::parseButtons(const char* names)
 
 INCLUDE_ASM("input/input", addBool__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cPadConfigParser::addBool(const char* first, const char* second)
+void cPadConfigParser::addBool(const char* buttons, const char* others)
 {
-    ASSERT(NumA < 21);
-    A[NumA].First = parseButtons(first);
-    A[NumA].Second = parseButtons(second);
-    NumA++;
+    ASSERT(NumBools < 21);
+    Bools[NumBools].Buttons = parseButtons(buttons);
+    Bools[NumBools].Others = parseButtons(others);
+    NumBools++;
 }
 #endif
 
@@ -357,7 +357,7 @@ INCLUDE_ASM("input/input", getBoolButtons__16cPadConfigParseri);
 int cPadConfigParser::getBoolButtons(int index)
 {
     ASSERT(index < 21);
-    return A[index].First;
+    return Bools[index].Buttons;
 }
 #endif
 
@@ -366,28 +366,28 @@ INCLUDE_ASM("input/input", getBoolOthers__16cPadConfigParseri);
 int cPadConfigParser::getBoolOthers(int index)
 {
     ASSERT(index < 21);
-    return A[index].Second;
+    return Bools[index].Others;
 }
 #endif
 
 INCLUDE_ASM("input/input", addBoolGrab__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cPadConfigParser::addBoolGrab(const char* first, const char* second)
+void cPadConfigParser::addBoolGrab(const char* buttons, const char* others)
 {
-    ASSERT(NumB < 15);
-    B[NumB].First = parseButtons(first);
-    B[NumB].Second = parseButtons(second);
-    NumB++;
+    ASSERT(NumBoolGrabs < 15);
+    BoolGrabs[NumBoolGrabs].Buttons = parseButtons(buttons);
+    BoolGrabs[NumBoolGrabs].Others = parseButtons(others);
+    NumBoolGrabs++;
 }
 #endif
 
 INCLUDE_ASM("input/input", addAnalog__16cPadConfigParserPCcT1);
 #ifdef SKIP_ASM
-void cPadConfigParser::addAnalog(const char* first, const char* second)
+void cPadConfigParser::addAnalog(const char* inputs, const char* inverted)
 {
-    ASSERT(NumC < 15);
-    C[NumC].First = parseButtons(first);
-    C[NumC++].Second = parseButtons(second) != 0;
+    ASSERT(NumAnalogs < 15);
+    Analogs[NumAnalogs].Inputs = parseButtons(inputs);
+    Analogs[NumAnalogs++].Inverted = parseButtons(inverted) != 0;
 }
 #endif
 
@@ -396,7 +396,7 @@ INCLUDE_ASM("input/input", getAnalogInputs__16cPadConfigParseri);
 int cPadConfigParser::getAnalogInputs(int index)
 {
     ASSERT(index < 15);
-    return C[index].First;
+    return Analogs[index].Inputs;
 }
 #endif
 
@@ -405,7 +405,7 @@ INCLUDE_ASM("input/input", getAnalogInverted__16cPadConfigParseri);
 int cPadConfigParser::getAnalogInverted(int index)
 {
     ASSERT(index < 15);
-    return C[index].Second;
+    return Analogs[index].Inverted;
 }
 #endif
 
@@ -414,7 +414,7 @@ INCLUDE_ASM("input/input", getBoolGrabButtons__16cPadConfigParseri);
 int cPadConfigParser::getBoolGrabButtons(int index)
 {
     ASSERT(index < 15);
-    return B[index].First;
+    return BoolGrabs[index].Buttons;
 }
 #endif
 
@@ -423,7 +423,7 @@ INCLUDE_ASM("input/input", getBoolGrabOthers__16cPadConfigParseri);
 int cPadConfigParser::getBoolGrabOthers(int index)
 {
     ASSERT(index < 15);
-    return B[index].Second;
+    return BoolGrabs[index].Others;
 }
 #endif
 
@@ -522,7 +522,7 @@ void inputFreeBlock(void* block)
 
 #ifdef SKIP_ASM
 // The unit's initialised data (retail's values; scripts/check_data.py compares them).
-// The names a pad config file gives the buttons.
+// The names a pad config file gives the buttons (ePadButton) and the inputs of an axis (ePadAnalog).
 tPadButtonName kPadButtonNames[49] = {
     { "J_UP", 1 }, { "J_DOWN", 2 }, { "J_RIGHT", 4 }, { "J_LEFT", 8 }, { "J_BUTTONA", 0x10 },
     { "J_BUTTONB", 0x20 }, { "J_BUTTONC", 0x40 }, { "J_START", 0x80 }, { "J_STOP", 0x100 }, { "J_BUTTOND", 0x800 },

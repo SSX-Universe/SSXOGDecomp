@@ -99,13 +99,13 @@ INCLUDE_ASM("ai/boarderground", leaveGround__8cBoarder);
 void cBoarder::leaveGround()
 {
     setMotionState(MS_Air);
-    if (ControlState == 0xA) {
+    if (ControlState == CS_Jump) {
         applyJumpPop(0.0f);
         releaseJump();
     } else {
         LaunchAmount = Crouch.X;
         applyJumpPop(0.0f);
-        setControlState(0xD);
+        setControlState(CS_NaturalAir);
     }
 }
 #endif
@@ -263,8 +263,8 @@ INCLUDE_ASM("ai/boarderground", updateLeanOffset__8cBoarder);
 void cBoarder::updateLeanOffset()
 {
     LeanAngle = Lean.X * 1.0173614f;
-    if (Unknown6CF4->CurrentAnimID == 0x50 || MotionState == 3 || ControlState == 0xB ||
-        ControlState == 2 || ControlState == 0x14 || ControlState == 0x15 || ControlState == 4 || ControlState == 5) {
+    if (Unknown6CF4->CurrentAnimID == 0x50 || MotionState == 3 || ControlState == CS_LandHard ||
+        ControlState == CS_Bump || ControlState == CS_Wipeout || ControlState == CS_WipeoutRecover || ControlState == CS_ChangeFakie || ControlState == CS_FakieCruise) {
         LeanOffset.RateSlide(0.0f, 66.666664f);
     } else {
         float speed = Unknown160 * 0.6944444f;
@@ -322,8 +322,8 @@ void cBoarder::updateSkeleton()
 
     cRiderAnim* player = Unknown6CF4;
     if (player) {
-        if (!(ControlState == 1 && player->CurrentAnimID) && player->CurrentAnimID != 0xD1 && player->CurrentAnimID != 0xEB &&
-            ControlState != 6) {
+        if (!(ControlState == CS_Void && player->CurrentAnimID) && player->CurrentAnimID != 0xD1 && player->CurrentAnimID != 0xEB &&
+            ControlState != CS_FinishLine) {
             if (MotionState == 2 || MotionState == 4) {
                 place += DampGroundNormal * KneeOffset * reinterpret_cast<const tUnitEntry*>(Entry)->Unknown48;
             }
@@ -473,7 +473,7 @@ bool cBoarder::checkLanding(const t4Vector& normal, float& angle, float& turn)
         return false;
     }
     int control = ControlState;
-    setControlState(1);
+    setControlState(CS_Void);
     t4Vector direction = Velocity * (1.0f / Unknown160);
     direction = !(direction - (direction * Up) * Up);
     angle = EA::Math::fACos(bracket(-0.9999999f, Forward * direction, 0.9999999f));

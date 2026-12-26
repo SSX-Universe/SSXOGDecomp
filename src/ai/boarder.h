@@ -113,7 +113,7 @@ public:
     virtual ~cBoarder();
     virtual void update();
     virtual void initAlways(); // the reset
-    virtual void getControlCmd(tComputerInput* input);
+    virtual void getControlCmd(tControlCmd* cmd);
     virtual void flagEventPathEvent(tPathEventNode* event);
     virtual void rumbleOnHit(const t4Vector& position, const t4Vector& a, const t4Vector& b);
     virtual void rumble(float value);

@@ -249,10 +249,6 @@ unsigned int _AIrand();
 extern "C" void startNearbyEmitters(cBoarder* rider);
 #endif
 
-union tComputerInput {
-    unsigned int Word;
-};
-
 // An unnamed table: three groups of 15 records of four words for each of the entries' Unknown5C.
 extern int D_00333098[][3][60];
 bool func_00196858(cAIPath* arg, float value);
@@ -718,9 +714,9 @@ void cBoarder::update()
         SnowDensity = rateslide(SnowDensity, now, 1.0f / 120.0f);
         updateExtraAnim();
 
-        tComputerInput input;
+        tControlCmd input;
         getControlCmd(&input);
-        Handler->updateControl(reinterpret_cast<const tControlCmd&>(input));
+        Handler->updateControl(input);
         LastImpactNormal *= 0.98f;
         NormalDivergence *= 0.95603746f;
         if (NormalDivergence > 4.492007f) {
@@ -783,7 +779,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
     cPrewindControl::writeToReplayFrame(data);
     cRailSlideControl::writeToReplayFrame(data);
     cSpinControl::writeToReplayFrame(data);
-    cUnknown7E0Control::writeToReplayFrame(data);
+    cAirControl::writeToReplayFrame(data);
     cResetWaitControl::writeToReplayFrame(data);
     short index[2];
     index[0] = gPaths.getTrackPathIndex(TrackPath);
@@ -826,7 +822,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
     cPrewindControl::readFromReplayFrame(data);
     cRailSlideControl::readFromReplayFrame(data);
     cSpinControl::readFromReplayFrame(data);
-    cUnknown7E0Control::readFromReplayFrame(data);
+    cAirControl::readFromReplayFrame(data);
     cResetWaitControl::readFromReplayFrame(data);
     short index[2];
     data->read(reinterpret_cast<char*>(index), 4);
@@ -2010,7 +2006,7 @@ void cBoarderHandler::gainControlState(int previous)
     case 18:
         break;
     case 19:
-        cUnknown7E0Control::gainFocus(previous);
+        cAirControl::gainFocus(previous);
         break;
     case 20:
         cWipeOutControl::gainFocus(previous);
@@ -2089,7 +2085,7 @@ void cBoarderHandler::updateControl(const tControlCmd& cmd)
         cGetupFromSitControl::update(cmd);
         break;
     case 19:
-        cUnknown7E0Control::update(cmd);
+        cAirControl::update(cmd);
         break;
     case 20:
         cWipeOutControl::update(cmd);
@@ -3180,7 +3176,7 @@ INCLUDE_ASM("ai/boarder", _$_22cWipeOutRecoverControl);
 INCLUDE_ASM("ai/boarder", _$_15cWipeOutControl);
 
 
-INCLUDE_ASM("ai/boarder", _$_18cUnknown7E0Control);
+INCLUDE_ASM("ai/boarder", _$_11cAirControl);
 
 
 INCLUDE_ASM("ai/boarder", _$_20cGetupFromSitControl);
@@ -3423,9 +3419,9 @@ int cBoarder::getDriver()
 }
 #endif
 
-INCLUDE_ASM("ai/boarder", getControlCmd__8cBoarderP14tComputerInput);
+INCLUDE_ASM("ai/boarder", getControlCmd__8cBoarderP11tControlCmd);
 #ifdef SKIP_ASM
-void cBoarder::getControlCmd(tComputerInput*)
+void cBoarder::getControlCmd(tControlCmd*)
 {
 }
 #endif

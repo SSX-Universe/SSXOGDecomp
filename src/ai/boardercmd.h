@@ -1,110 +1,137 @@
-// From the SSX Tricky decomp (GlitcherOG/SSXTrickyDecomp, commit 14b0829, 2026-12-24), copied so that
-// util/menu compiles. Layouts, offsets and placeholder names (func_<addr>, D_<addr>, tu_<addr>,
-// Unknown<addr>) are Tricky's: only what a matching function of this game uses has been checked here.
 // Descriptive file name (the real one isn't known).
 #ifndef AI_BOARDERCMD_H
 #define AI_BOARDERCMD_H
 
-// SSX Tricky's names; only the values this game's code was seen to share.
+// Descriptive name: a stick pushed all the way, in a tControlCmd.
 enum  {
     kFullStick = 31,
 };
 
-// One frame's command for a rider (SSX 3's name; there it is a union of the controls' own layouts too, named as below).
-// cBoarder::func_00122E50 fills it in, cBoarderHandler::func_0011C9A0 gives it to the control in use and cReplayCache
-// records it. The bump, fakie, landing, gate-to-base, prewind, rail slide and wipe-out controls read the cruise layout.
+// What the player's pad or the computer tells a rider to do in one frame. getControlCmd fills in the struct of the control the
+// rider is in, and that control reads it; cReplayCache records it. The type's name is SSX 3's; the members have the names of the
+// controls the player has for them (eInputStates, eInputAxes), or SSX Tricky's. Turns and the like go from -kFullStick to
+// kFullStick and the getters return them as -1 to 1; late spins and flips are -1, 0 or 1. The flags that have getters are read
+// as ints: retail shifts them out of the word with an arithmetic shift.
 union tControlCmd {
+    // Also for the bump, the jump, the landings, riding fakie and coming out of the gate.
     struct {
         unsigned int Reset : 1;
-        unsigned int Unknown1 : 1;
-        unsigned int Unknown2 : 1;
-        unsigned int Unknown3 : 1;
-        unsigned int Unknown4 : 1;
-        unsigned int Unknown5_ : 3; // this game only (checked: the stick values start at bit 8)
-        int Unknown5 : 6;
-        int Unknown11 : 6;
-        int Unknown17 : 6;
-        int Unknown23 : 2;
-        int Unknown25 : 2;
-        // The stick values, -1 to 1 (descriptive names).
-        float getUnknown5() const { return Unknown5 / 31.0f; }
-        float getUnknown11() const { return Unknown11 / 31.0f; }
-        float getUnknown17() const { return Unknown17 / 31.0f; }
-        float getUnknown23() const { return Unknown23 == -1 ? -1.0f : Unknown23 == 1 ? 1.0f : 0.0f; }
-        float getUnknown25() const { return Unknown25 == -1 ? -1.0f : Unknown25 == 1 ? 1.0f : 0.0f; }
-        // Bit 3 as an int: retail shifts it out of the word with an arithmetic shift.
-        int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
-        int getUnknown4() const { return (*reinterpret_cast<const int*>(this) >> 4) & 1; }
-        int getUnknown5Flag() const { return (*reinterpret_cast<const int*>(this) >> 5) & 1; }
-        int getUnknown6() const { return (*reinterpret_cast<const int*>(this) >> 6) & 1; }
-        int getUnknown7() const { return (*reinterpret_cast<const int*>(this) >> 7) & 1; }
+        unsigned int JumpPressed : 1;
+        unsigned int JumpHeld : 1;
+        unsigned int AutoPop : 1; // winds up and jumps by itself
+        unsigned int BoostHeld : 1;
+        unsigned int BoostPressed : 1;
+        unsigned int ShoveLeft : 1;
+        unsigned int ShoveRight : 1;
+        int CruiseTurn : 6;
+        int CruiseCrouch : 6;
+        int CruiseBrake : 6;
+
+        float getCruiseTurn() const { return CruiseTurn / 31.0f; }
+        float getCruiseCrouch() const { return CruiseCrouch / 31.0f; }
+        float getCruiseBrake() const { return CruiseBrake / 31.0f; }
+        int getAutoPop() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+        int getBoostHeld() const { return (*reinterpret_cast<const int*>(this) >> 4) & 1; }
+        int getBoostPressed() const { return (*reinterpret_cast<const int*>(this) >> 5) & 1; }
+        int getShoveLeft() const { return (*reinterpret_cast<const int*>(this) >> 6) & 1; }
+        int getShoveRight() const { return (*reinterpret_cast<const int*>(this) >> 7) & 1; }
     } CruiseCmd;
-    // The wipe-out control's layout in this game (checked: two stick values after the reset flag).
     struct {
         unsigned int Reset : 1;
-        int Unknown1 : 6;
-        int Unknown7 : 6;
-        float getUnknown1() const { return Unknown1 / 31.0f; }
-        float getUnknown7() const { return Unknown7 / 31.0f; }
-    } WipeOutCmd;
-    // The prewind control's layout in this game (checked: four flags, then three stick values from bit 4).
+        unsigned int JumpPressed : 1;
+        unsigned int JumpHeld : 1;
+        unsigned int AutoPop : 1;
+        unsigned int SpinMode : 1; // RailBalance turns the rider on the rail
+        unsigned int BoostHeld : 1;
+        int RailBalance : 6;
+        int CruiseCrouch : 6;
+        int RailSpin : 6;
+
+        float getRailBalance() const { return RailBalance / 31.0f; }
+        float getCruiseCrouch() const { return CruiseCrouch / 31.0f; }
+        float getRailSpin() const { return RailSpin / 31.0f; }
+        int getAutoPop() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+        int getBoostHeld() const { return (*reinterpret_cast<const int*>(this) >> 5) & 1; }
+    } RailslideCmd;
     struct {
         unsigned int Reset : 1;
-        unsigned int Unknown1 : 1;
-        unsigned int Unknown2 : 1;
-        unsigned int Unknown3 : 1;
-        int Unknown4 : 6;
-        int Unknown10 : 6;
-        int Unknown16 : 6;
-        float getUnknown4() const { return Unknown4 / 31.0f; }
-        float getUnknown10() const { return Unknown10 / 31.0f; }
-        float getUnknown16() const { return Unknown16 / 31.0f; }
-        int getUnknown3() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
+        unsigned int JumpHeld : 1;
+        unsigned int JumpAbort : 1;
+        unsigned int BoostHeld : 1;
+        int PrewindSpin : 6;
+        int PrewindFlip : 6;
+        int PrewindTurn : 6;
+
+        float getPrewindSpin() const { return PrewindSpin / 31.0f; }
+        float getPrewindFlip() const { return PrewindFlip / 31.0f; }
+        float getPrewindTurn() const { return PrewindTurn / 31.0f; }
+        int getBoostHeld() const { return (*reinterpret_cast<const int*>(this) >> 3) & 1; }
     } PrewindCmd;
     struct {
-        unsigned int Unknown0 : 1;
+        unsigned int GrabPressed : 1; // any grab
         unsigned int Reset : 1;
-        int Unknown2 : 6;
-        int Unknown8 : 6;
-        int Unknown14 : 6;
-        int Unknown20 : 6;
-        int Unknown26 : 2;
-        int Unknown28 : 2;
-        float getUnknown2() const { return Unknown2 / 31.0f; }
-        float getUnknown8() const { return Unknown8 / 31.0f; }
-        float getUnknown14() const { return Unknown14 / 31.0f; }
-        float getUnknown20() const { return Unknown20 / 31.0f; }
-        float getUnknown26() const { return Unknown26 == -1 ? -1.0f : Unknown26 == 1 ? 1.0f : 0.0f; }
-        float getUnknown28() const { return Unknown28 == -1 ? -1.0f : Unknown28 == 1 ? 1.0f : 0.0f; }
+        int CruiseCrouch : 6;
+        int CruiseTurn : 6;
+        int PrewindSpin : 6;
+        int PrewindFlip : 6;
+
+        float getCruiseCrouch() const { return CruiseCrouch / 31.0f; }
+        float getCruiseTurn() const { return CruiseTurn / 31.0f; }
+        float getPrewindSpin() const { return PrewindSpin / 31.0f; }
+        float getPrewindFlip() const { return PrewindFlip / 31.0f; }
     } NaturalAirCmd;
     struct {
-        unsigned int Unknown0 : 8;
+        unsigned int GrabID : 8; // the grab held, kIS_CanadianBacon to kIS_NoGrab
         unsigned int Reset : 1;
-        unsigned int Unknown9 : 1;
-        unsigned int Unknown10 : 1; // takes Unknown12 and 14 for the spin and the flip, not Unknown16 and 18
-        unsigned int Unknown11 : 1;
-        int Unknown12 : 2;
-        int Unknown14 : 2;
-        int Unknown16 : 2;
-        int Unknown18 : 2;
-        int Unknown20 : 2;
-        int Unknown22 : 2;
-        int Unknown24 : 2;
-        int Unknown26 : 2;
-        float getUnknown12() const { return Unknown12 == -1 ? -1.0f : Unknown12 == 1 ? 1.0f : 0.0f; }
-        float getUnknown14() const { return Unknown14 == -1 ? -1.0f : Unknown14 == 1 ? 1.0f : 0.0f; }
-        float getUnknown16() const { return Unknown16 == -1 ? -1.0f : Unknown16 == 1 ? 1.0f : 0.0f; }
-        float getUnknown18() const { return Unknown18 == -1 ? -1.0f : Unknown18 == 1 ? 1.0f : 0.0f; }
-        float getUnknown20() const { return Unknown20 == -1 ? -1.0f : Unknown20 == 1 ? 1.0f : 0.0f; }
-        float getUnknown22() const { return Unknown22 == -1 ? -1.0f : Unknown22 == 1 ? 1.0f : 0.0f; }
-        float getUnknown24() const { return Unknown24 == -1 ? -1.0f : Unknown24 == 1 ? 1.0f : 0.0f; }
-        float getUnknown26() const { return Unknown26 == -1 ? -1.0f : Unknown26 == 1 ? 1.0f : 0.0f; }
+        unsigned int Tweak : 1;
+        unsigned int LateSpinMode : 1; // Spin and Flip make a late spin, not LateSpin and LateFlip
+        unsigned int RandomGrab : 1;
+        int Spin : 6;
+        int Flip : 6;
+        int LateSpin : 2;
+        int LateFlip : 2;
+
+        float getSpin() const { return Spin / 31.0f; }
+        float getFlip() const { return Flip / 31.0f; }
+        int getTweak() const { return (*reinterpret_cast<const int*>(this) >> 9) & 1; }
     } SpinCmd;
+    // Descriptive name: for CS_Air.
     struct {
-        int Unknown0 : 6;
-        float getUnknown0() const { return Unknown0 / 31.0f; }
+        unsigned int GrabID : 8;
+        unsigned int Reset : 1;
+        unsigned int Tweak : 1;
+        unsigned int LateSpinMode : 1; // AirTurn and AirTilt start a late spin, not LateSpin and LateFlip
+        unsigned int ShoveLeft : 1;
+        unsigned int ShoveRight : 1;
+        unsigned int RandomGrab : 1;
+        int AirTurn : 6;
+        int AirTilt : 6;
+        int LateSpin : 2;
+        int LateFlip : 2;
+
+        float getAirTurn() const { return AirTurn / 31.0f; }
+        float getAirTilt() const { return AirTilt / 31.0f; }
+        int getTweak() const { return (*reinterpret_cast<const int*>(this) >> 9) & 1; }
+        int getShoveLeft() const { return (*reinterpret_cast<const int*>(this) >> 11) & 1; }
+        int getShoveRight() const { return (*reinterpret_cast<const int*>(this) >> 12) & 1; }
+    } AirCmd;
+    struct {
+        unsigned int Reset : 1;
+        int AirTurn : 6;
+        int AirTilt : 6;
+
+        float getAirTurn() const { return AirTurn / 31.0f; }
+        float getAirTilt() const { return AirTilt / 31.0f; }
+    } WipeoutCmd;
+    struct {
+        int Anticipate : 6;
+
+        float getAnticipate() const { return Anticipate / 31.0f; }
     } GateCmd;
-    /* 0x0 */ unsigned int Data[1];
+    struct {
+        unsigned int Continue : 1;
+    } LessonWaitCmd;
+    unsigned int Data[1]; // all of it, to compare
 
     bool operator!=(const tControlCmd& cmd) const
     {

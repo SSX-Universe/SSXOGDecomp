@@ -115,7 +115,7 @@ INCLUDE_ASM("ai/boardercontrol", moveBrake__8cBoarderf);
 #ifdef SKIP_ASM
 void cBoarder::moveBrake(float value)
 {
-    if (BoostWarp == 0.0f && ControlState != 6) {
+    if (BoostWarp == 0.0f && ControlState != CS_FinishLine) {
         value = Clamp(value, -1.0f, 1.0f);
     }
     float target = value;
@@ -151,7 +151,7 @@ void cBoarder::releaseJump()
     case 0xA1:
         AirCycle.set(1.0f - Crouch.X);
         Unknown6CF4->playRailDismount();
-        setControlState(0x13);
+        setControlState(CS_Air);
         return;
     case 0xAA:
     case 0xAB:
@@ -173,7 +173,7 @@ void cBoarder::releaseJump()
     PrewindSpin.clear();
     PrewindFlip.clear();
     Unknown6CF4->playPrewindRelease();
-    setControlState(0x10);
+    setControlState(CS_Spin);
 }
 #endif
 

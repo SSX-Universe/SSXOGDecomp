@@ -7,23 +7,6 @@
 #include "ai/riderplayer.h"
 #include "ai/riderscore.h"
 
-// The rail slide's command as this game lays it out (descriptive names): the sticks start at bit 6.
-struct tRailCmdView {
-    unsigned int Reset : 1;
-    unsigned int Unknown1 : 1;
-    unsigned int Unknown2 : 1;
-    unsigned int Unknown3 : 1;
-    unsigned int Unknown4 : 1;
-    unsigned int Unknown5 : 1;
-    int Turn : 6;
-    int Unknown12 : 6;
-    int Unknown18 : 6;
-    int bit(int n) const { return (*reinterpret_cast<const int*>(this) >> n) & 1; }
-    float getTurn() const { return Turn / 31.0f; }
-    float getUnknown12() const { return Unknown12 / 31.0f; }
-    float getUnknown18() const { return Unknown18 / 31.0f; }
-};
-
 void func_00106DC0(cBoarder* rider); // empty (_Unknown/unk_00106DC0)
 
 
@@ -187,17 +170,16 @@ INCLUDE_ASM("ai/control/railslidecontrol", update__17cRailSlideControlRC11tContr
 #ifdef SKIP_ASM
 void cRailSlideControl::update(const tControlCmd& cmd)
 {
-    const tRailCmdView& stick = reinterpret_cast<const tRailCmdView&>(cmd);
-    setupBoostWarp(stick.bit(5), false);
-    float turn = stick.getTurn();
+    setupBoostWarp(cmd.RailslideCmd.getBoostHeld(), false);
+    float turn = cmd.RailslideCmd.getRailBalance();
     if (IsJumpHeld) {
-        IsJumpHeld = stick.Unknown1 || stick.Unknown2;
-    } else if (stick.Unknown1) {
+        IsJumpHeld = cmd.RailslideCmd.JumpPressed || cmd.RailslideCmd.JumpHeld;
+    } else if (cmd.RailslideCmd.JumpPressed) {
         IsJumpHeld = 1;
     }
     if (cRailSlideControlState::RailTurn == 0) {
-        if (stick.Unknown4 || stick.getUnknown18() != 0.0f) {
-            float value = stick.getUnknown18();
+        if (cmd.RailslideCmd.SpinMode || cmd.RailslideCmd.getRailSpin() != 0.0f) {
+            float value = cmd.RailslideCmd.getRailSpin();
             if (value != 0.0f) {
                 turn = value;
             }
@@ -207,16 +189,16 @@ void cRailSlideControl::update(const tControlCmd& cmd)
             }
         } else {
             setupRailBalance(turn);
-            moveCrouch(stick.getUnknown12());
-            if (IsJumpHeld || stick.Unknown3) {
-                Handler->setUnknown08(stick.bit(3));
-                setControlState(0xE);
+            moveCrouch(cmd.RailslideCmd.getCruiseCrouch());
+            if (IsJumpHeld || cmd.RailslideCmd.AutoPop) {
+                Handler->setUnknown08(cmd.RailslideCmd.getAutoPop());
+                setControlState(CS_Prewind);
             }
         }
     } else if (Unknown6CF4->isClipFinished()) {
         updateTurn();
     }
-    if (stick.Reset) {
+    if (cmd.RailslideCmd.Reset) {
         resetToPath(101.46069f);
     }
 }

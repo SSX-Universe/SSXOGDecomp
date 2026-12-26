@@ -102,7 +102,7 @@ INCLUDE_ASM("ai/control/gatecontrol", update__22cGateAnticipateControlRC11tContr
 void cGateAnticipateControl::update(const tControlCmd& cmd)
 {
     float previous = GateRock.X;
-    float target = 0.5f - cmd.GateCmd.getUnknown0() * 0.5f;
+    float target = 0.5f - cmd.GateCmd.getAnticipate() * 0.5f;
     KneeOffset = getStartGateKneeOffset();
     float rate = (Entry->Stats[kAbility_GateStart] * 0.71808594f * (1.0f / 255.0f) + 0.4875571f) * 4.437673f;
     float difference = EA::Math::fAbs(target - GateRock.X);

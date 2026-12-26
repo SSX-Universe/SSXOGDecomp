@@ -127,6 +127,35 @@ struct tBoarderValue {
     /* 0x8 */ float Z;
 };
 
+// Which control the rider is in: the case of cBoarderHandler::updateControl that updates its class. The type's name, the prefix
+// and most names are SSX 3's; the others are those of the classes. SSX Tricky has no CS_Air.
+enum eControlState {
+    CS_None = 0, // descriptive name: no class
+    CS_Void = 1,
+    CS_Bump = 2,
+    CS_Cruise = 3,
+    CS_ChangeFakie = 4,
+    CS_FakieCruise = 5,
+    CS_FinishLine = 6,
+    CS_Gate2Base = 7,
+    CS_GateAnticipate = 8,
+    CS_GateLaunch = 9,
+    CS_Jump = 10,
+    CS_LandHard = 11,
+    CS_LandNormal = 12,
+    CS_NaturalAir = 13,
+    CS_Prewind = 14,
+    CS_Railslide = 15,
+    CS_Spin = 16,
+    CS_SitAndWait = 17,
+    CS_GetupFromSit = 18,
+    CS_Air = 19, // descriptive name: in the air, not spinning (cAirControl)
+    CS_Wipeout = 20,
+    CS_WipeoutRecover = 21,
+    CS_LessonWait = 22,
+    CS_ResetWait = 23,
+};
+
 // The rider's second base (RTTI name "13cBoarderState", type-info function 0x123278), the object at 0x10 of the
 // rider (the state constructor 0x122F10 and the rider's own code reach its members as this+0x10+offset). Its
 // RTTI base is cReplayRecordHeader (size 0x450 and marker 0xDEADBEF8 when written). 0x460 bytes: the rider's own
