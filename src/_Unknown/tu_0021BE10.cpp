@@ -640,9 +640,27 @@ static inline float dot(const t4Vector& a, const t3Vector& b)
 {
     return a.Vector.X * b.Vector.X + a.Vector.Y * b.Vector.Y + a.Vector.Z * b.Vector.Z;
 }
+static inline t3Vector getMiddle9(const tWorldHeader& h, int column, int row) { return asVector3(t4Vector(column * h.GroupSize + h.GroupSize / 2 + h.OriginX, row * h.GroupSize + h.GroupSize / 2 + h.OriginY, 0.0f, 1.0f)); }
+static inline void setVector(t4Vector& v, float x, float y, float z, float w)
+{
+    v.Vector.X = x;
+    v.Vector.Y = y;
+    v.Vector.Z = z;
+    v.Vector.W = w;
+}
+
+// The middle of a cell of the course's grid. Descriptive name (an inline of the original). The two assertions compile
+// to nothing, but the first one's two terms keep the vector's address in one register for the rest of the caller.
+static inline void getCellMiddle(t4Vector& middle, const tWorldHeader* header, int column, int row)
+{
+    ASSERT(&middle && row);
+    ASSERT(header);
+    setVector(middle, column * header->GroupSize + header->GroupSize / 2 + header->OriginX,
+              row * header->GroupSize + header->GroupSize / 2 + header->OriginY, 0.0f, 1.0f);
+}
+
 // The course's light at a point: the ambient colour, and the colours and directions of the three brightest of the
 // node's lights (SSX Tricky's func_0025A160; this game has no tinting lights and a cheaper spot falloff).
-// 94.7%: retail keeps the address of the vector at sp+0x20 in s2 and the node on the stack
 void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVector* ambient,
                    tBoarderRenderVector* colours, tBoarderRenderVector* directions)
 {
@@ -655,21 +673,27 @@ void getCourseLight(cCourseData* table, const t4vect* position, tBoarderRenderVe
         values[i] = 0.0f;
     }
     const t4Vector& point = *static_cast<const t4Vector*>(position);
+    const tWorldHeader* header = table->Header;
     float x = point.Vector.X;
+    do { // the loop notes keep y's load in its place
+    } while (0);
     float y = point.Vector.Y;
-    int column = EA::Math::floatToInt((x - table->Header->OriginX + table->Header->GroupSize) / table->Header->GroupSize) - 1;
-    int row = EA::Math::floatToInt((y - table->Header->OriginY + table->Header->GroupSize) / table->Header->GroupSize) - 1;
+    int column = EA::Math::floatToInt((x - header->OriginX + header->GroupSize) / header->GroupSize) - 1;
+    int row = EA::Math::floatToInt((y - header->OriginY + header->GroupSize) / header->GroupSize) - 1;
     int index = getGroupIndex(table, column, row);
     ASSERT(index >= 0 && index < table->NumGroups);
     tPS2TGroup* group = table->getSection(index);
     if (!group) {
         return;
     }
-    t3Vector middle = asVector3(t4Vector(column * table->Header->GroupSize + table->Header->GroupSize / 2 + table->Header->OriginX,
-                    row * table->Header->GroupSize + table->Header->GroupSize / 2 + table->Header->OriginY, 0.0f, 1.0f));
+    t3Vector middle;
+    {
+        t4Vector temp;
+        getCellMiddle(temp, header, column, row);
+        middle = asVector3(temp);
+    }
     const tPS2INode* node = table->getINodeInGroup(group, x - middle.Vector.X,
                                                  y - middle.Vector.Y);
-    ASSERT(node);
     const tGroupRef* refs = group->Refs + *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x14);
     for (int j = 0; j < *reinterpret_cast<const short*>(reinterpret_cast<const char*>(node) + 0x8); j++) {
         tPS2TGroup* lightGroup = table->getSection(refs[j].Unknown0);
