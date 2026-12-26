@@ -572,7 +572,7 @@ INCLUDE_ASM("ai/player", setTrickScore__7cPlayerf);
 void cPlayer::setTrickScore(float value)
 {
     if (Snapshots) {
-        cHighlight* slot = Snapshots->HeldFrame;
+        cHighlight* slot = Snapshots->HeldHighlight;
         if (slot) {
             slot->Score = value;
         }

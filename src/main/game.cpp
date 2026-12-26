@@ -229,7 +229,7 @@ public:
 extern "C" {
 void initCourseConfigs(cWorldConf* courses);
 extern "C" void loadCourse(cCourseData* table, int course);
-void setSaveFrameSeconds(cReplay* replay, int riders);
+void setSaveFrameTicks(cReplay* replay, int riders);
 }
 
 inline cAI::cAI(int bucket) : cBxObjNode(bucket)
@@ -257,12 +257,12 @@ struct tNewPlaylist {
 struct tNewReplay {
     struct tFrame {
         char Block[0x30]; // a cBxReplayFrame
-        int HoldCount;
+        int IsInserted;
         char Unknown34[8];
         tFrame()
         {
             reinterpret_cast<cBxReplayFrame*>(Block)->clear();
-            HoldCount = 0;
+            IsInserted = 0;
         }
     };
 
@@ -335,7 +335,7 @@ void cGame::Init()
     SideBySide = 0;
     createViews();
     if (Replay) {
-        setSaveFrameSeconds(Replay, AI->NumberOfRidersAllocated);
+        setSaveFrameTicks(Replay, AI->NumberOfRidersAllocated);
     }
     cEffectsLoader* loader = new ("EffectsLoader", 0) cEffectsLoader;
     EffectsLoader = loader;
