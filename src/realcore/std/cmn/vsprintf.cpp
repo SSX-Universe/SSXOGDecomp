@@ -27,36 +27,45 @@ enum {
 
 INCLUDE_ASM("realcore/std/cmn/vsprintf", REAL_vsprintf);
 #ifdef SKIP_ASM
-// 72.4%: the same logic; retail keeps dest + 1 in a second register and spills the fraction (frame 0x1C0 against 0x1B0)
 // The library's vsprintf. %c takes several characters packed in one word, %f a 16.16 fixed-point number, %b binary.
 extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list args)
 {
     const unsigned char* format = reinterpret_cast<const unsigned char*>(string_format);
     const char* digits = D_002BE720;
     unsigned char buffer[0x104];
+    const unsigned char* text;
     unsigned char c;
+    int flags;
+    int count; // the shortest number of characters, padded with zeros
+    int width;
+    int precision;
+    int sign;
+    int length;
+    int number; // read from the format; also the padding loops' counter
+    int base;
+    unsigned int value;
+    unsigned int digit;
+    unsigned int fraction;
+    int total;
+    int field;
 
-    while ((c = *format) != 0) {
-        if (c != '%') {
+    for (;;) {
+        c = *format;
+        while (c != 0 && c != '%') {
             *dest++ = c;
-            format++;
-            continue;
+            c = *++format;
         }
-
-        int flags = 0;
-        int count = 0; // the shortest number of characters, padded with zeros
-        int width = 0;
-        int precision = -1;
-        int sign = 0;
-        const unsigned char* text = buffer;
-        int length = 0;
-        int number;
-        unsigned int value;
-        int base;
+        if (c == 0) {
+            goto done;
+        }
+        flags = 0;
+        count = 0;
+        width = 0;
+        precision = -1;
+        sign = 0;
 
     next:
         format++;
-    again:
         switch (*format) {
         case 0:
             goto done;
@@ -86,14 +95,14 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
                 number = va_arg(args, int);
             } else {
                 for (number = 0; ISDIGIT(*format); format++) {
-                    number = number * 10 + *format - '0';
+                    number = number * 10 - ('0' - *format);
                 }
                 format--;
             }
-            precision = -1;
-            if (number > -2) {
-                precision = number;
+            if (number <= -2) {
+                number = -1;
             }
+            precision = number;
             goto next;
         case '0':
             flags |= PRINT_ZERO;
@@ -108,7 +117,7 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
         case '8':
         case '9':
             for (number = 0; ISDIGIT(*format); format++) {
-                number = number * 10 + *format - '0';
+                number = number * 10 - ('0' - *format);
             }
             width = number;
             format--;
@@ -119,143 +128,134 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
         case 'l':
             flags |= PRINT_LONG;
             goto next;
-        case 'c': {
+        case 'c':
             value = va_arg(args, unsigned int);
-            unsigned char* p = buffer + 0x102;
-            while (precision < 0 ? value != 0 : count < precision) {
-                *--p = value;
+            text = buffer + 0x102;
+            for (count = 0; precision < 0 ? value != 0 : count < precision; count++) {
+                *const_cast<unsigned char*>(--text) = value;
                 value >>= 8;
-                count++;
             }
-            text = p;
-            length = buffer + 0x102 - p;
+            length = buffer + 0x102 - text;
             sign = 0;
             break;
-        }
-        case 'f': {
-            number = va_arg(args, int);
-            if (number < 0) {
-                number = -number;
+        case 'f': // 16.16: up to five digits before the point and five after it
+            value = va_arg(args, unsigned int);
+            if (static_cast<int>(value) < 0) {
+                value = -value;
                 sign = '-';
             }
-            unsigned int whole = static_cast<unsigned int>(number) >> 16;
-            unsigned int fraction = number & 0xFFFF;
-            for (int divisor = 10000; divisor > 0; divisor /= 10) {
-                unsigned int digit = whole / divisor;
-                if (digit != 0 || length != 0 || divisor == 1) {
-                    buffer[length++] = '0' + digit;
+            fraction = value;
+            text = buffer;
+            length = 0;
+            value >>= 16;
+            for (base = 10000; base > 0; base /= 10) {
+                digit = value / base;
+                if (digit != 0 || length != 0 || base == 1) {
+                    buffer[length++] = digit + '0';
                 }
-                whole -= digit * divisor;
+                value -= digit * base;
             }
-            if (fraction != 0 || precision > 0) {
-                fraction *= 10;
+            value = fraction & 0xFFFF;
+            if (value != 0 || precision > 0) {
                 buffer[length++] = '.';
-                while (count < 5 && (precision >= 0 ? count < precision : fraction != 0)) {
-                    unsigned int digit = fraction >> 16;
-                    fraction = (fraction & 0xFFFF) * 10;
+                value *= 10;
+                for (count = 0; count < 5 && (precision < 0 ? value != 0 : count < precision);) {
+                    digit = value >> 16;
+                    value &= 0xFFFF;
+                    value *= 10;
                     count++;
-                    if (digit != 0 || fraction != 0) {
-                        buffer[length++] = '0' + digit;
+                    if (digit != 0 || value != 0) {
+                        buffer[length++] = digit + '0';
                     }
                 }
             }
             break;
-        }
         case 'D':
             flags |= PRINT_LONG;
         case 'd':
         case 'i':
-            number = va_arg(args, int);
-            value = number;
-            if (number < 0) {
-                value = -number;
+            value = va_arg(args, unsigned int);
+            base = 10;
+            if (static_cast<int>(value) < 0) {
+                value = -value;
                 sign = '-';
             }
-            base = 10;
             goto integer;
         case 'O':
             flags |= PRINT_LONG;
         case 'o':
-            base = 8;
             value = va_arg(args, unsigned int);
+            base = 8;
             goto plain;
         case 'b':
-            base = 2;
             value = va_arg(args, unsigned int);
+            base = 2;
             goto plain;
         case 'p':
-            base = 16;
             value = va_arg(args, unsigned int);
+            base = 16;
             goto plain;
-        case 's': {
-            const char* string = va_arg(args, const char*);
-            if (string == 0) {
-                string = D_002C5A30;
+        case 's':
+            text = va_arg(args, const unsigned char*);
+            if (text == 0) {
+                text = reinterpret_cast<const unsigned char*>(D_002C5A30);
             }
-            if (precision < 0) {
-                length = libc__strlen(string);
-            } else if (precision > 0 && string[0] != 0) {
-                for (length = 1; length < precision && string[length] != 0; length++) {
+            if (precision >= 0) {
+                for (length = 0; length < precision && text[length] != 0; length++) {
                 }
+            } else {
+                length = libc__strlen(reinterpret_cast<const char*>(text));
             }
-            text = reinterpret_cast<const unsigned char*>(string);
             sign = 0;
             break;
-        }
         case 'U':
             flags |= PRINT_LONG;
         case 'u':
-            base = 10;
             value = va_arg(args, unsigned int);
+            base = 10;
             goto plain;
         case 'X':
             digits = D_002BE738;
         case 'x':
-            base = 16;
             value = va_arg(args, unsigned int);
+            base = 16;
             if ((flags & PRINT_ALTERNATE) && value != 0) {
                 flags |= PRINT_HEXPREFIX;
             }
         plain:
             sign = 0;
-        integer: {
+        integer:
             count = precision;
             if (count >= 0) {
                 flags &= ~PRINT_ZERO;
             }
-            unsigned char* p = buffer + 0x102;
+            text = buffer + 0x102;
             if (value != 0 || count != 0) {
-                unsigned char digit;
                 do {
-                    digit = digits[value % base];
-                    *--p = digit;
+                    *const_cast<unsigned char*>(--text) = digits[value % base];
                     value /= base;
                 } while (value != 0);
                 digits = D_002BE720;
-                if ((flags & PRINT_ALTERNATE) && base == 8 && digit != '0') {
-                    *--p = '0';
+                if ((flags & PRINT_ALTERNATE) && base == 8 && *text != '0') {
+                    *const_cast<unsigned char*>(--text) = '0';
                 }
             }
-            text = p;
-            length = buffer + 0x102 - p;
+            length = buffer + 0x102 - text;
             break;
-        }
         default:
-            *dest++ = *format++;
-            continue;
+            goto literal;
         }
 
-        int total = length + 1;
-        if (!sign) {
-            total = length;
+        total = length;
+        if (sign) {
+            total = length + 1;
         }
         if (flags & PRINT_HEXPREFIX) {
             total += 2;
         }
-        int field = total < count ? count : total;
-        int i;
+        field = total < count ? count : total;
         if (!(flags & (PRINT_LEFT | PRINT_ZERO)) && width != 0) {
-            for (i = field; i < width; i++) {
+            for (number = field; number < width; number++) {
                 *dest++ = ' ';
             }
         }
@@ -267,25 +267,29 @@ extern "C" void REAL_vsprintf(char* dest, const char* string_format, va_list arg
             *dest++ = *format;
         }
         if ((flags & (PRINT_LEFT | PRINT_ZERO)) == PRINT_ZERO) {
-            for (i = field; i < width; i++) {
+            for (number = field; number < width; number++) {
                 *dest++ = '0';
             }
         }
-        for (i = total; i < count; i++) {
+        for (number = total; number < count; number++) {
             *dest++ = '0';
         }
-        for (i = length - 1; i >= 0; i--) {
+        for (number = length; --number >= 0;) {
             *dest++ = *text++;
         }
         if (flags & PRINT_LEFT) {
-            for (i = field; i < width; i++) {
+            for (number = field; number < width; number++) {
                 *dest++ = ' ';
             }
         }
+        goto skip;
+    literal:
+        *dest++ = *format;
+    skip:
         format++;
     }
 done:
-    *dest = 0;
+    *dest++ = 0; // the increment is retail's: it makes dest + 1 worth keeping in a register all through
 }
 #endif
 
