@@ -615,7 +615,6 @@ void cBxCamera::blendTimed(const char* from, const char* to, float start, float 
 
 INCLUDE_ASM("camera/bxcamera", startPath__9cBxCameraPCcfi);
 #ifdef SKIP_ASM
-// 99.9%: only the name of the destructor called differs (func_0015F340 is this unit's own copy of it).
 // Follows the camera path of the name.
 void cBxCamera::startPath(const char* name, float value, int arg)
 {
@@ -717,7 +716,6 @@ extern "C" void stopScript(cBxCamera* camera)
 
 INCLUDE_ASM("camera/bxcamera", updateScript__9cBxCamera);
 #ifdef SKIP_ASM
-// 99.9%: the calls of the destructor go to this unit's own copy of it (func_0015F248); every instruction is retail's.
 // One step of a camera script (descriptive names).
 struct tCamDirectorCue {
     char Name[16]; // of a camera, a script or a scene

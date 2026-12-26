@@ -1,0 +1,10 @@
+# Identical copies of inline functions, for the rule "a call to an identical linkonce copy" in scripts/match_rules.py.
+# The file has the name and line format that the rule reads (in the SSX 3 decomp scripts/proto_linkonce.py writes it).
+# Here it is kept by hand: camera/bxcamera has its own copies of three destructors that other units define too.
+# Evidence: both places of each line hold the same 8 bytes (j _$_14cOfflineObject; nop), checked in the executable,
+# and bxcamera's copies are among its other functions. All three bodies are alike, so which copy belongs to which
+# class rests on what the callers destroy.
+
+`_$_9CamRegion` 2 places: 0015F240 00163D70
+`_$_11CamDirector` 2 places: 0015F248 00160CA8
+`_$_7CamPath` 2 places: 0015F340 00163358
