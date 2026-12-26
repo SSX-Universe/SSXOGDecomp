@@ -1356,7 +1356,6 @@ extern "C" void drawPictureBox(cScreenOverlay* overlay, float x, float y, float 
 
 INCLUDE_ASM("ui/overlayman", drawDialogue);
 #ifdef SKIP_ASM
-// 99.5%: the longest width is converted to float in another register
 // Draws a dialogue in the middle of the screen: its box, the title and the answers, the chosen one with a bar and
 // an arrow.
 void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const unsigned short** texts, int count, int selected,
@@ -1381,8 +1380,7 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
             widest = width;
         }
     }
-    float width = widest;
-    width += 90.0f;
+    float width = widest + 90.0f;
     overlay->BoxHeight = height;
     overlay->BoxWidth = width;
     float top = 240.0f - height * 0.5f;
@@ -1410,10 +1408,10 @@ void drawDialogue(cBackdropOverlay* overlay, const unsigned short* title, const 
     }
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     float y = top + 30.0f;
-    float middle = left + width * 0.5f;
+    width = left + width * 0.5f; // from here on the middle
     if (heading) {
         int titleWidth = font->textExtent(heading, 0, 1.2f);
-        font->textShadowed(1.2f, middle - titleWidth * 0.5f, y - 4.0f, heading);
+        font->textShadowed(1.2f, width - titleWidth * 0.5f, y - 4.0f, heading);
         y += 30.0f;
     }
     float x = left + 45.0f;
@@ -4440,7 +4438,6 @@ void cHiScoreRecordOverlay::updateOverlay()
 
 INCLUDE_ASM("ui/overlayman", showNextRecordTable__21cHiScoreRecordOverlay);
 #ifdef SKIP_ASM
-// 97.3%: the order the addresses of gGameData (setPlayerName) and gApplication (the title) are made in
 // Shows the next table with a record to name: stores the name typed for the one before, then fills the five rows.
 // Gives 0 when there are no more.
 extern "C" char* libc__strcpy_newlib_(char* dest, const char* source);
@@ -4450,7 +4447,10 @@ int cHiScoreRecordOverlay::showNextRecordTable()
     tNewRecord* entry = &gNewRecords[table];
     tRecordEntry* records = entry->Records->Entries;
     if (table > 0) {
-        const char* stored = gGameData.setPlayerName(Player, Name);
+        char* name = Name;
+        int player = Player;
+        ASSERT(this);
+        const char* stored = gGameData.setPlayerName(player, name);
         libc__strcpy_newlib_(Name, stored);
         tNewRecord* last = &gNewRecords[Table];
         libc__strcpy_newlib_(last[-1].New->Name, stored);
@@ -4474,7 +4474,8 @@ int cHiScoreRecordOverlay::showNextRecordTable()
             RecordY = gResultsRowPositions[i];
             if (changed) {
                 libc__strcpy_newlib_(Name, record->Name);
-                const unsigned short* title = text(kHSNameEntryMessage);
+                cApplication& app = gApplication;
+                const unsigned short* title = LOCALE_getstr(static_cast<cTextTable*>(app.TextTable), kHSNameEntryMessage);
                 unsigned int length = textLength(title) + libc__strlen(Name) + 1;
                 ASSERT(length < 0x50);
                 formatText(Prompt, title, typed);
