@@ -157,6 +157,7 @@ cBoarder::~cBoarder()
 
 INCLUDE_ASM("ai/boarder", dropModel__8cBoarder);
 #ifdef SKIP_ASM
+// Lets go of the rider's model and its animation players, once the drawing thread is idle.
 void cBoarder::dropModel()
 {
     while (!gApplication.LoadModule && !gPS2GraphicsMan.isRenderThreadIdle()) {
@@ -302,6 +303,7 @@ void cBoarder::initAlways()
 
 INCLUDE_ASM("ai/boarder", getDistanceLeft__8cBoarder);
 #ifdef SKIP_ASM
+// How far it is to the end of the race, the laps still to come with it.
 float cBoarder::getDistanceLeft()
 {
     if (LapsLeft == 0) {
@@ -379,10 +381,11 @@ void cBoarder::expireAnimation()
 
 INCLUDE_ASM("ai/boarder", update__8cBoarder);
 #ifdef SKIP_ASM
+// One step of the rider: his eased values, his motion, his paths, then the command and his control.
 void cBoarder::update()
 {
     startNearbyEmitters(this);
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6C4C) == 0) {
+    if (Model.InUse == 0) {
         return;
     }
     if (!gApplication.getGame()->isPaused()) {
@@ -496,6 +499,8 @@ void cBoarder::update()
 
 INCLUDE_ASM("ai/boarder", writeToReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Saves the rider for the replay: his state, his animations, his landing prediction, his score and then the states of
+// the motion and the control.
 void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -540,6 +545,7 @@ void cBoarderHandler::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", readFromReplayFrame__15cBoarderHandlerP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads what writeToReplayFrame wrote, in the same order.
 void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 {
     cBoarderState& state = *this;
@@ -583,6 +589,7 @@ void cBoarderHandler::readFromReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/boarder", setPaths__8cBoarderP10cEventPathP7cAIPath);
 #ifdef SKIP_ASM
+// Puts the rider at the start of a track path and an AI path.
 void cBoarder::setPaths(cEventPath* first, cAIPath* second)
 {
     TrackPath = first;
@@ -597,6 +604,8 @@ void cBoarder::setPaths(cEventPath* first, cAIPath* second)
 
 INCLUDE_ASM("ai/boarder", updateAIPath__8cBoarder);
 #ifdef SKIP_ASM
+// Finds the place on the AI path nearest to the rider, and looks for a better path at a fork, near the path's end, or
+// once a second when he is far from it.
 void cBoarder::updateAIPath()
 {
     PrevPathParam = PathParam;
@@ -807,6 +816,7 @@ void cBoarder::resetToPath(float time)
 
 INCLUDE_ASM("ai/boarder", putAtPath__8cBoarderf);
 #ifdef SKIP_ASM
+// Puts the rider on his AI path at this height, on his way along it, and restarts his view.
 void cBoarder::putAtPath(float height)
 {
     PathPos = AIPath->getResetPos(PathParam);
@@ -824,6 +834,7 @@ void cBoarder::putAtPath(float height)
 
 INCLUDE_ASM("ai/boarder", startReset__8cBoarderff);
 #ifdef SKIP_ASM
+// Starts putting the rider back on the path, this far ahead and this high, where the path lets it.
 void cBoarder::startReset(float first, float second)
 {
     if (FinishTime < 0 && AIPath->canResetAt(PathParam)) {
@@ -840,6 +851,7 @@ void cBoarder::startReset(float first, float second)
 
 INCLUDE_ASM("ai/boarder", putAtDistance__8cBoarderffi);
 #ifdef SKIP_ASM
+// Puts the rider on the AI path nearest to the point at this distance of the track.
 void cBoarder::putAtDistance(float first, float second, int third)
 {
     t4Vector position;
@@ -984,6 +996,7 @@ void cBoarder::resetEffects()
 
 INCLUDE_ASM("ai/boarder", launchFromGate__8cBoarder);
 #ifdef SKIP_ASM
+// The race starts: he leaves the gate if he was getting ready for it.
 void cBoarder::launchFromGate()
 {
     if (ControlState == CS_GateAnticipate) {
@@ -994,6 +1007,7 @@ void cBoarder::launchFromGate()
 
 INCLUDE_ASM("ai/boarder", waitAtGate__8cBoarderi);
 #ifdef SKIP_ASM
+// Shows the HUD, and has the rider get ready for the start, or sit until his player goes.
 void cBoarder::waitAtGate(int flag)
 {
     gApplication.getGame()->OverlayMan->showOverlay(kOverlayHUD, -1);
@@ -1015,6 +1029,7 @@ static inline void setDirection(cRiderAnim* player, int fakie, float angle)
 
 INCLUDE_ASM("ai/boarder", putAtGate__8cBoarderi);
 #ifdef SKIP_ASM
+// Puts the rider in the start gate: in the gate's pose with a countdown, or in the free ride one.
 void cBoarder::putAtGate(int flag)
 {
     cRiderAnim* player = RiderAnim;
@@ -1038,6 +1053,7 @@ void cBoarder::putAtGate(int flag)
 
 INCLUDE_ASM("ai/boarder", stopRider__8cBoarderi);
 #ifdef SKIP_ASM
+// Stops the rider and his animations; without the argument he can't be seen either.
 void cBoarder::stopRider(int arg)
 {
     if (RiderAnim) {
@@ -1057,6 +1073,7 @@ void cBoarder::stopRider(int arg)
 
 INCLUDE_ASM("ai/boarder", storeStance__8cBoarder);
 #ifdef SKIP_ASM
+// Keeps the stance he has for the next race.
 void cBoarder::storeStance()
 {
     Entry->Goofy = IsGoofyStance;
@@ -1066,6 +1083,7 @@ void cBoarder::storeStance()
 
 INCLUDE_ASM("ai/boarder", putAtLessonGate__8cBoarder);
 #ifdef SKIP_ASM
+// Puts the rider in the start gate, to wait for the lesson.
 void cBoarder::putAtLessonGate()
 {
     setControlState(CS_LessonWait);
@@ -1077,6 +1095,7 @@ static inline float ClampUnit(float value, float low,
                               float high) { return value < low ? low : (high < value ? high : value); }
 INCLUDE_ASM("ai/boarder", flagEventBoostPowerUp__8cBoarderf);
 #ifdef SKIP_ASM
+// Adds to the boost bar, by the rider's trick ability, and starts the audio's check when that fills it.
 void cBoarder::flagEventBoostPowerUp(float amount)
 {
     float gain = amount * (Entry->Stats[kAbility_Trick] * 0.35966223f * (1.0f / 255.0f) +
@@ -1094,6 +1113,7 @@ void cBoarder::flagEventBoostPowerUp(float amount)
 
 INCLUDE_ASM("ai/boarder", updateBoost__8cBoarder);
 #ifdef SKIP_ASM
+// Lets the boost bar run down slowly while he races.
 void cBoarder::updateBoost()
 {
     if (FinishTime < 0 && BoostPowerBar != 0.0f) {
@@ -1119,6 +1139,7 @@ cBoarderHandler::cBoarderHandler(short bucket) : cBxSortObjNode(bucket, 0x1A)
 
 INCLUDE_ASM("ai/boarder", _setMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Changes the motion: the old one's loseFocus, then the new one's gainFocus.
 void cBoarderHandler::_setMotionState(int state)
 {
     if (state != MotionState) {
@@ -1132,6 +1153,7 @@ void cBoarderHandler::_setMotionState(int state)
 
 INCLUDE_ASM("ai/boarder", loseMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls loseFocus of the motion he is in.
 void cBoarderHandler::loseMotionState(int next)
 {
     switch (MotionState) {
@@ -1159,6 +1181,7 @@ void cBoarderHandler::loseMotionState(int next)
 
 INCLUDE_ASM("ai/boarder", gainMotionState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls gainFocus of the motion he is in.
 void cBoarderHandler::gainMotionState(int previous)
 {
     switch (MotionState) {
@@ -1187,6 +1210,7 @@ void cBoarderHandler::gainMotionState(int previous)
 
 INCLUDE_ASM("ai/boarder", resolveMotion__15cBoarderHandler);
 #ifdef SKIP_ASM
+// Moves the rider by the motion he is in.
 void cBoarderHandler::resolveMotion()
 {
     switch (MotionState) {
@@ -1216,6 +1240,7 @@ void cBoarderHandler::resolveMotion()
 
 INCLUDE_ASM("ai/boarder", _setControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Changes the control: the old one's loseFocus, then the new one's gainFocus.
 void cBoarderHandler::_setControlState(int state)
 {
     if (state != ControlState) {
@@ -1229,6 +1254,7 @@ void cBoarderHandler::_setControlState(int state)
 
 INCLUDE_ASM("ai/boarder", loseControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls loseFocus of the control he is in.
 void cBoarderHandler::loseControlState(int next)
 {
     switch (ControlState) {
@@ -1300,6 +1326,7 @@ void cBoarderHandler::loseControlState(int next)
 
 INCLUDE_ASM("ai/boarder", gainControlState__15cBoarderHandleri);
 #ifdef SKIP_ASM
+// Calls gainFocus of the control he is in.
 void cBoarderHandler::gainControlState(int previous)
 {
     switch (ControlState) {
@@ -1373,6 +1400,7 @@ void cBoarderHandler::gainControlState(int previous)
 
 INCLUDE_ASM("ai/boarder", updateControl__15cBoarderHandlerRC11tControlCmd);
 #ifdef SKIP_ASM
+// Gives the command to the control he is in.
 void cBoarderHandler::updateControl(const tControlCmd& cmd)
 {
     switch (ControlState) {
@@ -1453,6 +1481,7 @@ void cBoarderHandler::updateControl(const tControlCmd& cmd)
 
 INCLUDE_ASM("ai/boarder", getViewCamera__8cBoarder);
 #ifdef SKIP_ASM
+// The camera of the player's view, none for a rider without one.
 cBxCamera* cBoarder::getViewCamera()
 {
     if (ViewIndex != -1) {
@@ -1586,6 +1615,7 @@ void cBoarder::putAt(const t4Vector& position, const t4Vector& velocity, float h
 
 INCLUDE_ASM("ai/boarder", updateTimeWarp__8cBoarderf);
 #ifdef SKIP_ASM
+// Moves the rider's own speed of time towards a value, by a small step at a time.
 void cBoarder::updateTimeWarp(float value)
 {
     const float kStep = 0.008446341f;
@@ -1600,6 +1630,7 @@ void cBoarder::updateTimeWarp(float value)
 
 INCLUDE_ASM("ai/boarder", setupBoostWarp__8cBoarderbb);
 #ifdef SKIP_ASM
+// Starts or stops the boost: its sound, its flash, and how much it speeds him up by how full the bar is.
 void cBoarder::setupBoostWarp(bool first, bool second)
 {
     float limit;
@@ -1652,6 +1683,7 @@ void cBoarder::setupBoostWarp(bool first, bool second)
 
 INCLUDE_ASM("ai/boarder", chooseRandomGrab__8cBoarder);
 #ifdef SKIP_ASM
+// Any of the fifteen grabs of the rider.
 int cBoarder::chooseRandomGrab()
 {
     tRosterEntry* entry = Entry;
@@ -1662,6 +1694,7 @@ int cBoarder::chooseRandomGrab()
 
 INCLUDE_ASM("ai/boarder", chooseBasicGrab__8cBoarder);
 #ifdef SKIP_ASM
+// One of the first four of the rider's grabs.
 int cBoarder::chooseBasicGrab()
 {
     tRosterEntry* entry = Entry;
@@ -1680,6 +1713,7 @@ void cBoarder::setModelMatrixData(char* name)
 
 INCLUDE_ASM("ai/boarder", updateGridCell__8cBoarder);
 #ifdef SKIP_ASM
+// Works out the cell of the course's grid that he is in.
 void cBoarder::updateGridCell()
 {
     cCourseData* data = &gCourseData;
@@ -1698,6 +1732,7 @@ void cBoarder::updateGridCell()
 
 INCLUDE_ASM("ai/boarder", updateHairAnim__8cBoarder);
 #ifdef SKIP_ASM
+// Picks the hair's clip by how fast and which way he moves, every 18 ticks.
 void cBoarder::updateHairAnim()
 {
     if (!HairAnim || ControlState == CS_Void) {
@@ -1746,6 +1781,7 @@ void cBoarder::updateHairAnim()
 
 INCLUDE_ASM("ai/boarder", getMass__8cBoarder);
 #ifdef SKIP_ASM
+// The rider's mass: his weight by his collision ability, and more of it while he boosts.
 float cBoarder::getMass()
 {
     tRosterEntry* entry = Entry;
@@ -1756,6 +1792,7 @@ float cBoarder::getMass()
 
 INCLUDE_ASM("ai/boarder", startWipeout__8cBoarderPC12tCollideInfo);
 #ifdef SKIP_ASM
+// Makes the rider fall, and keeps the hit that did it.
 void cBoarder::startWipeout(const tCollideInfo* frame)
 {
     tCollideInfo* kept = reinterpret_cast<tCollideInfo*>(reinterpret_cast<char*>(Handler) + 0x510);
@@ -1772,6 +1809,7 @@ void cBoarder::startWipeout(const tCollideInfo* frame)
 
 INCLUDE_ASM("ai/boarder", hasFinishedWaiting__8cBoarder);
 #ifdef SKIP_ASM
+// Whether he is past the line and has stood there long enough.
 int cBoarder::hasFinishedWaiting()
 {
     int result = 0;
@@ -1784,6 +1822,7 @@ int cBoarder::hasFinishedWaiting()
 
 INCLUDE_ASM("ai/boarder", hasReacted__8cBoarder);
 #ifdef SKIP_ASM
+// Whether he is past the line and has shown how he took his place.
 int cBoarder::hasReacted()
 {
     int result = 0;
@@ -1798,6 +1837,7 @@ int cBoarder::hasReacted()
 
 INCLUDE_ASM("ai/boarder", doFinishEvent__8cBoarder);
 #ifdef SKIP_ASM
+// He crosses the line: stops his time, and shows the finish to his player.
 void cBoarder::doFinishEvent()
 {
     if (FinishTime < 0) {
@@ -1889,6 +1929,7 @@ void cBoarder::getAirTurn(float* first, float* second)
 
 INCLUDE_ASM("ai/boarder", flagEventAddPoints__8cBoarderi);
 #ifdef SKIP_ASM
+// Points picked up on the course; only in the showoff modes.
 void cBoarder::flagEventAddPoints(int points)
 {
     switch (getMode()) {
@@ -1902,6 +1943,7 @@ void cBoarder::flagEventAddPoints(int points)
 
 INCLUDE_ASM("ai/boarder", flagEventTrickMultiplier__8cBoarderf);
 #ifdef SKIP_ASM
+// A trick multiplier picked up; only in the showoff modes, off the ground.
 void cBoarder::flagEventTrickMultiplier(float value)
 {
     if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
@@ -1917,6 +1959,7 @@ void cBoarder::flagEventTrickMultiplier(float value)
 
 INCLUDE_ASM("ai/boarder", flagEventPathCheckpoint__8cBoarderi);
 #ifdef SKIP_ASM
+// He passes a checkpoint. In a showoff the first rider there adds its seconds to the clock.
 void cBoarder::flagEventPathCheckpoint(int amount)
 {
     if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
@@ -1943,6 +1986,7 @@ void cBoarder::flagEventPathCheckpoint(int amount)
 
 INCLUDE_ASM("ai/boarder", flagEventTimeBonus__8cBoarderf);
 #ifdef SKIP_ASM
+// Seconds picked up on the course; only in the showoff modes.
 void cBoarder::flagEventTimeBonus(float value)
 {
     if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
@@ -1955,6 +1999,7 @@ void cBoarder::flagEventTimeBonus(float value)
 
 INCLUDE_ASM("ai/boarder", extendSpeedBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// Boosts the rider for at least this long.
 void cBoarder::extendSpeedBoost(float value)
 {
     SpeedBoostSec = value < SpeedBoostSec ? SpeedBoostSec : value;
@@ -1963,6 +2008,7 @@ void cBoarder::extendSpeedBoost(float value)
 
 INCLUDE_ASM("ai/boarder", extendTrickBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// The same for the boost that a trick gives.
 void cBoarder::extendTrickBoost(float value)
 {
     TrickBoostSec = value < TrickBoostSec ? TrickBoostSec : value;
@@ -1972,6 +2018,7 @@ void cBoarder::extendTrickBoost(float value)
 
 INCLUDE_ASM("ai/boarder", addShowoffBoost__8cBoarderf);
 #ifdef SKIP_ASM
+// Adds to the boost bar, only in the showoff modes.
 void cBoarder::addShowoffBoost(float value)
 {
     if (getMode() == kGameModePracticeShowoff || getMode() == kGameModeCircuitShowoff) {
@@ -1982,6 +2029,7 @@ void cBoarder::addShowoffBoost(float value)
 
 INCLUDE_ASM("ai/boarder", recordWipeout__8cBoarder);
 #ifdef SKIP_ASM
+// Counts a fall, and says whether the mode is the knockdown one.
 void cBoarder::recordWipeout()
 {
     getScoring()->evWipeout(getMode() == kGameModePracticeKnockdown);
@@ -1990,6 +2038,7 @@ void cBoarder::recordWipeout()
 
 INCLUDE_ASM("ai/boarder", awardKnockdown__8cBoarder);
 #ifdef SKIP_ASM
+// Counts another rider knocked down, in the knockdown mode.
 void cBoarder::awardKnockdown()
 {
     if (getMode() == kGameModePracticeKnockdown) {
@@ -2024,6 +2073,7 @@ float cBoarder::getTotalPathDistance()
 
 INCLUDE_ASM("ai/boarder", getRaceTime__8cBoarder);
 #ifdef SKIP_ASM
+// The rider's time in hundredths of a second: his finish, or the clock now.
 int cBoarder::getRaceTime()
 {
     int value = FinishTime;
@@ -2036,6 +2086,7 @@ int cBoarder::getRaceTime()
 
 INCLUDE_ASM("ai/boarder", getLead__8cBoarder);
 #ifdef SKIP_ASM
+// How far, in time, the leader is ahead of the next rider, or this rider behind the leader.
 int cBoarder::getLead()
 {
     int count = gApplication.getGame()->AI->NumberOfRidersAllocated;
@@ -2064,6 +2115,7 @@ int cBoarder::getLead()
 
 INCLUDE_ASM("ai/boarder", estimateFinishTime__8cBoarder);
 #ifdef SKIP_ASM
+// His finish time, or what it will be if he goes on as he has.
 int cBoarder::estimateFinishTime()
 {
     if (FinishTime >= 0) {
@@ -2080,6 +2132,7 @@ int cBoarder::estimateFinishTime()
 
 INCLUDE_ASM("ai/boarder", isRecord__8cBoarder);
 #ifdef SKIP_ASM
+// Whether his time makes the course's table of five.
 bool cBoarder::isRecord()
 {
     tRecordTable* records = gGameData.getRecords(0, gGameData.Roster.Track);
@@ -2243,6 +2296,7 @@ void getFallDerivative(void*, const tAIUnknownMotion* state, tAIUnknownMotion* c
 
 INCLUDE_ASM("ai/boarder", isLandableSurface__8cBoarderi);
 #ifdef SKIP_ASM
+// Whether a rider can land on a surface type.
 bool cBoarder::isLandableSurface(int type)
 {
     return type != 6 && type != eST_Rock_Surface && type != eST_Rock_WipeOut;
@@ -2251,6 +2305,7 @@ bool cBoarder::isLandableSurface(int type)
 
 INCLUDE_ASM("ai/boarder", mixByte__8cBoarderffUc);
 #ifdef SKIP_ASM
+// A value between two, by an ability of 0 to 255.
 float cBoarder::mixByte(float from, float to, unsigned char amount)
 {
     return from + amount * (to - from) * (1.0f / 255.0f);
@@ -2546,6 +2601,7 @@ void cAnimPlayer::reset()
 
 INCLUDE_ASM("ai/boarder", setValue__13tBoarderValuef);
 #ifdef SKIP_ASM
+// Sets the value at once: it goes nowhere.
 void tBoarderValue::setValue(float value)
 {
     Y = 0.0f;

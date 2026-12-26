@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ai/boarderanim.h"
 #ifdef SKIP_ASM
+#include "world/coursedata.h"
 #include "ui/overlaycolours.h"
 #include "ui/overlaytextcolours.h"
 #endif
@@ -120,6 +121,7 @@ static inline cBxCamera* gameCamera()
 
 INCLUDE_ASM("ai/ai", init__3cAI);
 #ifdef SKIP_ASM
+// Readies the AI manager for a race: no state yet, the buffer for the speech, and the riders.
 void cAI::init()
 {
     SortIndex = 1;
@@ -144,6 +146,7 @@ void cAI::init()
 
 INCLUDE_ASM("ai/ai", InitPlayers__3cAI);
 #ifdef SKIP_ASM
+// Makes a pad for each player and a rider for each entry of the roster: a cPlayer or a cComputer.
 void cAI::InitPlayers()
 {
     NumberOfPlayersAllocated = NumberOfComputersAllocated = NumberOfExtraPlayers = NumberOfRidersAllocated = 0;
@@ -178,6 +181,7 @@ void cAI::InitPlayers()
 
 INCLUDE_ASM("ai/ai", isPadInUse__3cAIi);
 #ifdef SKIP_ASM
+// Whether one of the race's players has this pad.
 int cAI::isPadInUse(int pad)
 {
     tRaceRoster& settings = *gGameData.getRoster();
@@ -193,6 +197,7 @@ int cAI::isPadInUse(int pad)
 
 INCLUDE_ASM("ai/ai", shutdown__3cAI);
 #ifdef SKIP_ASM
+// Frees the riders, the pads and the sound buffer.
 void cAI::shutdown()
 {
     if (CurrentAIStateHandler) {
@@ -224,6 +229,7 @@ void cAI::shutdown()
 
 INCLUDE_ASM("ai/ai", resetRace__3cAIii);
 #ifdef SKIP_ASM
+// Puts the race back to its beginning: the clock, the states and every rider.
 void cAI::resetRace(int load, int restart)
 {
     gApplication.getGame()->OverlayMan->hideAll();
@@ -312,6 +318,7 @@ void cAI::resetRace(int load, int restart)
 
 INCLUDE_ASM("ai/ai", restart__3cAI);
 #ifdef SKIP_ASM
+// Starts the same race again with the same riders.
 void cAI::restart()
 {
     gBucketMan.purgeBucket(kBucket_Objects);
@@ -326,16 +333,17 @@ void cAI::restart()
 
 INCLUDE_ASM("ai/ai", restartRiders__3cAI);
 #ifdef SKIP_ASM
+// Starts a race with the roster's new riders, on the riders there are.
 void cAI::restartRiders()
 {
-    gBucketMan.purgeBucket(3);
-    gBucketMan.purgeBucket(0xD);
-    gBucketMan.purgeBucket(4);
+    gBucketMan.purgeBucket(kBucket_Objects);
+    gBucketMan.purgeBucket(kBucket_Dead);
+    gBucketMan.purgeBucket(kBucket_Emitters);
     gGameData.getRoster()->RandomSeed = BXrand();
     HasNewEntries = 1;
     IsRestart = 0;
     cBxObjNode* node;
-    while ((node = gBucketMan.first(8)) != 0) {
+    while ((node = gBucketMan.first(kBucket_Riders)) != 0) {
         gBucketMan.remove(node);
     }
     tRaceRoster& settings = *gGameData.getRoster();
@@ -369,6 +377,7 @@ void cAI::startRace()
 
 INCLUDE_ASM("ai/ai", finishRace__3cAIi);
 #ifdef SKIP_ASM
+// Ends the race: ranks the riders and goes to the end state, or to a loaded replay's.
 void cAI::finishRace(int arg)
 {
     cReplay* replay = gameReplay();
@@ -394,6 +403,7 @@ void cAI::endLesson()
 
 INCLUDE_ASM("ai/ai", rankRiders__3cAIi);
 #ifdef SKIP_ASM
+// Fills the race's results: every rider's time or score, and the places by them.
 void cAI::rankRiders(int arg)
 {
     tRaceRoster& settings = *gGameData.getRoster();
@@ -439,24 +449,25 @@ void cAI::rankRiders(int arg)
 
 INCLUDE_ASM("ai/ai", startModeScripts__3cAI);
 #ifdef SKIP_ASM
+// Starts the course's scripts for the kind of mode.
 void cAI::startModeScripts()
 {
     switch (gRoster.Mode) {
-    case 1:
-    case 6:
-    case 7:
+    case kGameModePracticeFreeride:
+    case kGameModeLesson:
+    case kGameModePracticeTimedRace:
     default:
-        restartScript(&gCourseData, 8);
+        restartScript(&gCourseData, kCourseScript_Freeride);
         break;
-    case 0:
-    case 2:
-    case 4:
-    case 8:
-        restartScript(&gCourseData, 6);
+    case kGameModePracticeKnockdown:
+    case kGameModePracticeRace:
+    case kGameModeCircuitRace:
+    case kGameModeDemo:
+        restartScript(&gCourseData, kCourseScript_Race);
         break;
-    case 3:
-    case 5:
-        restartScript(&gCourseData, 7);
+    case kGameModePracticeShowoff:
+    case kGameModeCircuitShowoff:
+        restartScript(&gCourseData, kCourseScript_Showoff);
         break;
     }
 }
@@ -464,6 +475,7 @@ void cAI::startModeScripts()
 
 INCLUDE_ASM("ai/ai", setAIState__3cAI8tAIState);
 #ifdef SKIP_ASM
+// Changes the race's state; update tells the two handlers.
 void cAI::setAIState(tAIState state)
 {
     if (state != CurrentAIState) {
@@ -477,6 +489,7 @@ void cAI::setAIState(tAIState state)
 
 INCLUDE_ASM("ai/ai", forceAIState__3cAI8tAIState);
 #ifdef SKIP_ASM
+// Sets the state, its handler and its name, without a word to the old one.
 void cAI::forceAIState(tAIState state)
 {
     switch (state) {
@@ -541,6 +554,7 @@ void cAI::forceAIState(tAIState state)
 
 INCLUDE_ASM("ai/ai", update__3cAI);
 #ifdef SKIP_ASM
+// One step of the race: tells the handlers about a new state, and updates the one it is in.
 void cAI::update()
 {
     if (PreviousAIState != CurrentAIState) {
@@ -569,6 +583,7 @@ void cAI::writeToReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/ai", readFromReplayFrame__3cAIP14cBxReplayFrame);
 #ifdef SKIP_ASM
+// Reads the race's state from the replay, and finds the handlers of the two states again.
 void cAI::readFromReplayFrame(cBxReplayFrame* data)
 {
     data->read(reinterpret_cast<char*>(static_cast<cAIState*>(this)), sizeof(cAIState));
@@ -582,6 +597,7 @@ void cAI::readFromReplayFrame(cBxReplayFrame* data)
 
 INCLUDE_ASM("ai/ai", hasCountdown__3cAI);
 #ifdef SKIP_ASM
+// Whether the race starts with a countdown: not in free ride or a timed practice, nor on Untracked.
 int cAI::hasCountdown()
 {
     tRaceRoster& settings = *gGameData.getRoster();
@@ -590,7 +606,9 @@ int cAI::hasCountdown()
     }
     int mode = settings.Mode;
     int result = 0;
-    if (mode == 2 || mode == 4 || mode == 3 || mode == 5 || mode == 0 || mode == 6 || mode == 8) {
+    if (mode == kGameModePracticeRace || mode == kGameModeCircuitRace || mode == kGameModePracticeShowoff ||
+        mode == kGameModeCircuitShowoff || mode == kGameModePracticeKnockdown || mode == kGameModeLesson ||
+        mode == kGameModeDemo) {
         result = 1;
     }
     return result;
@@ -609,6 +627,7 @@ void cAI::resetAllEffects()
 
 INCLUDE_ASM("ai/ai", updateModelLoad__3cAIi);
 #ifdef SKIP_ASM
+// Goes on loading the riders' models, one after the other.
 void cAI::updateModelLoad(int arg)
 {
     if (!IsLoading) {
@@ -672,6 +691,7 @@ void cAI::updateModelLoad(int arg)
 
 INCLUDE_ASM("ai/ai", chooseScriptSet__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Picks the camera scripts of the start by the mode, the circuit's round and the number of players.
 void cPreRaceHandler::chooseScriptSet(cAI& ai)
 {
     cGameData* table = &gGameData;
@@ -714,6 +734,7 @@ void cPreRaceHandler::chooseScriptSet(cAI& ai)
 
 INCLUDE_ASM("ai/ai", usesStartSpeech__15cPreRaceHandler);
 #ifdef SKIP_ASM
+// Whether the player's rider speaks in the chosen scenes.
 int cPreRaceHandler::usesStartSpeech()
 {
     int result = 0;
@@ -726,6 +747,7 @@ int cPreRaceHandler::usesStartSpeech()
 
 INCLUDE_ASM("ai/ai", OnGainState__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Starts the scenes before the race, or goes to the last of them for a restart.
 void cPreRaceHandler::OnGainState(cAI& ai)
 {
     gApplication.getGame()->OverlayMan->hideAll();
@@ -739,7 +761,7 @@ void cPreRaceHandler::OnGainState(cAI& ai)
         startRaceLoaded(ai);
     }
     if (!ai.hasCountdown()) {
-        restartScript(&gCourseData, 3);
+        restartScript(&gCourseData, kCourseScript_NoCountdown);
     }
     ai.startModeScripts();
 }
@@ -747,6 +769,7 @@ void cPreRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Loads the riders and goes from scene to scene as the camera's scripts end or a player skips them.
 void cPreRaceHandler::OnUpdate(cAI& ai)
 {
     int mirrored = 0;
@@ -841,6 +864,7 @@ void cPreRaceHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startRaceLoaded__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The first scene, with everything of the race just loaded.
 void cPreRaceHandler::startRaceLoaded(cAI& ai)
 {
     ai.IsLoading = 1;
@@ -855,6 +879,7 @@ void cPreRaceHandler::startRaceLoaded(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startPreLoad__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The second scene: the start gate's animations and speech load.
 void cPreRaceHandler::startPreLoad(cAI& ai)
 {
     if (ai.HasNewEntries) {
@@ -875,6 +900,7 @@ void cPreRaceHandler::startPreLoad(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startPreRace__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The third scene.
 void cPreRaceHandler::startPreRace(cAI& ai)
 {
     State = 2;
@@ -888,6 +914,7 @@ void cPreRaceHandler::startPreRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startLoadBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The fourth scene, under the next race's overlay: the race's animations load.
 void cPreRaceHandler::startLoadBlocks(cAI& ai)
 {
     if (ScriptSet) {
@@ -921,6 +948,7 @@ void cPreRaceHandler::startLoadBlocks(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startPreBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The fifth scene: the riders are in the gate.
 void cPreRaceHandler::startPreBlocks(cAI& ai)
 {
     int skip = ai.hasCountdown();
@@ -937,6 +965,7 @@ void cPreRaceHandler::startPreBlocks(cAI& ai)
 
 INCLUDE_ASM("ai/ai", startInBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The last scene before the race.
 void cPreRaceHandler::startInBlocks(cAI& ai)
 {
     State = 5;
@@ -949,6 +978,7 @@ void cPreRaceHandler::startInBlocks(cAI& ai)
 
 INCLUDE_ASM("ai/ai", skipToInBlocks__15cPreRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Puts the riders in the gate and goes to the last scene, for a restart.
 void cPreRaceHandler::skipToInBlocks(cAI& ai)
 {
     int skip = ai.hasCountdown();
@@ -988,7 +1018,7 @@ INCLUDE_ASM("ai/ai", OnLoseState__17cStartRaceHandlerR3cAI);
 void cStartRaceHandler::OnLoseState(cAI& ai)
 {
     if (!ai.hasCountdown()) {
-        restartScript(&gCourseData, 3);
+        restartScript(&gCourseData, kCourseScript_NoCountdown);
         ai.startModeScripts();
     }
 }
@@ -996,11 +1026,12 @@ void cStartRaceHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__17cCountdownHandlerR3cAI);
 #ifdef SKIP_ASM
+// Starts the countdown of the modes that have one: the clock runs from -300 by 2 a frame.
 void cCountdownHandler::OnGainState(cAI& ai)
 {
     int skip = ai.hasCountdown();
     if (skip) {
-        restartScript(&gCourseData, 0);
+        restartScript(&gCourseData, kCourseScript_Countdown);
         ai.startModeScripts();
         if (!ai.isLessonMode()) {
             ai.EventTimer = -300.0f;
@@ -1015,13 +1046,14 @@ void cCountdownHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__17cCountdownHandlerR3cAI);
 #ifdef SKIP_ASM
+// Counts down with a beep for every step, and starts the race at 0.
 void cCountdownHandler::OnUpdate(cAI& ai)
 {
     ai.EventTimer = ai.EventTimer + 2.0f;
     if (ai.EventTimer >= 0.0f) {
         ai.setAIState(AIS_Race);
         if (ai.hasCountdown()) {
-            restartScript(&gCourseData, 1);
+            restartScript(&gCourseData, kCourseScript_Go);
             ai.startModeScripts();
         }
         cReplay* replay = gameReplay();
@@ -1068,6 +1100,8 @@ void cRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__12cRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// One step of the race: the boosts, the computer riders as a group, the ranking and the clock, and whether it is
+// over.
 void cRaceHandler::OnUpdate(cAI& ai)
 {
     int i;
@@ -1116,6 +1150,7 @@ void cRaceHandler::OnUpdate(cAI& ai)
 
 INCLUDE_ASM("ai/ai", updateEyesView__3cAI);
 #ifdef SKIP_ASM
+// The players' camera controls: change the camera, and look back while the button is held.
 void cAI::updateEyesView()
 {
     cGame* game = gApplication.getGame();
@@ -1124,13 +1159,13 @@ void cAI::updateEyesView()
     }
     for (int i = 0; i < NumberOfPlayersAllocated; i++) {
         cPlayer* player = Players[i];
-        if (inputCheckExactPressed(player->Input, 0x20)) {
+        if (inputCheckExactPressed(player->Input, kIS_CameraToggle)) {
             gpBXAudio->PlayReplayCameraChange();
             player->getViewCamera()->changeMode();
-        } else if (IsEyesViewHeld[i] && inputCheckExact(player->Input, 0x21)) {
+        } else if (IsEyesViewHeld[i] && inputCheckExact(player->Input, kIS_CameraReverse)) {
             player->getViewCamera()->setEyesView(1);
         } else {
-            IsEyesViewHeld[i] = inputCheckExactPressed(player->Input, 0x21);
+            IsEyesViewHeld[i] = inputCheckExactPressed(player->Input, kIS_CameraReverse);
             player->getViewCamera()->setEyesView(0);
         }
     }
@@ -1171,6 +1206,7 @@ void cAI::endWatchReplay()
 
 INCLUDE_ASM("ai/ai", loadForRestart__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Loads the race's model of the player's rider again, for another race.
 void cEndRaceHandler::loadForRestart(cAI& ai)
 {
     gpBXAudio->BANK_UnLoad(5);
@@ -1196,6 +1232,7 @@ void cEndRaceHandler::loadForRestart(cAI& ai)
 
 INCLUDE_ASM("ai/ai", restartSameRace__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The player chose the same race again.
 void cEndRaceHandler::restartSameRace(cAI& ai)
 {
     if (static_cast<unsigned int>(Step - 2) < 2) {
@@ -1209,6 +1246,7 @@ void cEndRaceHandler::restartSameRace(cAI& ai)
 
 INCLUDE_ASM("ai/ai", restart__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The race again with a new roster.
 void cEndRaceHandler::restart(cAI& ai)
 {
     gApplication.getGame()->Replay->stopAutoReplay();
@@ -1220,6 +1258,7 @@ void cEndRaceHandler::restart(cAI& ai)
 
 INCLUDE_ASM("ai/ai", watchReplay__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The player chose the replay.
 void cEndRaceHandler::watchReplay(cAI& ai)
 {
     if (static_cast<unsigned int>(Step - 2) < 2) {
@@ -1233,6 +1272,7 @@ void cEndRaceHandler::watchReplay(cAI& ai)
 
 INCLUDE_ASM("ai/ai", goOn__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The player goes on: to the next race, or out to the front end.
 void cEndRaceHandler::goOn(cAI& ai)
 {
     Step = kEndRaceStep6;
@@ -1249,6 +1289,7 @@ void cEndRaceHandler::goOn(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnGainState__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// The end of the race: the results go to the career, and the scene for how the player did starts.
 void cEndRaceHandler::OnGainState(cAI& ai)
 {
     clearTargets(ai);
@@ -1260,9 +1301,9 @@ void cEndRaceHandler::OnGainState(cAI& ai)
     tRaceRoster* roster = gGameData.getRoster();
     int mode = roster->Mode;
     if (ai.NumberOfPlayersAllocated == 1) {
-        if (static_cast<unsigned int>(mode - 2) < 4) {
+        if (static_cast<unsigned int>(mode - kGameModePracticeRace) < 4) {
             int result = 3;
-            if (mode == 5 || mode == 3) {
+            if (mode == kGameModeCircuitShowoff || mode == kGameModePracticeShowoff) {
                 result = getShowoffMedal(gGameData.getResults()->Records[0].Score, roster->Track);
             } else {
                 for (int i = 0; i < gGameData.Roster.NumPlayers; i++) {
@@ -1281,10 +1322,10 @@ void cEndRaceHandler::OnGainState(cAI& ai)
             } else {
                 FirstScene = 1;
             }
-            if (static_cast<unsigned int>(mode - 2) < 2 && result != 0) {
+            if (static_cast<unsigned int>(mode - kGameModePracticeRace) < 2 && result != 0) {
                 FirstScene = 0;
             }
-            if (mode == 4 && getCircuitRound(&gGameData) != 3 && result != 3) {
+            if (mode == kGameModeCircuitRace && getCircuitRound(&gGameData) != 3 && result != 3) {
                 FirstScene = 0;
             }
         }
@@ -1339,6 +1380,7 @@ void cEndRaceHandler::OnGainState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", OnUpdate__15cEndRaceHandlerR3cAI);
 #ifdef SKIP_ASM
+// Goes through the end's steps: the loading, the scenes, the results and what the player chose.
 void cEndRaceHandler::OnUpdate(cAI& ai)
 {
     tEndRaceStep step = Step;
@@ -1415,6 +1457,7 @@ void cEndRaceHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", update__6cPreAI);
 #ifdef SKIP_ASM
+// Before the race's step: drops the riders' animations that have ended.
 void cPreAI::update()
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
@@ -1425,6 +1468,7 @@ void cPreAI::update()
 
 INCLUDE_ASM("ai/ai", update__7cPostAI);
 #ifdef SKIP_ASM
+// After the race's step: moves the riders' animations on, poses their bodies and updates their spheres.
 void cPostAI::update()
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
@@ -1442,6 +1486,7 @@ void cPostAI::update()
 
 INCLUDE_ASM("ai/ai", poseRiders__7cPostAI);
 #ifdef SKIP_ASM
+// Poses all the riders again without moving their animations on.
 void cPostAI::poseRiders()
 {
     for (int i = 0; i < gApplication.getGame()->AI->getNumRiders(); i++) {
@@ -1575,6 +1620,7 @@ void cAIStateHandler::OnLoseState(cAI& ai)
 
 INCLUDE_ASM("ai/ai", restoreViews__5cGame);
 #ifdef SKIP_ASM
+// Splits the screen for the players again.
 void cGame::restoreViews()
 {
     NumViews = UsualNumViews;
@@ -1584,6 +1630,7 @@ void cGame::restoreViews()
 
 INCLUDE_ASM("ai/ai", useOneView__5cGame);
 #ifdef SKIP_ASM
+// One view on the whole screen.
 void cGame::useOneView()
 {
     NumViews = 1;

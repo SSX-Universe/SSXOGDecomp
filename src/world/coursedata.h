@@ -244,6 +244,16 @@ extern cCourseData gCourseData;
 // The script of one kind for an instance, or -1.
 int getWScriptHeaderId(cCourseData* table, tInstanceRecord* inst, int kind);
 tScriptData* getWScriptScript(cCourseData* table, int script);
+// The course's scripts that belong to no instance, by when cAI starts them (descriptive names; 2, 4 and 5 are not
+// started by it).
+enum {
+    kCourseScript_Countdown = 0,
+    kCourseScript_Go = 1,
+    kCourseScript_NoCountdown = 3, // in place of the two above
+    kCourseScript_Race = 6, // the race modes, and the knockdown and demo modes
+    kCourseScript_Showoff = 7,
+    kCourseScript_Freeride = 8 // the lessons and the timed practice too
+};
 void restartScript(cCourseData* table, int script);
 void markGroupInstances(cCourseData* table, tPS2TGroup* group);
 void freeCourseScripts(cCourseData* table);
