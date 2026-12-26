@@ -73,9 +73,10 @@ static inline void relocateTag(char* data, const char* start)
 static inline void relocateLink(unsigned long& tag, char* data, const char* start)
 {
     tag = *reinterpret_cast<unsigned long*>(data);
+    int offset = static_cast<int>(tag >> 32);
     int id = tagId(tag);
     ASSERT(id == 3);
-    unsigned long address = reinterpret_cast<unsigned int>(start + static_cast<int>(tag >> 32));
+    unsigned long address = reinterpret_cast<unsigned int>(start + offset);
     *reinterpret_cast<unsigned long*>(data) = address << 32 | (tag & 0xFFFFFFFFu);
 }
 static inline float* scaleVertices(float* vertex, int count, float scale)
@@ -244,7 +245,7 @@ int tUnknown1EB0E0::findTexture(const char* tag)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
-// 69%: registers and the packet-length arithmetic
+// 72.3%: registers and the packet-length arithmetic
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
 char* scaleColourPackets(char* start, float scale)
@@ -295,7 +296,7 @@ char* scaleColourPackets(char* start, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleStripPackets);
 #ifdef SKIP_ASM
-// 95%: two registers in the decode of the tag and in the list loop
+// 99.7%: the order of the two masks in the first tag's decode
 // The same for a chain whose first packet lists strips: each entry gives how many positions to scale and how many
 // to pass over.
 char* scaleStripPackets(char* start, float scale)
@@ -314,7 +315,14 @@ char* scaleStripPackets(char* start, float scale)
         const int* header = reinterpret_cast<const int*>(data + 0x30);
         float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(const_cast<int*>(header)) + (blocks * 16 + 0x30));
         for (int i = 0; i < blocks; i++) {
-            vertex = scaleVertices(vertex, header[1], scale) + header[2] * 3;
+            int count = header[1];
+            for (int j = 0; j < count; j++) {
+                vertex[0] *= scale;
+                vertex[1] *= scale;
+                vertex[2] *= scale;
+                vertex += 3;
+            }
+            vertex += header[2] * 3;
             header += 4;
         }
         data += size;
@@ -335,7 +343,7 @@ char* scaleStripPackets(char* start, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scalePositionPackets);
 #ifdef SKIP_ASM
-// 88%: registers; retail masks the packet id before the length
+// 91.7%: the order of the masks in the tags' decode, and two registers
 // The same for a chain whose second packet holds only positions.
 char* scalePositionPackets(char* start, float scale)
 {
@@ -381,7 +389,6 @@ char* scalePositionPackets(char* start, float scale)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleVertexPackets__FPcf);
 #ifdef SKIP_ASM
-// 94%: the start pointer and the loop counter take each other.s registers
 // Scales the vertices of a chain of packets and relocates the chain's links; returns where it ends
 // (descriptive reading).
 char* scaleVertexPackets(char* start, float scale)
@@ -394,13 +401,20 @@ char* scaleVertexPackets(char* start, float scale)
         int id = tagId(tag);
         int qwords = tagQwords(tag);
         ASSERT(id == 1);
+        ASSERT(id >= 0); // compiled out; with it the tag's two masks come out in retail's order
         data += 0x10;
         int size = qwords * 16;
         int blocks = *reinterpret_cast<int*>(data + 0x20);
         int* header = reinterpret_cast<int*>(data + 0x30);
         float* vertex = reinterpret_cast<float*>(reinterpret_cast<char*>(header) + (blocks * 16 + 0x30));
         for (int i = 0; i < blocks; i++) {
-            vertex = scaleVertices(vertex, header[1], scale);
+            int count = header[1];
+            for (int j = 0; j < count; j++) {
+                vertex[0] *= scale;
+                vertex[1] *= scale;
+                vertex[2] *= scale;
+                vertex += 3;
+            }
             header += 4;
         }
         data += size;
