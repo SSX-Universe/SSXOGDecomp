@@ -34,15 +34,16 @@ extern const int D_002AD858[6][5];
 extern const int D_002AD790[10][5];
 float fCos(float angle); // the cosine
 
+static inline void setBlendWeight(cBoarderSequence* state, int layer, float weight)
+{
+    state->Weights[layer] = weight;
+}
+
 // Puts a layer's clip the given part of the way through.
 static inline void setClipPosition(cBoarderSequence* state, int layer, float part)
 {
     float frame = part * static_cast<float>(static_cast<int>(state->Anims[layer]->Unknown08->Count) - 1);
-    if (frame < 0.0f) {
-        state->Frames[layer] = 0.0f;
-    } else {
-        state->Frames[layer] = frame;
-    }
+    state->Frames[layer] = frame < 0.0f ? 0.0f : frame;
 }
 
 extern "C" void MEM_copy(void* dest, const void* src, unsigned int size);
@@ -713,13 +714,11 @@ void cUpdateCrouch::update(cBoarderSequence* state)
 #define ADD_BLEND_LAYER(clip, offset)                                                                              \
     setStateClip(state, layer, clip);                                                                             \
     setClipPosition(state, layer, weight);                                                                         \
-    state->Weights[layer++] = (0.785398185f - __builtin_fabsf(offset)) / 0.785398185f;
+    setBlendWeight(state, layer++, (0.785398185f - EA::Math::fAbs(offset)) / 0.785398185f);
 #endif
 
 INCLUDE_ASM("ai/boarderanim", update__14cUpdatePrewindP16cBoarderSequence);
 #ifdef SKIP_ASM
-// 91.0%: differing rows checked against the assembly; the frame slot is addressed from another base register and
-// the counter steps a little later.
 // Blends up to three of the clips for eight directions by the rider's stick.
 void cUpdatePrewind::update(cBoarderSequence* state)
 {
@@ -743,7 +742,7 @@ void cUpdatePrewind::update(cBoarderSequence* state)
     } else {
         angle = EA::Math::fATan2(y, x);
     }
-    float folded = EA::Math::fATan2(__builtin_fabsf(y), __builtin_fabsf(x));
+    float folded = EA::Math::fATan2(EA::Math::fAbs(y), EA::Math::fAbs(x));
     float scale;
     if (folded > 0.785398185f) {
         scale = fCos(1.57079637f - folded);
