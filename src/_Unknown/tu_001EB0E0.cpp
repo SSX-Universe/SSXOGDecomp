@@ -96,10 +96,28 @@ struct tPacketHead {
     char Unknown24[0xC];
     int Blocks[1][4]; // NumBlocks of them; the first word is the count
 };
-// The bytes a packet of vertex data takes, with its header.
-static inline int packetBytes(int bytes)
+// Past an array of a packet with its header: four bytes a vertex, and six (descriptive names).
+static inline char* skipColours(char* data, int count)
 {
-    return bytes % 16 ? bytes / 16 * 16 + 0x40 : bytes / 16 * 16 + 0x30;
+    int whole = count / 4;
+    char* end;
+    if (count * 4 & 15) {
+        end = data + (whole * 16 + 0x40);
+    } else {
+        end = data + (whole * 16 + 0x30);
+    }
+    return end;
+}
+static inline char* skipNormals(char* data, int count)
+{
+    int whole = count * 6 / 16;
+    char* end;
+    if (count * 6 & 15) {
+        end = data + (whole * 16 + 0x40);
+    } else {
+        end = data + (whole * 16 + 0x30);
+    }
+    return end;
 }
 
 // A model loaded from a file (descriptive names): the file's 0x40-byte header, and a copy of its data with the
@@ -252,7 +270,6 @@ int tUnknown1EB0E0::findTexture(const char* tag)
 
 INCLUDE_ASM("_Unknown/tu_001EB0E0", scaleColourPackets);
 #ifdef SKIP_ASM
-// 69%: registers and the packet-length arithmetic
 // Scales the positions of a chain of packets that carry colours and a second array before them, and relocates the
 // links; returns where the chain ends (descriptive reading).
 char* scaleColourPackets(char* start, float scale)
@@ -267,25 +284,29 @@ char* scaleColourPackets(char* start, float scale)
         int qwords = tagQwords(tag);
         ASSERT(id == 1);
         data += 0x10;
-        int blocks = *reinterpret_cast<int*>(data + 0x20);
-        const int* header = reinterpret_cast<const int*>(data + 0x30);
-        for (int i = 0; i < blocks; i++) {
-            count += header[0];
-            header += 4;
+        const tPacketHead* head = reinterpret_cast<const tPacketHead*>(data);
+        for (int i = 0; i < head->NumBlocks; i++) {
+            count += head->Blocks[i][0];
         }
         data += qwords * 16;
         tag = *reinterpret_cast<unsigned long*>(data);
         int secondId = tagId(tag);
-        int secondQwords = tagQwords(tag);
+        qwords = tagQwords(tag);
         ASSERT(secondId == 1);
-        int size = secondQwords * 16;
         data += 0x10;
         for (int i = 0; i < count; i++) {
         }
-        char* normals = data + packetBytes(count * 4);
-        float* vertex = reinterpret_cast<float*>(normals + packetBytes(count * 6) + 0x30);
-        scaleVertices(vertex, count, scale);
-        data += size;
+        char* p = data;
+        p = skipColours(p, count);
+        p = skipNormals(p, count);
+        float* vertex = reinterpret_cast<float*>(p + 0x30);
+        for (int j = 0; j < count; j++) {
+            vertex[0] *= scale;
+            vertex[1] *= scale;
+            vertex[2] *= scale;
+            vertex += 3;
+        }
+        data += qwords * 16;
         relocateLink(tag, data, start);
         data += 0x10;
         tag = *reinterpret_cast<unsigned long*>(data);
