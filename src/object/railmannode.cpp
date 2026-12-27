@@ -1422,7 +1422,10 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
     ASSERT(gCourseData.Models);
     NumMaterials = 0;
     ASSERT(gCourseData.Models);
-    for (; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
+    for (; i < model->NumMeshes && NumMaterials < 4; i++) {
+        // With mesh++ in the loop's heading the compiler counts one instruction more, and hoists Materials' address
+        // too early.
+        tMdrMesh** next = mesh + 1;
         tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
             int j;
@@ -1432,17 +1435,13 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                // the array through a pointer of its own: retail keeps its address in a register
-                struct tMaterialSlots {
-                    tWorldMaterial* At[4];
-                };
-                tMaterialSlots* slots = reinterpret_cast<tMaterialSlots*>(Materials);
                 tTexFlipRecord* flip = getTexFlip(&gCourseData, material->TexFlip);
-                slots->At[NumMaterials] = material;
+                Materials[NumMaterials] = material;
                 Flips[NumMaterials] = flip;
                 NumMaterials++;
             }
         }
+        mesh = next;
     }
     setTexIndex(texIndex);
     ASSERT(NumMaterials != 0);
