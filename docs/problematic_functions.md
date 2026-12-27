@@ -110,11 +110,15 @@ The last pass, which fills the delay slots (reorg, `.dbr` dump)
 Such statements are commented in the source. They are for the match only and say nothing about the original.
 
 Still open, with what is known:
-- `cMemCardBootScreen::drawMessageBox`: 0.1640625f and 0.25f swap f23 and f24. Retail needs one instruction between
-  their loads after the first scheduling. A dead integer test on both after the last call gives the registers and leaves
-  only the last delay slot (2 rows).
-- both `cFont::text`: `end` must be declared before the loop for the registers of the packet's end; then 21 rows are
-  left in the packet's header.
+- `cMemCardBootScreen::drawMessageBox`: 0.1640625f and 0.25f swap f23 and f24 (6 rows). Retail needs one instruction
+  between their loads after the first scheduling, or one use more of 0.25f. A dead test on both after the last call gives
+  the registers but leaves the last delay slot wrong (2 rows): the two constants then no longer die at the call's
+  arguments, so the copy for the height goes before them. Copies of the font, the box, the footer, the colour and y, constants
+  in locals, an inline function for the icons and about 60,000 random forms with dead tests did not get below that.
+- both `cFont::text`: the packet's header (43 rows as committed). Retail forms the address of gPS2GraphicsMan at the start of
+  the block, and ours after the header. `end` declared before the loop and a natural order of the stores give 24 to 27 rows,
+  25 dead statements 16 (not kept). The alias sets of the packet and of VifPtr, and the header's constants in locals,
+  were tried too.
 
 ## Near-matches, 97% and up (2026-12-25)
 
