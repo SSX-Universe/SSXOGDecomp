@@ -27,6 +27,54 @@ that is the source's order. So:
 
 Search only the forms that this leaves; `SNDPLATFORM_outputcaps` matched without a search at all.
 
+## Causes behind the last matches (2026-12-27)
+
+Each of these decided a function that random search had not matched; the function is the example.
+
+Types and expressions
+- Two stores through pointers of different types are in different alias sets and may change places; with one type the
+  first is tied to the second and gets a higher priority (`cUnlockedOverlay::onShow`: `const char*` for both arrays;
+  `initStatPoints`: a `tBool`, not an `int`).
+- A value computed into a temporary and one in a named vector get different stack slots (`cMeshAnimNode::render`).
+- An `asm` temporary of type TImode (`tQuadWord`) needs two spill registers in a row, an `int` one does not (`poseAll`,
+  `DrawMenuStrip`).
+
+One variable or two
+- If retail loads a value into a register although a lower one is free, look at what held that register before: it is
+  often the same variable (`cRailSlideMotion::resolve`, `drawDialogue`, `cSaveOverlay::drawSaving`).
+- Setting a pointer twice stops gcse from replacing its copies, so it keeps a register (`cMeshAnimNode::render`).
+- A constant or argument in a local, made before a test, is shared with what follows it (`recordRaceRewards`,
+  `showNextRecordTable`).
+
+The loop pass (`.loop` dump: "Loop from .. to ..: n real insns", "move-insn savings", "not desirable")
+- An instruction leaves the loop if threshold * savings * lifetime >= n. The threshold starts near 64 in a loop with
+  calls and falls by 3 for each instruction moved. The pass runs twice.
+- Lifetime: an address formed inside an inline function lives one instruction, written out it lives two
+  (`cReplayControlOverlay::drawHelp`: one text without the inline). A named value lives longer too (`checkAligned`).
+- n: gcse puts `p + 1` into up to three blocks when it is written as `p++` in the heading; as a local at the top of the
+  loop it is there once (`cTexFlip::init`: 69 and 59 instructions became 67 and 58, and the address is moved in time).
+
+Register priority (floor(log2(uses)) * uses / length) and blocks
+- A conditional assignment to a variable that nothing reads again (`if (a < b) { x = 0.0f; }`) splits the block for the
+  register allocators and is gone from the final code; one integer assignment alone may become a `movz`, two do not.
+  The variable must be used elsewhere, or it is removed too early. `ASSERT` leaves a mark that outlives it, into the
+  second scheduling. A float comparison in the function's last block stays in the code, an integer one does not.
+- A register that gcse fills at the end of a block ("PRE" copy) can only share a register with a value of that block if
+  it has a block of its own (`startDiscFileRead`). The same test's `slti` makes a value live one instruction longer.
+- A test on a variable without a value yet has made it live longer (`cSaveOverlay::drawSaving`). It is the least
+  likely of these to be what the source said.
+
+Such statements are commented in the source. They are for the match only and say nothing about the original.
+
+Still open, with what is known:
+- `cMemCardBootScreen::drawMessageBox`: 0.1640625f and 0.25f swap f23 and f24. Retail needs one instruction between
+  their loads after the first scheduling. A dead integer test on both after the last call gives the registers and leaves
+  only the last delay slot (2 rows).
+- `cWorldCircuit::endRace`: `beqz` where retail has `beqzl`; so for retail's compiler v0 was not known to be dead on the
+  other path (`mark_target_live_regs` in reorg). No form of the tests around it gives that.
+- both `cFont::text`: `end` must be declared before the loop for the registers of the packet's end; then 21 rows are
+  left in the packet's header.
+
 ## Near-matches, 97% and up (2026-12-25)
 
 What was tried on these with `scripts/permute_func.py`: an assertion at each place, statement swaps and moves,
