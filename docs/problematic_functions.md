@@ -117,7 +117,7 @@ Still open, with what is known:
   in locals, an inline function for the icons and about 60,000 random forms with dead tests did not get below that.
 - both `cFont::text`: the packet's header (43 rows as committed). Retail forms the address of gPS2GraphicsMan at the start of
   the block, and ours after the header. `end` declared before the loop and a natural order of the stores give 24 to 27 rows,
-  25 dead statements 16 (not kept). The alias sets of the packet and of VifPtr, and the header's constants in locals,
+  a dozen dead statements 16 (not kept). The alias sets of the packet and of VifPtr, and the header's constants in locals,
   were tried too.
 
 ## Near-matches, 97% and up (2026-12-25)
