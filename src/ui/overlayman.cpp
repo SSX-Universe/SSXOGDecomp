@@ -4512,17 +4512,18 @@ void cSaveOverlay::drawSaving()
     gGraphicsMan.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBar(BOX_FILLING, left, top, 348.0f, height);
-    ASSERT(this);
     float width;
-    float bottom;
-    // No effect: nothing reads the width it sets, and the test is gone from the compiled code. It is here only for the
-    // match (it changes which registers half and bottom get); bottom has no value yet.
-    if (half < bottom) {
+    // No effect: the width is set again before anything reads it, and both tests are gone from the compiled code. They
+    // are here only for the match (they change which registers half, bottom and height get).
+    if (mProgress < 1.0f) {
+        width = 0.0f;
+    }
+    if (half < mProgress) {
         width = 0.0f;
     }
     unsigned short text[256];
     cFont* font = gApplication.getGame()->MenuFont;
-    bottom = top + height;
+    float bottom = top + height;
     formatText(text, getUnquotedString(kOvSaveSaving), mActiveTitleString);
     float step = 348.0f / 15.0f;
     width = font->textExtent(text, 0, 1.0f) * half;
