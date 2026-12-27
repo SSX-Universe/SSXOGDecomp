@@ -1531,10 +1531,10 @@ void cFE3DScreen::clearObjectColour(int id)
 }
 #endif
 
-INCLUDE_ASM("fe/fe3dscreen", blend__11tFE3DColourRC11tFE3DColourT1f);
+INCLUDE_ASM("fe/fe3dscreen", blend__11tFE3DColourfRC11tFE3DColourT2);
 #ifdef SKIP_ASM
 // The colour between two: t is -1 for the first and 1 for the second.
-tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, float t)
+tFE3DColour& tFE3DColour::blend(float t, const tFE3DColour& from, const tFE3DColour& to)
 {
     float a = (to.A - from.A) * 0.5f * t + (to.A + from.A) * 0.5f;
     float r = (to.R - from.R) * 0.5f * t + (to.R + from.R) * 0.5f;
@@ -1550,7 +1550,6 @@ tFE3DColour& tFE3DColour::blend(const tFE3DColour& from, const tFE3DColour& to, 
 
 INCLUDE_ASM("fe/fe3dscreen", animate__11cFE3DScreen);
 #ifdef SKIP_ASM
-// 97.50%: agrees with retail when run; the registers of the pointers to the two colours differ.
 // The screens' animation: the backdrop's two copies, which slide by with the second fading out, and the pulse of the
 // item under the cursor.
 void cFE3DScreen::animate()
@@ -1596,7 +1595,7 @@ void cFE3DScreen::animate()
         tFE3DColour to;
         from.set(1.0f, 1.0f, 0.8f, 0.0f);
         to.set(1.0f, 1.0f, 0.8f, 0.7529412f);
-        colour.blend(from, to, wave);
+        colour.blend(wave, from, to);
         cursorColour = colour;
         int id = getCursorId(Module->Player);
         if (IsPulseHeld) {

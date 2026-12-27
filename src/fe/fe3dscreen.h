@@ -35,7 +35,7 @@ struct tARGB;
 struct tFE3DColour {
     float A, R, G, B;
     void setRGB(float r, float g, float b);
-    tFE3DColour& blend(const tFE3DColour& from, const tFE3DColour& to, float t);
+    tFE3DColour& blend(float t, const tFE3DColour& from, const tFE3DColour& to);
     void set(float a, float r, float g, float b) // descriptive name
     {
         A = a;
