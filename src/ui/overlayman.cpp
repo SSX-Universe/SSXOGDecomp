@@ -3936,7 +3936,6 @@ cUnlockedOverlay::cUnlockedOverlay()
 
 INCLUDE_ASM("ui/overlayman", onShow__16cUnlockedOverlayi);
 #ifdef SKIP_ASM
-// 95.5%: registers in the loop over the news; the values below share the layout of the other results screens
 // Lays out the unlocked screen: a column for each player who unlocked something, listing how many of each kind.
 void cUnlockedOverlay::onShow(int arg)
 {
@@ -3961,12 +3960,13 @@ void cUnlockedOverlay::onShow(int arg)
     ASSERT(numNews >= 0);
     int used[4];
     for (int i = 0; i < 4; i++) {
-        used[i] = 0;
         Names[i] = 0;
         Details[i] = 0;
-        for (int j = 0; j < kNumNewsTypes; j++) {
-    ASSERT(numNews >= 0);
-            counts[i][j] = 0;
+        used[i] = 0;
+        int* row = counts[i]; // cleared from its last element down
+        row += kNumNewsTypes - 1;
+        for (int j = kNumNewsTypes - 1; j >= 0; j--) {
+            *row-- = 0;
         }
     }
     int i;
@@ -4026,6 +4026,7 @@ void cUnlockedOverlay::onShow(int arg)
     }
 #undef LIST
 
+    ASSERT(columns);
     if (columns > 1) {
         TwoColumns = 1;
         setColumnX(0, 60.0f);
@@ -4037,8 +4038,8 @@ void cUnlockedOverlay::onShow(int arg)
     setColumnWidth(0, 280.0f);
     setColumnWidth(1, 280.0f);
     setColumnAlign(1, kResultsAlignLeft);
-    gResultsColumnUsesMenuFont[1] = kTrue;
     gResultsColumnUsesMenuFont[0] = kTrue;
+    gResultsColumnUsesMenuFont[1] = kTrue;
 }
 #endif
 
@@ -4494,7 +4495,6 @@ void cSaveOverlay::drawRect(const tARGB& colour, float x, float y, float w, floa
 
 INCLUDE_ASM("ui/overlayman", drawSaving__12cSaveOverlay);
 #ifdef SKIP_ASM
-// 99.4%: three saved float registers are handed out in another order.
 // Draws the box shown while the memory card is written: the message, a bar of fifteen divisions filled to the
 // progress, and whatever the dialogue draws over it.
 void cSaveOverlay::drawSaving()
@@ -4506,18 +4506,26 @@ void cSaveOverlay::drawSaving()
     gGraphicsMan.BoarderRenderSetTexture(-1, 1);
     gGraphicsMan.SetDrawLayer(0x10);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
-    drawBox(96.0f, height, 448.0f, height);
     float half = 0.5f;
+    drawBox(96.0f, height, 448.0f, height);
     height = getOverlayPicture(&static_cast<cBackdropOverlay&>(*this), PICTURE_BAR)->Height * 0.8f;
     gGraphicsMan.SetDrawLayer(0x11);
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     drawBar(BOX_FILLING, left, top, 348.0f, height);
-    cFont* font = gApplication.getGame()->MenuFont;
+    ASSERT(this);
+    float width;
+    float bottom;
+    // No effect: nothing reads the width it sets, and the test is gone from the compiled code. It is here only for the
+    // match (it changes which registers half and bottom get); bottom has no value yet.
+    if (half < bottom) {
+        width = 0.0f;
+    }
     unsigned short text[256];
-    float bottom = top + height;
+    cFont* font = gApplication.getGame()->MenuFont;
+    bottom = top + height;
     formatText(text, getUnquotedString(kOvSaveSaving), mActiveTitleString);
     float step = 348.0f / 15.0f;
-    float width = font->textExtent(text, 0, 1.0f) * half;
+    width = font->textExtent(text, 0, 1.0f) * half;
     float x = 159.2f;
     gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
     font->textShadowed(320.0f - width, 147.0f, text);
@@ -4531,7 +4539,8 @@ void cSaveOverlay::drawSaving()
         gShapeRenderer.setColour(0.8f, 0.0f, 0.9f, 0.0f);
         drawBar(BOX_FILLING, left - 1.0f, top, step * 14.0f * progress + step, height);
     }
-    gShapeRenderer.setColour(1.0f, 1.0f, 1.0f, 1.0f);
+    width = 1.0f; // one local for the width and the colour
+    gShapeRenderer.setColour(width, 1.0f, 1.0f, 1.0f);
     drawBar(BOX_FRAME, left, top - 0.5f, 348.0f, height);
     drawCardWarning();
 }

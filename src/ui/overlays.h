@@ -260,7 +260,7 @@ public:
     // Descriptive names.
     /* 0x44 */ int HasOpenedUntracked;
     /* 0x48 */ int TwoColumns;
-    /* 0x4C */ char* Names[4];   // the players' names, by column
+    /* 0x4C */ const char* Names[4]; // the players' names, by column
     /* 0x5C */ const char* Details[4]; // and their riders'
 };
 

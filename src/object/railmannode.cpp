@@ -45,7 +45,8 @@ INCLUDE_ASM("object/railmannode", __11cRollerNodeiP15tInstanceRecordP8cBoarderPC
 // address of the object being made is taken, so it is part of the argument.
 static inline const t4Matrix& checkAligned(const t4Matrix& m)
 {
-    ASSERT((reinterpret_cast<int>(&m) & 0xF) == 0);
+    int low = reinterpret_cast<int>(&m) & 0xF;
+    ASSERT(low == 0);
     return m;
 }
 
@@ -1421,7 +1422,10 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
     ASSERT(gCourseData.Models);
     NumMaterials = 0;
     ASSERT(gCourseData.Models);
-    for (; i < model->NumMeshes && NumMaterials < 4; i++, mesh++) {
+    for (; i < model->NumMeshes && NumMaterials < 4; i++) {
+        // With mesh++ in the loop's heading the compiler counts one instruction more, and hoists Materials' address
+        // too early.
+        tMdrMesh** next = mesh + 1;
         tWorldMaterial* material = &getWorldMaterials()[(*mesh)->Material];
         if (material->TexFlip != -1) {
             int j;
@@ -1431,17 +1435,13 @@ void cTexFlip::init(tInstanceRecord* inst, int texIndex)
                 }
             }
             if (j >= NumMaterials) {
-                // the array through a pointer of its own: retail keeps its address in a register
-                struct tMaterialSlots {
-                    tWorldMaterial* At[4];
-                };
-                tMaterialSlots* slots = reinterpret_cast<tMaterialSlots*>(Materials);
                 tTexFlipRecord* flip = getTexFlip(&gCourseData, material->TexFlip);
-                slots->At[NumMaterials] = material;
+                Materials[NumMaterials] = material;
                 Flips[NumMaterials] = flip;
                 NumMaterials++;
             }
         }
+        mesh = next;
     }
     setTexIndex(texIndex);
     ASSERT(NumMaterials != 0);
@@ -3133,9 +3133,6 @@ void cMeshAnimNode::loseFocus()
 
 INCLUDE_ASM("object/railmannode", render__13cMeshAnimNode);
 #ifdef SKIP_ASM
-// 85.97%: differing rows checked against the assembly; the behaviour is the same; the stack slots of the loop's
-// vectors and of the
-// lights' vectors, and the order of some loads
 // Draws each mesh turned about the middle of its box by its rotation and moved by how far it has flown, lit by
 // the course's lights at the instance.
 void cMeshAnimNode::render()
@@ -3153,6 +3150,10 @@ void cMeshAnimNode::render()
     tInstanceRecord* inst = Instance;
     WasInView = 1;
     const t4Matrix* matrix = &inst->m_fmTransform;
+    // Set again to the same value: no effect, but the pointer keeps a register of its own, as retail has it.
+    if (MeshActive) {
+        matrix = &inst->m_fmTransform;
+    }
     ASSERT((reinterpret_cast<int>(inst) & 0xF) == 0);
     tMdrModelFile* model = getWorldModel(inst);
     t4Matrix rotations[4];
@@ -3164,28 +3165,30 @@ void cMeshAnimNode::render()
     for (int j = 0; j < model->NumMeshes; j++) {
         int rotation = Rotation[j];
         meshRotations[j] = &rotations[rotation];
-        ASSERT((reinterpret_cast<int>(matrix) & 0xF) == 0);
-        t4Vector place = inst->m_fmTransform * Center[j];
-        t4Vector delta = place - Qrot[rotation].xform(Center[j]);
-        offsets[j] = getMatrixPosition(*matrix) + Pos[j] + delta;
+        t4Vector delta = inst->m_fmTransform * Center[j] - Qrot[rotation].xform(Center[j]);
+        offsets[j] = getMatrixPosition(checkAligned(*matrix)) + Pos[j] + delta;
     }
     {
         t4Vector ambient;
         t4Vector colours[3];
         t4Vector directions[3];
-        t4Vector position = getMatrixPosition(inst->m_fmTransform);
         tLightMats lights;
-        getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
-                      reinterpret_cast<tBoarderRenderVector*>(colours),
-                      reinterpret_cast<tBoarderRenderVector*>(directions));
+        {
+            t4Vector position = getMatrixPosition(inst->m_fmTransform);
+            getCourseLight(&gCourseData, &position, reinterpret_cast<tBoarderRenderVector*>(&ambient),
+                          reinterpret_cast<tBoarderRenderVector*>(colours),
+                          reinterpret_cast<tBoarderRenderVector*>(directions));
+        }
         setLightMats(&lights, ambient, directions[0], colours[0], directions[1], colours[1], directions[2],
                       colours[2]);
         turnLightMats(&lights, &inst->m_fmTransform);
         gPS2GraphicsMan.SetVu1Program(5, 0);
         unsigned int flags = model->Flags;
         model->Flags = flags & 0xFFFFFFFE;
-        position = getMatrixPosition(inst->m_fmTransform);
-        gGraphicsMan.RenderModel(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
+        {
+            t4Vector position = getMatrixPosition(inst->m_fmTransform);
+            gGraphicsMan.RenderModel(model, getWorldMaterials(), &position, &lights, meshRotations, offsets);
+        }
         model->Flags = flags;
         gPS2GraphicsMan.SetVu1Program(0, 0);
     }

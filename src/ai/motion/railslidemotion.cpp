@@ -78,6 +78,11 @@ void cRailSlideMotion::resolve()
             Velocity = railVelocity * blend + Velocity * (1.0f - blend);
 
             static t4Vector gravity(0.0f, 0.0f, -980.0f, 0.0f);
+            // No effect here or below where a local is set to 0 and never read again: the compiler drops these, and they are
+            // only for the match (they split the block while registers are handed out).
+            if (reach < grip) {
+                along = 0.0f;
+            }
             t4Vector accel = info.Inorm * (gravity * info.Inorm) - railVelocity * 0.0f;
             if (0.0f < BoostWarp) {
                 accel += info.Inorm * (BoostWarp * (0.0f < speedAlong ? 2500.0f : -2500.0f));
@@ -98,8 +103,9 @@ void cRailSlideMotion::resolve()
                 rate = -0.2f < rate ? -0.2f : rate;
             }
             float scale = bracket(1.0f, 1.0f / grip2, 4.0f);
+            float factor = rate * scale;
+            scale = factor;
             float amount = side;
-            scale = rate * scale;
             if (0.0f <= rate && !isShort) {
                 if (side < 0.0f) {
                     amount = side < -20.0f ? side : -20.0f;
@@ -108,11 +114,19 @@ void cRailSlideMotion::resolve()
                 }
             }
             push -= amount * scale;
+            if (steep) {
+                grip = 0.0f; // no effect
+            }
             Position += Side * (push * time);
 
+            if (steep) {
+                balance = 0.0f; // no effect
+            }
             float sine;
             float cosine;
-            fSinCos(side * 0.261799395f / cRailSlideMotionState::RailLeanAngle, &sine, &cosine);
+            // rate is used again for the angle: with a local of its own the angle is loaded into another register.
+            rate = cRailSlideMotionState::RailLeanAngle;
+            fSinCos(side * 0.261799395f / rate, &sine, &cosine);
             t4Vector normal;
             if (!steep) {
                 normal = !(t4Vector(0.0f, 0.0f, 1.0f, 0.0f) - info.Inorm * info.Inorm.Vector.Z);
