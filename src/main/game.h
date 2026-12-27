@@ -190,7 +190,7 @@ public:
     /* 0x30 */ cOverlayMan* OverlayMan;
     /* 0x34 */ class cFlexPanelMan* FlexPanelMan; // the meshes of the fences and flags (object/objnodes.h)
     /* 0x38 */ cReplay* Replay; // the replay
-    /* 0x3C */ int AIPaused; // set while the debug menu's "AI Paused" is on
+    /* 0x3C */ tBool AIPaused; // set while the debug menu's "AI Paused" is on
     /* 0x40 */ int UpdatesSinceAudio;
     /* 0x44 */ bool IsLeaving; // set to leave the race
     /* 0x48 */ tRGB ClearColour; // the colour the screen is cleared to

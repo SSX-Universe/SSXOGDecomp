@@ -255,7 +255,7 @@ INCLUDE_ASM("util/debugmenu", onChange__16cGameOptionsMenuP9cMenuItem);
 void cGameOptionsMenu::onChange(cMenuItem* item)
 {
     if (item->ID == kGameItem_AIPaused) {
-        gApplication.getGame()->AIPaused = AIPaused;
+        gApplication.getGame()->AIPaused = static_cast<tBool>(static_cast<int>(AIPaused));
     }
 }
 #endif
