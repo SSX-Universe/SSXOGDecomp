@@ -6,6 +6,7 @@
 #include "realtimer.h"
 #include "stdlib.h"
 #include "synctask.h"
+#include "bxassert.h"
 #include "util/discfilesys.h"
 
 // Reading files from the disc (not in SSX Tricky's source): a table of every file of the disc's ISO 9660
@@ -489,10 +490,10 @@ int findDiscFileIndex(const char* name, int unused, int* index)
 
 INCLUDE_ASM("util/discfilesys", startDiscFileRead__FiPcii);
 #ifdef SKIP_ASM
-// 93.66%: retail keeps one value more in a saved register; agrees with retail when run (100 trials, 83% covered)
 // Starts reading a file: at most length bytes from offset into dest; returns how many will be read.
 int startDiscFileRead(int index, char* dest, int offset, int length)
 {
+    int unused[2]; // retail's stack frame has 8 bytes nothing uses
     tDiscFile* file = &gDisc.Files[index - 1];
     tDiscRead* read = &gDisc.Read;
     int aligned = offset >= 0 ? offset : offset + 0x7FF;
@@ -506,8 +507,10 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
     } else {
         count = length;
     }
+    ASSERT(dest);
     read->Dest = dest;
     if (skip) {
+        ASSERT(skip != -1);
         read->Sectors = 1;
         gDisc.Flags |= 1;
         read->Bytes = skip + count > 0x800 ? 0x800 - skip : count;
@@ -539,18 +542,25 @@ int startDiscFileRead(int index, char* dest, int offset, int length)
             if (remaining < 0x800) {
                 read->Sectors = 1;
                 gDisc.Flags |= 1;
-                read->Bytes = remaining;
+                read->Bytes = read->Remaining;
             } else if (reinterpret_cast<int>(read->Dest) & 0x3F) {
-                read->Bytes = 0x800;
                 read->Sectors = 1;
+                read->Bytes = 0x800;
                 gDisc.Flags |= 1;
             } else {
-                int whole = remaining & -0x800;
                 gDisc.Flags &= ~1;
-                read->Bytes = whole;
+                int whole = remaining & -0x800;
                 read->Sectors = whole >> 11;
+                read->Bytes = whole;
+                // No effect: neither local is read again and the compiled code has nothing of this. It is only for the
+                // match: the copy of what remains gets a block, and so a register, of its own.
+                if (remaining < 0x1000) {
+                    offset = 0;
+                    left = 0;
+                }
+                offset = 0;
             }
-            read->Remaining = remaining - read->Bytes;
+            read->Remaining = read->Remaining - read->Bytes;
         } else {
             // the buffer had all of it: no read to start
             if (gDisc.Callback) {
