@@ -97,10 +97,15 @@ enum tSpecialBoard {
 enum tTrickInputs { kTrickInputs0 }; // the table of kTrickInputs a rider's tricks use
 // The options screen's "Controller 1P" and "Controller 2P".
 enum tControllerSetup { kControllerSetupNone = -1, kControllerSetup0 };
-enum tRiderTexture { kRiderTextureNone = -1, kRiderTexture0 };
-enum tRiderModel {
-    kRiderModelNone = -1,
-    // The heads (HeadModelId; descriptive names): each rider has two.
+// Which file each part of a rider is loaded from. Descriptive names; five types and not one, for cRosterFiller's code
+// is ordered as it is because the compiler knows that none of the five can be another.
+enum tBoardTexture { kBoardTextureNone = -1, kBoardTexture0 };
+enum tSuitTexture { kSuitTextureNone = -1, kSuitTexture0 };
+enum tHeadTexture { kHeadTextureNone = -1, kHeadTexture0 };
+enum tBodyModel { kBodyModelNone = -1, kBodyModel0 };
+enum tHeadModel {
+    kHeadModelNone = -1,
+    // The heads (descriptive names): each rider has two.
     kHead_Hiro = 0,
     kHead_Kaori = 1,
     kHead_Jurgen = 2,
@@ -269,11 +274,11 @@ public:
     /* 0x28 */ tRiderStance Goofy; // which foot is in front, IsRidingFakie at the start; descriptive name
     /* 0x2C */ tBoardKind BoardKind;
     // Which of its files each of these is loaded from (descriptive names).
-    /* 0x30 */ tRiderTexture BoardTextureId;
-    /* 0x34 */ tRiderTexture SuitTextureId;
-    /* 0x38 */ tRiderModel BodyModelId;
-    /* 0x3C */ tRiderTexture HeadTextureId;
-    /* 0x40 */ tRiderModel HeadModelId;
+    /* 0x30 */ tBoardTexture BoardTextureId;
+    /* 0x34 */ tSuitTexture SuitTextureId;
+    /* 0x38 */ tBodyModel BodyModelId;
+    /* 0x3C */ tHeadTexture HeadTextureId;
+    /* 0x40 */ tHeadModel HeadModelId;
     /* 0x44 */ tTrickInputs TrickSet; // the rider's row of kTrickInputs, and which of the eight's finish clips are used
     /* 0x48 */ float Scale; // the rider's model and spheres are drawn and tested with it
     /* 0x4C */ unsigned char Speaker; // the number of the rider's voice for the speech, 0 for none of the eight

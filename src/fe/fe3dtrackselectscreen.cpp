@@ -1439,11 +1439,11 @@ void cFE3DBoardObject::loadRiderModel()
     int rider = gGameData.getRiderId(player);
     entry->Goofy = kStanceRegular;
     entry->BoardKind = static_cast<tBoardKind>(boardInfoOf(rider, Board).Kind);
-    entry->BoardTextureId = static_cast<tRiderTexture>(gGameData.getSlotBoardTextureId(player, Board));
-    entry->BodyModelId = static_cast<tRiderModel>(gGameData.getSlotBodyModelId(player));
-    entry->SuitTextureId = static_cast<tRiderTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
-    entry->HeadModelId = static_cast<tRiderModel>(gGameData.getSlotHeadModelId(player));
-    entry->HeadTextureId = static_cast<tRiderTexture>(gGameData.getSlotHeadTextureId(player));
+    entry->BoardTextureId = static_cast<tBoardTexture>(gGameData.getSlotBoardTextureId(player, Board));
+    entry->BodyModelId = static_cast<tBodyModel>(gGameData.getSlotBodyModelId(player));
+    entry->SuitTextureId = static_cast<tSuitTexture>(gGameData.getSlotSuitTextureId(player, Outfit));
+    entry->HeadModelId = static_cast<tHeadModel>(gGameData.getSlotHeadModelId(player));
+    entry->HeadTextureId = static_cast<tHeadTexture>(gGameData.getSlotHeadTextureId(player));
     rider = gGameData.getRiderId(player);
     tRiderDef* record = &gRiderRecords[rider];
     entry->Scale = record->Scale;

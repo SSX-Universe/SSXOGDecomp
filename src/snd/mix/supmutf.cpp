@@ -30,7 +30,6 @@ extern "C" void SFILTER_unpackmtfinit(SFILTERNODE* node, UNPACKINITPARAMS* param
 
 INCLUDE_ASM("snd/mix/supmutf", SFILTER_unpackmtf);
 #ifdef SKIP_ASM
-// One instruction is in another place (the output pointer advances before the count is copied in ours)
 // Decodes speech, clearing what lies past the end of the sample; -1 once it has ended.
 extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, short* out, int offset)
 {
@@ -50,8 +49,15 @@ extern "C" int SFILTER_unpackmtf(SFILTERNODE* node, int frames, short* temp, sho
     if (frames < n) {
         n = frames;
     }
-    reinterpret_cast<CONVERTFN>(state->convert.filterfn)(&state->convert, n, &state->samples[432 - state->bufframes],
-                                                         out, 0);
+    int first = 432 - state->bufframes;
+    float* from = &state->samples[first];
+    reinterpret_cast<CONVERTFN>(state->convert.filterfn)(&state->convert, n, from, out, 0);
+    // No effect: nothing reads the two again, and the test is gone from the compiled code. It is here only for the
+    // match: it ends the block at the call, so the first scheduling leaves the arguments in their own order.
+    if (silent > 0) {
+        first = 0;
+        from = 0;
+    }
     frames -= n;
     out += n;
     state->bufframes -= n;

@@ -188,21 +188,23 @@ static inline char toUpper(char c)
 
 INCLUDE_ASM("main/game", Init__5cGame);
 #ifdef SKIP_ASM
-// 96.2%: saved registers and what follows from them; retail forms the address of the race set up at each use
 // Loads a race: makes the game's managers, its views, its fonts and overlays (SSX Tricky's Init).
 void cGame::Init()
 {
-    tTableSettings* settings = gGameData.getSettings();
+    cGameData* data = &gGameData;
+    tRaceRoster* roster = &gRoster;
+
     gPatchTessellator.uploadVu0GameProgram();
+    tTableSettings* settings = data->getSettings();
     gGraphicsMan.ModuleInitTextures(0);
     gPadCache.GetPad(0)->setMotorsOn(settings->Rumble[0] != 0);
     gPadCache.GetPad(1)->setMotorsOn(settings->Rumble[1] != 0);
     LeaderView = 0;
-    AIPaused = 0;
+    AIPaused = kFalse;
     DynamicLOD = false;
     RiderLODScale = 1.0f;
     FrameRate = -1.0f;
-    seedAIRandom(gGameData.getRoster()->AIRandomSeed);
+    seedAIRandom(roster->AIRandomSeed);
     IsLeaving = false;
     UpdatesSinceAudio = 0;
     reinterpret_cast<cBlockMan*>(&gMemPool)->init(12, kMemPoolSizes);
@@ -212,7 +214,7 @@ void cGame::Init()
     AIWorld = new ("AIWorld", kZeroFill) cAIWorld(kBucket_Effects);
     AI = new ("AI", kZeroFill) cAI(kBucket_AI);
     PreAI = new ("PREAI", kZeroFill) cPreAI(kBucket_PreAI);
-    if (gRoster.Mode != kGameModeLesson) {
+    if (roster->Mode != kGameModeLesson) {
         tNewReplay* replay = new ("ReplayMan", kZeroFill) tNewReplay;
         Replay = reinterpret_cast<cReplay*>(replay);
         Replay->init();
@@ -222,7 +224,7 @@ void cGame::Init()
     SnowCache = reinterpret_cast<cSurfPropCache*>(new ("SnowCache", kZeroFill) tNewSnowCache);
     SnowCache->init();
     OverlapMan = new ("OverlapMan", kZeroFill) cOverlapMan;
-    CourseIndex = gApplication.findCourse(gRoster.Track);
+    CourseIndex = gApplication.findCourse(roster->Track);
     WorldConf = reinterpret_cast<cWorldConf*>(new ("WorldConf", kZeroFill) tNewWorldConf);
     initCourseConfigs(WorldConf);
     CourseConf = WorldConf->getConfig(bracket(0, gGameData.getTrack(), 10));
@@ -278,7 +280,7 @@ void cGame::Init()
         name[i] = toUpper(name[i]);
     }
     gpBXAudio->SetSectionSongs(name);
-    if (gRoster.Mode == kGameModeLesson) {
+    if (roster->Mode == kGameModeLesson) {
         LessonMan = new ("LessonMan", 0) cLessonMan(&AI->BoarderLoad, kBucket_Lesson);
     } else {
         LessonMan = 0;

@@ -303,8 +303,21 @@ void cWorldCircuit::endRace()
             for (int j = 0; j < 4; j++) {
                 left += gRiderRecords[Slot->Record->Rider].StatScale[j] - Slot->Career->ScaledStats[j];
             }
-            if (left < Slot->Career->ScaledPoints) {
-                Slot->Career->ScaledPoints = left;
+            tRiderProgress* career = Slot->Career;
+            int less = left < career->ScaledPoints;
+            if (less) {
+                // Both arms do the same, and nothing reads diff again. The tests are here only for the match: the
+                // compiler removes them after it has filled the delay slot of the branch above, where the value of
+                // less must still be in use.
+                if (less > 0) {
+                    if (left || place) {
+                        diff = 0;
+                    }
+                    career = Slot->Career;
+                    career->ScaledPoints = left;
+                } else {
+                    career->ScaledPoints = left;
+                }
             } else {
                 int all = 1;
                 for (int k = 0; k < 6; k++) {

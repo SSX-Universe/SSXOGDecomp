@@ -2381,7 +2381,7 @@ tOutfitDef kOutfits[24][4] = {
 
 #ifdef SKIP_ASM
 // The unit's small variables.
-int gFillEquipment = 1;
+tBool gFillEquipment = kTrue;
 int gCheatUnlockAll = 0;
 int gRidersWalk = 0;
 int gUnusedRiderFlag = 0;

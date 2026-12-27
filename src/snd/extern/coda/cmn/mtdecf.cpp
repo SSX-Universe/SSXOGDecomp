@@ -45,7 +45,8 @@ static inline unsigned int getbits(UTALKSTATE* state, int count)
     state->shiftreg >>= count;
     state->bitcount -= count;
     if (state->bitcount < 8) {
-        state->shiftreg |= *state->dataptr++ << state->bitcount;
+        state->shiftreg |= *state->dataptr << state->bitcount;
+        state->dataptr++;
         state->bitcount += 8;
     }
     return result;
@@ -210,7 +211,6 @@ static inline void synth(UTALKSTATE* state, int count, float* out)
     lpcsynthesis(count, lpc, state->output, out);
 }
 
-// In the getbits of the pitch offset the shift register and the bit count swap registers (a1, a2)
 // Decodes one frame (432 samples) in 4 subframes.
 extern "C" void MUT_decodeframe(MUTDECODER* decoder, int flags)
 {
