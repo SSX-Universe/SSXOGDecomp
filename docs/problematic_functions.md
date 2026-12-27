@@ -115,10 +115,25 @@ Still open, with what is known:
   the registers but leaves the last delay slot wrong (2 rows): the two constants then no longer die at the call's
   arguments, so the copy for the height goes before them. Copies of the font, the box, the footer, the colour and y, constants
   in locals, an inline function for the icons and about 60,000 random forms with dead tests did not get below that.
-- both `cFont::text`: the packet's header (43 rows as committed). Retail forms the address of gPS2GraphicsMan at the start of
-  the block, and ours after the header. `end` declared before the loop and a natural order of the stores give 24 to 27 rows,
-  a dozen dead statements 16 (not kept). The alias sets of the packet and of VifPtr, and the header's constants in locals,
-  were tried too.
+  The missing instruction has to be ready just after textExtent returns and have a priority above 8 (sched1 dump). Far
+  texture edges as `near + 0.0859375f` (all three pairs differ by that) are folded before it matters; the width's type, the
+  box through a pointer, aggregate initialisers and reused locals (about 6,000 forms, 2026-12-27) stay at 6 or more.
+- both `cFont::text`: the packet's header (43 rows as committed; only the `char` one was searched, the end of the other is
+  the same text). Checked with compiler dumps on 2026-12-27:
+  - The last block needs three or four more instructions of priority 5 or higher in the first scheduling, gone after
+    reload. They hold back `lui 0x5000` until the colours are converted, so that it gets v0. It also needs a fourth
+    reference of the pointer to gPS2GraphicsMan: with three the constants 16, 0x56 and 0x5252 are allocated first and it
+    gets t6, not t2.
+  - Proof, not a solution: the header in its natural order, `end` declared before the loop and set after the header, and
+    empty asm copies of the pointer (two), of `count * 2 + 3` (one) and of `end` (one) leave 3 rows, all of them slots the
+    asm takes in the second scheduling. Two copies each of the pointer and of `out` leave 4.
+  - Ordinary copies don't do it. cse keeps one only if the variable was used before the block, and combine then merges it
+    unless its source was used before it and its result has two uses. The pointer has only two uses in all.
+  - A local reused for 0x56, 16 and 0x5252, with the pointer formed before the assertion and the colours scaled into floats
+    first (blue, alpha, red, green), leaves 14 rows with no asm. The reuse orders the stores, so the constants are set early
+    and fill those slots. But all three then share a register, where retail has t3, t4 and t5. Not kept.
+  - The natural order without tricks gives 27 or 28 rows. Tried without gain: assertions in pairs at every place, nested
+    inline functions, bit fields, unions and structures for the words, constants set before the loop.
 
 ## Near-matches, 97% and up (2026-12-25)
 
