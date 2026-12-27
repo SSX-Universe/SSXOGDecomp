@@ -130,3 +130,9 @@ Enable the pre-commit hook once per clone:
 ```bash
 git config core.hooksPath scripts/hooks
 ```
+
+## License
+
+The code in this repository is released under the [GNU General Public License v3.0](LICENSE). It doesn't cover
+SSX itself: the game's executable, disc data and assets belong to Electronic Arts, and none of them are included
+here.
