@@ -81,7 +81,6 @@ unsigned short* format_int(unsigned short* end, int value, unsigned int base, co
 
 INCLUDE_ASM("realcore/std/cmn/ustrspf", output_number);
 #ifdef SKIP_ASM
-// Checked against the assembly; value, width and the output pointer are in other registers
 // Writes one number of a %d, %u, %o or %x conversion, with its sign, prefix and padding. Returns its length.
 extern "C" int output_number(unsigned short** out, int value, int base, int flags, int width, int precision,
                              const unsigned short* digits)
@@ -129,18 +128,19 @@ extern "C" int output_number(unsigned short** out, int value, int base, int flag
     if (!left) {
         unsigned short pad = (flags & 8) ? '0' : ' ';
 
-        for (length = USTR_length(text); length < width; length++) {
+        for (int i = USTR_length(text); i < width; i++) {
             *--text = pad;
         }
     }
-    length = USTR_length(text);
+    int size = USTR_length(text);
     USTR_copy(dest, text);
+    length = size;
     dest += length;
-    if (left && length < width) {
+    if (left) {
+        unsigned short space = ' ';
         for (; length < width; length++) {
-            *dest++ = ' ';
+            *dest++ = space;
         }
-        length = width;
     }
     *out = dest;
     return length;
