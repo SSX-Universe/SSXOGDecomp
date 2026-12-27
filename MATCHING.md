@@ -13,9 +13,9 @@ hook runs it on main; by hand: `python3 scripts/matching_report.py`.
 | Split into source files | 5752 compiled functions, in 296 units |
 | Hand-written assembly | 17 more (3,888 bytes) in those units, by EA: not counted (`config/handwritten_asm.txt`) |
 | With C++ | 5752 |
-| Matching | 5742 |
-| Code matching | 1,304,368 of 1,483,352 bytes of `.text` (87.93%); 1,325,264 bytes (89.34%) are split into source files |
-| Data in C++ | 287,754 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.17%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
+| Matching | 5749 |
+| Code matching | 1,317,584 of 1,483,352 bytes of `.text` (88.82%); 1,325,264 bytes (89.34%) are split into source files |
+| Data in C++ | 289,050 of 290,176 bytes of `.data`, `.rodata` and `.sdata` (99.61%), without the 17,036 that only Sony's code uses (`scripts/data_report.py` has the rules) |
 | Vector unit programs | 54,944 of 54,944 bytes of `.vutext` from source (`src/render/vu`); 9 of 9 programs annotated |
 | Named functions | 5,618 of 5,769 (97.38%): 2,330 original names, 3,288 created (`scripts/name_progress.py`) |
 | Named variables | 1,056 of 1,106 (95.48%): 333 original names, 723 created (`scripts/name_progress.py`) |
@@ -65,8 +65,8 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `animation/animbank` | 149 | 149 | 149 |
 | `ai/boarderanim` | 136 | 136 | 136 |
 | `main/gamedata` | 98 | 98 | 98 |
-| `main/riderstats` | 14 | 14 | 13 |
-| `main/raceprogress` | 25 | 25 | 24 |
+| `main/riderstats` | 14 | 14 | 14 |
+| `main/raceprogress` | 25 | 25 | 25 |
 | `camera/bxcamera` | 54 | 54 | 54 |
 | `camera/camcontrol` | 25 | 25 | 25 |
 | `camera/camempty1` | 2 | 2 | 2 |
@@ -86,7 +86,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `fe/fe3dmodule` | 67 | 67 | 67 |
 | `fe/fe3dobject` | 135 | 135 | 135 |
 | `fe/fe3dmcoverlay` | 42 | 42 | 42 |
-| `fe/fe3dscreen` | 127 | 127 | 126 |
+| `fe/fe3dscreen` | 127 | 127 | 127 |
 | `fe/fe3dcharselscreen` | 24 | 24 | 24 |
 | `fe/fe3doptionscreen` | 144 | 144 | 144 |
 | `fe/fe3dtrackselectscreen` | 93 | 93 | 93 |
@@ -97,7 +97,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `input/ps2pad` | 11 | 11 | 11 |
 | `bx/appman` | 48 | 48 | 47 |
 | `bx/bxobjnode` | 61 | 61 | 61 |
-| `main/game` | 45 | 45 | 44 |
+| `main/game` | 45 | 45 | 45 |
 | `bx/ps2main` | 14 | 14 | 14 |
 | `util/modelnamelist` | 10 | 10 | 10 |
 | `_Unknown/tu_0018AF30` | 4 | 4 | 4 |
@@ -262,13 +262,13 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/mix/sinit16` | 1 | 1 | 1 |
 | `snd/mix/sinitxa` | 2 | 2 | 2 |
 | `snd/mix/sinitut` | 1 | 1 | 1 |
-| `snd/mix/supmutf` | 3 | 3 | 2 |
+| `snd/mix/supmutf` | 3 | 3 | 3 |
 | `snd/mix/supmutlf` | 2 | 2 | 2 |
 | `snd/mix/supf` | 3 | 3 | 3 |
 | `snd/mix/suplf` | 2 | 2 | 2 |
 | `snd/mix/suppf` | 2 | 2 | 2 |
 | `snd/mix/supxaf` | 9 | 9 | 9 |
-| `snd/extern/coda/cmn/mtdecf` | 4 | 4 | 3 |
+| `snd/extern/coda/cmn/mtdecf` | 4 | 4 | 4 |
 | `snd/extern/coda/ps2/lpcsynthesis` | 0 | 0 | 0 |
 | `snd/mix/sfft16` | 2 | 2 | 2 |
 | `snd/mix/sflpf` | 8 | 8 | 8 |
@@ -278,7 +278,7 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 | `snd/ps2/snddrv_tail` | 7 | 7 | 7 |
 | `snd/cmn/spktctoh` | 1 | 1 | 1 |
 | `realcore/std/cmn/ustrcore` | 8 | 8 | 8 |
-| `realcore/std/cmn/ustrspf` | 7 | 7 | 6 |
+| `realcore/std/cmn/ustrspf` | 7 | 7 | 7 |
 | `realcore/std/cmn/locale` | 5 | 5 | 5 |
 | `realcore/system/ps2/inittmr` | 5 | 5 | 5 |
 | `realcore/file/cmn/hlafile` | 21 | 21 | 21 |
@@ -330,16 +330,9 @@ A function is **MATCH** when its C++ compiles to retail's instructions, **NN.N%*
 
 | Unit | Function | Status |
 |---|---|---|
-| `main/riderstats` | `__13cRosterFiller` | 79.8% |
-| `main/raceprogress` | `endRace__13cWorldCircuit` | 99.7% |
-| `fe/fe3dscreen` | `animate__11cFE3DScreen` | 97.5% |
 | `bx/appman` | `drawMessageBox__18cMemCardBootScreenPCUsT1T1` | 99.2% |
-| `main/game` | `Init__5cGame` | 96.9% |
 | `render/font` | `text__5cFontffPCcf` | 89.9% |
 | `render/font` | `text__5cFontffPCUsf` | 89.9% |
-| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 96.9% |
-| `snd/extern/coda/cmn/mtdecf` | `MUT_decodeframe` | 99.9% |
-| `realcore/std/cmn/ustrspf` | `output_number` | 98.1% |
 
 ## Hand-written assembly
 
@@ -1821,7 +1814,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/gamedata` | `_GLOBAL_$I$gGameData` | 96 | MATCH |
 | `main/riderstats` | `compareByName__FPP9tBoardDefT0` | 40 | MATCH |
 | `main/riderstats` | `compareByPoints__FPP9tBoardDefT0` | 24 | MATCH |
-| `main/riderstats` | `__13cRosterFiller` | 5376 | 79.8% |
+| `main/riderstats` | `__13cRosterFiller` | 5376 | MATCH |
 | `main/riderstats` | `_$_13cRosterFiller` | 32 | MATCH |
 | `main/riderstats` | `isCircuitMode__9cGameData` | 24 | MATCH |
 | `main/riderstats` | `setupRacePlayer__9cGameDataP11tPlayerSlotP12tRosterEntry` | 1136 | MATCH |
@@ -1846,7 +1839,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `main/raceprogress` | `hasOpenedUntracked__13cWorldCircuit` | 8 | MATCH |
 | `main/raceprogress` | `setup__13cWorldCircuit` | 360 | MATCH |
 | `main/raceprogress` | `restartHeats__13cWorldCircuit` | 8 | MATCH |
-| `main/raceprogress` | `endRace__13cWorldCircuit` | 848 | 99.7% |
+| `main/raceprogress` | `endRace__13cWorldCircuit` | 848 | MATCH |
 | `main/raceprogress` | `nextRace__13cWorldCircuit` | 160 | MATCH |
 | `main/raceprogress` | `recordRaceRewards` | 2488 | MATCH |
 | `main/raceprogress` | `setupEntry__FP13cWorldCircuitii` | 208 | MATCH |
@@ -2381,8 +2374,8 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `fe/fe3dscreen` | `setObjectAlpha__11cFE3DScreenif` | 48 | MATCH |
 | `fe/fe3dscreen` | `setObjectColour__11cFE3DScreeniRC11tFE3DColour` | 144 | MATCH |
 | `fe/fe3dscreen` | `clearObjectColour__11cFE3DScreeni` | 40 | MATCH |
-| `fe/fe3dscreen` | `blend__11tFE3DColourRC11tFE3DColourT1f` | 160 | MATCH |
-| `fe/fe3dscreen` | `animate__11cFE3DScreen` | 1168 | 97.5% |
+| `fe/fe3dscreen` | `blend__11tFE3DColourfRC11tFE3DColourT2` | 160 | MATCH |
+| `fe/fe3dscreen` | `animate__11cFE3DScreen` | 1168 | MATCH |
 | `fe/fe3dscreen` | `func_0016FD88__11cFE3DScreen` | 8 | MATCH |
 | `fe/fe3dscreen` | `changeCursor__11cFE3DScreenii` | 136 | MATCH |
 | `fe/fe3dscreen` | `selectEntry__11cFE3DScreenii` | 160 | MATCH |
@@ -2912,7 +2905,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `bx/bxobjnode` | `__10cBxObjNode` | 32 | MATCH |
 | `bx/bxobjnode` | `bxObjNodeFreeBlock__FPv` | 104 | MATCH |
 | `bx/bxobjnode` | `bxObjNodeFreeArray__FPv` | 104 | MATCH |
-| `main/game` | `Init__5cGame` | 2928 | 96.9% |
+| `main/game` | `Init__5cGame` | 2928 | MATCH |
 | `main/game` | `_$_5cGame` | 688 | MATCH |
 | `main/game` | `isPaused__5cGame` | 128 | MATCH |
 | `main/game` | `isPausedOrInMenu__5cGame` | 96 | MATCH |
@@ -5717,7 +5710,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/mix/sinitxa` | `SNDI_initxatable` | 104 | MATCH |
 | `snd/mix/sinitut` | `MIXI_initunpackmt` | 56 | MATCH |
 | `snd/mix/supmutf` | `SFILTER_unpackmtfinit` | 104 | MATCH |
-| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 384 | 96.9% |
+| `snd/mix/supmutf` | `SFILTER_unpackmtf` | 384 | MATCH |
 | `snd/mix/supmutf` | `SFILTER_unpackgetframemtf` | 8 | MATCH |
 | `snd/mix/supmutlf` | `SFILTER_unpackmtpf` | 408 | MATCH |
 | `snd/mix/supmutlf` | `SFILTER_unpackmtpfinit` | 120 | MATCH |
@@ -5741,7 +5734,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `snd/extern/coda/cmn/mtdecf` | `MUT_decodeexcitation` | 888 | MATCH |
 | `snd/extern/coda/cmn/mtdecf` | `MUT_reftolpc` | 280 | MATCH |
 | `snd/extern/coda/cmn/mtdecf` | `MUT_initdecoder` | 536 | MATCH |
-| `snd/extern/coda/cmn/mtdecf` | `MUT_decodeframe` | 1896 | 99.9% |
+| `snd/extern/coda/cmn/mtdecf` | `MUT_decodeframe` | 1896 | MATCH |
 | `snd/extern/coda/ps2/lpcsynthesis` | `lpcsynthesis` | 944 | assembly |
 | `snd/mix/sfft16` | `SFILTER_ft16init` | 16 | MATCH |
 | `snd/mix/sfft16` | `SFILTER_ft16` | 116 | MATCH |
@@ -5787,7 +5780,7 @@ In address order within each unit. Size is the retail function's, in bytes (with
 | `realcore/std/cmn/ustrspf` | `USTR_format2` | 240 | MATCH |
 | `realcore/std/cmn/ustrspf` | `format_uint` | 96 | MATCH |
 | `realcore/std/cmn/ustrspf` | `format_int` | 48 | MATCH |
-| `realcore/std/cmn/ustrspf` | `output_number` | 616 | 98.1% |
+| `realcore/std/cmn/ustrspf` | `output_number` | 616 | MATCH |
 | `realcore/std/cmn/ustrspf` | `USTR_vsprintf` | 1184 | MATCH |
 | `realcore/std/cmn/ustrspf` | `USTR_sprintf` | 72 | MATCH |
 | `realcore/std/cmn/locale` | `LOCALE_getstate` | 96 | MATCH |
