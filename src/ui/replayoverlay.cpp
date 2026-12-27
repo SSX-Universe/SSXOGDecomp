@@ -1221,7 +1221,9 @@ void cReplayControlOverlay::drawHelp()
                 end = x - kReplayHelpTexts[i].Length;
                 drawPicture(this, PICTURE_HELP_LINE, x, y, PICTURE_FROM_RIGHT, kReplayHelpTexts[i].Length, 1.0f);
                 if (kReplayHelpTexts[i].Picture != -1) {
-                    float width = MessageFont->textExtent(appText(kReplayHelpTexts[i].Text), 0, 1.0f);
+                    // Written out, not appText: the address is then made two instructions before its use, and so leaves the loop.
+                    float width = MessageFont->textExtent(
+                        LOCALE_getstr(gApplication.TextTable, kReplayHelpTexts[i].Text), 0, 1.0f);
                     tOverlayPicture* picture = getOverlayPicture(this, kReplayHelpTexts[i].Picture);
                     float pictureX;
                     float pictureY;
