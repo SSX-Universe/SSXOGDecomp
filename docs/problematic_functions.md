@@ -56,6 +56,10 @@ Types and expressions
   first is tied to the second and gets a higher priority (`cUnlockedOverlay::onShow`: `const char*` for both arrays;
   `initStatPoints`: a `tBool`, not an `int`).
 - A value computed into a temporary and one in a named vector get different stack slots (`cMeshAnimNode::render`).
+- `*p++ << n` and `*p << n; p++;` schedule differently (`MUT_decodeframe`); the order of a method's parameters is the
+  order in which its argument registers are set (`cFE3DScreen::animate`).
+- The type of a flag matters: a `tBool` is in another alias set than an `int`, so its store does not wait for the others
+  (`cGame::Init`, `cRosterFiller`). The same holds for tables of enums.
 - An `asm` temporary of type TImode (`tQuadWord`) needs two spill registers in a row, an `int` one does not (`poseAll`,
   `DrawMenuStrip`).
 
@@ -65,6 +69,14 @@ One variable or two
 - Setting a pointer twice stops gcse from replacing its copies, so it keeps a register (`cMeshAnimNode::render`).
 - A constant or argument in a local, made before a test, is shared with what follows it (`recordRaceRewards`,
   `showNextRecordTable`).
+
+- A pointer set once to a symbol gets no register if it lives across many calls: it is formed again at each use
+  (`cGame::Init`).
+
+The size of a function
+- cse forgets everything after 1,000 instructions (notes don't count). In a very long function the place where it does so
+  shows how many instructions stood before it, also those that are gone in the end: `cRosterFiller` writes the
+  same outfit four times over for riders that have only one. The scheduler forgets its pending stores after 32.
 
 The loop pass (`.loop` dump: "Loop from .. to ..: n real insns", "move-insn savings", "not desirable")
 - An instruction leaves the loop if threshold * savings * lifetime >= n. The threshold starts near 64 in a loop with
@@ -81,8 +93,19 @@ Register priority (floor(log2(uses)) * uses / length) and blocks
   second scheduling. A float comparison in the function's last block stays in the code, an integer one does not.
 - A register that gcse fills at the end of a block ("PRE" copy) can only share a register with a value of that block if
   it has a block of its own (`startDiscFileRead`). The same test's `slti` makes a value live one instruction longer.
-- A test on a variable without a value yet has made it live longer (`cSaveOverlay::drawSaving`). It is the least
-  likely of these to be what the source said.
+- Such a test right after a call ends the block at the call: what follows can no longer be scheduled among the call's
+  arguments, so they keep their own order (`SFILTER_unpackmtf`, with two dead integer assignments).
+- Two such tests on a member do what a test on a variable without a value yet did before (`cSaveOverlay::drawSaving`):
+  one more use puts `half` before `bottom` and `height`. Never read a variable that has no value.
+- `length = size` after the text is copied gives `length` a shorter life, and so another register, than the same
+  value set before it (`output_number`).
+
+The last pass, which fills the delay slots (reorg, `.dbr` dump)
+- `beqzl` where `beqz` would do: the register the moved instruction sets must still be read on the other path when the
+  slot is filled. A test whose two arms end in the same store can be that read. It stays until reorg if the second arm
+  first loads a pointer again into the same local (written twice, so one register) and gcse can't see that the load is
+  the same, because another test stands before it. Reorg finds the load redundant, takes it away and then removes
+  the test, so the final code has nothing of it (`cWorldCircuit::endRace`).
 
 Such statements are commented in the source. They are for the match only and say nothing about the original.
 
@@ -90,8 +113,6 @@ Still open, with what is known:
 - `cMemCardBootScreen::drawMessageBox`: 0.1640625f and 0.25f swap f23 and f24. Retail needs one instruction between
   their loads after the first scheduling. A dead integer test on both after the last call gives the registers and leaves
   only the last delay slot (2 rows).
-- `cWorldCircuit::endRace`: `beqz` where retail has `beqzl`; so for retail's compiler v0 was not known to be dead on the
-  other path (`mark_target_live_regs` in reorg). No form of the tests around it gives that.
 - both `cFont::text`: `end` must be declared before the loop for the registers of the packet's end; then 21 rows are
   left in the packet's header.
 
