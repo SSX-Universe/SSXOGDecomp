@@ -6,7 +6,7 @@ exist and be ready, but **work doesn't start yet**; SSX 3 comes first, then SSX 
 
 ## The standard
 
-The SSX 3 decomp ([GlitcherOG/SSX3Decomp](https://github.com/GlitcherOG/SSX3Decomp), on the owner's machine
+The SSX 3 decomp ([SSX-Universe/SSX3Decomp](https://github.com/SSX-Universe/SSX3Decomp), on the owner's machine
 at WSL `~/ssx3`) is the gold standard. This repository copies its layout, build interface, conventions and
 docs, as they stood at SSX 3 commit `7f43837c7 (2026-12-18)`. When this project needs something SSX 3 has (a
 script, a doc section, a process), port it; don't design a new one. Read SSX 3's `AGENTS.md`,
@@ -96,7 +96,7 @@ script, a doc section, a process), port it; don't design a new one. Read SSX 3's
 
 ## Open decisions for the owner
 
-- **GitHub.** The repository exists only locally. The name used in the docs is `GlitcherOG/SSXOGDecomp`.
+- **GitHub.** The private repository `SSX-Universe/SSXOGDecomp`.
 - **Licence.** None was added. SSX 3 has no licence file; the Tricky repository got GPL-3.0.
 - **Other versions.** The PAL executable (`SLES_500.30`) is in `disc_pal/`. SSX 3 added its PAL builds after NTSC-U, with `--version`; the same is assumed here. No Japanese or other build has been looked for.
 

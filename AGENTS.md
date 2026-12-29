@@ -6,7 +6,7 @@ source that compiles with the original toolchain into a byte-identical executabl
 The game was written in C++, so the decompiled code is C++ too: classes, member functions, constructors and
 destructors, enums, and the original names. Don't use C-style `param_1` code or `extern "C"`.
 
-**The SSX 3 decompilation ([GlitcherOG/SSX3Decomp](https://github.com/GlitcherOG/SSX3Decomp)) is the gold
+**The SSX 3 decompilation ([SSX-Universe/SSX3Decomp](https://github.com/SSX-Universe/SSX3Decomp)) is the gold
 standard for this project.** Layout, build interface, scripts, style, naming rules and review process are the
 same here. When something isn't written down in this repository yet, do it the way SSX 3 does it, and port the
 script or the doc section over rather than inventing a different way.

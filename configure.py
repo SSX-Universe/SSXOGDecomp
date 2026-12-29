@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs splat and writes build.ninja. Same interface and build layout as the SSX 3 decomp's configure.py
-(GlitcherOG/SSX3Decomp), without that project's later machinery (compiled-unit linking, PAL ports, static
+(SSX-Universe/SSX3Decomp), without that project's later machinery (compiled-unit linking, PAL ports, static
 initialiser renames). Port those from SSX 3 when this project needs them.
 
     python3 configure.py -a && ninja    objdiff objects (obj/target, obj/current) and the full link, incremental

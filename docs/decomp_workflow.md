@@ -1,7 +1,7 @@
 # Decompiling functions: step-by-step workflow
 
 This is the procedure for turning `INCLUDE_ASM` stubs into matching C++. It is the SSX 3 decomp's workflow
-(`docs/decomp_workflow.md` in GlitcherOG/SSX3Decomp), cut down to what applies to this project today. The SSX 3
+(`docs/decomp_workflow.md` in SSX-Universe/SSX3Decomp), cut down to what applies to this project today. The SSX 3
 file is longer: it also covers that project's naming scripts, the task server, and a long list of GCC 2.95
 matching techniques (`docs/hard_partials_lessons.md`, `docs/gcc_internals.md`). Use those as the reference, and
 port a section here once it has been shown to hold for this game's compiler.

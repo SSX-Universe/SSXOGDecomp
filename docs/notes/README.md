@@ -15,4 +15,4 @@ truth: when a note and the assembly disagree, trust the assembly.
 | [vu_programs.md](vu_programs.md) | The VU microprograms: their source in `src/render/vu`, who starts them, how sure the meanings are |
 
 The SSX 3 decomp keeps one note per subsystem, struct and library here (`docs/notes/` in
-GlitcherOG/SSX3Decomp). Follow the same layout as notes are added.
+SSX-Universe/SSX3Decomp). Follow the same layout as notes are added.

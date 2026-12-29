@@ -1,7 +1,7 @@
 # Style and naming guide
 
 How decompiled code in `src/` should look. **This is the SSX 3 decomp's style guide**
-(`docs/style_guide.md` in GlitcherOG/SSX3Decomp, as of commit 7f43837c7 (2026-12-18)), which is the standard for
+(`docs/style_guide.md` in SSX-Universe/SSX3Decomp, as of commit 7f43837c7 (2026-12-18)), which is the standard for
 this project. Everything from "Files" down is that guide, unchanged, so the two projects read the same.
 **When a real name is known, always use it, even if it breaks these patterns.** The rules are for choosing
 names that aren't known yet, so that guesses look like the rest of the code.

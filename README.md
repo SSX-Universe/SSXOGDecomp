@@ -8,7 +8,7 @@ with the original toolchain, into a byte-identical copy of the game's executable
 
 **Status: decompiling.** The build splits the retail executable and links it back byte-identical, and the C++ is
 compared with it function by function. Current figures are in [MATCHING.md](MATCHING.md). The project is set up
-the same way as the [SSX 3 decompilation](https://github.com/GlitcherOG/SSX3Decomp), which is the reference for
+the same way as the [SSX 3 decompilation](https://github.com/SSX-Universe/SSX3Decomp), which is the reference for
 layout, tooling, style and process; [docs/manager_brief.md](docs/manager_brief.md) has the state of the work.
 
 The game was written in C++, so the decompiled code is C++ too: classes, member functions, constructors and
@@ -82,7 +82,7 @@ You need Linux (WSL2 works), wine, binutils for `mips-linux-gnu`, and the files 
 
 1. Clone the repository somewhere on the Linux filesystem (not under `/mnt/c` on WSL):
    ```bash
-   git clone https://github.com/GlitcherOG/SSXOGDecomp
+   git clone https://github.com/SSX-Universe/SSXOGDecomp
    cd SSXOGDecomp
    ```
 2. Install the dependencies:

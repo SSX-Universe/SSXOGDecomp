@@ -1,7 +1,7 @@
 name: SSX (2000) (USA)
 sha1: 72d85fcefffc2bcaa1eeacbc02a8965ababb6e92
 
-# Same options as the SSX 3 decomp's config/ssx3_us.yaml (GlitcherOG/SSX3Decomp), so the tools and the
+# Same options as the SSX 3 decomp's config/ssx3_us.yaml (SSX-Universe/SSX3Decomp), so the tools and the
 # conventions carry over. Don't set gp_value here (see AGENTS.md).
 options:
   basename: SLUS_200.95
